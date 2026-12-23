@@ -1,19 +1,20 @@
 (*
  ***************************************************************************
- optiMEAS GmbH
+ MakeStudio
  written by Burkhard Schranz
- copyright © 2014 -
- Email : info@optimeas.de
- Web : http://www.optimeas.de
- http://www.makestudio.de
- http://www.mobiconn.de
- The source code is given as is. The author is not responsible
- for any possible damage done due to the use of this code.
- The component can be freely used in any application.
-   source code remains property of the author and may not be distributed,
- published, given or sold in any form as such. No parts of the source
- code can be included in any other component or application without
- written authorization of optiMEAS GmbH
+ Copyright (c) 2003-2026 Burkhard Schranz
+
+ The contents of this file are subject to the Mozilla Public License
+ Version 1.1 (the "License"); you may not use this file except in compliance
+ with the License. You may obtain a copy of the License at
+ http://www.mozilla.org/MPL/MPL-1.1.html
+
+ Software distributed under the License is distributed on an "AS IS" basis,
+ WITHOUT WARRANTY OF ANY KIND, either expressed or implied. See the License for
+ the specific language governing rights and limitations under the License.
+
+ Contains contributions by Uwe Schuster (see history).
+ SPDX-License-Identifier: MPL-1.1
 
 
   Unit history:                                                                                    }
