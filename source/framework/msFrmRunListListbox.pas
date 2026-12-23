@@ -148,9 +148,9 @@ begin
   //Execution Point
   if Programhandler.IsRun then
   begin
-    aRect.Left := aRect.Left + 20;
+    aRect.Left := aRect.Left + ScalePixel(20);
     if Index = fExecPosition then
-      TListBox(Control).Canvas.Draw(Rect.Left + 2, Rect.Top + 2, fExecBitmap)
+      DrawGlyph(TListBox(Control).Canvas, Rect.Left + 2, Rect.Top + 2, fExecBitmap)
   end;
 
   if Programhandler.IsRun and TCommand(Programhandler.ActiveProgram[Index]).Breakpoint then

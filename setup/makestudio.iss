@@ -5,7 +5,7 @@
 OutputBaseFilename=MakeStudioSetup_Actual
 AppName=Make Studio
 AppVerName=Make Studio
-DefaultDirName={pf}\optiMEAS\MakeStudio
+DefaultDirName={commonpf}\optiMEAS\MakeStudio
 DefaultGroupName=optiMEAS\MakeStudio
 LicenseFile=License.rtf
 Compression=lzma
@@ -213,7 +213,7 @@ Filename: {app}\makestudio.exe; Description: {cm:LaunchProgram,Make Studio}; Fla
 Name: {app}\Source
 Name: {app}\Source\Lib
 Name: {app}\Help; Permissions: everyone-full
-Name: {cf}\Help; Permissions: everyone-full
+Name: {commoncf}\Help; Permissions: everyone-full
 Name: "{app}\examples\borland"
 Name: "{app}\examples\borland\delphi"
 Name: "{app}\examples\borland\delphi\d2005"

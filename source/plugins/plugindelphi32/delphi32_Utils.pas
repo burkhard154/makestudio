@@ -121,6 +121,8 @@ function GetBDSVersion: String;
 function GetDelphiCompiler: string;
 function GetBRCC32Compiler: string;
 function GetLibraryKey: String;
+function GetPackagesKey: String;
+function GetExpertsKey: String;
 function GetDelphiRootPathLong: string;
 function GetDelphiBPLPath: string;
 function GetDelphiDCPPath: string;
@@ -908,6 +910,26 @@ begin
     // Default language
     ch, 511, nil);
   MakeStudio.LogMessage(StrPas(ch));
+end;
+
+// The 64-bit IDE (Delphi 12.3 and newer) keeps its own package and expert lists
+// next to the ones of the 32-bit IDE, e.g. 'Known Packages x64'
+function GetIDEKeySuffix: String;
+begin
+  if (GetDelphiVersion >= dverD12A) and (GetCompilerPlatform = dpWin64) then
+    Result := stdIDE64KeySuffix
+  else
+    Result := '';
+end;
+
+function GetPackagesKey: String;
+begin
+  Result := stdPackagesKey + GetIDEKeySuffix;
+end;
+
+function GetExpertsKey: String;
+begin
+  Result := stdExpertsKey + GetIDEKeySuffix;
 end;
 
 function GetLibraryKey: String;

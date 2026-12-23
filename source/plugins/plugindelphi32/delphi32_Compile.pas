@@ -861,7 +861,7 @@ begin
   sl := TStringList.Create;
   try
     reg.RootKey := HKEY_CURRENT_USER;
-    if reg.OpenKey(GetDelphiRootKey + stdPackagesKey, false) then
+    if reg.OpenKey(GetDelphiRootKey + GetPackagesKey, false) then
       try
         reg.GetValueNames(sl);
         Found := false;
@@ -924,7 +924,7 @@ begin
   sl := TStringList.Create;
   try
     reg.RootKey := HKEY_CURRENT_USER;
-    reg.OpenKey(GetDelphiRootKey + stdPackagesKey, false);
+    reg.OpenKey(GetDelphiRootKey + GetPackagesKey, false);
     try
       reg.GetValueNames(sl);
       for I := 0 to sl.Count - 1 do
@@ -1302,7 +1302,7 @@ begin
   sl := TStringList.Create;
   try
     reg.RootKey := HKEY_CURRENT_USER;
-    if reg.OpenKey(GetDelphiRootKey + stdExpertsKey, True) then
+    if reg.OpenKey(GetDelphiRootKey + GetExpertsKey, True) then
       try
         reg.GetValueNames(sl);
         Found := false;
@@ -1384,7 +1384,7 @@ procedure TDelphi32Module.RemoveAllUserPackages;
     reg := TRegistry.Create;
     try
       reg.RootKey := HKEY_CURRENT_USER;
-      if reg.OpenKey(GetDelphiRootKey + stdPackagesKey, false) then
+      if reg.OpenKey(GetDelphiRootKey + GetPackagesKey, false) then
         try
           reg.GetValueNames(sl);
           for I := 0 to sl.Count - 1 do begin
@@ -1445,7 +1445,7 @@ procedure TDelphi32Module.RemoveAllUserPackages;
     sl := TStringList.Create;
     try
       reg.RootKey := HKEY_CURRENT_USER;
-      reg.OpenKey(GetDelphiRootKey + stdPackagesKey, false);
+      reg.OpenKey(GetDelphiRootKey + GetPackagesKey, false);
       try
         reg.GetValueNames(sl);
         for I := 0 to sl.Count - 1 do

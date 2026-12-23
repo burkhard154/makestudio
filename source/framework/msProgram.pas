@@ -793,7 +793,12 @@ var
 
   ProgramGutterWidth: Integer = 50;
 
-  // :Global - just fill once
+  // Pixel value for 96 dpi scaled to the current screen resolution
+function ScalePixel(Value: Integer): Integer;
+// Draws a (transparent) glyph scaled to the current screen resolution
+procedure DrawGlyph(Canvas: TCanvas; X, Y: Integer; Glyph: Graphics.TBitmap);
+
+// :Global - just fill once
 function CommandTypes: TCommandTypes;
 procedure SetVarhandlerReference(aVarhandler: TxVarhandler);
 
@@ -856,6 +861,17 @@ resourcestring
 var
   _CommandTypes: TCommandTypes = nil;
   VarhandlerRef: TxVarhandler = nil;
+
+function ScalePixel(Value: Integer): Integer;
+begin
+  Result := MulDiv(Value, Screen.PixelsPerInch, 96);
+end;
+
+procedure DrawGlyph(Canvas: TCanvas; X, Y: Integer; Glyph: Graphics.TBitmap);
+begin
+  Canvas.StretchDraw(Types.Rect(X, Y, X + ScalePixel(Glyph.Width),
+    Y + ScalePixel(Glyph.Height)), Glyph);
+end;
 
 procedure SetVarhandlerReference(aVarhandler: TxVarhandler);
 begin
@@ -1246,7 +1262,7 @@ end;
 
 function TCustomCommand.GetIndent: Integer;
 begin
-  Result := ProgramLevel * DEFAULTINDENT;
+  Result := ProgramLevel * ScalePixel(DEFAULTINDENT);
   if Result < 0 then
     Result := 0;
 end;
@@ -1560,9 +1576,9 @@ begin
 
   if CommandItem <> nil then
   begin
-    if Result < CommandItem.Bitmap.Height + 4 then
+    if Result < ScalePixel(CommandItem.Bitmap.Height) + 4 then
     begin
-      Result := CommandItem.Bitmap.Height + 4;
+      Result := ScalePixel(CommandItem.Bitmap.Height) + 4;
     end;
   end;
 end;
@@ -1599,12 +1615,12 @@ begin
   CommandBitmapRect := Rect;
   TextRect := Rect;
   if OwnerProgram.ShowLines then
-    GutterRect.Right := GutterRect.Left + ProgramGutterWidth;
+    GutterRect.Right := GutterRect.Left + ScalePixel(ProgramGutterWidth);
 
   if OwnerProgram.ShowLines then
     CommandBitmapRect.Left := GutterRect.Right + 1 + Indent;
   CommandBitmapRect.Right := CommandBitmapRect.Left +
-    CommandItem.Bitmap.Width + 4;
+    ScalePixel(CommandItem.Bitmap.Width) + 4;
 
   TextRect.Left := CommandBitmapRect.Right + 1;
 
@@ -1698,8 +1714,8 @@ begin
     begin
       CommandItem.Bitmap.TransparentMode := tmAuto;
       CommandItem.Bitmap.Transparent := True;
-      Canvas.Draw(CommandBitmapRect.Left + 2, CommandBitmapRect.Top + 2,
-        CommandItem.Bitmap)
+      DrawGlyph(Canvas, CommandBitmapRect.Left + 2,
+        CommandBitmapRect.Top + 2, CommandItem.Bitmap)
     end
   end;
 
@@ -1737,7 +1753,7 @@ begin
   begin
     FProgram.BreakpointBmp.TransparentMode := tmAuto;
     FProgram.BreakpointBmp.Transparent := True;
-    Canvas.Draw(GutterRect.Left + 2, GutterRect.Top + 2,
+    DrawGlyph(Canvas, GutterRect.Left + 2, GutterRect.Top + 2,
       FProgram.BreakpointBmp);
   end;
 
@@ -1746,7 +1762,8 @@ begin
   begin
     FProgram.CommentBmp.TransparentMode := tmAuto;
     FProgram.CommentBmp.Transparent := True;
-    Canvas.Draw(GutterRect.Left + 20, GutterRect.Top + 2, FProgram.CommentBmp);
+    DrawGlyph(Canvas, GutterRect.Left + ScalePixel(20), GutterRect.Top + 2,
+      FProgram.CommentBmp);
   end;
 end;
 
