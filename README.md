@@ -56,3 +56,7 @@ Build the project, update version number, svn commit with comment, iss setup bui
 #### Add component folder dialog
 
 ![Add component folder dialog](doc/images/screenshots/Add_Component_Folder.png "Add component folder dialog")
+
+## License
+
+MakeStudio is released under the [MIT License](LICENSE). Some source files remain under the Mozilla Public License 1.1, see [THIRD-PARTY.md](THIRD-PARTY.md), which also lists the libraries used.
