@@ -19,7 +19,7 @@
 <tr><td><code>LogMessage</code></td><td>Writes a line to the logbook</td></tr>
 <tr><td><code>SetStatus</code></td><td>Sets the text of the status bar</td></tr>
 <tr><td><code>Variables</code></td><td>The variables, see <code>IVars</code></td></tr>
-<tr><td><code>ExecCmdLine</code></td><td>Runs a program and passes its output to <code>IExecCallback.CaptureOutput</code>. The callback is required. Returns the exit code, a negative value if the program could not be started.</td></tr>
+<tr><td><code>ExecCmdLine</code></td><td>Runs a program and passes its output to <code>IExecCallback.CaptureOutput</code>. Without a callback (<code>nil</code>) the output is written to the logbook. Versions before 4.2 require the callback. Returns the exit code, a negative value if the program could not be started.</td></tr>
 <tr><td><code>LoadFromFile</code>, <code>Run</code></td><td>Loads and runs a program</td></tr>
 <tr><td><code>AddCommand</code>, <code>AddCommandByFile</code></td><td>Adds a command to the open program</td></tr>
 <tr><td><code>ShowHelp</code></td><td>Opens a help topic</td></tr>

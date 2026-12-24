@@ -1,0 +1,48 @@
+{796D9287-1850-46A8-9C28-24E627FBC446} Version=3
+begin command.comment
+  Caption=EXPECT exit=0 trace=3:-:ok;
+  Ignore=0
+  Value=EXPECT exit=0 trace=3:-:ok;
+end
+begin command.comment
+  Caption=Exec returns the exit code and writes the output to the logbook
+  Ignore=0
+  Value=Exec returns the exit code and writes the output to the logbook
+end
+begin jvcsmak.setvariable
+  Caption=set
+  Ignore=0
+  Varname=TRACE
+  DataType=0
+  Value=
+  Operation=0
+  Append=0
+  ReplaceVars=1
+end
+begin Script.PScript
+  Caption=Pascal Script
+  Ignore=0
+  LineCount=12
+  Line1=var
+  Line2=  I, K: Integer;
+  Line3=begin
+  Line4=  I := Exec( 'cmd.exe', '/c echo EXECOUTPUT & exit 3', '');
+  Line5=  K := Exec( 'nosuchprogram.exe', '', 'C:\');
+  Line6=  if K < 0 then
+  Line7=    VarSet( 'R', IntToStr( I) + ':-:')
+  Line8=  else
+  Line9=    VarSet( 'R', IntToStr( I) + ':' + IntToStr( K) + ':');
+  Line10=  if Exec( 'cmd.exe', '/c if /i not "%cd%"=="C:\Windows" exit 1', 'C:\Windows') = 0 then
+  Line11=    VarSet( 'R', VarGet( 'R') + 'ok;');
+  Line12=end.
+end
+begin jvcsmak.setvariable
+  Caption=trace
+  Ignore=0
+  Varname=TRACE
+  DataType=0
+  Value=%R%
+  Operation=0
+  Append=0
+  ReplaceVars=1
+end
