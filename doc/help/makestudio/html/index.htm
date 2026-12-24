@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=windows-1252">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<title>Introduction</title>
+<link rel="stylesheet" type="text/css" href="style.css">
+</head>
+<body>
+<h1>Introduction</h1>
+<p>Make Studio automates builds, installations and other recurring tasks. A program is a list of commands, for example compile a Delphi package, copy files or run a setup compiler. The commands are executed from top to bottom.</p>
+<p><img src="mainform.png" alt="Main window of Make Studio" width="860"></p>
+<ul>
+<li>The original purpose is the setup of a complete Delphi environment: compile and register packages and set the search paths. The commands are described in the help of the Delphi plugin.</li>
+<li>With <a href="program_control.htm">conditions, loops</a> and <a href="error_handling.htm">error handling</a> a program can react to different situations.</li>
+<li>The same programs run in the main window and on the <a href="command_line.htm">command line</a>.</li>
+<li>All commands apart from the program control come from <a href="plugins.htm">plugins</a>. You can write your own.</li>
+</ul>
+<h2>First steps</h2>
+<ol>
+<li>Create a new program with <b>File / New</b>.</li>
+<li>Double-click a command in the tree on the left or drag it into the program. A dialog with its settings opens. You can also drop files from the Windows Explorer, Make Studio then selects the suitable command.</li>
+<li>Save the program as a <code>.jmk</code> file.</li>
+<li>Start it with <b>Run / Run</b> (F9). The output is shown in the logbook at the bottom.</li>
+</ol>
+<p>Make Studio is open source and released under the MIT License: <a href="https://github.com/burkhard154/makestudio" target="_blank">github.com/burkhard154/makestudio</a>. The changes in each version are listed in <code>history.md</code> there.</p>
+</body>
+</html>

@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=windows-1252">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<title>Error handling</title>
+<link rel="stylesheet" type="text/css" href="style.css">
+</head>
+<body>
+<h1>Error handling</h1>
+<p>Without error handling a program stops at the first command that fails. With the commands below it can react to an error, clean up and continue. Available since version 4.2.</p>
+<h2><a name="try"></a>try, except, finally</h2>
+<p>The block contains <code>except</code>, <code>finally</code> or both, in this order:</p>
+<pre>try
+  commands
+except
+  executed only if a command in the try section failed
+finally
+  executed in any case
+end</pre>
+<ul>
+<li>After <code>except</code> the error is handled, the program continues after <code>end</code>.</li>
+<li>With <code>finally</code> alone the error is not handled: the commands are executed, then the error is passed on to the surrounding <code>try</code> block. Without a surrounding block the program stops with the error.</li>
+<li>If a command fails after <code>except</code>, the new error replaces the first one. <code>finally</code> is still executed.</li>
+<li>An error leaves the loops within the <code>try</code> section.</li>
+<li>An error in an include file is passed on to the program that includes it.</li>
+<li>If the user cancels the program, it ends immediately. <code>except</code> and <code>finally</code> are not executed.</li>
+</ul>
+<h2><a name="raise"></a>raise error</h2>
+<p>Stops the program with an error or continues at the next <code>except</code> or <code>finally</code>. The message may contain variables. If it is empty, the current error is raised again. This is useful after <code>except</code>, for example to save the logbook and pass on the error.</p>
+<h2><a name="ignore"></a>Ignore errors</h2>
+<p><b>Ignore errors</b> in the context menu of the program applies to a single command. The program continues if this command fails. The line is marked with "errors are ignored". The next command can check the variables below.</p>
+<h2><a name="variables"></a>Variables</h2>
+<table>
+<tr><th>Variable</th><th>Content</th></tr>
+<tr><td><code>ErrorMessage</code></td><td>Message of the error, for example the first error of the Delphi compiler</td></tr>
+<tr><td><code>ErrorCode</code></td><td>Error code, for example the exit code of a batch file</td></tr>
+<tr><td><code>ErrorCommand</code></td><td>Name of the command that failed</td></tr>
+<tr><td><code>ErrorLine</code></td><td>Line in the program</td></tr>
+<tr><td><code>ErrorFile</code></td><td>File name of the program or include file</td></tr>
+</table>
+<p>The variables are empty (<code>ErrorCode</code> and <code>ErrorLine</code> are 0) as long as there is no error. After an inner <code>try</code> block they describe the error of the outer block again.</p>
+<h2><a name="old"></a>Older versions</h2>
+<p>Programs with <code>try</code> cannot be executed with versions before 4.2. They are rejected with "Too many End-Instructions in the sequence!".</p>
+</body>
+</html>

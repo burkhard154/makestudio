@@ -1,0 +1,14 @@
+[OPTIONS]
+Binary TOC=No
+Compatibility=1.1 or later
+Compiled file=..\innosetup_Plugin.chm
+Contents file=innosetup_Plugin.hhc
+Default topic=index.htm
+Full-text search=Yes
+Index file=innosetup_Plugin.hhk
+Language=0x409 English (United States)
+Title=Make Studio - Inno Setup
+
+[FILES]
+index.htm
+style.css

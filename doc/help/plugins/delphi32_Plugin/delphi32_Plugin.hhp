@@ -1,0 +1,14 @@
+[OPTIONS]
+Binary TOC=No
+Compatibility=1.1 or later
+Compiled file=..\delphi32_Plugin.chm
+Contents file=delphi32_Plugin.hhc
+Default topic=index.htm
+Full-text search=Yes
+Index file=delphi32_Plugin.hhk
+Language=0x409 English (United States)
+Title=Make Studio - Delphi
+
+[FILES]
+index.htm
+style.css

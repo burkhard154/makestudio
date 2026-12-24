@@ -295,9 +295,9 @@ begin jvcsutils.batchinternal
   BatchLine2=copy %BASEPATH%\doc\help\startup\*.* %BASEPATH%\bin\help
   BatchLine3=copy %BASEPATH%\doc\help\makestudio\*.chm %BASEPATH%\bin\help
   BatchLine4=copy %BASEPATH%\doc\help\makestudio\*.txt %BASEPATH%\bin\help
-  BatchLine5=
-  BatchLine6=REM Now copy help files (*.chm) and description files (*.txt)
-  BatchLine7=REM...
+  BatchLine5=REM Help files of the plugins, compiled with doc\help\build.bat
+  BatchLine6=copy %BASEPATH%\doc\help\plugins\*.chm %BASEPATH%\bin\help
+  BatchLine7=copy %BASEPATH%\doc\help\plugins\*.txt %BASEPATH%\bin\help
 end
 begin jvcsmak.setvariable
   Caption=Read version information into variable <MAKESTUDIOVERSION>

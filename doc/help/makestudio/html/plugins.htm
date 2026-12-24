@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=windows-1252">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<title>Creating plugins</title>
+<link rel="stylesheet" type="text/css" href="style.css">
+</head>
+<body>
+<h1>Creating plugins</h1>
+<p>A plugin is a 32-bit DLL with the extension <code>.jpl</code>. Make Studio loads all plugins from its own folder at startup. Plugins can add commands and menu items.</p>
+<p>The easiest way is a wizard in the menu <b>Extra</b> (plugin <code>codewizard.jpl</code>). It creates a complete Delphi project or a new command for an existing one. Examples for other languages are in the folder <code>source/examples</code> of the repository.</p>
+<h2>Exported functions</h2>
+<table>
+<tr><th>Function</th><th>Purpose</th></tr>
+<tr><td><code>MakeStudioPlugin</code></td><td>Identifies the DLL as a plugin</td></tr>
+<tr><td><code>GetName</code>, <code>GetAuthor</code>, <code>GetDescription</code></td><td>Texts for the info dialog</td></tr>
+<tr><td><code>GetMajorVersion</code>, <code>GetMinorVersion</code></td><td>Version of the plugin</td></tr>
+<tr><td><code>GetRequiredPlugins</code></td><td>Names of the plugins that must be loaded first, separated by semicolons</td></tr>
+<tr><td><code>GetOptionsPageGUID</code></td><td>Reserved</td></tr>
+<tr><td><code>RegisterPlugin</code></td><td>Receives <code>IJApplication</code> and registers the commands and menu items</td></tr>
+<tr><td><code>AfterAllPluginsLoaded</code></td><td>Called when all plugins are loaded</td></tr>
+<tr><td><code>UnregisterPlugin</code></td><td>Called before the DLL is unloaded</td></tr>
+</table>
+<h2>How a command works</h2>
+<ol>
+<li><code>RegisterPlugin</code> calls <code>IJApplication.AddCommandType</code> with the name, the category, an image and an <code>ICommandCallback</code>.</li>
+<li>For every command in a program Make Studio calls <code>ICommandCallback.CreateCommand</code>, which returns an <code>ICommand2</code>.</li>
+<li>The settings are loaded and saved with <code>ParamCount</code>, <code>ParamNames</code> and <code>ParamValues</code>.</li>
+<li><code>EditItem</code> shows the dialog, <code>ExecuteItem</code> runs the command. If it returns <code>False</code>, the command has failed.</li>
+</ol>
+<p>The interfaces are described in <a href="plugin_interfaces.htm">Interfaces</a>, the help for your plugin in <a href="plugin_help.htm">Help files for plugins</a>.</p>
+</body>
+</html>

@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=windows-1252">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<title>Interfaces</title>
+<link rel="stylesheet" type="text/css" href="style.css">
+</head>
+<body>
+<h1>Interfaces</h1>
+<p>The interfaces are defined in <code>makestudio.ridl</code>. For Delphi use the unit <code>makestudio_TLB.pas</code>, both are in <code>source/framework</code>.</p>
+<h2><a name="ijapplication"></a>IJApplication</h2>
+<p>The application, passed to <code>RegisterPlugin</code>.</p>
+<table>
+<tr><th>Member</th><th>Purpose</th></tr>
+<tr><td><code>AddCommandType</code></td><td>Adds a command to the tree</td></tr>
+<tr><td><code>AddMenuAction</code></td><td>Adds a menu item, <code>IActionCallback.Execute</code> is called when it is selected</td></tr>
+<tr><td><code>AddCommandCategory</code></td><td>Adds a category with an image</td></tr>
+<tr><td><code>LogMessage</code></td><td>Writes a line to the logbook</td></tr>
+<tr><td><code>SetStatus</code></td><td>Sets the text of the status bar</td></tr>
+<tr><td><code>Variables</code></td><td>The variables, see <code>IVars</code></td></tr>
+<tr><td><code>ExecCmdLine</code></td><td>Runs a program and passes its output to <code>IExecCallback.CaptureOutput</code>. The callback is required. Returns the exit code, a negative value if the program could not be started.</td></tr>
+<tr><td><code>LoadFromFile</code>, <code>Run</code></td><td>Loads and runs a program</td></tr>
+<tr><td><code>AddCommand</code>, <code>AddCommandByFile</code></td><td>Adds a command to the open program</td></tr>
+<tr><td><code>ShowHelp</code></td><td>Opens a help topic</td></tr>
+<tr><td><code>AddCreditInfo</code>, <code>AddAdditionalInfo</code></td><td>Texts for the info dialog</td></tr>
+<tr><td><code>ApplicationRegKey</code>, <code>ApplicationDataFolder</code></td><td>Registry key and folder for settings</td></tr>
+</table>
+<h2><a name="ijapplication2"></a>IJApplication2, IJApplication3</h2>
+<table>
+<tr><th>Member</th><th>Purpose</th></tr>
+<tr><td><code>IJApplication2.MakeKind</code></td><td>Main window (<code>mkGUI</code>) or command line (<code>mkCommandLine</code>)</td></tr>
+<tr><td><code>IJApplication2.ApplicationHandle</code></td><td>Window handle for dialogs</td></tr>
+<tr><td><code>IJApplication2.ApplicationLanguage</code></td><td>Language</td></tr>
+<tr><td><code>IJApplication3.SetErrorInfo</code></td><td>Code and message of an error, since version 4.2</td></tr>
+</table>
+<p>Call <code>SetErrorInfo( Code, Text)</code> before <code>ExecuteItem</code> returns <code>False</code>. The values are available in <code>%ErrorCode%</code> and <code>%ErrorMessage%</code>. Without this call Make Studio uses a general message. Older versions do not have the interface, so check with <code>Supports</code>.</p>
+<p>For Delphi the unit <code>msPluginErrors.pas</code> contains <code>SetPluginError</code>, which includes this check, and <code>PluginSafeCallException</code>. Call the latter in an overridden <code>SafeCallException</code> of your command class, otherwise the message of an exception is lost.</p>
+<h2><a name="icommand"></a>ICommand, ICommand2</h2>
+<table>
+<tr><th>Member</th><th>Purpose</th></tr>
+<tr><td><code>EditItem</code></td><td>Shows the dialog with the settings, <code>False</code> if canceled</td></tr>
+<tr><td><code>ExecuteItem</code></td><td>Runs the command, <code>False</code> if it failed</td></tr>
+<tr><td><code>Caption</code></td><td>Text in the program</td></tr>
+<tr><td><code>ParamCount</code>, <code>ParamNames</code>, <code>ParamValues</code></td><td>Settings that are saved with the program</td></tr>
+<tr><td><code>SetFilename</code></td><td>Called when a file is dropped</td></tr>
+<tr><td><code>ICommand2.OwnerDraw</code></td><td><code>False</code>: Make Studio draws <code>Caption</code> and <code>PreviewText</code>. <code>True</code>: the command draws itself with <code>MeasureItem</code> and <code>DrawItem</code>.</td></tr>
+<tr><td><code>ICommand2.PreviewText</code></td><td>Additional lines below the caption</td></tr>
+<tr><td><code>ICommand2.Notify</code>, <code>ICommand2.Properties</code></td><td>Reserved, may return empty values</td></tr>
+</table>
+<h2><a name="icommandcallback"></a>ICommandCallback</h2>
+<table>
+<tr><th>Member</th><th>Purpose</th></tr>
+<tr><td><code>CreateCommand</code></td><td>Creates a command</td></tr>
+<tr><td><code>GetIdentifier</code></td><td>Unique name of the command, used in the <code>.jmk</code> file. Never change it later.</td></tr>
+<tr><td><code>SetCanceled</code></td><td>Called when the user stops the program. Long-running commands should check this.</td></tr>
+</table>
+<h2><a name="ivars"></a>IVars</h2>
+<table>
+<tr><th>Member</th><th>Purpose</th></tr>
+<tr><td><code>Values</code>, <code>ValuesByIdx</code></td><td>Reads or writes a value</td></tr>
+<tr><td><code>Count</code>, <code>Names</code>, <code>IdxOfVar</code></td><td>Lists the variables</td></tr>
+<tr><td><code>AddVar</code>, <code>DeleteVar</code>, <code>VarExists</code></td><td>Creates, deletes or checks a variable</td></tr>
+<tr><td><code>BaseDataType</code></td><td>Data type: 0 = text, 1 = yes/no, 2 = integer, 3 = floating point, 4 = object</td></tr>
+<tr><td><code>ReplaceVarsInString</code></td><td>Replaces <code>%NAME%</code> by the values</td></tr>
+</table>
+</body>
+</html>

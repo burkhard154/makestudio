@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=windows-1252">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<title>Variables</title>
+<link rel="stylesheet" type="text/css" href="style.css">
+</head>
+<body>
+<h1>Variables</h1>
+<p>Variables are created with the command <a href="commands.htm#setvariable">Set variable</a>. Write the name between percent signs to use the value, for example <code>%BASEPATH%\source\demo.dpr</code>. Names are replaced when the command is executed.</p>
+<h2>Predefined variables</h2>
+<table>
+<tr><th>Variable</th><th>Content</th></tr>
+<tr><td><code>ActiveScriptDir</code></td><td>Folder of the running program without a trailing backslash</td></tr>
+<tr><td><code>ActiveScriptFile</code></td><td>File name of the running program</td></tr>
+<tr><td><code>HelpPath</code></td><td>Folder of the help files</td></tr>
+<tr><td><code>ErrorMessage</code>, <code>ErrorCode</code>, <code>ErrorCommand</code>, <code>ErrorLine</code>, <code>ErrorFile</code></td><td>Details of an error, see <a href="error_handling.htm#variables">Error handling</a></td></tr>
+</table>
+<p>Use <code>%ActiveScriptDir%</code> for paths, then the program works in any folder. <b>Edit / Replace with ActiveScriptDir</b> changes existing paths.</p>
+<h2>Data types</h2>
+<p>A variable contains a text, yes/no, an integer or a floating point number. The data type is selected in <b>Set variable</b> and matters for comparisons such as greater or less.</p>
+</body>
+</html>

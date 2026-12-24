@@ -1,0 +1,14 @@
+[OPTIONS]
+Binary TOC=No
+Compatibility=1.1 or later
+Compiled file=..\EasyBackup_Plugin.chm
+Contents file=EasyBackup_Plugin.hhc
+Default topic=index.htm
+Full-text search=Yes
+Index file=EasyBackup_Plugin.hhk
+Language=0x409 English (United States)
+Title=Make Studio - Mirror directory
+
+[FILES]
+index.htm
+style.css

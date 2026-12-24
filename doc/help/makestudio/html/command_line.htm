@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=windows-1252">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<title>Command line</title>
+<link rel="stylesheet" type="text/css" href="style.css">
+</head>
+<body>
+<h1>Command line</h1>
+<p><code>ms.exe</code> runs a program without the main window, for example in batch files or on a build server:</p>
+<pre>ms.exe C:\Build\build.jmk
+if errorlevel 1 echo Build failed</pre>
+<table>
+<tr><th>Exit code</th><th>Meaning</th></tr>
+<tr><td>0</td><td>Successful. This includes errors handled by <code>except</code>.</td></tr>
+<tr><td>1</td><td>Error, for example a failed command, a syntax error or a missing file</td></tr>
+</table>
+<p>Make sure that the program does not contain commands that wait for an input, such as <b>Messagebox</b>.</p>
+<p><code>makestudio.exe</code> with a file name opens the program in the main window.</p>
+</body>
+</html>

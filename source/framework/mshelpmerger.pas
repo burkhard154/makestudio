@@ -98,6 +98,7 @@ const
   sContentExt = '.hhc';
   sContent = 'ContentFile';
   sChapter = 'Chapter';
+  sMainHelpFile = 'makestudiomain.chm';
 
 resourcestring
   strDelete = 'Delete';
@@ -426,6 +427,7 @@ var
 
 var
   Chapter: string;
+  I: Integer;
 begin
   if FileExists(HHCFilename) then begin
     if (FileGetAttr(HHCFilename) and faReadOnly) > 0 then
@@ -440,6 +442,13 @@ begin
   mf := TStringList.Create;
   try
     mf.Assign(FAvailabeCHMFiles);
+
+    //The help of Make Studio is the first chapter, the plugins follow
+    for I := 0 to mf.Count - 1 do
+      if SameText(mf[I], sMainHelpFile) then begin
+        mf.Move(I, 0);
+        Break;
+      end;
 
     //Rumpf schreiben
     sl.Add('<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">');

@@ -1,0 +1,14 @@
+[OPTIONS]
+Binary TOC=No
+Compatibility=1.1 or later
+Compiled file=..\passolo_Plugin.chm
+Contents file=passolo_Plugin.hhc
+Default topic=index.htm
+Full-text search=Yes
+Index file=passolo_Plugin.hhk
+Language=0x409 English (United States)
+Title=Make Studio - Passolo
+
+[FILES]
+index.htm
+style.css

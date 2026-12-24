@@ -1,0 +1,11 @@
+body { font-family: "Segoe UI", Tahoma, sans-serif; font-size: 10pt; line-height: 1.4; color: #222; margin: 16px 24px; }
+h1 { font-size: 17pt; font-weight: normal; color: #00308c; border-bottom: 1px solid #b0c4de; padding-bottom: 4px; margin: 0 0 12px 0; }
+h2 { font-size: 12pt; color: #00308c; margin: 20px 0 6px 0; }
+a { color: #0060c0; }
+code, pre { font-family: Consolas, "Courier New", monospace; font-size: 9.5pt; }
+pre { background: #f4f6fa; border: 1px solid #d8dfea; padding: 8px 12px; }
+table { border-collapse: collapse; margin: 8px 0; }
+th, td { border: 1px solid #d8dfea; padding: 4px 8px; text-align: left; vertical-align: top; }
+th { background: #eef2f8; }
+li { margin-bottom: 4px; }
+img { border: 0; }

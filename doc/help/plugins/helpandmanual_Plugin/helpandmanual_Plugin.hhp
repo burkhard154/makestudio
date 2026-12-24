@@ -1,0 +1,14 @@
+[OPTIONS]
+Binary TOC=No
+Compatibility=1.1 or later
+Compiled file=..\helpandmanual_Plugin.chm
+Contents file=helpandmanual_Plugin.hhc
+Default topic=index.htm
+Full-text search=Yes
+Index file=helpandmanual_Plugin.hhk
+Language=0x409 English (United States)
+Title=Make Studio - Help &amp; Manual
+
+[FILES]
+index.htm
+style.css

@@ -97,6 +97,38 @@ Source: "..\doc\history\History.txt"; DestDir: "{app}\Help"; Flags: ignoreversio
 Source: "..\doc\help\makestudio\makestudiomain.chm"; DestDir: "{app}\Help"; Flags: ignoreversion overwritereadonly
 Source: "..\doc\help\makestudio\makestudiomain.txt"; DestDir: "{app}\Help"; Flags: ignoreversion overwritereadonly
 
+;Help Files of the Plugins
+Source: "..\doc\help\plugins\EasyBackup_Plugin.chm"; DestDir: "{app}\Help"; Flags: ignoreversion overwritereadonly; Components: PLGEASYBACKUP
+Source: "..\doc\help\plugins\EasyBackup_Plugin.txt"; DestDir: "{app}\Help"; Flags: ignoreversion overwritereadonly; Components: PLGEASYBACKUP
+Source: "..\doc\help\plugins\delphi32_Plugin.chm"; DestDir: "{app}\Help"; Flags: ignoreversion overwritereadonly; Components: PLGDELPHI32
+Source: "..\doc\help\plugins\delphi32_Plugin.txt"; DestDir: "{app}\Help"; Flags: ignoreversion overwritereadonly; Components: PLGDELPHI32
+Source: "..\doc\help\plugins\dialogs_Plugin.chm"; DestDir: "{app}\Help"; Flags: ignoreversion overwritereadonly; Components: PLGDIALOGS
+Source: "..\doc\help\plugins\dialogs_Plugin.txt"; DestDir: "{app}\Help"; Flags: ignoreversion overwritereadonly; Components: PLGDIALOGS
+Source: "..\doc\help\plugins\email_plugin.chm"; DestDir: "{app}\Help"; Flags: ignoreversion overwritereadonly; Components: PLGEMAIL
+Source: "..\doc\help\plugins\email_plugin.txt"; DestDir: "{app}\Help"; Flags: ignoreversion overwritereadonly; Components: PLGEMAIL
+Source: "..\doc\help\plugins\helpandmanual_Plugin.chm"; DestDir: "{app}\Help"; Flags: ignoreversion overwritereadonly; Components: PLGHELPMAN
+Source: "..\doc\help\plugins\helpandmanual_Plugin.txt"; DestDir: "{app}\Help"; Flags: ignoreversion overwritereadonly; Components: PLGHELPMAN
+Source: "..\doc\help\plugins\innosetup_Plugin.chm"; DestDir: "{app}\Help"; Flags: ignoreversion overwritereadonly; Components: PLGINNOSETUP
+Source: "..\doc\help\plugins\innosetup_Plugin.txt"; DestDir: "{app}\Help"; Flags: ignoreversion overwritereadonly; Components: PLGINNOSETUP
+Source: "..\doc\help\plugins\jvcs_Plugin.chm"; DestDir: "{app}\Help"; Flags: ignoreversion overwritereadonly; Components: PLGJVCS
+Source: "..\doc\help\plugins\jvcs_Plugin.txt"; DestDir: "{app}\Help"; Flags: ignoreversion overwritereadonly; Components: PLGJVCS
+Source: "..\doc\help\plugins\msbuild_plugin.chm"; DestDir: "{app}\Help"; Flags: ignoreversion overwritereadonly; Components: PLGMSBUILD
+Source: "..\doc\help\plugins\msbuild_plugin.txt"; DestDir: "{app}\Help"; Flags: ignoreversion overwritereadonly; Components: PLGMSBUILD
+Source: "..\doc\help\plugins\nsis_Plugin.chm"; DestDir: "{app}\Help"; Flags: ignoreversion overwritereadonly; Components: PLGNSIS
+Source: "..\doc\help\plugins\nsis_Plugin.txt"; DestDir: "{app}\Help"; Flags: ignoreversion overwritereadonly; Components: PLGNSIS
+Source: "..\doc\help\plugins\passolo_Plugin.chm"; DestDir: "{app}\Help"; Flags: ignoreversion overwritereadonly; Components: PLGPASSOLO
+Source: "..\doc\help\plugins\passolo_Plugin.txt"; DestDir: "{app}\Help"; Flags: ignoreversion overwritereadonly; Components: PLGPASSOLO
+Source: "..\doc\help\plugins\pscript_Plugin.chm"; DestDir: "{app}\Help"; Flags: ignoreversion overwritereadonly; Components: PLGPSCRIPT
+Source: "..\doc\help\plugins\pscript_Plugin.txt"; DestDir: "{app}\Help"; Flags: ignoreversion overwritereadonly; Components: PLGPSCRIPT
+Source: "..\doc\help\plugins\resources_Plugin.chm"; DestDir: "{app}\Help"; Flags: ignoreversion overwritereadonly; Components: PLGRESOURCE
+Source: "..\doc\help\plugins\resources_Plugin.txt"; DestDir: "{app}\Help"; Flags: ignoreversion overwritereadonly; Components: PLGRESOURCE
+Source: "..\doc\help\plugins\utils_Plugin.chm"; DestDir: "{app}\Help"; Flags: ignoreversion overwritereadonly; Components: PLGUTILS
+Source: "..\doc\help\plugins\utils_Plugin.txt"; DestDir: "{app}\Help"; Flags: ignoreversion overwritereadonly; Components: PLGUTILS
+Source: "..\doc\help\plugins\wise_Plugin.chm"; DestDir: "{app}\Help"; Flags: ignoreversion overwritereadonly; Components: PLGWISE
+Source: "..\doc\help\plugins\wise_Plugin.txt"; DestDir: "{app}\Help"; Flags: ignoreversion overwritereadonly; Components: PLGWISE
+Source: "..\doc\help\plugins\zip_Plugin.chm"; DestDir: "{app}\Help"; Flags: ignoreversion overwritereadonly; Components: PLGZIP
+Source: "..\doc\help\plugins\zip_Plugin.txt"; DestDir: "{app}\Help"; Flags: ignoreversion overwritereadonly; Components: PLGZIP
+
 ;Source Examples
 Source: "..\source\examples\borland\delphi\d2005\jedimakeplugin_Actions.dfm"; DestDir: "{app}\examples\borland\delphi\d2005"; Flags: ignoreversion
 Source: "..\source\examples\borland\delphi\d2005\jedimakeplugin_Actions.pas"; DestDir: "{app}\examples\borland\delphi\d2005"; Flags: ignoreversion

@@ -1,0 +1,14 @@
+[OPTIONS]
+Binary TOC=No
+Compatibility=1.1 or later
+Compiled file=..\utils_Plugin.chm
+Contents file=utils_Plugin.hhc
+Default topic=index.htm
+Full-text search=Yes
+Index file=utils_Plugin.hhk
+Language=0x409 English (United States)
+Title=Make Studio - Batch and files
+
+[FILES]
+index.htm
+style.css

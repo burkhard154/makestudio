@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=windows-1252">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<title>Delphi</title>
+<link rel="stylesheet" type="text/css" href="style.css">
+</head>
+<body>
+<h1>Delphi</h1>
+<h2><a name="setversion"></a>Set Delphi Version, Select Delphi Platform</h2>
+<p>Select the Delphi version and the target platform for the commands that follow. Delphi 5 to Delphi 13 are supported. Close Delphi before you register packages or change the search path, because Delphi overwrites these settings on exit.</p>
+<h2><a name="checkversion"></a>Delphi CheckVersion</h2>
+<p>Writes <code>True</code> or <code>False</code> to a variable, depending on whether the selected Delphi version is installed. Use the variable in an <code>if</code> command.</p>
+<h2><a name="module"></a>Delphi Module</h2>
+<p>Works with a project (<code>.dpr</code>), a package (<code>.dpk</code>) or a folder. The action determines what is done:</p>
+<table>
+<tr><th>Action</th><th>Meaning</th></tr>
+<tr><td>Compile Delphi File</td><td>Compiles the project or package</td></tr>
+<tr><td>Compile and register Delphi Package</td><td>Compiles the package and installs it in the IDE</td></tr>
+<tr><td>Release Package in Delphi</td><td>Removes the package from the IDE</td></tr>
+<tr><td>Unregister and delete Package</td><td>Removes the package from the IDE and deletes the BPL file</td></tr>
+<tr><td>Delete DCP Package File</td><td>Deletes the DCP file</td></tr>
+<tr><td>Compile and register IDE DLL Expert</td><td>Compiles the DLL and installs it as an expert</td></tr>
+<tr><td>Set Delphi search path</td><td>Adds the folders to the search path</td></tr>
+<tr><td>Remove from Search Path</td><td>Removes the folder from the search path, optionally including its subfolders</td></tr>
+<tr><td>Reset search path to Delphi defaults</td><td>Restores the original search path</td></tr>
+<tr><td>Remove and delete all user packages</td><td>Removes all packages that do not belong to Delphi</td></tr>
+<tr><td>Register / Release COM Dll, COM Exe</td><td>Registers a COM server or removes the registration</td></tr>
+<tr><td>Run Batch file</td><td>Runs a batch file</td></tr>
+</table>
+<p><b>Additional Compiler Switches</b> are passed to the compiler, for example <code>-B</code> to build all units. With <b>For all Platforms</b> the action applies to all platforms.</p>
+<p>If the compiler reports an error, the first error message is available in <code>%ErrorMessage%</code>.</p>
+<h2><a name="settings"></a>Delphi Special Settings</h2>
+<p>Writes a folder of the selected Delphi version to a variable: BPL directory, DCP directory, root directory, search path or project directory.</p>
+<h2><a name="namespaces"></a>Edit Namespaces</h2>
+<p>Sets the unit scope names for older source code, for example <code>Vcl;System;Winapi</code>. The compiler then finds <code>Forms</code> as <code>Vcl.Forms</code>.</p>
+<h2><a name="rc"></a>Resource Compiler (RC)</h2>
+<p>Compiles a resource script (<code>.rc</code>) to a <code>.res</code> file.</p>
+<h2><a name="extra"></a>Menu Extra / Delphi</h2>
+<p>Here you select the default Delphi version and edit the search path. <b>Add Component Folder</b> looks for packages in a folder, sorts them by their dependencies and adds the commands to the program.</p>
+</body>
+</html>

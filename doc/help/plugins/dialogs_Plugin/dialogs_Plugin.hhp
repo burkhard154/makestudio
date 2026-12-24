@@ -1,0 +1,14 @@
+[OPTIONS]
+Binary TOC=No
+Compatibility=1.1 or later
+Compiled file=..\dialogs_Plugin.chm
+Contents file=dialogs_Plugin.hhc
+Default topic=index.htm
+Full-text search=Yes
+Index file=dialogs_Plugin.hhk
+Language=0x409 English (United States)
+Title=Make Studio - Dialogs
+
+[FILES]
+index.htm
+style.css

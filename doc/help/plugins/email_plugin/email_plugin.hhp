@@ -1,0 +1,14 @@
+[OPTIONS]
+Binary TOC=No
+Compatibility=1.1 or later
+Compiled file=..\email_plugin.chm
+Contents file=email_plugin.hhc
+Default topic=index.htm
+Full-text search=Yes
+Index file=email_plugin.hhk
+Language=0x409 English (United States)
+Title=Make Studio - E-mail
+
+[FILES]
+index.htm
+style.css

@@ -10,6 +10,7 @@
 - Syntax errors are reported with the line number
 - Plugin interface: IJApplication3 with SetErrorInfo. Existing plugins work without changes
 - Fixed: after a canceled program the next command line call was canceled, too
+- New help. Every plugin has its own help file, which is merged into the main help
 - Support for scaled monitors
 - Packages and experts for the 64-bit IDE of Delphi 13
 - Inno Setup 7

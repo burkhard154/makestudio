@@ -1,0 +1,14 @@
+[OPTIONS]
+Binary TOC=No
+Compatibility=1.1 or later
+Compiled file=..\pscript_Plugin.chm
+Contents file=pscript_Plugin.hhc
+Default topic=index.htm
+Full-text search=Yes
+Index file=pscript_Plugin.hhk
+Language=0x409 English (United States)
+Title=Make Studio - Pascal Script
+
+[FILES]
+index.htm
+style.css

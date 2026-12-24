@@ -1,0 +1,14 @@
+[OPTIONS]
+Binary TOC=No
+Compatibility=1.1 or later
+Compiled file=..\resources_Plugin.chm
+Contents file=resources_Plugin.hhc
+Default topic=index.htm
+Full-text search=Yes
+Index file=resources_Plugin.hhk
+Language=0x409 English (United States)
+Title=Make Studio - Version resources
+
+[FILES]
+index.htm
+style.css
