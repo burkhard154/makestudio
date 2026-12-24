@@ -56,7 +56,7 @@
         <VerInfo_Locale>1031</VerInfo_Locale>
         <VerInfo_AutoGenVersion>true</VerInfo_AutoGenVersion>
         <VerInfo_Build>14</VerInfo_Build>
-        <VerInfo_Keys>CompanyName=Project JEDI;FileDescription=Make Utiliy;FileVersion=3.7.6.14;InternalName=JVCSMak;LegalCopyright=www.mozilla.org/mpl/mpl-1.1.html;LegalTrademarks=;OriginalFilename=jvcsmak.exe;ProductName=JEDI Make;ProductVersion=3.5;Comments=</VerInfo_Keys>
+        <VerInfo_Keys>CompanyName=Project JEDI;FileDescription=Make Utiliy;FileVersion=3.7.6.14;InternalName=JVCSMak;LegalCopyright=Copyright (c) Burkhard Schranz, MIT License;LegalTrademarks=;OriginalFilename=jvcsmak.exe;ProductName=JEDI Make;ProductVersion=3.5;Comments=</VerInfo_Keys>
         <VerInfo_MajorVer>3</VerInfo_MajorVer>
         <DCC_Namespace>Vcl;Vcl.Imaging;Vcl.Touch;Vcl.Samples;Vcl.Shell;System;Xml;Data;Datasnap;Web;Soap;Winapi;System.Win;$(DCC_Namespace)</DCC_Namespace>
         <VerInfo_Release>6</VerInfo_Release>
@@ -200,6 +200,10 @@
         <DCCReference Include="msEditInclude.pas">
             <Form>FormEditInclude</Form>
         </DCCReference>
+        <DCCReference Include="msErrorHandling.pas"/>
+        <DCCReference Include="msEditRaise.pas">
+            <Form>FormEditRaise</Form>
+        </DCCReference>
         <RidlCompile Include="makestudio.ridl"/>
         <BuildConfiguration Include="Base">
             <Key>Base</Key>
@@ -243,7 +247,7 @@
                     <VersionInfoKeys Name="FileDescription">Make Utiliy</VersionInfoKeys>
                     <VersionInfoKeys Name="FileVersion">3.7.6.21</VersionInfoKeys>
                     <VersionInfoKeys Name="InternalName">JVCSMak</VersionInfoKeys>
-                    <VersionInfoKeys Name="LegalCopyright">www.mozilla.org/mpl/mpl-1.1.html</VersionInfoKeys>
+                    <VersionInfoKeys Name="LegalCopyright">Copyright (c) Burkhard Schranz, MIT License</VersionInfoKeys>
                     <VersionInfoKeys Name="LegalTrademarks"/>
                     <VersionInfoKeys Name="OriginalFilename">jvcsmak.exe</VersionInfoKeys>
                     <VersionInfoKeys Name="ProductName">JEDI Make</VersionInfoKeys>

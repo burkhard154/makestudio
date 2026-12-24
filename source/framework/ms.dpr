@@ -119,14 +119,14 @@ begin
   AddLog('');
 end;
 
-procedure RunProgram(AFilename: string);
+// Returns False if the program could not be loaded or was stopped by an error
+function RunProgram(AFilename: string): Boolean;
 begin
   InitGlobals(mkCommandLine);
   try
     InitializeApplication;
     // ListPlugins;
-    if Programhandler.LoadFromFile(AFilename) then
-      Programhandler.Execute;
+    Result := Programhandler.LoadFromFile(AFilename) and Programhandler.Execute;
     FinalizeApplication;
   finally
     FreeGlobals;
@@ -153,7 +153,8 @@ begin
         AddLog('');
         AddLog(stdCmdLoadedPlugins);
 
-        RunProgram(ParamStr(1));
+        if not RunProgram(ParamStr(1)) then
+          ExitCode := 1;
       finally
         stGlobalLog.Free;
       end;
@@ -161,11 +162,14 @@ begin
     else
     begin
       Writeln('Usage:');
-      Writeln('MakeStudioe makefile');
+      Writeln('ms <file.jmk>');
+      Writeln('Exit code: 0 = successful, 1 = error');
+      ExitCode := 1;
     end;
   except
     on E: Exception do
     begin
+      ExitCode := 1;
       if not(E is EAbort) then
         Writeln('[', E.ClassName, '] ', E.Message);
     end;

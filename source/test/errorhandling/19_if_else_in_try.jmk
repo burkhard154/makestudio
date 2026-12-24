@@ -1,0 +1,119 @@
+{796D9287-1850-46A8-9C28-24E627FBC446} Version=3
+begin command.comment
+  Caption=EXPECT exit=0 trace=else;e;then;
+  Ignore=0
+  Value=EXPECT exit=0 trace=else;e;then;
+end
+begin command.comment
+  Caption=if, else and while blocks within try
+  Ignore=0
+  Value=if, else and while blocks within try
+end
+begin jvcsmak.setvariable
+  Caption=set
+  Ignore=0
+  Varname=TRACE
+  DataType=0
+  Value=
+  Operation=0
+  Append=0
+  ReplaceVars=1
+end
+begin block.try
+  Caption=try
+  Ignore=0
+end
+begin block.if
+  Caption=if
+  Ignore=0
+  Condition=0
+  Varname=A
+  Value=1
+end
+begin jvcsmak.setvariable
+  Caption=trace
+  Ignore=0
+  Varname=TRACE
+  DataType=0
+  Value=x;
+  Operation=0
+  Append=1
+  ReplaceVars=1
+end
+begin block.else
+  Caption=else
+  Ignore=0
+end
+begin jvcsmak.setvariable
+  Caption=trace
+  Ignore=0
+  Varname=TRACE
+  DataType=0
+  Value=else;
+  Operation=0
+  Append=1
+  ReplaceVars=1
+end
+begin command.raise
+  Caption=raise
+  Ignore=0
+  Message=boom
+  Code=1
+end
+begin block.end
+  Caption=end
+  Ignore=0
+end
+begin block.except
+  Caption=except
+  Ignore=0
+end
+begin jvcsmak.setvariable
+  Caption=trace
+  Ignore=0
+  Varname=TRACE
+  DataType=0
+  Value=e;
+  Operation=0
+  Append=1
+  ReplaceVars=1
+end
+begin block.if
+  Caption=if
+  Ignore=0
+  Condition=0
+  Varname=ErrorCode
+  Value=1
+end
+begin jvcsmak.setvariable
+  Caption=trace
+  Ignore=0
+  Varname=TRACE
+  DataType=0
+  Value=then;
+  Operation=0
+  Append=1
+  ReplaceVars=1
+end
+begin block.else
+  Caption=else
+  Ignore=0
+end
+begin jvcsmak.setvariable
+  Caption=trace
+  Ignore=0
+  Varname=TRACE
+  DataType=0
+  Value=x;
+  Operation=0
+  Append=1
+  ReplaceVars=1
+end
+begin block.end
+  Caption=end
+  Ignore=0
+end
+begin block.end
+  Caption=end
+  Ignore=0
+end

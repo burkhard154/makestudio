@@ -1,0 +1,69 @@
+{796D9287-1850-46A8-9C28-24E627FBC446} Version=3
+begin command.comment
+  Caption=EXPECT exit=1 trace=a;f;
+  Ignore=0
+  Value=EXPECT exit=1 trace=a;f;
+end
+begin command.comment
+  Caption=finally is executed, then the program stops with the error
+  Ignore=0
+  Value=finally is executed, then the program stops with the error
+end
+begin jvcsmak.setvariable
+  Caption=set
+  Ignore=0
+  Varname=TRACE
+  DataType=0
+  Value=
+  Operation=0
+  Append=0
+  ReplaceVars=1
+end
+begin block.try
+  Caption=try
+  Ignore=0
+end
+begin jvcsmak.setvariable
+  Caption=trace
+  Ignore=0
+  Varname=TRACE
+  DataType=0
+  Value=a;
+  Operation=0
+  Append=1
+  ReplaceVars=1
+end
+begin command.raise
+  Caption=raise
+  Ignore=0
+  Message=boom
+  Code=1
+end
+begin block.finally
+  Caption=finally
+  Ignore=0
+end
+begin jvcsmak.setvariable
+  Caption=trace
+  Ignore=0
+  Varname=TRACE
+  DataType=0
+  Value=f;
+  Operation=0
+  Append=1
+  ReplaceVars=1
+end
+begin block.end
+  Caption=end
+  Ignore=0
+end
+begin jvcsmak.setvariable
+  Caption=trace
+  Ignore=0
+  Varname=TRACE
+  DataType=0
+  Value=x;
+  Operation=0
+  Append=1
+  ReplaceVars=1
+end

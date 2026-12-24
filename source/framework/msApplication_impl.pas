@@ -53,7 +53,8 @@ uses
   Menus, StdVCL, SysUtils, Dialogs, JclSysUtils;
 
 type
-  TJApplication = class(TAutoObject, IJApplication, IJApplication2)
+  TJApplication = class(TAutoObject, IJApplication, IJApplication2,
+    IJApplication3)
   private
     FAbortExec: Boolean;
     FExecCallback: IExecCallback;
@@ -85,6 +86,7 @@ type
     procedure SetStatus(const Text: WideString); safecall;
     procedure AddCommandByFile(const aFilename: WideString); safecall;
     procedure AddCommand(const CommandID: WideString); safecall;
+    procedure SetErrorInfo(Code: Integer; const Text: WideString); safecall;
 
     property ApplicationRegKey: WideString read Get_ApplicationRegKey;
     property ApplicationDataFolder: WideString read Get_ApplicationDataFolder;
@@ -104,7 +106,7 @@ implementation
 
 uses
   Classes, ComServ, Forms, msGlobals, msMain, msProgram,
-  msUtils, msResources, msVarHandler, mshelp,
+  msUtils, msResources, msVarHandler, mshelp, msErrorHandling,
   msFrmSelectCommandTypeByExt;
 
 resourcestring
@@ -243,6 +245,7 @@ function TJApplication.ExecCmdLine(const App: WideString; const Args: WideString
   const Dir: WideString; const Callback: IExecCallback): Integer;
 begin
   Result := 0; // return exec result in the future
+  FAbortExec := False;
   FExecCallback := Callback;
 
   if not SetCurrentDir(Dir) then
@@ -254,6 +257,7 @@ begin
     ShowMessage(StrInternalErrorCall);
 
   FExecCallback := nil;
+  SetCommandExitCode(Result);
   if FAbortExec then
     AddLog(StrExcutionCanceled);
 end;
@@ -361,6 +365,11 @@ begin
       li.Free;
     end;
   end;
+end;
+
+procedure TJApplication.SetErrorInfo(Code: Integer; const Text: WideString);
+begin
+  SetCommandError(Code, Text);
 end;
 
 procedure TJApplication.AddCommand(const CommandID: WideString);

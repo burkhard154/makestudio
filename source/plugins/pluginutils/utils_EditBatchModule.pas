@@ -48,6 +48,7 @@ type
     GroupBox1: TGroupBox;
     Label1: TLabel;
     edFilename: TJvFilenameEdit;
+    cbCheckExitCode: TCheckBox;
   private
     { Private-Deklarationen }
   public
@@ -66,10 +67,12 @@ begin
   with TFormEditBatchModule.Create(nil) do
   try
     edFilename.FileName := M.BatchFile;
+    cbCheckExitCode.Checked := M.CheckExitCode;
     if ShowModal = mrOk then
     begin
       Result := True;
       M.BatchFile := edFilename.FileName;
+      M.CheckExitCode := cbCheckExitCode.Checked;
     end;
   finally
     Free;

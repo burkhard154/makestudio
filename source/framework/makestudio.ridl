@@ -29,6 +29,7 @@ library makestudio
   interface IPlugin;
   interface IJApplication2;
   interface ICommand2;
+  interface IJApplication3;
 
 
   [
@@ -281,6 +282,19 @@ library makestudio
     HRESULT _stdcall Notify([in] BSTR Notification, [in] VARIANT Parameter, [out, retval] VARIANT* Returns);
     [propget, id(0x00000130), helpstring("Reference to a PropertyInterface (to be defined)")]
     HRESULT _stdcall Properties([out, retval]  IDispatch** Value);
+  };
+
+  [
+    uuid(7C1E4B52-9D3A-4E0F-8B66-2F5A1C9D7E34),
+    version(1.0),
+    helpstring("Adds error information, since Make Studio 4.2"),
+    dual,
+    oleautomation
+  ]
+  interface IJApplication3: IJApplication2
+  {
+    [id(0x00000191), helpstring("Describes the error of the running command, call it before ExecuteItem returns False")]
+    HRESULT _stdcall SetErrorInfo([in] long Code, [in] BSTR Text);
   };
 
   [

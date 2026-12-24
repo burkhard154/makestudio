@@ -62,6 +62,7 @@ type
     mnAdd: TMenuItem;
     N2: TMenuItem;
     mnEdit: TMenuItem;
+    mnIgnoreErrors: TMenuItem;
     ActionList1: TActionList;
     PanelInclude: TPanel;
     Label1: TLabel;
@@ -73,6 +74,7 @@ type
     procedure PopupListPopup(Sender: TObject);
     procedure mnDeleteClick(Sender: TObject);
     procedure mnEditClick(Sender: TObject);
+    procedure mnIgnoreErrorsClick(Sender: TObject);
     procedure ModuleListBoxClick(Sender: TObject);
     procedure ModuleListBoxDragDrop(Sender, Source: TObject; X, Y: Integer);
     procedure ModuleListBoxDragOver(Sender, Source: TObject; X, Y: Integer;
@@ -121,7 +123,7 @@ implementation
 {$R *.dfm}
 
 uses
-  msmain;
+  msmain, msErrorHandling;
 
 procedure TFormRunlistLisbox.ModuleListBoxDblClick(Sender: TObject);
 begin
@@ -428,8 +430,35 @@ begin
     Programhandler.DeleteSelectedItems;
 end;
 
+// "if", "try" and so on have no errors which could be ignored
+function CanIgnoreErrors(M: TCommand): Boolean;
+begin
+  Result := (M <> nil) and not Programhandler.IsSystemCommand(M) and
+    not SameText(M.Identifier, IDRAISE);
+end;
+
+procedure TFormRunlistLisbox.mnIgnoreErrorsClick(Sender: TObject);
+var
+  I: Integer;
+  Value: Boolean;
+begin
+  if not CanIgnoreErrors(Programhandler.Selected) then
+    Exit;
+
+  Value := not Programhandler.Selected.IgnoreExecutionError;
+  for I := 0 to Programhandler.Count - 1 do
+    if ((Programhandler.Items[I] = Programhandler.Selected) or
+      Programhandler.Items[I].Selected) and CanIgnoreErrors(Programhandler.Items[I]) then
+      Programhandler.Items[I].IgnoreExecutionError := Value;
+  Programhandler.Modified := True;
+  Programhandler.Refresh;
+end;
+
 procedure TFormRunlistLisbox.PopupListPopup(Sender: TObject);
 begin
+  mnIgnoreErrors.Enabled := CanIgnoreErrors(Programhandler.Selected);
+  mnIgnoreErrors.Checked := mnIgnoreErrors.Enabled and
+    Programhandler.Selected.IgnoreExecutionError;
   mnEdit.Enabled := Programhandler.Selected <> nil;
   mnCopy.Enabled := Programhandler.CanCopy;
   mnCut.Enabled := Programhandler.CanCopy;

@@ -65,7 +65,7 @@ procedure FinalizeApplication;
 implementation
 
 uses
-  msInternalCommands, msFrmRunListListbox, msutils;
+  msInternalCommands, msFrmRunListListbox, msutils, msErrorHandling;
 
 procedure InitGlobals(AMakeKind: EMakeKind = mkGUI);
 begin
@@ -112,6 +112,7 @@ begin
   Varhandler.AddVar( stdcActiveScriptFile, stSystemCategory, '');
   //ActiveScriptDir
   Varhandler.AddVar( stdcActiveScriptDir, stSystemCategory, '');
+  AddErrorVariables( Varhandler, stSystemCategory);
 
 
   //all Plugins as Variables?

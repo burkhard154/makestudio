@@ -49,7 +49,7 @@ uses
   Variants, Types,
 {$ENDIF DELPHI6_UP}
   Graphics, Clipbrd,Forms, Dialogs, Controls,
-  SysUtils, Windows, msvarhandler,
+  SysUtils, Windows, msvarhandler, msErrorHandling,
   msResources;
 
 {
@@ -476,6 +476,10 @@ type
     FWHILEBlockCallback: TWHILEBlockCallback;
     FINCLUDEBlockCallback: TINCLUDEBlockCallback;
     FCOMMENTBlockCallback: TCOMMENTBlockCallback;
+    FTRYBlockCallback: TErrorBlockCallback;
+    FEXCEPTBlockCallback: TErrorBlockCallback;
+    FFINALLYBlockCallback: TErrorBlockCallback;
+    FRAISECallback: TErrorBlockCallback;
     FImageHeight: Integer;
     FImageWidth: Integer;
 
@@ -652,6 +656,9 @@ type
     FIsInclude: Boolean; // to get the stack of INCLUDE Calls
 
     procedure SetCanceled(Value: Boolean);
+    procedure SyntaxError(const AMessage: string; AIndex: Integer = -1);
+    procedure FindTrySections(TryIndex: Integer;
+      out ExceptIndex, FinallyIndex, EndIndex: Integer);
 
     function GetItem(Index: Integer): TCommand;
     procedure SetItem(Index: Integer; Value: TCommand);
@@ -766,6 +773,7 @@ const
   stcEnd = 'end';
   stdcCaption = 'Caption';
   stdcIgnore = 'Ignore';
+  stdcIgnoreError = 'IgnoreError';
   stdcCommandType = 'ModuleType';
   stdcVersion = '{796D9287-1850-46A8-9C28-24E627FBC446} Version';
   iProgramVersion = 3;
@@ -837,6 +845,13 @@ resourcestring
   stdErrTooFewEndingBlocks = 'Too many End-Instructions in the sequence!';
   stdErrNoIFBlockToElse = 'No belonging IF-instruction for "else"!';
   stdErrTooManyElseBlocks = 'Too many ELSE-instructions!';
+  stdErrNoTryBlock = 'No belonging TRY-instruction for "%s"!';
+  stdErrTryIncomplete = 'TRY-instruction without "except" or "finally"!';
+  stdErrInLine = 'Line %d: %s';
+  stdErrSyntax = 'The program has syntax errors';
+  stdErrorsIgnored = 'errors are ignored';
+  stdErrorIgnored = 'The error is ignored';
+  stdErrorHandled = 'Continue with "%s" in line %d';
   stdSyntaxOK = 'Syntax check successful';
   stdErrIncludeStackOverflow =
     'Too many recourse INCLUDE calls - Program aborded!';
@@ -1052,6 +1067,14 @@ begin
 
   FImageWidth := 16;
   FImageHeight := 16;
+  FTRYBlockCallback := TErrorBlockCallback.CreateFor(TErrorBlock, IDTRYBlock,
+    stdTRYCaption);
+  FEXCEPTBlockCallback := TErrorBlockCallback.CreateFor(TErrorBlock,
+    IDEXCEPTBlock, stdEXCEPTCaption);
+  FFINALLYBlockCallback := TErrorBlockCallback.CreateFor(TErrorBlock,
+    IDFINALLYBlock, stdFINALLYCaption);
+  FRAISECallback := TErrorBlockCallback.CreateFor(TRaiseCommand, IDRAISE,
+    stdRAISECaption);
   AddSystemCommands;
 end;
 
@@ -1063,6 +1086,10 @@ begin
   FFORBlockCallback.Free;
   FWHILEBlockCallback.Free;
   FINCLUDEBlockCallback.Free;
+  FTRYBlockCallback.Free;
+  FEXCEPTBlockCallback.Free;
+  FFINALLYBlockCallback.Free;
+  FRAISECallback.Free;
   inherited;
 end;
 
@@ -1087,6 +1114,18 @@ begin
     bmp.LoadFromResourceName(HInstance, UpperCase(IDWHILEBlock));
     Add(stdWHILECaption, '', stProgramControlCategory, bmp, '', -1,
       ICommandCallback(FWHILEBlockCallback));
+    bmp.LoadFromResourceName(HInstance, UpperCase(IDTRYBlock));
+    Add(stdTRYCaption, '', stProgramControlCategory, bmp, '', -1,
+      ICommandCallback(FTRYBlockCallback));
+    bmp.LoadFromResourceName(HInstance, UpperCase(IDEXCEPTBlock));
+    Add(stdEXCEPTCaption, '', stProgramControlCategory, bmp, '', -1,
+      ICommandCallback(FEXCEPTBlockCallback));
+    bmp.LoadFromResourceName(HInstance, UpperCase(IDFINALLYBlock));
+    Add(stdFINALLYCaption, '', stProgramControlCategory, bmp, '', -1,
+      ICommandCallback(FFINALLYBlockCallback));
+    bmp.LoadFromResourceName(HInstance, UpperCase(IDRAISE));
+    Add(stdRAISECaption, '', stProgramControlCategory, bmp, '', -1,
+      ICommandCallback(FRAISECallback));
     bmp.LoadFromResourceName(HInstance, UpperCase(IDINCLUDEBlock));
     Add(stdINCLUDECaption, '', stProgramControlCategory, bmp, ProgramDefaultExt,
       -1, ICommandCallback(FINCLUDEBlockCallback));
@@ -1229,7 +1268,11 @@ end;
 
 procedure TCustomCommand.SetIgnoreExecutionError(const Value: Boolean);
 begin
-  FIgnoreExecutionError := Value;
+  if Value <> FIgnoreExecutionError then
+  begin
+    FIgnoreExecutionError := Value;
+    OwnerProgram.DoItemChanged(OwnerProgram.IndexOf(Self));
+  end;
 end;
 
 procedure TCustomCommand.SetIsIgnored(const Value: Boolean);
@@ -1278,6 +1321,7 @@ begin
   // FIdentifier := Owner.GetCommandTypeFromStringList(sl);
   Caption := sl.Values[stdcCaption];
   IsIgnored := StrToBoolDef(sl.Values[stdcIgnore], False);
+  IgnoreExecutionError := StrToBoolDef(sl.Values[stdcIgnoreError], False);
 end;
 
 procedure TCustomCommand.WriteToStringList(sl: TStringList);
@@ -1286,6 +1330,10 @@ begin
   sl.Add(FillSpaces(ProgramLevel * 2 + 2) + stdcCaption + '=' + Caption);
   sl.Add(FillSpaces(ProgramLevel * 2 + 2) + stdcIgnore + '=' +
     BoolToStr(IsIgnored));
+  // only written if it is set, so other scripts stay unchanged
+  if IgnoreExecutionError then
+    sl.Add(FillSpaces(ProgramLevel * 2 + 2) + stdcIgnoreError + '=' +
+      BoolToStr(IgnoreExecutionError));
   // sl.Add('  ' + stdcCommandType + '=' + Identifier);
 end;
 
@@ -1708,6 +1756,14 @@ begin
     end;
   end;
 
+  if IgnoreExecutionError and not IsIgnored then
+  begin
+    SetCanvasTextColor(clGrayText);
+    Canvas.Font.Style := [fsItalic];
+    Canvas.TextOut(TextRect.Right - Canvas.TextWidth(stdErrorsIgnored) -
+      ScalePixel(8), TextRect.Top + 2, stdErrorsIgnored);
+  end;
+
   // paint bitmap
   if CommandItem.Bitmap <> nil then
   begin
@@ -1865,8 +1921,8 @@ begin
       end
       else
       begin // Stack Overflow
-        DoLogbookMessage(stdErrIncludeStackOverflow);
-        MessageDlg(stdErrIncludeStackOverflow, mtError, [mbOK], 0);
+        SetCommandError(0, stdErrIncludeStackOverflow);
+        FProgram.SyntaxError(stdErrIncludeStackOverflow);
       end;
 
     finally
@@ -1878,7 +1934,10 @@ begin
 
   end
   else
+  begin
+    SetCommandError(0, Format(stdErrIncludeFileNotFoud, [IncludeFilename]));
     DoLogbookMessage(Format(stdErrIncludeFileNotFoud, [IncludeFilename]));
+  end;
 end;
 
 { TProgram }
@@ -2033,9 +2092,217 @@ begin
   Result := Execute(0);
 end;
 
+procedure TProgram.SyntaxError(const AMessage: string; AIndex: Integer = -1);
+var
+  S: string;
+begin
+  S := AMessage;
+  if AIndex >= 0 then
+    S := Format(stdErrInLine, [AIndex + 1, AMessage]);
+
+  // nobody can close a dialog if the command line version runs unattended
+  if IsConsole then
+    DoLogbookMessage(S)
+  else
+    MessageDlg(S, mtError, [mbOK], 0);
+end;
+
+procedure TProgram.FindTrySections(TryIndex: Integer;
+  out ExceptIndex, FinallyIndex, EndIndex: Integer);
+var
+  I: Integer;
+begin
+  ExceptIndex := -1;
+  FinallyIndex := -1;
+  EndIndex := -1;
+  for I := TryIndex + 1 to Count - 1 do
+    if (Items[I].ProgramLevel = Items[TryIndex].ProgramLevel) and
+      not Items[I].IsIgnored then
+    begin
+      if SameText(Items[I].Identifier, IDEXCEPTBlock) then
+        ExceptIndex := I
+      else if SameText(Items[I].Identifier, IDFINALLYBlock) then
+        FinallyIndex := I
+      else
+      begin
+        EndIndex := I;
+        Exit;
+      end;
+    end;
+end;
+
 function TProgram.Execute(StartIndex: Integer): Boolean;
+type
+  TTryState = (tsTry, tsExcept, tsFinally);
+
+  TTryFrame = record
+    ExceptIndex, FinallyIndex, EndIndex: Integer;
+    State: TTryState;
+    Error: TProgramError; // the error handled by except or finally
+    RaiseAgain: Boolean; // finally: pass the error on at the end of the block
+  end;
+
 var
   HadError: Boolean;
+  Frames: TArray<TTryFrame>; // active try blocks, the innermost at the end
+
+  procedure PushFrame(TryIndex: Integer);
+  var
+    F: TTryFrame;
+  begin
+    F := Default (TTryFrame);
+    FindTrySections(TryIndex, F.ExceptIndex, F.FinallyIndex, F.EndIndex);
+    Frames := Frames + [F];
+  end;
+
+  // after an error is handled, the variables describe the error of the
+  // surrounding except section again
+  procedure PopFrame;
+  var
+    I: Integer;
+    WasHandled: Boolean;
+  begin
+    WasHandled := not Frames[High(Frames)].Error.IsEmpty;
+    SetLength(Frames, Length(Frames) - 1);
+    if WasHandled then
+      for I := High(Frames) downto 0 do
+        if not Frames[I].Error.IsEmpty then
+        begin
+          SetErrorVariables(VarhandlerRef, Frames[I].Error);
+          Break;
+        end;
+  end;
+
+  // Execution starts within the program: enter the surrounding try blocks
+  procedure EnterFrames(AStartIndex: Integer);
+  var
+    I: Integer;
+    X, F, E: Integer;
+  begin
+    Frames := nil;
+    for I := 0 to AStartIndex - 1 do
+      if SameText(Items[I].Identifier, IDTRYBlock) and not Items[I].IsIgnored
+      then
+      begin
+        FindTrySections(I, X, F, E);
+        if E >= AStartIndex then
+        begin
+          PushFrame(I);
+          if (F >= 0) and (AStartIndex > F) then
+            Frames[High(Frames)].State := tsFinally
+          else if (X >= 0) and (AStartIndex > X) then
+            Frames[High(Frames)].State := tsExcept;
+        end;
+      end;
+  end;
+
+  // Returns the line which handles the error or -1
+  function HandleError(const AError: TProgramError): Integer;
+  begin
+    SetErrorVariables(VarhandlerRef, AError);
+    while Length(Frames) > 0 do
+    begin
+      with Frames[High(Frames)] do
+      begin
+        if (State = tsTry) and (ExceptIndex >= 0) then
+        begin
+          State := tsExcept;
+          Error := AError;
+          DoLogbookMessage(Format(stdErrorHandled, [stdEXCEPTCaption,
+            ExceptIndex + 1]));
+          Exit(ExceptIndex + 1);
+        end;
+        if (State <> tsFinally) and (FinallyIndex >= 0) then
+        begin
+          State := tsFinally;
+          Error := AError;
+          RaiseAgain := True;
+          DoLogbookMessage(Format(stdErrorHandled, [stdFINALLYCaption,
+            FinallyIndex + 1]));
+          Exit(FinallyIndex + 1);
+        end;
+      end;
+      SetLength(Frames, Length(Frames) - 1);
+    end;
+    // for the program which includes this one
+    SetIncludeError(AError);
+    Result := -1;
+  end;
+
+  // end of the try or except section
+  function LeaveSection: Integer;
+  begin
+    with Frames[High(Frames)] do
+      if FinallyIndex >= 0 then
+      begin
+        State := tsFinally;
+        Result := FinallyIndex + 1;
+      end
+      else
+        Result := EndIndex;
+  end;
+
+  // end of the whole block
+  function LeaveTry: Integer;
+  var
+    F: TTryFrame;
+  begin
+    F := Frames[High(Frames)];
+    if F.RaiseAgain then
+    begin
+      SetLength(Frames, Length(Frames) - 1);
+      Result := HandleError(F.Error);
+    end
+    else
+    begin
+      PopFrame;
+      Result := F.EndIndex + 1;
+    end;
+  end;
+
+  // Error of the command "raise error"
+  function GetRaiseError(Index: Integer): TProgramError;
+  var
+    I: Integer;
+    S: string;
+  begin
+    S := '';
+    if Items[Index].FCommand2 <> nil then
+      S := VarhandlerRef.ReplaceVarsInString
+        (Items[Index].FCommand2.ParamValues[stdcRaiseMessage]);
+    if S = '' then
+      for I := High(Frames) downto 0 do
+        if (Frames[I].State = tsExcept) and not Frames[I].Error.IsEmpty then
+          Exit(Frames[I].Error);
+
+    ResetCommandError;
+    if S = '' then
+      SetCommandError(0, stdErrRaiseWithoutError)
+    else
+      SetCommandError
+        (StrToIntDef(Items[Index].FCommand2.ParamValues[stdcRaiseCode], 0), S);
+    Result := GetCommandError(stdRAISECaption, Filename, Index + 1);
+    DoLogbookMessage(Result.Message);
+  end;
+
+  // Failed: exception, and for commands which control the flow only exceptions
+  function RunItem(Index: Integer; out Failed: Boolean): Boolean;
+  begin
+    ResetCommandError;
+    Failed := False;
+    try
+      Result := Items[Index].Run;
+    except
+      on E: Exception do
+      begin
+        DoLogbookMessage(E.Message);
+        if not HasCommandError then
+          SetCommandError(0, E.Message);
+        Failed := True;
+        Result := False;
+      end;
+    end;
+  end;
 
   function GetBlockForward(idx: Integer; Ident: string): Integer;
   var
@@ -2068,10 +2335,14 @@ var
   procedure DoRun(_StartIndex: Integer);
   var
     I, I1, li: Integer;
+    Ok, Failed: Boolean;
+    Ident: string;
+    Error: TProgramError;
   begin
     I := _StartIndex;
     I1 := I;
     li := -1;
+    EnterFrames(I);
     while I < Count do
     begin
       DoSetProgress(Items[I].Caption, 0, Count, I);
@@ -2097,11 +2368,16 @@ var
           Exit;
 
         I1 := I;
+        Failed := False;
+        Ident := Items[I].Identifier;
         if IsSystemCommand(Items[I]) then
         begin
-          if Items[I].Identifier = IDIFBlock then
+          if Ident = IDIFBlock then
           begin
-            if Items[I].Run then
+            Ok := RunItem(I, Failed);
+            if Failed then
+              // see below
+            else if Ok then
               Inc(I)
             else
             begin
@@ -2111,31 +2387,43 @@ var
                 I := GetBlockForward(I, IDENDBlock) + 1;
             end;
           end
-          else if Items[I].Identifier = IDELSEBlock then
+          else if Ident = IDELSEBlock then
           begin
             I := GetBlockForward(I, IDENDBlock);
           end
-          else if Items[I].Identifier = IDFORBlock then
+          else if (Ident = IDFORBlock) or (Ident = IDWHILEBlock) then
           begin
-            if li < I then
-            begin
+            if (Ident = IDFORBlock) and (li < I) then
               Items[I].Notifiy('Reset', 0);
-            end;
-            if Items[I].Run then
+            Ok := RunItem(I, Failed);
+            if Failed then
+              // see below
+            else if Ok then
               Inc(I)
             else
               I := GetBlockForward(I, IDENDBlock) + 1;
           end
-          else if Items[I].Identifier = IDWHILEBlock then
+          else if Ident = IDTRYBlock then
           begin
-            if Items[I].Run then
-              Inc(I)
-            else
-              I := GetBlockForward(I, IDENDBlock) + 1;
+            PushFrame(I);
+            Inc(I);
           end
-          else if Items[I].Identifier = IDENDBlock then
+          else if (Ident = IDEXCEPTBlock) or (Ident = IDFINALLYBlock) then
           begin
-            if GetBlockBackward(I, IDFORBlock) > -1 then
+            I := LeaveSection;
+          end
+          else if Ident = IDENDBlock then
+          begin
+            if (Length(Frames) > 0) and (Frames[High(Frames)].EndIndex = I) then
+            begin
+              I := LeaveTry;
+              if I < 0 then
+              begin
+                HadError := True;
+                Break;
+              end;
+            end
+            else if GetBlockBackward(I, IDFORBlock) > -1 then
               I := GetBlockBackward(I, IDFORBlock)
             else if GetBlockBackward(I, IDWHILEBlock) > -1 then
               I := GetBlockBackward(I, IDWHILEBlock)
@@ -2143,20 +2431,42 @@ var
               Inc(I);
           end
         end // If IsSystemCommand
-        else if not Items[I].Run then
-        begin
-          HadError := True;
-          DoLogbookMessage('ERROR in Line: '+IntToStr(I+1));
-          Break;
-        end
+        else if Ident = IDRAISE then
+          Failed := True
         else
+          Failed := not RunItem(I, Failed);
+
+        if Canceled then
+          Break;
+
+        if Failed then
+        begin
+          DoLogbookMessage('ERROR in Line: '+IntToStr(I+1));
+          if Ident = IDRAISE then
+            Error := GetRaiseError(I)
+          else
+            Error := GetCommandError(Items[I].Caption, Filename, I + 1);
+
+          if Items[I].IgnoreExecutionError then
+          begin
+            SetErrorVariables(VarhandlerRef, Error);
+            DoLogbookMessage(stdErrorIgnored);
+            Inc(I);
+          end
+          else
+          begin
+            I := HandleError(Error);
+            if I < 0 then
+            begin
+              HadError := True;
+              Break;
+            end;
+          end;
+        end
+        else if not IsSystemCommand(Items[I1]) then
         begin
           DoSetProgress(Items[I].Caption, 0, Count, I + 1);
           Inc(I);
-          if Canceled then
-          begin
-            Break;
-          end;
         end;
 
       end // If not IsIgnored
@@ -2170,13 +2480,21 @@ var
 begin
   Result := False;
   if not CheckSyntax then
+  begin
+    SetCommandError(0, stdErrSyntax);
     Exit;
+  end;
 
   if ClearLogbookOnStart then
     DoClearLogbook;
 
   Canceled := False;
   HadError := False;
+  if not IsInclude then
+  begin
+    ResetCommandError;
+    SetErrorVariables(VarhandlerRef, Default (TProgramError));
+  end;
 
   try
     DoSetProgress('', StartIndex, Count, 1);
@@ -2365,9 +2683,18 @@ begin
 end;
 
 function TProgram.CheckSyntax: Boolean;
+type
+  TBlock = record
+    Ident: string;
+    Line: Integer;
+    HasExcept, HasFinally: Boolean;
+  end;
 var
-  IfLevels: array of Integer;
-  Level, I: Integer;
+  Blocks: TArray<TBlock>; // open blocks, the innermost at the end
+  B: TBlock;
+  I, J: Integer;
+  Ident: string;
+  HasIf: Boolean;
 begin
   Refresh;
 
@@ -2380,67 +2707,78 @@ begin
   Result := Items[Count - 1].ProgramLevel = 0;
 
   if not Result then
-    if Items[Count - 1].ProgramLevel > 0 then
-      MessageDlg(stdErrTooManyEndingBlocks, mtError, [mbOK], 0)
-    else
-      MessageDlg(stdErrTooFewEndingBlocks, mtError, [mbOK], 0);
-
-  // check if else has corresponding if-statement
-  if Result then
   begin
-    Level := 0;
-    SetLength(IfLevels, 0);
-    for I := 0 to Count - 1 do
+    if Items[Count - 1].ProgramLevel > 0 then
+      SyntaxError(stdErrTooManyEndingBlocks)
+    else
+      SyntaxError(stdErrTooFewEndingBlocks);
+    Exit;
+  end;
+
+  // check if else, except and finally belong to the correct block
+  Blocks := nil;
+  for I := 0 to Count - 1 do
+  begin
+    if Items[I].IsIgnored or not IsSystemCommand(Items[I]) then
+      Continue;
+
+    Ident := Items[I].Identifier;
+    B := Default (TBlock);
+    if Length(Blocks) > 0 then
+      B := Blocks[High(Blocks)];
+
+    if SameText(Ident, IDELSEBlock) then
     begin
-      if (Pos(IDBlock, Items[I].Identifier) <> 0) and
-        not(SameText(Items[I].Identifier, IDINCLUDEBlock)) then
+      if not SameText(B.Ident, IDIFBlock) then
       begin
-        if not Items[I].IsIgnored then
-        begin
-
-          if SameText(Items[I].Identifier, IDIFBlock) then
-          begin
-            SetLength(IfLevels, Length(IfLevels) + 1);
-            IfLevels[Length(IfLevels) - 1] := Level;
-            Inc(Level);
-          end
-          else if SameText(Items[I].Identifier, IDFORBlock) then
-          begin
-            Inc(Level);
-          end
-          else if SameText(Items[I].Identifier, IDWHILEBlock) then
-          begin
-            Inc(Level);
-          end
-          else if SameText(Items[I].Identifier, IDELSEBlock) then
-          begin
-            if Length(IfLevels) > 0 then
-            begin
-              if IfLevels[Length(IfLevels) - 1] <> Level - 1 then
-              begin
-                Result := False;
-                MessageDlg(stdErrNoIFBlockToElse, mtError, [mbOK], 0)
-              end
-            end
-            else
-            begin
-              Result := False;
-              MessageDlg(stdErrTooManyElseBlocks, mtError, [mbOK], 0)
-            end;
-          end
-          else
-          begin
-            Dec(Level);
-            if Length(IfLevels) > 0 then
-              if IfLevels[Length(IfLevels) - 1] = Level then
-                SetLength(IfLevels, Length(IfLevels) - 1);
-            Items[I].ProgramLevel := Level;
-          end;
-
-        end; // if not IsIgnored
-      end
-      else
-        Items[I].ProgramLevel := Level;
+        HasIf := False;
+        for J := 0 to High(Blocks) do
+          HasIf := HasIf or SameText(Blocks[J].Ident, IDIFBlock);
+        if HasIf then
+          SyntaxError(stdErrNoIFBlockToElse, I)
+        else
+          SyntaxError(stdErrTooManyElseBlocks, I);
+        Exit(False);
+      end;
+    end
+    else if SameText(Ident, IDEXCEPTBlock) then
+    begin
+      if not SameText(B.Ident, IDTRYBlock) or B.HasExcept or B.HasFinally then
+      begin
+        SyntaxError(Format(stdErrNoTryBlock, [stdEXCEPTCaption]), I);
+        Exit(False);
+      end;
+      Blocks[High(Blocks)].HasExcept := True;
+    end
+    else if SameText(Ident, IDFINALLYBlock) then
+    begin
+      if not SameText(B.Ident, IDTRYBlock) or B.HasFinally then
+      begin
+        SyntaxError(Format(stdErrNoTryBlock, [stdFINALLYCaption]), I);
+        Exit(False);
+      end;
+      Blocks[High(Blocks)].HasFinally := True;
+    end
+    else if SameText(Ident, IDENDBlock) then
+    begin
+      if Length(Blocks) = 0 then
+      begin
+        SyntaxError(stdErrTooFewEndingBlocks, I);
+        Exit(False);
+      end;
+      if SameText(B.Ident, IDTRYBlock) and not(B.HasExcept or B.HasFinally) then
+      begin
+        SyntaxError(stdErrTryIncomplete, B.Line);
+        Exit(False);
+      end;
+      SetLength(Blocks, Length(Blocks) - 1);
+    end
+    else
+    begin
+      B := Default (TBlock);
+      B.Ident := Ident;
+      B.Line := I;
+      Blocks := Blocks + [B];
     end;
   end;
 end;
@@ -2459,7 +2797,8 @@ begin
     begin
       if SameText(Items[I].Identifier, IDIFBlock) or
         SameText(Items[I].Identifier, IDFORBlock) or
-        SameText(Items[I].Identifier, IDWHILEBlock) then
+        SameText(Items[I].Identifier, IDWHILEBlock) or
+        SameText(Items[I].Identifier, IDTRYBlock) then
       begin
         Items[I].ProgramLevel := Level;
         if not Items[I].IsIgnored then
@@ -2467,6 +2806,13 @@ begin
       end
       else if SameText(Items[I].Identifier, IDELSEBlock) then
       begin
+        if not Items[I].IsIgnored then
+          Items[I].ProgramLevel := Level - 1;
+      end
+      else if SameText(Items[I].Identifier, IDEXCEPTBlock) or
+        SameText(Items[I].Identifier, IDFINALLYBlock) then
+      begin
+        Items[I].ProgramLevel := Level;
         if not Items[I].IsIgnored then
           Items[I].ProgramLevel := Level - 1;
       end

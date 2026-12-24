@@ -44,6 +44,7 @@ type
   private
     FPSScript: TPSScript;
     FBrowserInfo: TPSTypInfoList;
+    FErrorMessage: string;
     function GetScriptText: TStrings;
     procedure SetScriptText(const Value: TStrings);
     function GetBrowserInfo: TPSTypInfoList;
@@ -69,6 +70,8 @@ type
     property ScriptText:TStrings read GetScriptText write SetScriptText;
     property BrowserInfo:TPSTypInfoList read GetBrowserInfo;
     property PSScript:TPSScript read FPSScript;
+    //error of the last Execute
+    property ErrorMessage:string read FErrorMessage;
   end;
 
 implementation
@@ -121,7 +124,11 @@ begin
 
   if not Result then
     for i := 0 to FPSScript.CompilerMessageCount -1 do
-      MakeStudio.LogMessage(FPSScript.CompilerMessages[i].MessageToString)
+    begin
+      MakeStudio.LogMessage(FPSScript.CompilerMessages[i].MessageToString);
+      if (FErrorMessage = '') and (FPSScript.CompilerMessages[i] is TPSPascalCompilerError) then
+        FErrorMessage := FPSScript.CompilerMessages[i].MessageToString;
+    end
   else
     MakeStudio.LogMessage(StrSuccesfullyCompiled);
 
@@ -186,10 +193,13 @@ end;
 function TPSHandler.Execute: Boolean;
 begin
   Result := false;
+  FErrorMessage := '';
   if Compile then begin
     Result := FPSScript.Execute;
-    if not Result then
-      MakeStudio.LogMessage( FPSScript.ExecErrorToString);
+    if not Result then begin
+      FErrorMessage := FPSScript.ExecErrorToString;
+      MakeStudio.LogMessage( FErrorMessage);
+    end;
   end;
 end;
 

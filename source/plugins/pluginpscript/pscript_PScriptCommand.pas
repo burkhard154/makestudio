@@ -88,6 +88,7 @@ type
     property Properties: IDispatch read Get_Properties;
   public
     constructor Create(AOwner: TComponent); override;
+    function SafeCallException(ExceptObject: TObject; ExceptAddr: Pointer): HResult; override;
     destructor Destroy; override;
   end;
 
@@ -107,7 +108,7 @@ const
 implementation
 
 uses
-  ComServ, pscript_Vars, pscript_PScriptEdit;
+  ComServ, msPluginErrors, pscript_Vars, pscript_PScriptEdit;
 
 resourcestring
   StrStartingPascalScri = 'Starting Pascal Script....';
@@ -159,6 +160,11 @@ begin
   end;
 end;
 
+function TPluginPScript.SafeCallException(ExceptObject: TObject; ExceptAddr: Pointer): HResult;
+begin
+  Result := PluginSafeCallException(ExceptObject, ExceptAddr);
+end;
+
 function TPluginPScript.ExecuteItem: WordBool;
 begin
   FCanceled := False;
@@ -173,8 +179,10 @@ begin
 
   if Result then
     MakeStudio.LogMessage( StrPascalScriptSucces)
-  else
+  else begin
     MakeStudio.LogMessage( StrErrorExecutingPasc);
+    SetPluginError( MakeStudio, 0, PSHandler.ErrorMessage);
+  end;
 end;
 
 function TPluginPScript.MeasureItem(Handle: Integer; BriefView: WordBool): Integer;

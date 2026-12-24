@@ -17,7 +17,7 @@ In the following years makestudio developed into a comfortable **open source bui
 MakeStudio is especially designed to increase the speed in creating build processes and installing whole development environments on new PC's including programming components.
 You simply **drop files from the explorer** window into the MakeStudio editor and **MakeStudio selects the best action by itself**.
 
-Another outstanding feature are the **process control structures like if, while or loop**. With these control commands it is possible to create more flexible build, compile and installation sequences.
+Another outstanding feature are the **process control structures like if, while or loop**. With these control commands it is possible to create more flexible build, compile and installation sequences. Errors can be handled with **try, except and finally**, see [Error handling](doc/error-handling.md).
 
 ## Download
 

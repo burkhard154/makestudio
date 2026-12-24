@@ -66,6 +66,7 @@ resourcestring
   stdStartingBatch    = 'Starting batch file';
   stdErrorCopying     = 'Error copying!';
   stderrRunningBatch  = 'Error executing batch file!';
+  stderrBatchExitCode = 'Error executing batch file (exit code %d)';
   stdCategoryFile     = 'File Operations';
   stdCategorySystem   = 'System';
 
@@ -76,6 +77,7 @@ const
   stdcBatchLine = 'BatchLine';
   stdcBatchLineCount = 'BatchLineCount';
   stdcReplaceVars = 'ReplaceVars';
+  stdcCheckExitCode = 'CheckExitCode';
   stdcProjects = 'Directory%d';
   stdcSource = 'Source%d';
   stdcTarget = 'Target%d';

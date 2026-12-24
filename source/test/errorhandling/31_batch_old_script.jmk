@@ -1,0 +1,38 @@
+{796D9287-1850-46A8-9C28-24E627FBC446} Version=3
+begin command.comment
+  Caption=EXPECT exit=0 trace=a;
+  Ignore=0
+  Value=EXPECT exit=0 trace=a;
+end
+begin command.comment
+  Caption=scripts from older versions ignore the exit code
+  Ignore=0
+  Value=scripts from older versions ignore the exit code
+end
+begin jvcsmak.setvariable
+  Caption=set
+  Ignore=0
+  Varname=TRACE
+  DataType=0
+  Value=
+  Operation=0
+  Append=0
+  ReplaceVars=1
+end
+begin jvcsutils.batchinternal
+  Caption=Batch
+  Ignore=0
+  ReplaceVars=1
+  BatchLineCount=1
+  BatchLine1=exit 3
+end
+begin jvcsmak.setvariable
+  Caption=trace
+  Ignore=0
+  Varname=TRACE
+  DataType=0
+  Value=a;
+  Operation=0
+  Append=1
+  ReplaceVars=1
+end

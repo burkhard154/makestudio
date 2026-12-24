@@ -51,6 +51,7 @@ type
     property Properties: IDispatch read Get_Properties;
   public
     constructor Create(AOwner: TComponent); override;
+    function SafeCallException(ExceptObject: TObject; ExceptAddr: Pointer): HResult; override;
   end;
 
   //Callback to create an instance of the ICommand
@@ -88,7 +89,7 @@ const
 implementation
 
 uses
-  ComServ, PluginMsBuildVars, PluginMsBuildEdit;
+  ComServ, msPluginErrors, PluginMsBuildVars, PluginMsBuildEdit;
 
 function TPluginTestcommandCallback.CreateCommand: IDispatch;
 begin
@@ -111,6 +112,11 @@ begin
 
   // Load global settings from registry
   LoadFromRegistry;
+end;
+
+function TPluginTestcommand.SafeCallException(ExceptObject: TObject; ExceptAddr: Pointer): HResult;
+begin
+  Result := PluginSafeCallException(ExceptObject, ExceptAddr);
 end;
 
 function TPluginTestcommand.EditItem: WordBool;
@@ -162,11 +168,20 @@ begin
 
       MakeStudio.LogMessage('Build solution ' + FSolutionPath);
       Result := MakeStudio.ExecCmdLine(gMSBuildExe, args, ExtractFilePath(gMSBuildExe), CallbackIntf) = 0;
+      if not Result then
+        SetPluginError(MakeStudio, 0, 'MSBuild failed: ' + FSolutionPath);
     end
     else
+    begin
       MakeStudio.LogMessage(strErrorCompilerNotFound);
+      SetPluginError(MakeStudio, 0, strErrorCompilerNotFound);
+    end;
   except
-    on E : Exception do MakeStudio.LogMessage('Exception: ' + E.Message);
+    on E : Exception do
+    begin
+      MakeStudio.LogMessage('Exception: ' + E.Message);
+      SetPluginError(MakeStudio, 0, E.Message);
+    end;
   end;
 end;
 

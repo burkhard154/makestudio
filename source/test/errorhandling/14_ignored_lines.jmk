@@ -1,0 +1,59 @@
+{796D9287-1850-46A8-9C28-24E627FBC446} Version=3
+begin command.comment
+  Caption=EXPECT exit=1 trace=a;
+  Ignore=0
+  Value=EXPECT exit=1 trace=a;
+end
+begin command.comment
+  Caption=commented out try, except and end are ignored
+  Ignore=0
+  Value=commented out try, except and end are ignored
+end
+begin jvcsmak.setvariable
+  Caption=set
+  Ignore=0
+  Varname=TRACE
+  DataType=0
+  Value=
+  Operation=0
+  Append=0
+  ReplaceVars=1
+end
+begin block.try
+  Caption=try
+  Ignore=1
+end
+begin jvcsmak.setvariable
+  Caption=trace
+  Ignore=0
+  Varname=TRACE
+  DataType=0
+  Value=a;
+  Operation=0
+  Append=1
+  ReplaceVars=1
+end
+begin command.raise
+  Caption=raise
+  Ignore=0
+  Message=boom
+  Code=1
+end
+begin block.except
+  Caption=except
+  Ignore=1
+end
+begin block.end
+  Caption=end
+  Ignore=1
+end
+begin jvcsmak.setvariable
+  Caption=trace
+  Ignore=0
+  Varname=TRACE
+  DataType=0
+  Value=x;
+  Operation=0
+  Append=1
+  ReplaceVars=1
+end

@@ -80,7 +80,9 @@ uses
   mshelpmergerRun in 'mshelpmergerRun.pas' {FormHelpmergerRun},
   msDotNetUtils in 'msDotNetUtils.pas',
   msEditComment in 'msEditComment.pas' {FormEditComment},
-  msEditInclude in 'msEditInclude.pas' {FormEditInclude};
+  msEditInclude in 'msEditInclude.pas' {FormEditInclude},
+  msErrorHandling in 'msErrorHandling.pas',
+  msEditRaise in 'msEditRaise.pas' {FormEditRaise};
 
 {$R *.res}
 {$R *.tlb}
