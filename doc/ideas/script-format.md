@@ -152,11 +152,11 @@ A simple test converter was run on 305 existing scripts with 6018 commands:
 
 About 94 % of the commands could be written in a short form, the others with their original names. This only shows that the format is sufficient. Reading the new files back and comparing the result has not been tested yet.
 
-## Open questions
+## Decisions
 
-1. Short names in English only? (assumed here)
-2. Default values for several commands, so that `switches:` is not repeated for every package? Useful, but harder to show in the editor. Suggestion: later.
-3. Should the editor show the text and the list side by side, and allow editing both?
+- Short names are in English only.
+- Common default values for several commands, so that `switches:` is not repeated for every package, are useful but come later.
+- The editor shows the text next to the list, at first read-only. Editing the text follows later.
 
 ## Suggested steps
 
@@ -164,4 +164,5 @@ About 94 % of the commands could be written in a short form, the others with the
 2. Reader and writer with tests: convert every old script, read it back and compare all parameters
 3. Descriptions for the included plugins
 4. *Save as* in the editor, conversion with `ms.exe`
-5. Text view in the editor
+5. Text view in the editor, read-only
+6. Editing the text, common default values
