@@ -100,6 +100,7 @@
         <DCCReference Include="PSTypInfo.pas"/>
         <DCCReference Include="psscript_published.pas"/>
         <DCCReference Include="..\..\framework\makestudio_TLB.pas"/>
+        <DCCReference Include="..\..\framework\msPluginErrors.pas"/>
         <BuildConfiguration Include="Base">
             <Key>Base</Key>
         </BuildConfiguration>

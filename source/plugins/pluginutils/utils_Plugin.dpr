@@ -38,6 +38,7 @@ uses
   SysUtils,
   Classes,
   makestudio_TLB in '..\..\framework\makestudio_TLB.pas',
+  msPluginErrors in '..\..\framework\msPluginErrors.pas',
   ComServ,
   ActiveX,
   synDWrite,

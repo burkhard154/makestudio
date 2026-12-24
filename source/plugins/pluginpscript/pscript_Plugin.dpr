@@ -41,7 +41,8 @@ uses
   PSUtils in 'PSUtils.pas',
   PSTypInfo in 'PSTypInfo.pas',
   psscript_published in 'psscript_published.pas',
-  makestudio_TLB in '..\..\framework\makestudio_TLB.pas';
+  makestudio_TLB in '..\..\framework\makestudio_TLB.pas',
+  msPluginErrors in '..\..\framework\msPluginErrors.pas';
 
 {$E jpl}
 {$R *.res}

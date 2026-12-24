@@ -11,7 +11,8 @@ uses
   PluginMsBuildactions in 'PluginMsBuildactions.pas' {FormActions},
   PluginMsBuildactiontest in 'PluginMsBuildactiontest.pas' {FormActionTest},
   ActiveX,
-  makestudio_TLB in '..\..\framework\makestudio_TLB.pas';
+  makestudio_TLB in '..\..\framework\makestudio_TLB.pas',
+  msPluginErrors in '..\..\framework\msPluginErrors.pas';
 
 {$E jpl}
 {$R *.res}

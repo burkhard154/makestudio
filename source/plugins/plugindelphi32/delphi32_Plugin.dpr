@@ -59,7 +59,8 @@ uses
   delphi_EditEditNamespaces in 'delphi_EditEditNamespaces.pas' {FormEditEditNamespaces},
   delphi_EditNamespaces in 'delphi_EditNamespaces.pas',
   delphi_AddComponentFolder in 'delphi_AddComponentFolder.pas' {FormAddComponentFolder},
-  makestudio_TLB in '..\..\framework\makestudio_TLB.pas';
+  makestudio_TLB in '..\..\framework\makestudio_TLB.pas',
+  msPluginErrors in '..\..\framework\msPluginErrors.pas';
 
 {$E jpl}
 {$R *.res}
