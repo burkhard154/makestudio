@@ -54,6 +54,7 @@ type
     FBatchType: TBatchType;
     FBatchStrings : TStringList;
     FReplaceVars : Boolean;
+    FCheckExitCode : Boolean;
   protected
     function MeasureItem(Handle: Integer; BriefView: WordBool): Integer; safecall;
     function EditItem: WordBool; safecall;
@@ -77,6 +78,7 @@ type
     constructor Create(AOwner: TComponent); override;
     constructor CreateEx(AOwner: TComponent; ABatchType:TBatchType); virtual;
     destructor Destroy; override;
+    function SafeCallException(ExceptObject: TObject; ExceptAddr: Pointer): HResult; override;
 
     property BatchFile: string read FBatchfile write FBatchfile;
     property Caption: WideString read Get_Caption write Set_Caption;
@@ -89,6 +91,8 @@ type
     property BatchType : TBatchType read FBatchType write FBatchType;
     property BatchStrings:TStringList read FBatchStrings write FBatchStrings;
     property ReplaceVars:Boolean read FReplaceVars write FReplaceVars;
+    //True: every exit code except 0 is an error, False: like before version 4.2
+    property CheckExitCode:Boolean read FCheckExitCode write FCheckExitCode;
   end;
 
   //Callback to create an instance of the IJVCSModule
@@ -117,7 +121,7 @@ const
 implementation
 
 uses
-  ComServ, utils_Vars, utils_EditBatchModule, utils_EditBatchInternal;
+  ComServ, msPluginErrors, utils_Vars, utils_EditBatchModule, utils_EditBatchInternal;
 
 function TBatchModuleCallback.CreateCommand: IDispatch;
 begin
@@ -137,6 +141,12 @@ begin
   FBatchfile := '';
   FBatchType := batExternal;
   FBatchStrings := TStringList.Create;
+  FCheckExitCode := True;
+end;
+
+function TBatchModule.SafeCallException(ExceptObject: TObject; ExceptAddr: Pointer): HResult;
+begin
+  Result := PluginSafeCallException(ExceptObject, ExceptAddr);
 end;
 
 constructor TBatchModule.CreateEx(AOwner: TComponent; ABatchType: TBatchType);
@@ -163,6 +173,7 @@ function TBatchModule.ExecuteItem: WordBool;
 var s:String;
     i:Integer;
     st:TStringList;
+    ExitCode:Integer;
 begin
   Canceled := False;
   Result := True;
@@ -191,9 +202,11 @@ begin
       end;
   end;
 
-  if MakeStudio.ExecCmdLine(s, '', ExtractFilePath(s), IExecCallback(Self)) < 0 then
+  ExitCode := MakeStudio.ExecCmdLine(s, '', ExtractFilePath(s), IExecCallback(Self));
+  if (ExitCode < 0) or (CheckExitCode and (ExitCode <> 0)) then
   begin
-    MakeStudio.LogMessage(stderrRunningBatch);
+    MakeStudio.LogMessage(Format(stderrBatchExitCode, [ExitCode]));
+    SetPluginError(MakeStudio, ExitCode, Format(stderrBatchExitCode, [ExitCode]));
     Result := False;
   end;
 
@@ -241,6 +254,9 @@ end;
 function TBatchModule.Get_ParamValues(const ParamName: WideString): WideString;
 var i:Integer;
 begin
+  if SameText( ParamName, stdcCheckExitCode) then
+    Exit( IntToStr( Ord(CheckExitCode)));
+
   case BatchType of
     batExternal : Result := BatchFile;
     batInternal :
@@ -263,6 +279,16 @@ end;
 procedure TBatchModule.Set_ParamValues(const ParamName: WideString; const Value: WideString);
 var i:Integer;
 begin
+  //Scripts saved before version 4.2 do not contain CheckExitCode. "Caption" is
+  //always the first parameter in a script, so the old behaviour is set here
+  if SameText( ParamName, 'Caption') then
+    CheckExitCode := False;
+  if SameText( ParamName, stdcCheckExitCode) then
+  begin
+    CheckExitCode := Value = '1';
+    Exit;
+  end;
+
   case BatchType of
     batExternal :  BatchFile := Value;
     batInternal :
@@ -287,16 +313,21 @@ end;
 
 function TBatchModule.Get_ParamNames(Index: Integer): WideString;
 begin
+  //CheckExitCode must be the first one: older versions take the value of the
+  //last parameter as the filename of the external batch file
+  if Index = 0 then
+    Exit( stdcCheckExitCode);
+
   case BatchType of
     batExternal : Result := stdcBatchfile;
     batInternal :
       begin
-        if Index = 0 then
+        if Index = 1 then
           Result := stdcReplaceVars
-        else if Index = 1 then
+        else if Index = 2 then
           Result := stdcBatchLineCount
         else
-          Result := stdcBatchLine + IntToStr( Index-1);
+          Result := stdcBatchLine + IntToStr( Index-2);
       end;
   end;
 end;
@@ -304,8 +335,8 @@ end;
 function TBatchModule.Get_ParamCount: Integer;
 begin
   case BatchType of
-    batExternal : Result := 1;
-    batInternal : Result := 2 + BatchStrings.Count;
+    batExternal : Result := 2;
+    batInternal : Result := 3 + BatchStrings.Count;
   end;
 end;
 

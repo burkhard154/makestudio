@@ -80,10 +80,9 @@ resourcestring
                         '-----------------' ;
   stdCmdLineHelp = 'Syntax: ms <Dateiname>';
   stdCmdLineCopyright =
-    'The contents of this file are subject to the Mozilla Public License'#10#13+
-    'Version 1.1 (the "License"); you may not use this file except in compliance'#10#13+
-    'with the License. You may obtain a copy of the License at'#10#13+
-    'http://www.mozilla.org/MPL/MPL-1.1.html';
+    'Copyright (c) Burkhard Schranz'#13#10 +
+    'Released under the MIT License, some files under the MPL 1.1'#13#10 +
+    'https://github.com/burkhard154/makestudio';
 
   strhHelpWelcomePage = 'Welcome to optiMEAS Make Studio Help';
 

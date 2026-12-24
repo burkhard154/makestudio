@@ -84,6 +84,7 @@ Source: "..\bin\codewizard.jpl"; DestDir: "{app}"; Flags: ignoreversion overwrit
 Source: "..\bin\email_plugin.jpl"; DestDir: "{app}"; Flags: ignoreversion overwritereadonly; Components: PLGEMAIL
 Source: "..\bin\msbuild_plugin.jpl"; DestDir: "{app}"; Flags: ignoreversion overwritereadonly; Components: PLGMSBUILD
 Source: "..\source\framework\makestudio_TLB.pas"; DestDir: "{app}\Source\Lib"; Flags: ignoreversion overwritereadonly; Components: PLGTEMPLATE
+Source: "..\source\framework\msPluginErrors.pas"; DestDir: "{app}\Source\Lib"; Flags: ignoreversion overwritereadonly; Components: PLGTEMPLATE
 
 ;Basic Help Files
 Source: "..\doc\help\startup\makestudio.hhp"; DestDir: "{app}\help"; Flags: ignoreversion overwritereadonly; Components: GUI

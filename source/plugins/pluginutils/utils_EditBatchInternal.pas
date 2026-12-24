@@ -52,6 +52,7 @@ type
     Memo: TSynEdit;
     SynBatSyn1: TSynBatSyn;
     cbReplaceVars: TCheckBox;
+    cbCheckExitCode: TCheckBox;
     SynBatSyn2: TSynBatSyn;
     procedure btExportClick(Sender: TObject);
     procedure btImportClick(Sender: TObject);
@@ -74,11 +75,13 @@ begin
   try
     Memo.Lines.Assign( M.BatchStrings);
     cbReplaceVars.Checked := M.ReplaceVars;
+    cbCheckExitCode.Checked := M.CheckExitCode;
     if ShowModal = mrOk then
     begin
       Result := True;
       M.BatchStrings.Assign( Memo.Lines);
       M.ReplaceVars := cbReplaceVars.Checked;
+      M.CheckExitCode := cbCheckExitCode.Checked;
     end;
   finally
     Free;

@@ -58,6 +58,7 @@ const
   IID_IPlugin: TGUID = '{584C09E1-6443-4181-87E3-2ED1248A7217}';
   IID_IJApplication2: TGUID = '{0073C47F-0B26-4D9B-9035-53ECF1C2E70F}';
   IID_ICommand2: TGUID = '{BA02E57D-A446-44AE-827B-35E275C80271}';
+  IID_IJApplication3: TGUID = '{7C1E4B52-9D3A-4E0F-8B66-2F5A1C9D7E34}';
 
 // *********************************************************************//
 // Deklaration von in der Typbibliothek definierten Aufzählungen
@@ -111,6 +112,8 @@ type
   IJApplication2Disp = dispinterface;
   ICommand2 = interface;
   ICommand2Disp = dispinterface;
+  IJApplication3 = interface;
+  IJApplication3Disp = dispinterface;
 
 // *********************************************************************//
 // Deklaration von in der Typbibliothek definierten CoClasses
@@ -467,6 +470,51 @@ type
     property ParamValues[const ParamName: WideString]: WideString dispid 209;
     property ParamNames[Index: Integer]: WideString readonly dispid 210;
     property ParamCount: Integer readonly dispid 211;
+  end;
+
+// *********************************************************************//
+// Interface: IJApplication3
+// Flags:     (4416) Dual OleAutomation Dispatchable
+// GUID:      {7C1E4B52-9D3A-4E0F-8B66-2F5A1C9D7E34}
+// *********************************************************************//
+  IJApplication3 = interface(IJApplication2)
+    ['{7C1E4B52-9D3A-4E0F-8B66-2F5A1C9D7E34}']
+    procedure SetErrorInfo(Code: Integer; const Text: WideString); safecall;
+  end;
+
+// *********************************************************************//
+// DispIntf: IJApplication3Disp
+// Flags:     (4416) Dual OleAutomation Dispatchable
+// GUID:      {7C1E4B52-9D3A-4E0F-8B66-2F5A1C9D7E34}
+// *********************************************************************//
+  IJApplication3Disp = dispinterface
+    ['{7C1E4B52-9D3A-4E0F-8B66-2F5A1C9D7E34}']
+    procedure SetErrorInfo(Code: Integer; const Text: WideString); dispid 401;
+    property MakeKind: EMakeKind readonly dispid 301;
+    property ApplicationHandle: Integer readonly dispid 302;
+    property ApplicationLanguage: WideString readonly dispid 303;
+    function LoadFromFile(const Filename: WideString): WordBool; dispid 201;
+    procedure Run; dispid 202;
+    procedure AddCommandType(const CommandName: WideString; const CommandHint: WideString;
+                             const CommandCategory: WideString; const Bitmap: IPictureDisp;
+                             const DragDropFileExtensions: WideString; CompatibilityIndex: Integer;
+                             const Callback: IDispatch); dispid 212;
+    procedure AddMenuAction(const ActionName: WideString; const Caption: WideString;
+                            const Hint: WideString; const Bitmap: IPictureDisp;
+                            const Callback: IDispatch); dispid 207;
+    procedure LogMessage(const Value: WideString); dispid 204;
+    procedure AddAdditionalInfo(const Value: WideString); dispid 205;
+    procedure AddCreditInfo(const Value: WideString); dispid 206;
+    property ApplicationRegKey: WideString readonly dispid 208;
+    property ApplicationDataFolder: WideString readonly dispid 209;
+    procedure AddCommandCategory(const aCaption: WideString; const aPicture: IPictureDisp); dispid 210;
+    property Variables: IVars readonly dispid 211;
+    function ExecCmdLine(const App: WideString; const Args: WideString; const Dir: WideString;
+                         const Callback: IExecCallback): Integer; dispid 203;
+    procedure ShowHelp(const Topic: WideString); dispid 213;
+    procedure SetStatus(const Text: WideString); dispid 214;
+    procedure AddCommandByFile(const Filename: WideString); dispid 215;
+    procedure AddCommand(const CommandID: WideString); dispid 216;
   end;
 
 // *********************************************************************//

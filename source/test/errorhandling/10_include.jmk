@@ -1,0 +1,68 @@
+{796D9287-1850-46A8-9C28-24E627FBC446} Version=3
+begin command.comment
+  Caption=EXPECT exit=0 trace=in;c:boom:_include_error.jmk;d;
+  Ignore=0
+  Value=EXPECT exit=0 trace=in;c:boom:_include_error.jmk;d;
+end
+begin command.comment
+  Caption=an error in an include file keeps its own position
+  Ignore=0
+  Value=an error in an include file keeps its own position
+end
+begin jvcsmak.setvariable
+  Caption=set
+  Ignore=0
+  Varname=TRACE
+  DataType=0
+  Value=
+  Operation=0
+  Append=0
+  ReplaceVars=1
+end
+begin block.try
+  Caption=try
+  Ignore=0
+end
+begin block.include
+  Caption=Include
+  Ignore=0
+  Filename=%ActiveScriptDir%\_include_error.jmk
+end
+begin block.except
+  Caption=except
+  Ignore=0
+end
+begin Script.PScript
+  Caption=Pascal Script
+  Ignore=0
+  LineCount=5
+  Line1=var s: String;
+  Line2=begin
+  Line3=  s := VarGet( 'ErrorFile');
+  Line4=  VarSet( 'ErrorFile', ExtractFileName( s));
+  Line5=end.
+end
+begin jvcsmak.setvariable
+  Caption=trace
+  Ignore=0
+  Varname=TRACE
+  DataType=0
+  Value=c:%ErrorMessage%:%ErrorFile%;
+  Operation=0
+  Append=1
+  ReplaceVars=1
+end
+begin block.end
+  Caption=end
+  Ignore=0
+end
+begin jvcsmak.setvariable
+  Caption=trace
+  Ignore=0
+  Varname=TRACE
+  DataType=0
+  Value=d;
+  Operation=0
+  Append=1
+  ReplaceVars=1
+end

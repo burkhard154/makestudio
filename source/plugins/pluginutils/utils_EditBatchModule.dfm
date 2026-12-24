@@ -6,7 +6,7 @@ object FormEditBatchModule: TFormEditBatchModule
   Margins.Right = 5
   Margins.Bottom = 5
   Caption = 'Select Batch File'
-  ClientHeight = 206
+  ClientHeight = 220
   ClientWidth = 734
   Color = clBtnFace
   Font.Charset = DEFAULT_CHARSET
@@ -19,7 +19,7 @@ object FormEditBatchModule: TFormEditBatchModule
   TextHeight = 20
   object Panel1: TPanel
     Left = 0
-    Top = 144
+    Top = 158
     Width = 734
     Height = 62
     Margins.Left = 5
@@ -62,7 +62,7 @@ object FormEditBatchModule: TFormEditBatchModule
     Left = 0
     Top = 0
     Width = 734
-    Height = 177
+    Height = 158
     Margins.Left = 5
     Margins.Top = 5
     Margins.Right = 5
@@ -75,7 +75,7 @@ object FormEditBatchModule: TFormEditBatchModule
       Left = 6
       Top = 6
       Width = 722
-      Height = 165
+      Height = 146
       Margins.Left = 5
       Margins.Top = 5
       Margins.Right = 5
@@ -85,7 +85,7 @@ object FormEditBatchModule: TFormEditBatchModule
       TabOrder = 0
       DesignSize = (
         722
-        165)
+        146)
       object Label1: TLabel
         Left = 24
         Top = 36
@@ -114,6 +114,18 @@ object FormEditBatchModule: TFormEditBatchModule
         Anchors = [akLeft, akTop, akRight]
         TabOrder = 0
         Text = ''
+      end
+      object cbCheckExitCode: TCheckBox
+        Left = 24
+        Top = 98
+        Width = 665
+        Height = 30
+        Margins.Left = 5
+        Margins.Top = 5
+        Margins.Right = 5
+        Margins.Bottom = 5
+        Caption = 'An exit code other than 0 is an error'
+        TabOrder = 1
       end
     end
   end

@@ -92,6 +92,7 @@ type
     property Properties: IDispatch read Get_Properties;
   public
     constructor Create(AOwner: TComponent); override;
+    function SafeCallException(ExceptObject: TObject; ExceptAddr: Pointer): HResult; override;
   end;
 
   //Callback to create an instance of the ICommand
@@ -114,7 +115,7 @@ procedure SetInnoSetupCompiler(Compiler: string);
 implementation
 
 uses
-  ComServ, innosetup_Vars, innosetup_InnoSetupProjectEdit, Forms;
+  ComServ, msPluginErrors, innosetup_Vars, innosetup_InnoSetupProjectEdit, Forms;
 
 //Path of iscc.exe - empty if this Inno Setup version is not installed
 function FindInnoSetupCompiler(const AProgramFiles, AFolder: string): string;
@@ -197,6 +198,11 @@ begin
   end;
 end;
 
+function TPluginInnoSetupProject.SafeCallException(ExceptObject: TObject; ExceptAddr: Pointer): HResult;
+begin
+  Result := PluginSafeCallException(ExceptObject, ExceptAddr);
+end;
+
 function TPluginInnoSetupProject.ExecuteItem: WordBool;
 var
   S, s1: string;
@@ -226,9 +232,14 @@ begin
     Self.GetInterface(IExecCallback, CallbackIntf);
     Result := MakeStudio.ExecCmdLine(GetInnoSetupCompiler, S,
               ExtractFilePath(GetInnoSetupCompiler), CallbackIntf) = 0;
+    if not Result then
+      SetPluginError(MakeStudio, 0, 'Inno Setup failed: ' + FProjectFile);
   end
   else
+  begin
     MakeStudio.LogMessage(strErrorCompilerNotFound);
+    SetPluginError(MakeStudio, 0, strErrorCompilerNotFound);
+  end;
 end;
 
 function TPluginInnoSetupProject.MeasureItem(Handle: Integer; BriefView: WordBool): Integer;

@@ -19,9 +19,9 @@ object FormEditBatchInternal: TFormEditBatchInternal
   TextHeight = 20
   object Panel1: TPanel
     Left = 0
-    Top = 656
+    Top = 616
     Width = 882
-    Height = 120
+    Height = 160
     Margins.Left = 6
     Margins.Top = 6
     Margins.Right = 6
@@ -31,7 +31,7 @@ object FormEditBatchInternal: TFormEditBatchInternal
     TabOrder = 0
     object Button1: TButton
       Left = 15
-      Top = 59
+      Top = 99
       Width = 138
       Height = 46
       Margins.Left = 6
@@ -45,7 +45,7 @@ object FormEditBatchInternal: TFormEditBatchInternal
     end
     object Button2: TButton
       Left = 162
-      Top = 59
+      Top = 99
       Width = 140
       Height = 46
       Margins.Left = 6
@@ -59,7 +59,7 @@ object FormEditBatchInternal: TFormEditBatchInternal
     end
     object btImport: TButton
       Left = 311
-      Top = 59
+      Top = 99
       Width = 178
       Height = 46
       Margins.Left = 6
@@ -72,7 +72,7 @@ object FormEditBatchInternal: TFormEditBatchInternal
     end
     object btExport: TButton
       Left = 503
-      Top = 59
+      Top = 99
       Width = 178
       Height = 46
       Margins.Left = 6
@@ -95,12 +95,24 @@ object FormEditBatchInternal: TFormEditBatchInternal
       Caption = 'Replace Jedi Make variables (%Varname%) in text'
       TabOrder = 4
     end
+    object cbCheckExitCode: TCheckBox
+      Left = 30
+      Top = 55
+      Width = 548
+      Height = 32
+      Margins.Left = 6
+      Margins.Top = 6
+      Margins.Right = 6
+      Margins.Bottom = 6
+      Caption = 'An exit code other than 0 is an error'
+      TabOrder = 5
+    end
   end
   object Panel2: TPanel
     Left = 0
     Top = 0
     Width = 882
-    Height = 656
+    Height = 616
     Margins.Left = 6
     Margins.Top = 6
     Margins.Right = 6
@@ -113,7 +125,7 @@ object FormEditBatchInternal: TFormEditBatchInternal
       Left = 6
       Top = 6
       Width = 870
-      Height = 644
+      Height = 604
       Margins.Left = 6
       Margins.Top = 6
       Margins.Right = 6

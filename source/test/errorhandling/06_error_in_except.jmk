@@ -1,0 +1,81 @@
+{796D9287-1850-46A8-9C28-24E627FBC446} Version=3
+begin command.comment
+  Caption=EXPECT exit=0 trace=f;o:two;
+  Ignore=0
+  Value=EXPECT exit=0 trace=f;o:two;
+end
+begin command.comment
+  Caption=a new error in except replaces the first one
+  Ignore=0
+  Value=a new error in except replaces the first one
+end
+begin jvcsmak.setvariable
+  Caption=set
+  Ignore=0
+  Varname=TRACE
+  DataType=0
+  Value=
+  Operation=0
+  Append=0
+  ReplaceVars=1
+end
+begin block.try
+  Caption=try
+  Ignore=0
+end
+begin block.try
+  Caption=try
+  Ignore=0
+end
+begin command.raise
+  Caption=raise
+  Ignore=0
+  Message=one
+  Code=1
+end
+begin block.except
+  Caption=except
+  Ignore=0
+end
+begin command.raise
+  Caption=raise
+  Ignore=0
+  Message=two
+  Code=1
+end
+begin block.finally
+  Caption=finally
+  Ignore=0
+end
+begin jvcsmak.setvariable
+  Caption=trace
+  Ignore=0
+  Varname=TRACE
+  DataType=0
+  Value=f;
+  Operation=0
+  Append=1
+  ReplaceVars=1
+end
+begin block.end
+  Caption=end
+  Ignore=0
+end
+begin block.except
+  Caption=except
+  Ignore=0
+end
+begin jvcsmak.setvariable
+  Caption=trace
+  Ignore=0
+  Varname=TRACE
+  DataType=0
+  Value=o:%ErrorMessage%;
+  Operation=0
+  Append=1
+  ReplaceVars=1
+end
+begin block.end
+  Caption=end
+  Ignore=0
+end

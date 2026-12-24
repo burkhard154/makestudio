@@ -56,6 +56,7 @@ type
     FSearchDirs: TStringList;
 
     FLastProcessOutput: string;
+    FFirstError: string; // first error message of the compiler
     FAllPlatforms: Boolean;
     procedure SetDMakAction(Value: TDMakAction);
     function GetFilename: string;
@@ -85,6 +86,7 @@ type
   public
     constructor Create(AOwner: TComponent); override;
     destructor Destroy; override;
+    function SafeCallException(ExceptObject: TObject; ExceptAddr: Pointer): HResult; override;
 
     function RunCompiler: Boolean;
     procedure RegisterPackage;
@@ -130,7 +132,7 @@ const
 implementation
 
 uses
-  ComServ, delphi32_EditDelphi32Module, delphi32_Utils, system.IOUtils;
+  ComServ, msPluginErrors, delphi32_EditDelphi32Module, delphi32_Utils, system.IOUtils;
 
 resourcestring
   StrForAllPlatforms = 'For all Platforms';
@@ -170,6 +172,11 @@ end;
 function TDelphi32Module.EditItem: WordBool;
 begin
   Result := EditDMakModule(Self);
+end;
+
+function TDelphi32Module.SafeCallException(ExceptObject: TObject; ExceptAddr: Pointer): HResult;
+begin
+  Result := PluginSafeCallException(ExceptObject, ExceptAddr);
 end;
 
 function TDelphi32Module.ExecuteItem: WordBool;
@@ -818,13 +825,19 @@ begin
     // Executing Compiler
     MakeStudio.LogMessage(GetDelphiCompiler + ' ' + '"' + _DelphiFilename + '"');
 
+    FFirstError := '';
     Result := MakeStudio.ExecCmdLine(GetDelphiCompiler, '"' + _DelphiFilename + '"', ExtractFilePath(_DelphiFilename),
       IExecCallback(Self)) = 0;
 
     Wait_a_While(1000);
 
     if not Result then
+    begin
       MakeStudio.LogMessage(stderrCompile);
+      if FFirstError = '' then
+        FFirstError := stderrCompile;
+      SetPluginError(MakeStudio, 0, ExtractFileName(_DelphiFilename) + ': ' + FFirstError);
+    end;
 
   finally
     sl1.Free;
@@ -1188,6 +1201,9 @@ procedure TDelphi32Module.CaptureOutput(const Line: WideString; var Aborted: Wor
 
 begin
   Aborted := Canceled;
+  // do not localize
+  if (FFirstError = '') and HasText(Line, ['error: ', 'fehler: ', 'erreur: ', 'fatal: ', 'schwerwiegend']) then
+    FFirstError := Trim(Line);
   OutputText(Line);
 end;
 
