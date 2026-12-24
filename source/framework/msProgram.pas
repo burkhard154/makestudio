@@ -2781,6 +2781,14 @@ begin
       Blocks := Blocks + [B];
     end;
   end;
+
+  // the level of the last command does not show a missing end if the program
+  // ends with the block command itself, for example with "finally"
+  if Length(Blocks) > 0 then
+  begin
+    SyntaxError(stdErrTooManyEndingBlocks, Blocks[High(Blocks)].Line);
+    Result := False;
+  end;
 end;
 
 procedure TProgram.Refresh;

@@ -1,0 +1,25 @@
+{796D9287-1850-46A8-9C28-24E627FBC446} Version=3
+begin command.comment
+  Caption=EXPECT exit=1 trace=
+  Ignore=0
+  Value=EXPECT exit=1 trace=
+end
+begin command.comment
+  Caption=a script must not end with try
+  Ignore=0
+  Value=a script must not end with try
+end
+begin jvcsmak.setvariable
+  Caption=set
+  Ignore=0
+  Varname=TRACE
+  DataType=0
+  Value=
+  Operation=0
+  Append=0
+  ReplaceVars=1
+end
+begin block.try
+  Caption=try
+  Ignore=0
+end
