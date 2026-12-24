@@ -258,6 +258,7 @@ const
   stDelphi30Key: string = '37.0\'; //D13
   stDelphiInstallKey: string = 'RootDir';
   stdPackagesKey: string = 'Known Packages';
+  stdIDE64KeySuffix: string = ' x64';
   stdExpertsKey: string = 'Experts';
   stdLibraryKey: string = 'Library';
   stdEnvironmentVariablesKey: string = 'Environment Variables';

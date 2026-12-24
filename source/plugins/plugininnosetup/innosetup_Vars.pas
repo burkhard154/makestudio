@@ -62,6 +62,7 @@ const
   // stdcRegKey = 'Software\JEDI\MakeStudio';
   stdcRegISCCExe = 'Iscc.exe';
   stdcPathIscc = 'Inno Setup 6';
+  stdcPathIscc7 = 'Inno Setup 7';
 
 implementation
 

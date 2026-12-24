@@ -116,10 +116,24 @@ implementation
 uses
   ComServ, innosetup_Vars, innosetup_InnoSetupProjectEdit, Forms;
 
+//Path of iscc.exe - empty if this Inno Setup version is not installed
+function FindInnoSetupCompiler(const AProgramFiles, AFolder: string): string;
+begin
+  Result := '';
+  if AProgramFiles <> '' then
+    Result := PathAddSeparator(PathAddSeparator(AProgramFiles) + AFolder) + stdcRegIsccExe;
+  if not FileExists(Result) then
+    Result := '';
+end;
+
 function GetInnoSetupCompiler: string;
 begin
   Result := RegReadStringDef(HKCU, MakeStudio.ApplicationRegKey, stdcRegIsccExe, '');
-  if Result = '' then  //not in Registry - use default
+  if Result = '' then  //not in Registry - use the newest installed version
+    Result := FindInnoSetupCompiler(GetEnvironmentVariable('ProgramW6432'), stdcPathIscc7);
+  if Result = '' then
+    Result := FindInnoSetupCompiler(GetProgramFilesFolder, stdcPathIscc7);
+  if Result = '' then
     Result := PathAddSeparator(PathAddSeparator(GetProgramFilesFolder)
               + stdcPathIscc) + stdcRegIsccExe;
 end;
