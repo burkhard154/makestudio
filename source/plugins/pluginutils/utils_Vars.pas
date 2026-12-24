@@ -82,7 +82,8 @@ const
   stdcSource = 'Source%d';
   stdcTarget = 'Target%d';
   stExtBat = '.bat';
-  stdcInternalBatchFilename = '$$Interal.bat';
+  //%d = process id, several programs can run at the same time
+  stdcInternalBatchFilename = '$$Internal_%d.bat';
 
 
 implementation

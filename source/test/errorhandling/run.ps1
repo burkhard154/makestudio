@@ -24,5 +24,26 @@ foreach ($file in Get-ChildItem $PSScriptRoot -Filter "$Filter.jmk" | Where-Obje
     $output | Select-Object -Last 15 | ForEach-Object { "          $_" }
   }
 }
+
+# Two programs at the same time must not use the batch file of the other one
+if ('parallel' -like $Filter) {
+  $running = foreach ($code in 3, 5) {
+    $log = [IO.Path]::GetTempFileName()
+    $p = Start-Process $Ms -ArgumentList "`"$PSScriptRoot\_parallel_$code.jmk`"" -RedirectStandardOutput $log -NoNewWindow -PassThru
+    $null = $p.Handle
+    [pscustomobject]@{ Code = $code; Process = $p; Log = $log }
+    Start-Sleep -Milliseconds 700
+  }
+  $ok = $true
+  foreach ($r in $running) {
+    if (-not $r.Process.WaitForExit(30000)) { $r.Process.Kill(); $r.Process.WaitForExit() }
+    if (-not (Select-String -Path $r.Log -SimpleMatch "Variable `"TRACE`" set to `"c:$($r.Code);`"" -Quiet)) {
+      $ok = $false
+      Get-Content $r.Log -Encoding oem | Select-Object -Last 15 | ForEach-Object { "          $_" }
+    }
+    Remove-Item $r.Log
+  }
+  if ($ok) { 'ok      parallel' } else { $failed++; 'FAILED  parallel' }
+}
 "$failed failed"
 exit [int]($failed -gt 0)
