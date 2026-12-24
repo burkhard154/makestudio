@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=windows-1252">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<title>Pascal Script</title>
+<link rel="stylesheet" type="text/css" href="style.css">
+</head>
+<body>
+<h1>Pascal Script</h1>
+<p>Runs a script in Pascal. The editor can compile the script and run it step by step.</p>
+<pre>var
+  s: String;
+begin
+  s := VarGet( 'BASEPATH');
+  if not DirectoryExists( s) then
+    RaiseException( erCustomError, 'Folder not found: ' + s);
+  VarSet( 'LOGFILE', AddBackslash( s) + 'build.log');
+end.</pre>
+<p>If the script does not compile or ends with an exception, the command fails. The message is available in <code>%ErrorMessage%</code>.</p>
+<h2>Functions</h2>
+<table>
+<tr><th>Area</th><th>Functions</th></tr>
+<tr><td>Variables of Make Studio</td><td><code>VarGet</code>, <code>VarSet</code>, <code>VarExists</code>, <code>VarAdd</code>, <code>VarCount</code>, <code>VarByIdx</code>, <code>VarReplace</code></td></tr>
+<tr><td>Output and input</td><td><code>Writeln</code>, <code>ShowMessage</code>, <code>Readln</code>. <code>Writeln</code> writes to the logbook.</td></tr>
+<tr><td>Programs</td><td><code>Exec</code>, <code>CreateOleObject</code>, <code>CreateShellLink</code>. <code>Exec( App, Args, Dir)</code> waits for the program, writes its output to the logbook and returns the exit code, a negative value if the program could not be started. Put paths with spaces in double quotes.</td></tr>
+<tr><td>Files and folders</td><td><code>FileExists</code>, <code>DirectoryExists</code>, <code>FileOrDirExists</code>, <code>CopyFile</code>, <code>RenameFile</code>, <code>DeleteFile</code>, <code>DeleteDirectory</code>, <code>ForceDirectories</code>, <code>BuildFileList</code>, <code>SetCurrentFolder</code>, <code>GetCurrentFolder</code></td></tr>
+<tr><td>File names</td><td><code>ExtractFileName</code>, <code>ExtractFilePath</code>, <code>ExtractFileExt</code>, <code>ExtractFileDrive</code>, <code>ExpandFileName</code>, <code>ChangeFileExt</code>, <code>AddBackslash</code>, <code>RemoveBackslash</code></td></tr>
+<tr><td>Windows folders</td><td><code>GetProgramFilesFolder</code>, <code>GetCommonFilesFolder</code>, <code>GetWindowsFolder</code>, <code>GetWindowsSystemFolder</code>, <code>GetWindowsTempFolder</code>, <code>GetPersonalFolder</code>, <code>GetAppdataFolder</code>, <code>GetCommonAppdataFolder</code>, <code>GetDesktopFolder</code> and others</td></tr>
+<tr><td>Registry</td><td><code>RegCreateKey</code>, <code>RegKeyExists</code>, <code>RegReadStringDef</code>, <code>RegReadIntegerDef</code>, <code>RegReadBoolDef</code>, <code>RegWriteString</code>, <code>RegWriteInteger</code>, <code>RegWriteBool</code>, <code>RegDeleteEntry</code>, <code>RegDeleteKeyTree</code>, <code>RegGetValueNames</code>, <code>RegGetKeyNames</code></td></tr>
+<tr><td>INI files</td><td><code>IniReadString</code>, <code>IniReadInteger</code>, <code>IniReadBool</code>, <code>IniWriteString</code>, <code>IniWriteInteger</code>, <code>IniWriteBool</code></td></tr>
+<tr><td>Text, date and time</td><td><code>Format</code>, <code>SameText</code>, <code>StrUpper</code>, <code>Trim</code>, <code>TrimLeft</code>, <code>TrimRight</code>, <code>Now</code>, <code>DateToStr</code>, <code>TimeToStr</code>, <code>DateTimeToStr</code>, <code>StrToDateTime</code></td></tr>
+</table>
+<p>The complete list with all parameters is shown by <b>Show Type Information</b> in the script editor.</p>
+</body>
+</html>

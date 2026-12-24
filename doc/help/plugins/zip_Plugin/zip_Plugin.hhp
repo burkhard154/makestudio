@@ -1,0 +1,14 @@
+[OPTIONS]
+Binary TOC=No
+Compatibility=1.1 or later
+Compiled file=..\zip_Plugin.chm
+Contents file=zip_Plugin.hhc
+Default topic=index.htm
+Full-text search=Yes
+Index file=zip_Plugin.hhk
+Language=0x409 English (United States)
+Title=Make Studio - Zip
+
+[FILES]
+index.htm
+style.css

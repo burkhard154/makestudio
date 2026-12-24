@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=windows-1252">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<title>Help files for plugins</title>
+<link rel="stylesheet" type="text/css" href="style.css">
+</head>
+<body>
+<h1>Help files for plugins</h1>
+<p>Make Studio combines all <code>.chm</code> files in its folder <code>Help</code> to one help file. This is done at startup when a file has been added and requires the Microsoft HTML Help Workshop.</p>
+<ol>
+<li>Create the topics as HTML files with a project (<code>.hhp</code>) and a table of contents (<code>.hhc</code>). Compile them with <code>hhc.exe</code> of the HTML Help Workshop. You can use the help of the plugins as a template, see <code>doc/help/plugins</code> in the repository.</li>
+<li>Copy the <code>.chm</code> file to the folder <code>Help</code>.</li>
+<li>Create a text file with the same name and the extension <code>.txt</code> next to it. The file is optional:</li>
+</ol>
+<pre>chapter=Plugins
+contentfile=myplugin.hhc</pre>
+<p><code>chapter</code> is the chapter in the table of contents. Files with the same chapter are listed together, <code>Plugins</code> is used by the plugins of Make Studio. <code>contentfile</code> is only required if the name of the <code>.hhc</code> file differs from the <code>.chm</code> file.</p>
+</body>
+</html>

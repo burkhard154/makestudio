@@ -1,0 +1,14 @@
+[OPTIONS]
+Binary TOC=No
+Compatibility=1.1 or later
+Compiled file=..\wise_Plugin.chm
+Contents file=wise_Plugin.hhc
+Default topic=index.htm
+Full-text search=Yes
+Index file=wise_Plugin.hhk
+Language=0x409 English (United States)
+Title=Make Studio - Wise Installer
+
+[FILES]
+index.htm
+style.css

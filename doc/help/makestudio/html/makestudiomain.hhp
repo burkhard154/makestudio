@@ -1,0 +1,25 @@
+[OPTIONS]
+Binary TOC=No
+Compatibility=1.1 or later
+Compiled file=..\makestudiomain.chm
+Contents file=makestudiomain.hhc
+Default topic=index.htm
+Full-text search=Yes
+Index file=makestudiomain.hhk
+Language=0x409 English (United States)
+Title=Make Studio
+
+[FILES]
+index.htm
+main_window.htm
+running.htm
+command_line.htm
+variables.htm
+program_control.htm
+error_handling.htm
+commands.htm
+plugins.htm
+plugin_interfaces.htm
+plugin_help.htm
+style.css
+mainform.png

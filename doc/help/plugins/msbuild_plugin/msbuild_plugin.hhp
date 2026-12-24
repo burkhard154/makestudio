@@ -1,0 +1,14 @@
+[OPTIONS]
+Binary TOC=No
+Compatibility=1.1 or later
+Compiled file=..\msbuild_plugin.chm
+Contents file=msbuild_plugin.hhc
+Default topic=index.htm
+Full-text search=Yes
+Index file=msbuild_plugin.hhk
+Language=0x409 English (United States)
+Title=Make Studio - MSBuild
+
+[FILES]
+index.htm
+style.css

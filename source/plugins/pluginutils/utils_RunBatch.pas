@@ -171,12 +171,15 @@ end;
 
 function TBatchModule.ExecuteItem: WordBool;
 var s:String;
+    TempFile:String;
     i:Integer;
     st:TStringList;
     ExitCode:Integer;
 begin
   Canceled := False;
   Result := True;
+
+  TempFile := '';
 
   MakeStudio.LogMessage(stdStartingBatch);
 
@@ -194,7 +197,8 @@ begin
           if ReplaceVars then
             for i:=0 to st.Count-1 do
               st[i] := MakeStudio.Variables.ReplaceVarsInString( st[i]);
-          s := PathAddSeparator( MakeStudio.ApplicationDataFolder) + stdcInternalBatchFilename;
+          s := PathAddSeparator( MakeStudio.ApplicationDataFolder) + Format( stdcInternalBatchFilename, [GetCurrentProcessId]);
+          TempFile := s;
           st.SaveToFile( s);
         finally
           st.Free;
@@ -202,7 +206,12 @@ begin
       end;
   end;
 
-  ExitCode := MakeStudio.ExecCmdLine(s, '', ExtractFilePath(s), IExecCallback(Self));
+  try
+    ExitCode := MakeStudio.ExecCmdLine(s, '', ExtractFilePath(s), IExecCallback(Self));
+  finally
+    if TempFile <> '' then
+      SysUtils.DeleteFile( TempFile);
+  end;
   if (ExitCode < 0) or (CheckExitCode and (ExitCode <> 0)) then
   begin
     MakeStudio.LogMessage(Format(stderrBatchExitCode, [ExitCode]));

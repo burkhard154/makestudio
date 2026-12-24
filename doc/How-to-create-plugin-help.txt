@@ -1,13 +1,13 @@
-All Plugins have to provide a Microsoft HTML Help file (.chm)
-This file has to be distributet to <makestudio install dir>\help
+Plugins can provide a Microsoft HTML Help file (.chm). It has to be copied
+to <makestudio install dir>\help.
 
-Every new .chm File will autmatically be merged into the main 
-helpfile of MakeStudio
-If your help file should start a new chapter in the main help, 
-you have to add an additional .txt file with the following content:
-chapter=<mychapter>
+Every new .chm file is automatically merged into the main help file of
+Make Studio at startup.
 
-See .\doc\help\example
+Add a .txt file with the same name, which contains the chapter in the
+main help. The plugins of Make Studio use:
+chapter=Plugins
 
-Our current help-creation-software is "Help and Manual xx"
-http://www.helpandmanual.com/
+The files in .\doc\help\plugins are a good template. Every folder contains
+the topics of a plugin as HTML files. .\doc\help\build.bat compiles all help
+files with the Microsoft HTML Help Workshop.

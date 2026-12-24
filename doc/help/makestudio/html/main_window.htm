@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=windows-1252">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<title>Main window</title>
+<link rel="stylesheet" type="text/css" href="style.css">
+</head>
+<body>
+<h1>Main window</h1>
+<h2>Areas</h2>
+<table>
+<tr><th>Area</th><th>Content</th></tr>
+<tr><td>Commands</td><td>All available commands, sorted by category</td></tr>
+<tr><td>Variables</td><td>The variables and their current values</td></tr>
+<tr><td>Program</td><td>The commands of the program. Blocks such as <code>if</code> or <code>try</code> are indented.</td></tr>
+<tr><td>Output</td><td>The logbook. Lines with keywords such as "error" are listed on the left. The keywords can be edited in the context menu.</td></tr>
+</table>
+<h2>Editing a program</h2>
+<table>
+<tr><th>Action</th><th>Menu</th><th>Key</th></tr>
+<tr><td>Add a command</td><td>Commands / Add</td><td>Ins</td></tr>
+<tr><td>Delete a command</td><td>Commands / Delete</td><td>Del</td></tr>
+<tr><td>Change the settings of a command</td><td>Edit / Edit Item</td><td>F3</td></tr>
+<tr><td>Move a command</td><td>Commands / Item up, Item down</td><td>Ctrl+Up, Ctrl+Down</td></tr>
+<tr><td>Switch a command off or on</td><td>Edit / Switch active/passive</td><td></td></tr>
+<tr><td>Search and replace</td><td>Edit / Replace...</td><td>Ctrl+H</td></tr>
+<tr><td>Replace the folder of the program by a variable</td><td>Edit / Replace with ActiveScriptDir</td><td>Ctrl+Y</td></tr>
+<tr><td>Show the program as text</td><td>View / Sequence Text Editor</td><td>F12</td></tr>
+<tr><td>Show or hide details of the commands</td><td>View / Show Preview</td><td></td></tr>
+</table>
+<p>Passive commands stay in the program but are not executed.</p>
+<h2>Further functions</h2>
+<ul>
+<li><b>Extra / Schedule Sequence</b> creates a task in the Windows Task Scheduler that runs the program.</li>
+<li><b>Extra / Open Logbook Folder</b> opens the folder with the saved logbooks.</li>
+<li>The plugins add their own settings to the menu <b>Extra</b>, for example the default Delphi version.</li>
+</ul>
+</body>
+</html>

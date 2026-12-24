@@ -111,7 +111,6 @@ uses
 
 resourcestring
   StrExcutionCanceled = 'Excution canceled!';
-  StrInternalErrorCall = 'Internal Error: Callback for ExecCmdLine is NULL!';
 
 constructor TJApplication.Create(AMakeKind: EMakeKind = mkGUI);
 begin
@@ -248,13 +247,11 @@ begin
   FAbortExec := False;
   FExecCallback := Callback;
 
-  if not SetCurrentDir(Dir) then
+  if (Dir <> '') and not SetCurrentDir(Dir) then
     AddLog('Error ExecCmdLine:SetCurrentDir("' + Dir + '")');
 
-  if FExecCallback <> nil then
-    Result := JclSysUtils.Execute(App + ' ' + Args, OnCaptureLine, true, @FAbortExec)
-  else
-    ShowMessage(StrInternalErrorCall);
+  //without a callback the output is written to the logbook
+  Result := JclSysUtils.Execute(App + ' ' + Args, OnCaptureLine, true, @FAbortExec);
 
   FExecCallback := nil;
   SetCommandExitCode(Result);
@@ -288,6 +285,15 @@ var
   S: string;
   I: Integer;
   B: WordBool;
+
+  procedure CaptureLine(const Line: string);
+  begin
+    if FExecCallback <> nil then
+      FExecCallback.CaptureOutput(Line, B)
+    else
+      LogMessage(Line);
+  end;
+
 begin
   B := FAbortExec;
 
@@ -303,13 +309,13 @@ begin
     try
       sl.Text := S;
       for I := 0 to sl.Count - 1 do
-        FExecCallback.CaptureOutput(sl[I], B);
+        CaptureLine(sl[I]);
     finally
       sl.Free;
     end;
   end
   else
-    FExecCallback.CaptureOutput(Text, B);
+    CaptureLine(Text);
 
   FAbortExec := B;
 end;
