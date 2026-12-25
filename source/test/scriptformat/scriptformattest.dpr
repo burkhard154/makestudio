@@ -452,7 +452,7 @@ var
   Files: TStringList;
   Script, Again: TScriptProgram;
   Filename, Target, Before, After, BaseDir, Text: string;
-  I, Commands, Short, OldLines, NewLines: Integer;
+  I, J, Commands, Short, OldLines, NewLines: Integer;
   Command: TScriptCommand;
 begin
   InitGlobals(mkCommandLine);
@@ -480,6 +480,13 @@ begin
           Text := Script.WriteScript(BaseDir);
           SaveScriptText(Text, Target);
           Again.ReadScript(Text, BaseDir);
+          for J := 0 to Script.Count - 1 do
+            if Script[J].WrittenLine <> Again[J].Line then
+            begin
+              Fail(Filename, Format('line %d instead of %d',
+                [Script[J].WrittenLine, Again[J].Line]));
+              Break;
+            end;
           if Again.WriteScript(BaseDir) <> Text then
             Fail(Filename, 'different if it is written again');
           Inc(Commands, Script.Count);

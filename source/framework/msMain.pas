@@ -69,7 +69,7 @@ uses
   JvEmbeddedForms, JvDockSupportProc, JvMRUManager, JvAppStorage,
   JvAppRegistryStorage, JvFormPlacement, JvXPCore, JvExExtCtrls, JvControlBar,
   JvDockTree, mshelp, mshelpmerger, JvToolBar, JvComponentBase,
-  JclStrings, System.Actions, System.ImageList;
+  JclStrings, System.Actions, System.ImageList, msScriptView;
 
 type
   TDefaultDockProc = procedure of object;
@@ -92,6 +92,8 @@ type
     acEditModule: TAction;
     acLogbook: TAction;
     acToggleView: TAction;
+    acScriptView: TAction;
+    mnScriptView: TMenuItem;
     acExpandList: TAction;
     acCollapse: TAction;
     acPrint: TAction;
@@ -243,6 +245,7 @@ type
     procedure acLogbookExecute(Sender: TObject);
     procedure acRunExecute(Sender: TObject);
     procedure acToggleViewExecute(Sender: TObject);
+    procedure acScriptViewExecute(Sender: TObject);
     procedure acNewExecute(Sender: TObject);
     procedure acEditDirsExecute(Sender: TObject);
     procedure acModuleUpExecute(Sender: TObject);
@@ -262,6 +265,11 @@ type
     procedure acReplaceScriptDirWithVariableExecute(Sender: TObject);
     procedure ReplaceDialogReplace(Sender: TObject);
   private
+    FScriptView: TScriptView;
+    FScriptSplitter: TSplitter;
+    procedure CreateScriptView;
+    procedure ShowScriptView(AVisible: Boolean);
+    procedure ScriptViewSelectCommand(Sender: TObject; AIndex: Integer);
     function CheckOpenModified: Boolean;
     function LoadProgram(const AFilename: string): Boolean;
     function ExecuteSaveDialog: Boolean;
@@ -313,7 +321,12 @@ uses
   msInfo, msGlobals, msResources,
   msUtils, msVarListInspect,
   msfrmLogbook, msfrmCommands, msfrmRunListListbox, Contnrs,
-  msFrmSelectCommandTypeByExt, msScriptFormat;
+  msFrmSelectCommandTypeByExt, msScriptFormat, System.Math;
+
+const
+  // stored settings
+  ScriptViewVisible = 'FormMain\ScriptViewVisible';
+  ScriptViewWidth = 'FormMain\ScriptViewWidth'; // percent
 
 {$R *.dfm}
 
@@ -359,6 +372,7 @@ begin
   FormCommands := TFormCommands.Create(Application);
   FormVarlistInspect := TFormVarlistInspect.Create(Application);
   FormRunlistLisbox := TFormRunlistLisbox.Create(Application);
+  CreateScriptView;
 
   // Fill Menu tree with commands
   FillMenus;
@@ -387,8 +401,59 @@ begin
   Helpfile := PathAddSeparator(path) + sCHMFilename;
 end;
 
+procedure TFormMain.CreateScriptView;
+begin
+  FScriptView := TScriptView.Create(Self);
+  FScriptView.Visible := False;
+  FScriptView.Parent := Panel2;
+  FScriptView.Align := alRight;
+  FScriptView.OnSelectCommand := ScriptViewSelectCommand;
+
+  FScriptSplitter := TSplitter.Create(Self);
+  FScriptSplitter.Visible := False;
+  FScriptSplitter.Parent := Panel2;
+  FScriptSplitter.Align := alRight;
+  FScriptSplitter.Width := Splitter1.Width;
+  FScriptSplitter.MinSize := Splitter1.MinSize;
+  FScriptSplitter.ResizeStyle := rsUpdate;
+
+  Programhandler.AddNotification(FScriptView);
+end;
+
+procedure TFormMain.ShowScriptView(AVisible: Boolean);
+begin
+  acScriptView.Checked := AVisible;
+  if AVisible then
+  begin
+    FScriptView.Visible := True;
+    // the splitter must be at the left side of the text
+    FScriptSplitter.Left := FScriptView.Left - 1;
+  end;
+  FScriptSplitter.Visible := AVisible;
+  FScriptView.Visible := AVisible;
+end;
+
+procedure TFormMain.acScriptViewExecute(Sender: TObject);
+begin
+  ShowScriptView(not acScriptView.Checked);
+end;
+
+// The cursor in the text was moved to another command
+procedure TFormMain.ScriptViewSelectCommand(Sender: TObject; AIndex: Integer);
+begin
+  Programhandler.ClearSelection;
+  Programhandler.Selected := Programhandler.Items[AIndex];
+  FormRunlistLisbox.ModuleListBox.ItemIndex := AIndex; // makes it visible
+  Programhandler.Items[AIndex].Selected := True;
+  UpdateActionList;
+end;
+
 procedure TFormMain.FormDestroy(Sender: TObject);
 begin
+  JvAppRegistryStorage.WriteBoolean(ScriptViewVisible, acScriptView.Checked);
+  if Panel2.ClientWidth > 0 then
+    JvAppRegistryStorage.WriteInteger(ScriptViewWidth,
+      MulDiv(FScriptView.Width, 100, Panel2.ClientWidth));
   ms.Free;
 end;
 
@@ -471,6 +536,12 @@ end;
 procedure TFormMain.FormShow(Sender: TObject);
 begin
   SetMainformPanel;
+
+  // the size of the window is known now
+  FScriptView.Width := MulDiv(Panel2.ClientWidth,
+    EnsureRange(JvAppRegistryStorage.ReadInteger(ScriptViewWidth, 50), 10, 90),
+    100);
+  ShowScriptView(JvAppRegistryStorage.ReadBoolean(ScriptViewVisible, True));
 
   // command line
   if ParamCount > 0 then

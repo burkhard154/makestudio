@@ -51,6 +51,7 @@ type
     Caption: string;
     Line: Integer; // position in the file, starting with 1
     WrittenShort: Boolean; // result of the last WriteScript
+    WrittenLine: Integer; // first line in the last WriteScript
     constructor Create;
     destructor Destroy; override;
     procedure AddParam(const AName, AValue: string);
@@ -1361,7 +1362,7 @@ var
   Output: TStringBuilder;
   Command: TScriptCommand;
   Id, Text, Line, Indent, BaseDir: string;
-  Level: Integer;
+  Level, LineNumber: Integer;
   Closes, Opens, IsComment, AfterLong, AfterComment, AfterOpen: Boolean;
 begin
   BaseDir := '';
@@ -1371,6 +1372,7 @@ begin
   try
     Output.Append(Header + ' ' + IntToStr(ScriptFormatVersion) +
       sLineBreak + sLineBreak);
+    LineNumber := 3;
     Level := 0;
     AfterLong := False;
     AfterComment := False;
@@ -1389,7 +1391,11 @@ begin
       // empty lines around longer commands and before comments
       if not Closes and (AfterLong or (IsComment and not AfterComment and
         not AfterOpen)) then
+      begin
         Output.Append(sLineBreak);
+        Inc(LineNumber);
+      end;
+      Command.WrittenLine := LineNumber;
 
       Indent := StringOfChar(' ', Level * 2);
       for Line in Text.Split([#10]) do
@@ -1397,6 +1403,7 @@ begin
         if Line <> '' then
           Output.Append(Indent + Line);
         Output.Append(sLineBreak);
+        Inc(LineNumber);
       end;
 
       if Opens then

@@ -14,7 +14,7 @@ in your Delphi IDE before you build MakeStudio.
 |---|---|---|---|
 | JEDI Code Library (JCL) | Main program, most plugins | <https://github.com/project-jedi/jcl> | MPL 1.1 |
 | JEDI Visual Component Library (JVCL) | Main program, most plugins | <https://github.com/project-jedi/jvcl> | MPL 1.1 |
-| SynEdit (TurboPack) | Pascal Script plugin (script editor), Utils plugin (batch editor) | <https://github.com/TurboPack/SynEdit> | MPL 1.1, alternatively LGPL 2.1 or later |
+| SynEdit (TurboPack) | Program (text view), Pascal Script plugin (script editor), Utils plugin (batch editor) | <https://github.com/TurboPack/SynEdit> | MPL 1.1, alternatively LGPL 2.1 or later |
 | RemObjects Pascal Script | Pascal Script plugin | <https://github.com/remobjects/pascalscript> | RemObjects Pascal Script license (zlib style) |
 | DelphiZip (TZipMaster) | ZIP plugin | <https://github.com/geoffsmith82/delphizip> | DelphiZip license (BSD style) |
 | Indy | E-mail plugin | Included in Delphi, <https://github.com/IndySockets/Indy> | Indy Modified BSD or MPL 1.1 |
