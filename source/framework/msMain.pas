@@ -263,6 +263,7 @@ type
     procedure ReplaceDialogReplace(Sender: TObject);
   private
     function CheckOpenModified: Boolean;
+    function LoadProgram(const AFilename: string): Boolean;
     procedure CheckHelpSystem;
   protected
 
@@ -417,13 +418,21 @@ begin
     Programhandler.Selected.Edit;
 end;
 
+function TFormMain.LoadProgram(const AFilename: string): Boolean;
+begin
+  Result := Programhandler.LoadFromFile(AFilename);
+  if not Result then
+    MessageDlg(AFilename + sLineBreak + sLineBreak + Programhandler.LoadError,
+      mtError, [mbOK], 0);
+end;
+
 procedure TFormMain.acOpenExecute(Sender: TObject);
 begin
   if CheckOpenModified then
     if OpenDialog.Execute then
     begin
-      Programhandler.LoadFromFile(OpenDialog.Filename);
-      JvMRUManager.Add(OpenDialog.Filename, 0);
+      if LoadProgram(OpenDialog.Filename) then
+        JvMRUManager.Add(OpenDialog.Filename, 0);
     end;
 end;
 
@@ -1018,7 +1027,7 @@ end;
 procedure TFormMain.JvMRUManagerClick(Sender: TObject; const RecentName, Caption: string; UserData: Integer);
 begin
   if CheckOpenModified then
-    Programhandler.LoadFromFile(RecentName);
+    LoadProgram(RecentName);
 end;
 
 procedure TFormMain.acSaveAsExecute(Sender: TObject);
