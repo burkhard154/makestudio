@@ -345,6 +345,56 @@ begin
   Result := 'more lines';
 end;
 
+// AExpected: no error, the target must exist only in this case
+procedure TestToOld(const AFolder, AText: string; AExpected: Boolean);
+var
+  Source, Target: string;
+  Success: Boolean;
+begin
+  Source := TPath.Combine(AFolder, 'scriptformat-old.ms');
+  Target := ChangeFileExt(Source, '.jmk');
+  TFile.WriteAllText(Source, Head + AText);
+  DeleteFile(Target);
+  try
+    ConvertScriptFile(Source, Target);
+    Success := True;
+  except
+    on EScriptError do
+      Success := False;
+  end;
+  if (Success <> AExpected) or (FileExists(Target) <> AExpected) then
+    Fail(AText, 'converted to the old format');
+
+  // the same in the editor
+  DeleteFile(Target);
+  Programhandler.LoadFromFile(Source);
+  try
+    Success := Programhandler.SaveToFile(Target);
+  except
+    on EScriptError do
+      Success := False;
+  end;
+  if (Success <> AExpected) or (FileExists(Target) <> AExpected) then
+    Fail(AText, 'saved in the old format');
+  DeleteFile(Source);
+  DeleteFile(Target);
+end;
+
+// Unknown commands: the file can be edited, but nothing is executed
+procedure TestUnknown(const AFilename, AText: string; AExpected: Boolean);
+begin
+  TFile.WriteAllText(AFilename, AText);
+  VarHandler.SetVar('RAN', 'no');
+  if not Programhandler.LoadFromFile(AFilename) then
+    Fail(AText, 'cannot be loaded')
+  else if Programhandler.CheckSyntax <> AExpected then
+    Fail(AText, 'check of the syntax')
+  else if (Programhandler.Execute <> AExpected) or
+    ((VarHandler.GetVar('RAN') = 'yes') <> AExpected) then
+    Fail(AText, 'execution');
+  DeleteFile(AFilename);
+end;
+
 // Commands of missing plugins must be saved without a change
 procedure EditorTests(const AFolder: string);
 const
@@ -374,6 +424,23 @@ begin
       Fail('file with an error', Programhandler.Filename);
     DeleteFile(Filename);
     DeleteFile(Filename + '.ms');
+
+    TestUnknown(Filename + '.ms', Head + 'set RAN = "yes"'#10'no.command',
+      False);
+    TestUnknown(Filename + '.ms', Head + 'set RAN = "yes"'#10'off no.command',
+      True);
+    // old files work as before if the command is not reached
+    TestUnknown(Filename, string('begin jvcsmak.setvariable|Varname=RAN|' +
+      'Value=yes|Operation=0|end|begin block.if|Condition=0|Varname=RAN|' +
+      'Value=no|end|begin no.command|end|begin block.end|end|')
+      .Replace('|', #13#10), True);
+
+    TestToOld(AFolder, 'raise "x"', True);
+    TestToOld(AFolder, 'no.command'#10'  caption: "x"', True);
+    TestToOld(AFolder, 'no.command'#10'  caption: """'#10'  a'#10'  end'#10 +
+      '  """', False);
+    TestToOld(AFolder, 'no.command'#10'  Text: """'#10'  a'#10'  b'#10 +
+      '  """', False);
   finally
     Saved.Free;
     Lines.Free;

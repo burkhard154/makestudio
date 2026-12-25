@@ -49,7 +49,7 @@ Existing files are not overwritten. The converter reads back every command and c
 - Relative paths start at the folder of the script. In all other texts `%SCRIPTDIR%` contains this folder.
 - Names are not case-sensitive.
 
-An error in a script is reported with the number of its line, and the script is not started.
+An error in a script is reported with the number of its line, and the script is not started. The same applies to unknown commands, for example if a plugin is missing, unless they are disabled with `off`. The editor can open and save such a script.
 
 ## Program control and variables
 

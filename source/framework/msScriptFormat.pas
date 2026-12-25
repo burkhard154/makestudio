@@ -122,6 +122,8 @@ function IsScriptText(ALines: TStrings): Boolean;
 // Loads both formats
 procedure LoadScriptFile(AProgram: TScriptProgram; const AFilename: string);
 procedure SaveScriptText(const AText, AFilename: string);
+// Raises an exception if the lines cannot be saved in the old format
+procedure CheckOldFormat(ALines: TStrings);
 // The extension of the target decides about the format
 procedure ConvertScriptFile(const ASource, ATarget: string);
 
@@ -2139,20 +2141,28 @@ begin
   end;
 end;
 
+procedure CheckOldFormat(ALines: TStrings);
+var
+  Line, Command: string;
+begin
+  // captions and values with line breaks are in one item of the list
+  for Line in ALines do
+  begin
+    if StartsText('begin ', TrimLeft(Line)) then
+      Command := Copy(TrimLeft(Line), 7);
+    if Line.IndexOfAny([#10, #13]) >= 0 then
+      raise EScriptError.CreateFmt(stdScriptErrLineBreak, [Command]);
+  end;
+end;
+
 procedure SaveOldFile(AProgram: TScriptProgram; const AFilename: string);
 var
-  Command: TScriptCommand;
-  Param: TScriptParam;
   Lines: TStringList;
 begin
-  for Command in AProgram do
-    for Param in Command.Params do
-      if Param.Value.IndexOfAny([#10, #13]) >= 0 then
-        raise EScriptError.CreateLine(Command.Line,
-          Format(stdScriptErrLineBreak, [Command.Identifier]));
   Lines := TStringList.Create;
   try
     AProgram.WriteOld(Lines);
+    CheckOldFormat(Lines);
     // like the editor, UTF-8 only if it is necessary
     if TEncoding.ANSI.GetString(TEncoding.ANSI.GetBytes(Lines.Text)) = Lines.Text
     then

@@ -2177,7 +2177,9 @@ begin
       finally
         Script.Free;
       end;
-    end;
+    end
+    else if IsScriptFilename(FFilename) then
+      CheckOldFormat(sl); // the new format allows more than the old one
     FFilename := AFilename;
     Modified := False;
     if IsScriptFilename(AFilename) then
@@ -2807,6 +2809,17 @@ begin
     Result := True;
     Exit;
   end;
+
+  // Nothing may be executed if a name is wrong or a plugin is missing. Old
+  // files are not checked, there it was always possible to skip such commands
+  if IsScriptFilename(FFilename) then
+    for I := 0 to Count - 1 do
+      if not Items[I].IsIgnored and
+        (CommandTypes.GetItemByID(Items[I].Identifier) = nil) then
+      begin
+        SyntaxError(stdErrCommandNotFound + Items[I].Identifier, I);
+        Exit(False);
+      end;
 
   Result := Items[Count - 1].ProgramLevel = 0;
 
