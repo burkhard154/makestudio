@@ -243,6 +243,10 @@
 <param name="Local" value="main_window.htm">
 </OBJECT>
 <LI><OBJECT type="text/sitemap">
+<param name="Name" value="Set list">
+<param name="Local" value="commands.htm">
+</OBJECT>
+<LI><OBJECT type="text/sitemap">
 <param name="Name" value="Set variable">
 <param name="Local" value="commands.htm">
 </OBJECT>

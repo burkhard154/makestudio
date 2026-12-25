@@ -241,6 +241,19 @@ begin
     'Versionfilename=C:\scripts\test\a.exe|' +
     'DateTimeFormat=YYYY-MM-DD HH:MM:SS|VersionFormat=%V1|ReplaceVars=0']);
 
+  // lists
+  TestRead('set L = ["a" "%B%"]', ['command.setlist|Append=0|Varname=L|' +
+    'Source=1|Value=|Subfolders=0|EntryCount=2|Entry1=a|Entry2=%B%']);
+  TestRead('set L += [ ]', ['command.setlist|Append=1|Varname=L|Source=1|' +
+    'Value=|Subfolders=0|EntryCount=0']);
+  TestRead('set L=files("..\*.pas") subfolders: true',
+    ['command.setlist|Append=0|Varname=L|Source=2|Value=C:\scripts\*.pas|' +
+    'Subfolders=1|EntryCount=0']);
+  TestRead('Set L += Folders( "%X%\*" )', ['command.setlist|Append=1|' +
+    'Varname=L|Source=3|Value=%X%\*|Subfolders=0|EntryCount=0']);
+  TestRead('set N = count( L )', ['command.setlist|Append=0|Varname=N|' +
+    'Source=0|Value=L|Subfolders=0|EntryCount=0']);
+
   // longer text
   TestRead('any.command'#10'  Text: """'#10'    a'#10#10'      b'#10'    """',
     ['any.command|Text=a~~  b']);
@@ -281,6 +294,15 @@ begin
   TestError('set A = 2.5', 2, 'Decimal');
   TestError('set A += 5', 2, 'quotes');
   TestError('set A = later("x")', 2, 'Unexpected');
+  TestError('set A = ["a"', 2, 'closing');
+  TestError('set A = [a]', 2, 'quotes');
+  TestError('set A = [ "a" -> "b" ]', 2, '->');
+  TestError('set A = files(a)', 2, 'quotes');
+  TestError('set A = files("a"', 2, '")"');
+  TestError('set A = count("a")', 2, 'name');
+  TestError('set A = count(B', 2, '")"');
+  TestError('set A += count(B)', 2, 'Unexpected');
+  TestError('set A = ["a"]'#10'replace-vars: true', 3, 'replace-vars');
   TestError('for each F', 2, '"in"');
   TestError('for each F = 1 to 3', 2, '"in"');
   TestError('for each in FILES', 2, '"in"');
@@ -317,6 +339,13 @@ begin
   TestWrite('begin block.foreach|Varname=F|Source=0|Value=FILES|' +
     'Subfolders=0|EntryCount=0|end|begin block.end|end',
     'for each F in FILES'#10'end'#10);
+  TestWrite('begin command.setlist|Append=1|Varname=L|Source=1|Value=|' +
+    'Subfolders=0|EntryCount=1|Entry1=a|end|begin command.setlist|Append=0|' +
+    'Varname=L|Source=2|Value=C:\scripts\test\*.pas|Subfolders=1|' +
+    'EntryCount=0|end|begin command.setlist|Append=0|Varname=N|Source=0|' +
+    'Value=L|Subfolders=0|EntryCount=0|end',
+    'set L += ['#10'  "a"'#10']'#10#10'set L = files("*.pas")'#10 +
+    '  subfolders: true'#10#10'set N = count(L)'#10);
   // relative to an unknown folder, or no valid name of a variable
   TestWrite('begin block.foreach|Varname=F|Source=2|Value=a\*|Subfolders=0|' +
     'EntryCount=0|end', 'block.foreach'#10'  Varname: "F"'#10'  Source: "2"'#10 +

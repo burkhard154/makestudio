@@ -93,7 +93,7 @@ save-log "build.log"
 set NAME = "text"
 set COUNT = 5
 set ACTIVE = true
-set LIST += "more text"
+set TEXT += "more text"
 set TODAY = now("YYYYMMDD")
 set VERSION = file-version("bin\app.exe")
   format: "%V1.%V2"
@@ -131,6 +131,25 @@ end
 ```
 
 The old format supports `for each`, but not variables with several lines in the command `set`.
+
+### Lists
+
+A list is a variable with one entry per line. Commands, Pascal Script and `for each` can use it like any other text.
+
+```
+set FILES = ["a.txt" "b.txt"]
+set FILES += ["c.txt"]
+set SOURCES = files("src\*.pas")
+  subfolders: true
+set FOLDERS = folders("C:\Projects\*")
+set COUNT = count(FILES)
+```
+
+- `+=` with a list, `files` or `folders` adds entries. If the variable does not exist yet, it is created. `+=` with a text appends directly to the last entry.
+- Variables in the entries are replaced. If a variable contains a list, all its entries are added: `set ALL = ["%FILES%" "%SOURCES%"]`.
+- Empty entries are left out, spaces at the beginning and end of an entry are removed.
+- `files` and `folders` work as in `for each`. `count` returns a number, a variable which does not exist is an error.
+- In the editor the command is called *Set list*. It can also be saved in the old format, but versions before 5 do not know it.
 
 ## Commands of the plugins
 

@@ -42,6 +42,15 @@ object FormEditForEach: TFormEditForEach
     Height = 21
     TabOrder = 0
   end
+  object cbAppend: TCheckBox
+    Left = 240
+    Top = 34
+    Width = 209
+    Height = 17
+    Caption = 'Add to the current entries'
+    TabOrder = 12
+    Visible = False
+  end
   object rbVariable: TRadioButton
     Left = 16
     Top = 72

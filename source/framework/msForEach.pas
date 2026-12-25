@@ -4,7 +4,9 @@ Copyright (c) 2026 Burkhard Schranz
 Released under the MIT License, see LICENSE.
 
 Command "for each": repeats the commands up to "end" for every entry of a
-variable, of a list, or for every file or folder. See doc/script-format.md.
+variable, of a list, or for every file or folder.
+Command "Set list": saves such entries in a variable, one per line.
+See doc/script-format.md.
 -----------------------------------------------------------------------------*)
 
 unit msForEach;
@@ -17,25 +19,59 @@ uses
 const
   // must start with "block." like all commands with begin and end
   IDFOREACHBlock = 'block.foreach';
+  IDSETLIST = 'command.setlist';
 
 type
   // the order is used in the files
   TForEachSource = (fsVariable, fsList, fsFiles, fsFolders);
 
-  TForEachBlock = class(TErrorBlock)
+  // Common parameters of both commands
+  TEntriesCommand = class(TErrorBlock)
   private
     FVarname: string;
     FSource: TForEachSource;
     FValue: string;
     FSubfolders: Boolean;
     FEntries: TArray<string>;
+  protected
+    function GetRunEntries: TArray<string>;
+    function EntriesCaption: string;
+    function EditItem: WordBool; override; safecall;
+    function Get_ParamValues(const ParamName: WideString): WideString;
+      override; safecall;
+    procedure Set_ParamValues(const ParamName: WideString;
+      const Value: WideString); override; safecall;
+    function Get_ParamNames(Index: Integer): WideString; override; safecall;
+    function Get_ParamCount: Integer; override; safecall;
+  public
+    property Varname: string read FVarname write FVarname;
+    property Source: TForEachSource read FSource write FSource;
+    // name of the variable, or path with wildcards
+    property Value: string read FValue write FValue;
+    property Subfolders: Boolean read FSubfolders write FSubfolders;
+    property Entries: TArray<string> read FEntries write FEntries;
+  end;
+
+  TForEachBlock = class(TEntriesCommand)
+  private
     // The entries are determined once, when the loop begins
     FIsRunning: Boolean;
     FRunEntries: TArray<string>;
     FRunIndex: Integer;
-    function GetRunEntries: TArray<string>;
   protected
-    function EditItem: WordBool; override; safecall;
+    function ExecuteItem: WordBool; override; safecall;
+    function Get_Caption: WideString; override; safecall;
+    function Notify(const Notification: WideString; Parameter: OleVariant)
+      : OleVariant; override; safecall;
+  public
+    constructor CreateBlock(const ACaption: string); override;
+  end;
+
+  // With the source fsVariable the result is the number of its entries
+  TSetListCommand = class(TEntriesCommand)
+  private
+    FAppend: Boolean;
+  protected
     function ExecuteItem: WordBool; override; safecall;
     function Get_Caption: WideString; override; safecall;
     function Get_ParamValues(const ParamName: WideString): WideString;
@@ -44,17 +80,10 @@ type
       const Value: WideString); override; safecall;
     function Get_ParamNames(Index: Integer): WideString; override; safecall;
     function Get_ParamCount: Integer; override; safecall;
-    function Notify(const Notification: WideString; Parameter: OleVariant)
-      : OleVariant; override; safecall;
   public
     constructor CreateBlock(const ACaption: string); override;
 
-    property Varname: string read FVarname write FVarname;
-    property Source: TForEachSource read FSource write FSource;
-    // name of the variable, or path with wildcards
-    property Value: string read FValue write FValue;
-    property Subfolders: Boolean read FSubfolders write FSubfolders;
-    property Entries: TArray<string> read FEntries write FEntries;
+    property Append: Boolean read FAppend write FAppend;
   end;
 
 // All lines which are not empty
@@ -75,8 +104,13 @@ resourcestring
   stdForEachEntries = '%d entries';
   stdForEachCount = 'for each %s: %d entries';
   stdForEachValue = '%s = "%s"';
-  stdErrForEachVariable = 'for each: the variable "%s" does not exist';
-  stdErrForEachFolder = 'for each: the folder "%s" does not exist';
+  stdErrEntriesVariable = 'The variable "%s" does not exist';
+  stdErrEntriesFolder = 'The folder "%s" does not exist';
+  stdSetListCaption = 'Set list';
+  stdSetListTo = 'Set list <%s> = %s';
+  stdSetListAppend = 'Add to list <%s>: %s';
+  stdSetListCount = 'Set variable <%s> = number of entries in <%s>';
+  stdSetListResult = 'Variable "%s": %d entries';
 
 implementation
 
@@ -90,6 +124,7 @@ const
   stdcSubfolders = 'Subfolders';
   stdcEntryCount = 'EntryCount';
   stdcEntry = 'Entry';
+  stdcListAppend = 'Append';
 
   MaxCaption = 60;
 
@@ -190,7 +225,7 @@ begin
     Mask := '*';
   Ext := ExtractFileExt(Mask);
   if not DirectoryExists(Folder) then
-    raise Exception.CreateFmt(stdErrForEachFolder, [Folder]);
+    raise Exception.CreateFmt(stdErrEntriesFolder, [Folder]);
   Found := TStringList.Create;
   try
     Search(Folder);
@@ -201,20 +236,20 @@ begin
   end;
 end;
 
-{ TForEachBlock }
-
-constructor TForEachBlock.CreateBlock(const ACaption: string);
+procedure LogMessage(const AText: string);
 begin
-  inherited CreateBlock(ACaption);
-  FVarname := 'ENTRY';
+  if Assigned(ProgramAddLog) then
+    ProgramAddLog(AText);
 end;
 
-function TForEachBlock.EditItem: WordBool;
+{ TEntriesCommand }
+
+function TEntriesCommand.EditItem: WordBool;
 begin
-  Result := DlgEditForEach(Self);
+  Result := DlgEditEntries(Self);
 end;
 
-function TForEachBlock.GetRunEntries: TArray<string>;
+function TEntriesCommand.GetRunEntries: TArray<string>;
 var
   I: Integer;
   Path: string;
@@ -223,7 +258,7 @@ begin
     fsVariable:
       begin
         if not VarhandlerRef.VarExists(FValue) then
-          raise Exception.CreateFmt(stdErrForEachVariable, [FValue]);
+          raise Exception.CreateFmt(stdErrEntriesVariable, [FValue]);
         Result := SplitEntries(VarToStr(VarhandlerRef.GetVar(FValue)));
       end;
     fsList:
@@ -242,29 +277,30 @@ begin
   end;
 end;
 
+{ TForEachBlock }
+
+constructor TForEachBlock.CreateBlock(const ACaption: string);
+begin
+  inherited CreateBlock(ACaption);
+  Varname := 'ENTRY';
+end;
+
 // False: no more entries, the program continues behind "end"
 function TForEachBlock.ExecuteItem: WordBool;
-
-  procedure Log(const AText: string);
-  begin
-    if Assigned(ProgramAddLog) then
-      ProgramAddLog(AText);
-  end;
-
 begin
   if not FIsRunning then
   begin
     FRunEntries := GetRunEntries;
     FRunIndex := 0;
     FIsRunning := True;
-    Log(Format(stdForEachCount, [FVarname, Length(FRunEntries)]));
+    LogMessage(Format(stdForEachCount, [FVarname, Length(FRunEntries)]));
   end;
 
   Result := FRunIndex <= High(FRunEntries);
   if Result then
   begin
     VarhandlerRef.SetVar(FVarname, FRunEntries[FRunIndex]);
-    Log(Format(stdForEachValue, [FVarname, FRunEntries[FRunIndex]]));
+    LogMessage(Format(stdForEachValue, [FVarname, FRunEntries[FRunIndex]]));
     Inc(FRunIndex);
   end
   else
@@ -284,6 +320,14 @@ begin
 end;
 
 function TForEachBlock.Get_Caption: WideString;
+begin
+  Result := Format('%s %s in %s', [stdFOREACHCaption, FVarname,
+    EntriesCaption]);
+end;
+
+{ TEntriesCommand }
+
+function TEntriesCommand.EntriesCaption: string;
 var
   S: string;
 begin
@@ -302,10 +346,10 @@ begin
     if FSubfolders then
       S := S + stdForEachSubfolders;
   end;
-  Result := Format('%s %s in %s', [stdFOREACHCaption, FVarname, S]);
+  Result := S;
 end;
 
-function TForEachBlock.Get_ParamValues(const ParamName: WideString): WideString;
+function TEntriesCommand.Get_ParamValues(const ParamName: WideString): WideString;
 var
   I: Integer;
 begin
@@ -326,7 +370,7 @@ begin
     Result := FEntries[I - 1];
 end;
 
-procedure TForEachBlock.Set_ParamValues(const ParamName, Value: WideString);
+procedure TEntriesCommand.Set_ParamValues(const ParamName, Value: WideString);
 var
   I: Integer;
 begin
@@ -354,7 +398,7 @@ begin
     FEntries[I - 1] := Value;
 end;
 
-function TForEachBlock.Get_ParamNames(Index: Integer): WideString;
+function TEntriesCommand.Get_ParamNames(Index: Integer): WideString;
 begin
   case Index of
     0:
@@ -372,9 +416,79 @@ begin
   end;
 end;
 
-function TForEachBlock.Get_ParamCount: Integer;
+function TEntriesCommand.Get_ParamCount: Integer;
 begin
   Result := 5 + Length(FEntries);
+end;
+
+{ TSetListCommand }
+
+constructor TSetListCommand.CreateBlock(const ACaption: string);
+begin
+  inherited CreateBlock(ACaption);
+  Varname := 'LIST';
+  Source := fsList;
+end;
+
+function TSetListCommand.ExecuteItem: WordBool;
+var
+  List: TArray<string>;
+begin
+  List := GetRunEntries;
+  if Source = fsVariable then
+  begin
+    VarhandlerRef.SetVarEx(Varname, Length(List));
+    LogMessage(Format(stdForEachValue, [Varname, IntToStr(Length(List))]));
+  end
+  else
+  begin
+    // an entry can contain the name of another list
+    List := SplitEntries(string.Join(sLineBreak, List));
+    if FAppend and VarhandlerRef.VarExists(Varname) then
+      List := SplitEntries(VarToStr(VarhandlerRef.GetVar(Varname))) + List;
+    VarhandlerRef.SetVarEx(Varname, string.Join(sLineBreak, List));
+    LogMessage(Format(stdSetListResult, [Varname, Length(List)]));
+  end;
+  Result := True;
+end;
+
+function TSetListCommand.Get_Caption: WideString;
+begin
+  if Source = fsVariable then
+    Result := Format(stdSetListCount, [Varname, Value])
+  else
+    Result := Format(IfThen(FAppend, stdSetListAppend, stdSetListTo),
+      [Varname, EntriesCaption]);
+end;
+
+function TSetListCommand.Get_ParamValues(const ParamName: WideString)
+  : WideString;
+begin
+  if SameText(ParamName, stdcListAppend) then
+    Result := IntToStr(Ord(FAppend))
+  else
+    Result := inherited Get_ParamValues(ParamName);
+end;
+
+procedure TSetListCommand.Set_ParamValues(const ParamName, Value: WideString);
+begin
+  if SameText(ParamName, stdcListAppend) then
+    FAppend := Value = '1'
+  else
+    inherited Set_ParamValues(ParamName, Value);
+end;
+
+function TSetListCommand.Get_ParamNames(Index: Integer): WideString;
+begin
+  if Index = 0 then
+    Result := stdcListAppend
+  else
+    Result := inherited Get_ParamNames(Index - 1);
+end;
+
+function TSetListCommand.Get_ParamCount: Integer;
+begin
+  Result := inherited Get_ParamCount + 1;
 end;
 
 end.

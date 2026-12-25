@@ -191,17 +191,19 @@ uses
   Variants, Types,
   {$ENDIF DELPHI6_UP}
   ComServ, msResources, msGlobals, msUtils,
-  msEditSetVariable, msEditSaveLog;
+  msEditSetVariable, msEditSaveLog, msErrorHandling, msForEach;
 
 
 var
   FSetVariableCallback: TSetVariableCallback;
+  FSetListCallback: TErrorBlockCallback;
   FSaveLogCallback: TSaveLogCallback;
 
 
 procedure ReleaseInternalCommands;
 begin
   FSetVariableCallback.Free;
+  FSetListCallback.Free;
   FSaveLogCallback.Free;
 
 end;
@@ -213,11 +215,15 @@ begin
   bmp := Graphics.TBitmap.Create;
   try
     FSetVariableCallback := TSetVariableCallback.Create(nil);
+    FSetListCallback := TErrorBlockCallback.CreateFor(TSetListCommand,
+      IDSETLIST, stdSetListCaption);
     FSaveLogCallback := TSaveLogCallback.Create(nil);
 
     bmp.LoadFromResourceName(HInstance, UpperCase(IDSETVARIABLE));
     CommandTypes.Add(stdSetVariableCaption, '', stSystemCategory,
       bmp, '', -1, ICommandCallback(FSetVariableCallback));
+    CommandTypes.Add(stdSetListCaption, '', stSystemCategory,
+      bmp, '', -1, ICommandCallback(FSetListCallback));
     bmp.LoadFromResourceName(HInstance, UpperCase(IDSAVELOG));
     CommandTypes.Add(stdSaveLogCaption, '', stSystemCategory,
       bmp, '', -1, ICommandCallback(FSaveLogCallback));

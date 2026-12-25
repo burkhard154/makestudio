@@ -3,7 +3,7 @@ Make Studio - https://github.com/burkhard154/makestudio
 Copyright (c) 2026 Burkhard Schranz
 Released under the MIT License, see LICENSE.
 
-Dialog for the command "for each"
+Dialog for the commands "for each" and "Set list"
 -----------------------------------------------------------------------------*)
 
 unit msEditForEach;
@@ -19,6 +19,7 @@ type
     lbVarname: TLabel;
     cbVarname: TComboBox;
     lbHint: TLabel;
+    cbAppend: TCheckBox;
     rbVariable: TRadioButton;
     cbVariable: TComboBox;
     rbList: TRadioButton;
@@ -36,26 +37,41 @@ type
     procedure btOkClick(Sender: TObject);
   end;
 
-function DlgEditForEach(M: TForEachBlock): Boolean;
+function DlgEditEntries(M: TEntriesCommand): Boolean;
 
 implementation
 
 {$R *.dfm}
 
 uses
-  Vcl.FileCtrl, msGlobals;
+  System.StrUtils, Vcl.FileCtrl, msGlobals;
 
 resourcestring
   stdForEachNoName = 'Enter the name of the variable for the current entry.';
   stdForEachNoVariable = 'Select the variable which contains the entries.';
+  stdSetListTitle = 'Set list';
+  stdSetListVariable = 'Variable for the list';
+  stdSetListCountOf = 'Number of entries of a variable';
+  stdSetListEntries = 'List, one entry per line';
+  stdSetListNoName = 'Enter the name of the variable for the list.';
   stdForEachNoPath = 'Enter the path, for example C:\Projects\*.dpr';
 
-function DlgEditForEach(M: TForEachBlock): Boolean;
+function DlgEditEntries(M: TEntriesCommand): Boolean;
 var
   Form: TFormEditForEach;
 begin
   Form := TFormEditForEach.Create(nil);
   try
+    if M is TSetListCommand then
+    begin
+      Form.Caption := stdSetListTitle;
+      Form.lbVarname.Caption := stdSetListVariable;
+      Form.rbVariable.Caption := stdSetListCountOf;
+      Form.rbList.Caption := stdSetListEntries;
+      Form.lbHint.Visible := False;
+      Form.cbAppend.Visible := True;
+      Form.cbAppend.Checked := TSetListCommand(M).Append;
+    end;
     Varhandler.GetVarList(Form.cbVarname.Items);
     Form.cbVariable.Items := Form.cbVarname.Items;
     Form.cbVarname.Text := M.Varname;
@@ -76,6 +92,9 @@ begin
       Exit;
 
     M.Varname := Trim(Form.cbVarname.Text);
+    if M is TSetListCommand then
+      TSetListCommand(M).Append := Form.cbAppend.Checked and
+        not Form.rbVariable.Checked;
     M.Value := '';
     M.Entries := nil;
     M.Subfolders := False;
@@ -109,6 +128,7 @@ var
 begin
   HasPath := rbFiles.Checked or rbFolders.Checked;
   cbVariable.Enabled := rbVariable.Checked;
+  cbAppend.Enabled := not rbVariable.Checked;
   mmList.Enabled := rbList.Checked;
   edPath.Enabled := HasPath;
   btBrowse.Enabled := HasPath;
@@ -141,7 +161,8 @@ procedure TFormEditForEach.btOkClick(Sender: TObject);
   end;
 
 begin
-  if not Check(cbVarname, cbVarname.Text, stdForEachNoName) then
+  if not Check(cbVarname, cbVarname.Text, IfThen(cbAppend.Visible,
+    stdSetListNoName, stdForEachNoName)) then
     Exit;
   if rbVariable.Checked then
     Check(cbVariable, cbVariable.Text, stdForEachNoVariable)
