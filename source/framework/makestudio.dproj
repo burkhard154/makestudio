@@ -208,6 +208,9 @@
         <DCCReference Include="msEditInput.pas">
             <Form>FormEditInput</Form>
         </DCCReference>
+        <DCCReference Include="msAskInputs.pas">
+            <Form>FormAskInputs</Form>
+        </DCCReference>
         <DCCReference Include="msEditForEach.pas">
             <Form>FormEditForEach</Form>
         </DCCReference>

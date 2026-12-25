@@ -665,6 +665,7 @@ type
     FLastError: TProgramError;
     FInputValues: TStringList;
     FInputDir: string;
+    FReplaceInputVars: Boolean;
     procedure PrepareInputs(AStartIndex: Integer);
 
     procedure SetCanceled(Value: Boolean);
@@ -761,6 +762,9 @@ type
     // Name=value for the next start, relative paths begin at InputDir
     property InputValues: TStringList read FInputValues;
     property InputDir: string read FInputDir write FInputDir;
+    // Replaces variables in InputValues, as in default values
+    property ReplaceInputVars: Boolean read FReplaceInputVars
+      write FReplaceInputVars;
     property Modified: Boolean read FModified write FModified;
     property Canceled: Boolean read FCanceled write SetCanceled;
     property BriefView: Boolean read FBriefView write SetBriefView;
@@ -2278,7 +2282,7 @@ var
   Inputs: TArray<TInputDescription>;
   D: TInputDescription;
   I, FirstMissing: Integer;
-  Names, Missing, Dir: string;
+  Names, Missing, Dir, S: string;
   IsKnown: Boolean;
   Value: Variant;
 begin
@@ -2320,7 +2324,12 @@ begin
 
     I := FInputValues.IndexOfName(D.Name);
     if I >= 0 then
-      Value := ConvertInput(D, FInputValues.ValueFromIndex[I], FInputDir)
+    begin
+      S := FInputValues.ValueFromIndex[I];
+      if FReplaceInputVars then
+        S := VarhandlerRef.ReplaceVarsInString(S);
+      Value := ConvertInput(D, S, FInputDir);
+    end
     else if IsInclude and VarhandlerRef.VarExists(D.Name) then
       Value := ConvertInput(D, xVarToString(VarhandlerRef.GetVar(D.Name)), '')
     else if D.HasDefault then

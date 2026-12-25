@@ -1,6 +1,6 @@
 # Draft: inputs, results and lists
 
-Status: December 2026. Step 1 of the [direction for version 5](ideas.md). The last section contains the decisions. Steps 1 and 2 are implemented, see [Readable script format](../script-format.md).
+Status: December 2026. Step 1 of the [direction for version 5](ideas.md). The last section contains the decisions. Steps 1 to 3 are implemented, see [Readable script format](../script-format.md).
 
 ## Why
 

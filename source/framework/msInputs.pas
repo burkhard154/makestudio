@@ -182,7 +182,9 @@ begin
 
   if AInput.DataType = itNumber then
   begin
-    if not TryStrToInt(S, Number) then
+    // TryStrToInt also accepts hexadecimal numbers, even "x7"
+    if S.ToLower.Contains('x') or S.Contains('$') or
+      not TryStrToInt(S, Number) then
       raise EInputError.CreateIndex(AInput.Index, Format(stdErrInputNumber,
         [AInput.Name, S]));
     Result := Number;
