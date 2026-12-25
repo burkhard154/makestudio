@@ -1,6 +1,6 @@
 # Draft: inputs, results and lists
 
-Status: December 2026. Step 1 of the [direction for version 5](ideas.md). Nothing of this is implemented yet, the last section contains the open decisions.
+Status: December 2026. Step 1 of the [direction for version 5](ideas.md). The last section contains the decisions. The lists are implemented first, see [Readable script format](../script-format.md).
 
 ## Why
 
@@ -118,7 +118,8 @@ set COUNT = count(FILES)
 ```
 
 - `+=` with a list adds entries. `+=` with a text still appends directly to the last line, as before.
-- An entry cannot be empty and cannot contain a line break.
+- An entry cannot be empty and cannot contain a line break. Spaces at its beginning and end are removed.
+- If an entry contains the name of another list, all its entries are added: `["%A%" "%B%"]`
 - Not part of this step: a variable in place of a list parameter, for example `files: FILES` in `zip.files`. The plugins expect the entries when the script is loaded. Until then `for each` helps.
 
 ## Results of commands
@@ -155,11 +156,11 @@ Inputs must not be used for passwords: the command line is visible to other prog
 
 Every step is useful on its own and gets its own tests, documentation and pull request.
 
-## Open decisions
+## Decisions
 
-| Question | Suggestion | Alternative |
+| Question | Decision | Reason |
 |---|---|---|
-| What is a list? | Text with one entry per line | A new data type: entries with line breaks are possible, but plugins and Pascal Script would have to be changed |
-| Call another script | New command `run` with its own variables, `include` unchanged | Inputs for `include`: one command less, but shared variables |
-| Missing or unknown input | Error before the start | Warning |
-| Result that is not set | Error at the end | Empty value |
+| What is a list? | Text with one entry per line | Plugins and Pascal Script work without a change |
+| Call another script | New command `run` with its own variables, `include` unchanged | A script cannot change variables of the other one by mistake |
+| Missing or unknown input | Error before the start | A typing error is noticed |
+| Result that is not set | Error at the end | The caller can rely on it |
