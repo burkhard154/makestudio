@@ -184,6 +184,7 @@ const
   IdWhile = 'block.while';
   IdFor = 'block.for';
   IdForEach = 'block.foreach';
+  IdSetList = 'command.setlist';
   IdTry = 'block.try';
   IdElse = 'block.else';
   IdExcept = 'block.except';
@@ -193,6 +194,8 @@ const
 
   CmdForEach = 'for each'; // is found by ReadFor, not by its first word
   CmdSet = 'set';
+  CmdSetList = 'set list'; // is found by ReadSet
+  CmdCount = 'count';
   CmdNow = 'now';
   CmdFileVersion = 'file-version';
   CmdComment = '#';
@@ -240,6 +243,11 @@ const
     '[set]'#10'type=jvcsmak.setvariable'#10'fixed=Operation=0'#10 +
     'hidden=Varname, text'#10 + SetValues + SetFormats +
     'replace-vars=ReplaceVars, bool(0|1), old=0, default=1'#10 +
+    '[set list]'#10'type=command.setlist'#10 +
+    'hidden=Append, bool(0|1), default=0'#10'hidden=Varname, text'#10 +
+    'hidden=Source, int, default=1'#10'hidden=Value, text'#10 +
+    'subfolders=Subfolders, bool(0|1), default=0'#10 +
+    'hidden=EntryCount/Entry#, texts'#10 +
     '[now]'#10'type=jvcsmak.setvariable'#10'fixed=Operation=5'#10 +
     'hidden=Varname, text'#10 + SetValues + SetFormats +
     'replace-vars=ReplaceVars, bool(0|1), default=0'#10 +
@@ -304,6 +312,8 @@ type
     procedure ReadCondition;
     procedure ReadFor;
     procedure ReadForEach;
+    procedure ReadEntryList;
+    procedure ReadEntryPath(AFunction: Integer);
     procedure ReadSet;
     procedure ReadComment(ADisabled: Boolean);
     procedure ReadParam(const AName: string);
@@ -1195,6 +1205,7 @@ function WriteHead(ADescription: TCommandDescription;
 var
   Name, Value, DataType: string;
   Condition, I, Entries: Integer;
+  Append: Boolean;
 begin
   Result := True;
   AText := ADescription.Name;
@@ -1220,13 +1231,23 @@ begin
   else if SameText(ADescription.Identifier, IdFor) then
     AText := Format('for %s = %s to %s', [Take('Varname'), Take('StartValue'),
       Take('EndValue')])
-  else if SameText(ADescription.Identifier, IdForEach) then
+  else if MatchText(ADescription.Identifier, [IdForEach, IdSetList]) then
   begin
     Name := Take('Varname');
     Value := Take('Value');
     if not IsName(Name) or not TryStrToInt(Take('Source'), I) then
       Exit(False);
-    AText := CmdForEach + ' ' + Name + ' in ';
+    if SameText(ADescription.Identifier, IdForEach) then
+      AText := CmdForEach + ' ' + Name + ' in '
+    else
+    begin
+      Append := Take('Append') = '1';
+      if Append and (I = EachVariable) then
+        Exit(False);
+      AText := CmdSet + ' ' + Name + IfThen(Append, ' += ', ' = ');
+      if I = EachVariable then
+        Value := CmdCount + '(' + Value + ')';
+    end;
     Entries := ADescription.IndexOfOriginal('EntryCount');
     ADone[Entries] := True;
     if (I <> EachList) and (AValues[Entries].Items <> nil) then
@@ -1235,7 +1256,8 @@ begin
       EachVariable:
         begin
           // the reader would take it for a function
-          if not IsName(Value) then
+          if not IsName(AValues[ADescription.IndexOfOriginal('Value')].Text)
+          then
             Exit(False);
           AText := AText + Value;
         end;
@@ -1895,11 +1917,32 @@ begin
   SetText('EndValue', ReadNumber);
 end;
 
+// [ "a" "b" ]
+procedure TScriptReader.ReadEntryList;
+begin
+  SetText('Source', IntToStr(EachList));
+  SetValue(FDescription.IndexOfOriginal('EntryCount'), ReadList, False);
+end;
+
+// ("...") behind the name of the function
+procedure TScriptReader.ReadEntryPath(AFunction: Integer);
+begin
+  SetText('Source', IntToStr(Low(EachFunctions) + AFunction));
+  Inc(FPos);
+  SkipSpaces;
+  if PeekChar <> '"' then
+    Error(Format(stdScriptErrNeedQuotes, [Rest]));
+  SetText('Value', ResolvePath(ReadQuoted, FBaseDir));
+  SkipSpaces;
+  if PeekChar <> ')' then
+    Error(Format(stdScriptErrExpected, [')']));
+  Inc(FPos);
+end;
+
 // each NAME in VARIABLE / in [ "a" "b" ] / in files("...") / folders("...")
 procedure TScriptReader.ReadForEach;
 var
   Name, Source: string;
-  List: TScriptValue;
   I: Integer;
 begin
   SetDescription(ScriptDescriptions.Find(CmdForEach));
@@ -1912,9 +1955,7 @@ begin
 
   if PeekChar = '[' then
   begin
-    List := ReadList;
-    SetText('Source', IntToStr(EachList));
-    SetValue(FDescription.IndexOfOriginal('EntryCount'), List, False);
+    ReadEntryList;
     Exit;
   end;
 
@@ -1931,19 +1972,11 @@ begin
   I := IndexText(Source, EachFunctions);
   if I < 0 then
     Error(stdScriptErrForEach);
-  SetText('Source', IntToStr(Low(EachFunctions) + I));
-  Inc(FPos);
-  SkipSpaces;
-  if PeekChar <> '"' then
-    Error(Format(stdScriptErrNeedQuotes, [Rest]));
-  SetText('Value', ResolvePath(ReadQuoted, FBaseDir));
-  SkipSpaces;
-  if PeekChar <> ')' then
-    Error(Format(stdScriptErrExpected, [')']));
-  Inc(FPos);
+  ReadEntryPath(I);
 end;
 
 // NAME = value / NAME += value / NAME = now("...") / file-version("...")
+// Lists: NAME = [ "a" "b" ] / files("...") / folders("...") / count(NAME)
 procedure TScriptReader.ReadSet;
 var
   Name, Func, S: string;
@@ -1962,7 +1995,29 @@ begin
 
   Start := FPos;
   Func := ReadBare;
-  if (Func <> '') and (PeekChar = '(') then
+  if (Func = '') and (PeekChar = '[') then
+  begin
+    SetDescription(ScriptDescriptions.Find(CmdSetList));
+    ReadEntryList;
+  end
+  else if (PeekChar = '(') and (IndexText(Func, EachFunctions) >= 0) then
+  begin
+    SetDescription(ScriptDescriptions.Find(CmdSetList));
+    ReadEntryPath(IndexText(Func, EachFunctions));
+  end
+  else if (PeekChar = '(') and SameText(Func, CmdCount) then
+  begin
+    if Append then
+      Error(Format(stdScriptErrUnexpected, [Copy(FLines[FLine], Start)]));
+    SetDescription(ScriptDescriptions.Find(CmdSetList));
+    Inc(FPos);
+    SetText('Source', IntToStr(EachVariable));
+    SetText('Value', ReadVariableName);
+    if PeekChar <> ')' then
+      Error(Format(stdScriptErrExpected, [')']));
+    Inc(FPos);
+  end
+  else if (Func <> '') and (PeekChar = '(') then
   begin
     if not MatchText(Func, [CmdNow, CmdFileVersion]) then
       Error(Format(stdScriptErrUnexpected, [Copy(FLines[FLine], Start)]));

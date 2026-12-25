@@ -1,0 +1,339 @@
+{796D9287-1850-46A8-9C28-24E627FBC446} Version=3
+begin command.comment
+  Ignore=0
+  Value=EXPECT exit=0 trace=a;b c;3;4;2;2;1;0;v;f;
+end
+begin command.comment
+  Ignore=0
+  Value=lists in variables: replaced variables, no empty entries, add, merge, count
+end
+begin jvcsmak.setvariable
+  Ignore=0
+  Operation=0
+  Varname=TRACE
+  DataType=0
+  Value=
+  Append=0
+  Versionfilename=
+  DateTimeFormat=YYYY-MM-DD HH:MM:SS
+  VersionFormat=%V1.%V2.%V3.%V4
+  ReplaceVars=1
+end
+begin jvcsmak.setvariable
+  Ignore=0
+  Operation=0
+  Varname=B
+  DataType=0
+  Value=b c
+  Append=0
+  Versionfilename=
+  DateTimeFormat=YYYY-MM-DD HH:MM:SS
+  VersionFormat=%V1.%V2.%V3.%V4
+  ReplaceVars=1
+end
+begin command.setlist
+  Ignore=0
+  Append=0
+  Varname=LIST
+  Source=1
+  Value=
+  Subfolders=0
+  EntryCount=3
+  Entry1=a
+  Entry2=%B%
+  Entry3=
+end
+begin block.foreach
+  Ignore=0
+  Varname=E
+  Source=0
+  Value=LIST
+  Subfolders=0
+  EntryCount=0
+end
+begin jvcsmak.setvariable
+  Ignore=0
+  Operation=0
+  Varname=TRACE
+  DataType=0
+  Value=%E%;
+  Append=1
+  Versionfilename=
+  DateTimeFormat=YYYY-MM-DD HH:MM:SS
+  VersionFormat=%V1.%V2.%V3.%V4
+  ReplaceVars=1
+end
+begin block.end
+  Ignore=0
+end
+begin command.setlist
+  Ignore=0
+  Append=1
+  Varname=LIST
+  Source=1
+  Value=
+  Subfolders=0
+  EntryCount=1
+  Entry1=d
+end
+begin command.setlist
+  Ignore=0
+  Append=0
+  Varname=N
+  Source=0
+  Value=LIST
+  Subfolders=0
+  EntryCount=0
+end
+begin jvcsmak.setvariable
+  Ignore=0
+  Operation=0
+  Varname=TRACE
+  DataType=0
+  Value=%N%;
+  Append=1
+  Versionfilename=
+  DateTimeFormat=YYYY-MM-DD HH:MM:SS
+  VersionFormat=%V1.%V2.%V3.%V4
+  ReplaceVars=1
+end
+begin command.setlist
+  Ignore=0
+  Append=0
+  Varname=ALL
+  Source=1
+  Value=
+  Subfolders=0
+  EntryCount=2
+  Entry1=x
+  Entry2=%LIST%
+end
+begin command.setlist
+  Ignore=0
+  Append=0
+  Varname=N
+  Source=0
+  Value=ALL
+  Subfolders=0
+  EntryCount=0
+end
+begin jvcsmak.setvariable
+  Ignore=0
+  Operation=0
+  Varname=TRACE
+  DataType=0
+  Value=%N%;
+  Append=1
+  Versionfilename=
+  DateTimeFormat=YYYY-MM-DD HH:MM:SS
+  VersionFormat=%V1.%V2.%V3.%V4
+  ReplaceVars=1
+end
+begin command.setlist
+  Ignore=0
+  Append=0
+  Varname=PATHS
+  Source=2
+  Value=%ActiveScriptDir%\_parallel_?.jmk
+  Subfolders=0
+  EntryCount=0
+end
+begin command.setlist
+  Ignore=0
+  Append=0
+  Varname=N
+  Source=0
+  Value=PATHS
+  Subfolders=0
+  EntryCount=0
+end
+begin jvcsmak.setvariable
+  Ignore=0
+  Operation=0
+  Varname=TRACE
+  DataType=0
+  Value=%N%;
+  Append=1
+  Versionfilename=
+  DateTimeFormat=YYYY-MM-DD HH:MM:SS
+  VersionFormat=%V1.%V2.%V3.%V4
+  ReplaceVars=1
+end
+begin command.setlist
+  Ignore=0
+  Append=1
+  Varname=PATHS
+  Source=3
+  Value=%ActiveScriptDir%\_nothing*
+  Subfolders=0
+  EntryCount=0
+end
+begin command.setlist
+  Ignore=0
+  Append=0
+  Varname=N
+  Source=0
+  Value=PATHS
+  Subfolders=0
+  EntryCount=0
+end
+begin jvcsmak.setvariable
+  Ignore=0
+  Operation=0
+  Varname=TRACE
+  DataType=0
+  Value=%N%;
+  Append=1
+  Versionfilename=
+  DateTimeFormat=YYYY-MM-DD HH:MM:SS
+  VersionFormat=%V1.%V2.%V3.%V4
+  ReplaceVars=1
+end
+begin command.setlist
+  Ignore=0
+  Append=1
+  Varname=NEW
+  Source=1
+  Value=
+  Subfolders=0
+  EntryCount=1
+  Entry1=n
+end
+begin command.setlist
+  Ignore=0
+  Append=0
+  Varname=N
+  Source=0
+  Value=NEW
+  Subfolders=0
+  EntryCount=0
+end
+begin block.if
+  Ignore=0
+  Condition=0
+  Varname=N
+  Value=1
+end
+begin jvcsmak.setvariable
+  Ignore=0
+  Operation=0
+  Varname=TRACE
+  DataType=0
+  Value=%N%;
+  Append=1
+  Versionfilename=
+  DateTimeFormat=YYYY-MM-DD HH:MM:SS
+  VersionFormat=%V1.%V2.%V3.%V4
+  ReplaceVars=1
+end
+begin block.end
+  Ignore=0
+end
+begin command.setlist
+  Ignore=0
+  Append=0
+  Varname=NEW
+  Source=1
+  Value=
+  Subfolders=0
+  EntryCount=0
+end
+begin command.setlist
+  Ignore=0
+  Append=0
+  Varname=N
+  Source=0
+  Value=NEW
+  Subfolders=0
+  EntryCount=0
+end
+begin jvcsmak.setvariable
+  Ignore=0
+  Operation=0
+  Varname=TRACE
+  DataType=0
+  Value=%N%;
+  Append=1
+  Versionfilename=
+  DateTimeFormat=YYYY-MM-DD HH:MM:SS
+  VersionFormat=%V1.%V2.%V3.%V4
+  ReplaceVars=1
+end
+begin block.try
+  Ignore=0
+end
+begin command.setlist
+  Ignore=0
+  Append=0
+  Varname=N
+  Source=0
+  Value=MISSING
+  Subfolders=0
+  EntryCount=0
+end
+begin block.except
+  Ignore=0
+end
+begin block.if
+  Ignore=0
+  Condition=6
+  Varname=ErrorMessage
+  Value=MISSING
+end
+begin jvcsmak.setvariable
+  Ignore=0
+  Operation=0
+  Varname=TRACE
+  DataType=0
+  Value=v;
+  Append=1
+  Versionfilename=
+  DateTimeFormat=YYYY-MM-DD HH:MM:SS
+  VersionFormat=%V1.%V2.%V3.%V4
+  ReplaceVars=1
+end
+begin block.end
+  Ignore=0
+end
+begin block.end
+  Ignore=0
+end
+begin block.try
+  Ignore=0
+end
+begin command.setlist
+  Ignore=0
+  Append=0
+  Varname=PATHS
+  Source=2
+  Value=%ActiveScriptDir%\missing\*
+  Subfolders=0
+  EntryCount=0
+end
+begin block.except
+  Ignore=0
+end
+begin block.if
+  Ignore=0
+  Condition=6
+  Varname=ErrorMessage
+  Value=missing
+end
+begin jvcsmak.setvariable
+  Ignore=0
+  Operation=0
+  Varname=TRACE
+  DataType=0
+  Value=f;
+  Append=1
+  Versionfilename=
+  DateTimeFormat=YYYY-MM-DD HH:MM:SS
+  VersionFormat=%V1.%V2.%V3.%V4
+  ReplaceVars=1
+end
+begin block.end
+  Ignore=0
+end
+begin block.end
+  Ignore=0
+end

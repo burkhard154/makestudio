@@ -20,6 +20,15 @@
 <tr><td>Get file version</td><td>Version number of a file. <code>%V1</code> to <code>%V4</code> stand for main version, minor version, release and build.</td></tr>
 </table>
 <p>Select <b>Replace variables</b> to use other variables in the value.</p>
+<h2><a name="setlist"></a>Set list</h2>
+<p>Saves a list in a variable, one entry per line. Use it with <a href="program_control.htm#foreach">for each</a>.</p>
+<table>
+<tr><th>Source</th><th>Result</th></tr>
+<tr><td>List</td><td>The entries, one per line. Variables are replaced. If a variable contains a list, all its entries are added.</td></tr>
+<tr><td>Files, Folders</td><td>Everything that matches the path, for example <code>C:\Projects\*.dpr</code>, with the full path and sorted by name. If the folder does not exist, the command fails.</td></tr>
+<tr><td>Number of entries of a variable</td><td>The number of entries of another list. If the variable does not exist, the command fails.</td></tr>
+</table>
+<p>With <b>Add to the current entries</b> the list is extended. Empty entries are left out, spaces at the beginning and end of an entry are removed.</p>
 <h2><a name="savelog"></a>Save logbook</h2>
 <p>Saves the logbook to a file.</p>
 <h2><a name="comment"></a>Comment</h2>
