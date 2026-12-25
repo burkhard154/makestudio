@@ -1,0 +1,106 @@
+{796D9287-1850-46A8-9C28-24E627FBC446} Version=3
+begin command.comment
+  Ignore=0
+  Value=EXPECT exit=0 trace=ax;ay;bx;by;-;
+end
+begin command.comment
+  Ignore=0
+  Value=nested lists, the inner one starts again. An empty list is skipped
+end
+begin jvcsmak.setvariable
+  Ignore=0
+  Operation=0
+  Varname=TRACE
+  DataType=0
+  Value=
+  Append=0
+  Versionfilename=
+  DateTimeFormat=YYYY-MM-DD HH:MM:SS
+  VersionFormat=%V1.%V2.%V3.%V4
+  ReplaceVars=1
+end
+begin jvcsmak.setvariable
+  Ignore=0
+  Operation=0
+  Varname=B
+  DataType=0
+  Value=b
+  Append=0
+  Versionfilename=
+  DateTimeFormat=YYYY-MM-DD HH:MM:SS
+  VersionFormat=%V1.%V2.%V3.%V4
+  ReplaceVars=1
+end
+begin block.foreach
+  Ignore=0
+  Varname=A
+  Source=1
+  Value=
+  Subfolders=0
+  EntryCount=2
+  Entry1=a
+  Entry2=%B%
+end
+begin block.foreach
+  Ignore=0
+  Varname=X
+  Source=1
+  Value=
+  Subfolders=0
+  EntryCount=2
+  Entry1=x
+  Entry2=y
+end
+begin jvcsmak.setvariable
+  Ignore=0
+  Operation=0
+  Varname=TRACE
+  DataType=0
+  Value=%A%%X%;
+  Append=1
+  Versionfilename=
+  DateTimeFormat=YYYY-MM-DD HH:MM:SS
+  VersionFormat=%V1.%V2.%V3.%V4
+  ReplaceVars=1
+end
+begin block.end
+  Ignore=0
+end
+begin block.end
+  Ignore=0
+end
+begin block.foreach
+  Ignore=0
+  Varname=A
+  Source=1
+  Value=
+  Subfolders=0
+  EntryCount=0
+end
+begin jvcsmak.setvariable
+  Ignore=0
+  Operation=0
+  Varname=TRACE
+  DataType=0
+  Value=never;
+  Append=1
+  Versionfilename=
+  DateTimeFormat=YYYY-MM-DD HH:MM:SS
+  VersionFormat=%V1.%V2.%V3.%V4
+  ReplaceVars=1
+end
+begin block.end
+  Ignore=0
+end
+begin jvcsmak.setvariable
+  Ignore=0
+  Operation=0
+  Varname=TRACE
+  DataType=0
+  Value=-;
+  Append=1
+  Versionfilename=
+  DateTimeFormat=YYYY-MM-DD HH:MM:SS
+  VersionFormat=%V1.%V2.%V3.%V4
+  ReplaceVars=1
+end

@@ -203,6 +203,10 @@
         <DCCReference Include="msErrorHandling.pas"/>
         <DCCReference Include="msScriptFormat.pas"/>
         <DCCReference Include="msScriptView.pas"/>
+        <DCCReference Include="msForEach.pas"/>
+        <DCCReference Include="msEditForEach.pas">
+            <Form>FormEditForEach</Form>
+        </DCCReference>
         <DCCReference Include="msEditRaise.pas">
             <Form>FormEditRaise</Form>
         </DCCReference>

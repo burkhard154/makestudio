@@ -2,7 +2,7 @@
 
 Status: December 2026. Steps 1 to 3 and the conversion with `ms.exe` are implemented, see [Readable script format](../script-format.md). That document describes the current state, this one the reasons and the next steps.
 
-Different from this draft: `for each`, `folder:` and the folder of the script as working directory of batch commands are still missing. Batch commands run in the data folder of Make Studio as before.
+Different from this draft: `folder:` and the folder of the script as working directory of batch commands are still missing. Batch commands run in the data folder of Make Studio as before.
 
 ## Goals
 

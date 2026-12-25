@@ -70,7 +70,7 @@ type
     function Get_OwnerDraw: WordBool; safecall;
     function Get_PreviewText: WideString; virtual; safecall;
     function Notify(const Notification: WideString; Parameter: OleVariant)
-      : OleVariant; safecall;
+      : OleVariant; virtual; safecall;
     function Get_Properties: IDispatch; safecall;
   public
     constructor CreateBlock(const ACaption: string); virtual;

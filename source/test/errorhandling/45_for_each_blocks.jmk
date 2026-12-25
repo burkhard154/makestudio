@@ -1,0 +1,148 @@
+{796D9287-1850-46A8-9C28-24E627FBC446} Version=3
+begin command.comment
+  Ignore=0
+  Value=EXPECT exit=0 trace=w1a;w1b;w2a;w2b;b;
+end
+begin command.comment
+  Ignore=0
+  Value=directly in other blocks, with a disabled command and try in the loop
+end
+begin jvcsmak.setvariable
+  Ignore=0
+  Operation=0
+  Varname=TRACE
+  DataType=0
+  Value=
+  Append=0
+  Versionfilename=
+  DateTimeFormat=YYYY-MM-DD HH:MM:SS
+  VersionFormat=%V1.%V2.%V3.%V4
+  ReplaceVars=1
+end
+begin jvcsmak.setvariable
+  Ignore=0
+  Operation=0
+  Varname=N
+  DataType=2
+  Value=0
+  Append=0
+  Versionfilename=
+  DateTimeFormat=YYYY-MM-DD HH:MM:SS
+  VersionFormat=%V1.%V2.%V3.%V4
+  ReplaceVars=1
+end
+begin block.while
+  Ignore=0
+  Condition=2
+  Varname=N
+  Value=2
+end
+begin jvcsmak.setvariable
+  Ignore=0
+  Operation=1
+  Varname=N
+  DataType=0
+  Value=
+  Append=0
+  Versionfilename=
+  DateTimeFormat=YYYY-MM-DD HH:MM:SS
+  VersionFormat=%V1.%V2.%V3.%V4
+  ReplaceVars=0
+end
+begin block.foreach
+  Ignore=0
+  Varname=F
+  Source=1
+  Value=
+  Subfolders=0
+  EntryCount=2
+  Entry1=a
+  Entry2=b
+end
+begin jvcsmak.setvariable
+  Ignore=1
+  Operation=0
+  Varname=TRACE
+  DataType=0
+  Value=never;
+  Append=1
+  Versionfilename=
+  DateTimeFormat=YYYY-MM-DD HH:MM:SS
+  VersionFormat=%V1.%V2.%V3.%V4
+  ReplaceVars=1
+end
+begin block.try
+  Ignore=0
+end
+begin jvcsmak.setvariable
+  Ignore=0
+  Operation=0
+  Varname=TRACE
+  DataType=0
+  Value=w%N%%F%;
+  Append=1
+  Versionfilename=
+  DateTimeFormat=YYYY-MM-DD HH:MM:SS
+  VersionFormat=%V1.%V2.%V3.%V4
+  ReplaceVars=1
+end
+begin block.finally
+  Ignore=0
+end
+begin block.end
+  Ignore=0
+end
+begin block.end
+  Ignore=0
+end
+begin block.end
+  Ignore=0
+end
+begin block.if
+  Ignore=0
+  Condition=0
+  Varname=N
+  Value=2
+end
+begin block.foreach
+  Ignore=0
+  Varname=F
+  Source=1
+  Value=
+  Subfolders=0
+  EntryCount=1
+  Entry1=b
+end
+begin jvcsmak.setvariable
+  Ignore=0
+  Operation=0
+  Varname=TRACE
+  DataType=0
+  Value=%F%;
+  Append=1
+  Versionfilename=
+  DateTimeFormat=YYYY-MM-DD HH:MM:SS
+  VersionFormat=%V1.%V2.%V3.%V4
+  ReplaceVars=1
+end
+begin block.end
+  Ignore=0
+end
+begin block.else
+  Ignore=0
+end
+begin jvcsmak.setvariable
+  Ignore=0
+  Operation=0
+  Varname=TRACE
+  DataType=0
+  Value=never;
+  Append=1
+  Versionfilename=
+  DateTimeFormat=YYYY-MM-DD HH:MM:SS
+  VersionFormat=%V1.%V2.%V3.%V4
+  ReplaceVars=1
+end
+begin block.end
+  Ignore=0
+end

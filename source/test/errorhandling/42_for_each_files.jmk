@@ -1,0 +1,123 @@
+{796D9287-1850-46A8-9C28-24E627FBC446} Version=3
+begin command.comment
+  Ignore=0
+  Value=EXPECT exit=0 trace=f;f;-;0;
+end
+begin command.comment
+  Ignore=0
+  Value=files relative to the script and with a full path, no match is no error
+end
+begin jvcsmak.setvariable
+  Ignore=0
+  Operation=0
+  Varname=TRACE
+  DataType=0
+  Value=
+  Append=0
+  Versionfilename=
+  DateTimeFormat=YYYY-MM-DD HH:MM:SS
+  VersionFormat=%V1.%V2.%V3.%V4
+  ReplaceVars=1
+end
+begin block.foreach
+  Ignore=0
+  Varname=F
+  Source=2
+  Value=%ActiveScriptDir%\_parallel_?.jmk
+  Subfolders=0
+  EntryCount=0
+end
+begin block.if
+  Ignore=0
+  Condition=8
+  Varname=F
+  Value=
+end
+begin jvcsmak.setvariable
+  Ignore=0
+  Operation=0
+  Varname=TRACE
+  DataType=0
+  Value=f;
+  Append=1
+  Versionfilename=
+  DateTimeFormat=YYYY-MM-DD HH:MM:SS
+  VersionFormat=%V1.%V2.%V3.%V4
+  ReplaceVars=1
+end
+begin block.end
+  Ignore=0
+end
+begin block.end
+  Ignore=0
+end
+begin block.foreach
+  Ignore=0
+  Varname=F
+  Source=2
+  Value=%ActiveScriptDir%\*.nothing
+  Subfolders=0
+  EntryCount=0
+end
+begin jvcsmak.setvariable
+  Ignore=0
+  Operation=0
+  Varname=TRACE
+  DataType=0
+  Value=never;
+  Append=1
+  Versionfilename=
+  DateTimeFormat=YYYY-MM-DD HH:MM:SS
+  VersionFormat=%V1.%V2.%V3.%V4
+  ReplaceVars=1
+end
+begin block.end
+  Ignore=0
+end
+begin jvcsmak.setvariable
+  Ignore=0
+  Operation=0
+  Varname=TRACE
+  DataType=0
+  Value=-;
+  Append=1
+  Versionfilename=
+  DateTimeFormat=YYYY-MM-DD HH:MM:SS
+  VersionFormat=%V1.%V2.%V3.%V4
+  ReplaceVars=1
+end
+begin block.foreach
+  Ignore=0
+  Varname=F
+  Source=3
+  Value=%ActiveScriptDir%\_par*
+  Subfolders=0
+  EntryCount=0
+end
+begin jvcsmak.setvariable
+  Ignore=0
+  Operation=0
+  Varname=TRACE
+  DataType=0
+  Value=never;
+  Append=1
+  Versionfilename=
+  DateTimeFormat=YYYY-MM-DD HH:MM:SS
+  VersionFormat=%V1.%V2.%V3.%V4
+  ReplaceVars=1
+end
+begin block.end
+  Ignore=0
+end
+begin jvcsmak.setvariable
+  Ignore=0
+  Operation=0
+  Varname=TRACE
+  DataType=0
+  Value=0;
+  Append=1
+  Versionfilename=
+  DateTimeFormat=YYYY-MM-DD HH:MM:SS
+  VersionFormat=%V1.%V2.%V3.%V4
+  ReplaceVars=1
+end

@@ -8,7 +8,7 @@
 </head>
 <body>
 <h1>Program control</h1>
-<p>Every block begins with <code>if</code>, <code>for</code>, <code>while</code> or <code>try</code> and ends with <code>end</code>. Blocks can be nested.</p>
+<p>Every block begins with <code>if</code>, <code>for</code>, <code>for each</code>, <code>while</code> or <code>try</code> and ends with <code>end</code>. Blocks can be nested.</p>
 <h2><a name="if"></a>if, else, end</h2>
 <p>Executes the commands if the condition is true, otherwise the commands after <code>else</code>. <code>else</code> is optional.</p>
 <pre>if D13INSTALLED = True
@@ -29,6 +29,15 @@ end</pre>
 <p>Repeats the commands as long as the condition is true. The conditions are the same as for <code>if</code>.</p>
 <h2><a name="for"></a>for</h2>
 <p>Repeats the commands and counts the variable up from the start value to the end value in steps of 1.</p>
+<h2><a name="foreach"></a>for each</h2>
+<p>Repeats the commands for every entry. The variable contains the current entry, use it as <code>%NAME%</code>. The entries are:</p>
+<table>
+<tr><th>Source</th><th>Entries</th></tr>
+<tr><td>Lines of a variable</td><td>One entry per line, empty lines are skipped. If the variable does not exist, the command fails.</td></tr>
+<tr><td>List</td><td>Fixed entries, variables are replaced</td></tr>
+<tr><td>Files, Folders</td><td>Everything that matches the path, for example <code>C:\Projects\*.dpr</code>, with the full path and sorted by name. If the folder does not exist, the command fails.</td></tr>
+</table>
+<p>The entries are determined once at the beginning. Changes in the loop have no effect on them.</p>
 <h2><a name="include"></a>Include</h2>
 <p>Executes another program at this point. Both programs use the same variables. If the file does not exist, the command fails.</p>
 <h2><a name="try"></a>try, except, finally, raise error</h2>
