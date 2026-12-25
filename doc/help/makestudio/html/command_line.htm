@@ -17,6 +17,15 @@ if errorlevel 1 echo Build failed</pre>
 <tr><td>1</td><td>Error, for example a failed command, a syntax error or a missing file</td></tr>
 </table>
 <p>Make sure that the program does not contain commands that wait for an input, such as <b>Messagebox</b>.</p>
+<h2>Inputs and results</h2>
+<p>A program can describe the variables it expects with the command <a href="commands.htm#input">Input</a>. Write the values behind the file name:</p>
+<pre>ms.exe C:\Build\build.ms VERSION=5.0.1 "TITLE=My program" /result C:\Build\result.json</pre>
+<p>If an input is missing, unknown or has a wrong value, the program is not started. <code>/result</code> writes a JSON file with the results or the error for other programs.</p>
+<table>
+<tr><th>Call</th><th>Function</th></tr>
+<tr><td><code>ms.exe /describe build.ms</code></td><td>Shows the inputs and results as JSON</td></tr>
+<tr><td><code>ms.exe /check build.ms</code></td><td>Checks the syntax without running the program</td></tr>
+</table>
 <h2>Readable scripts</h2>
 <p>Programs can also be saved in a readable text format (<code>*.ms</code>). It is easier to edit and to compare. Select the file type in <b>Save as</b>, or convert a file:</p>
 <pre>ms.exe /convert C:\Build\build.jmk C:\Build\build.ms</pre>

@@ -29,6 +29,17 @@
 <tr><td>Number of entries of a variable</td><td>The number of entries of another list. If the variable does not exist, the command fails.</td></tr>
 </table>
 <p>With <b>Add to the current entries</b> the list is extended. Empty entries are left out, spaces at the beginning and end of an entry are removed.</p>
+<h2><a name="input"></a>Input</h2>
+<p>Describes a variable that is given at the start, for example on the <a href="command_line.htm">command line</a>. Inputs must be at the beginning of the program, only comments may be in front of them.</p>
+<table>
+<tr><th>Setting</th><th>Meaning</th></tr>
+<tr><td>Type</td><td>Text, whole number, true or false, file or folder. Relative paths start at the folder of the program, on the command line at the current folder.</td></tr>
+<tr><td>Default value</td><td>Is used if no value is given. Without it, the program cannot be started without the value. The main window does not ask for values, so a default value is necessary there.</td></tr>
+<tr><td>Possible values</td><td>One per line. Other values are an error.</td></tr>
+</table>
+<p>Do not use inputs for passwords, the values are written to the logbook.</p>
+<h2><a name="result"></a>Result</h2>
+<p>Describes a variable that contains a result at the end. If the program does not set it, this is an error. Results must be at the beginning of the program, like inputs.</p>
 <h2><a name="savelog"></a>Save logbook</h2>
 <p>Saves the logbook to a file.</p>
 <h2><a name="comment"></a>Comment</h2>

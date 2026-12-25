@@ -40,7 +40,8 @@ type
     Code: Integer;
     Message: string;
     Command: string;
-    Line: Integer; // starting with 1, 0 = no error
+    Line: Integer; // command, starting with 1, 0 = not known
+    FileLine: Integer; // line of the text if the file cannot be read
     Filename: string;
     function IsEmpty: Boolean;
     procedure Clear;
@@ -159,7 +160,7 @@ var
 
 function TProgramError.IsEmpty: Boolean;
 begin
-  Result := Line = 0;
+  Result := (Line = 0) and (Message = '');
 end;
 
 procedure TProgramError.Clear;
@@ -203,6 +204,7 @@ begin
   if not IncludeError.IsEmpty then
     Exit(IncludeError);
 
+  Result.Clear;
   Result.Command := ACommand;
   Result.Filename := AFilename;
   Result.Line := ALine;

@@ -191,12 +191,15 @@ uses
   Variants, Types,
   {$ENDIF DELPHI6_UP}
   ComServ, msResources, msGlobals, msUtils,
-  msEditSetVariable, msEditSaveLog, msErrorHandling, msForEach;
+  msEditSetVariable, msEditSaveLog, msErrorHandling, msForEach,
+  msInputs;
 
 
 var
   FSetVariableCallback: TSetVariableCallback;
   FSetListCallback: TErrorBlockCallback;
+  FInputCallback: TErrorBlockCallback;
+  FResultCallback: TErrorBlockCallback;
   FSaveLogCallback: TSaveLogCallback;
 
 
@@ -204,6 +207,8 @@ procedure ReleaseInternalCommands;
 begin
   FSetVariableCallback.Free;
   FSetListCallback.Free;
+  FInputCallback.Free;
+  FResultCallback.Free;
   FSaveLogCallback.Free;
 
 end;
@@ -217,6 +222,10 @@ begin
     FSetVariableCallback := TSetVariableCallback.Create(nil);
     FSetListCallback := TErrorBlockCallback.CreateFor(TSetListCommand,
       IDSETLIST, stdSetListCaption);
+    FInputCallback := TErrorBlockCallback.CreateFor(TInputCommand, IDINPUT,
+      stdINPUTCaption);
+    FResultCallback := TErrorBlockCallback.CreateFor(TResultCommand, IDRESULT,
+      stdRESULTCaption);
     FSaveLogCallback := TSaveLogCallback.Create(nil);
 
     bmp.LoadFromResourceName(HInstance, UpperCase(IDSETVARIABLE));
@@ -224,6 +233,10 @@ begin
       bmp, '', -1, ICommandCallback(FSetVariableCallback));
     CommandTypes.Add(stdSetListCaption, '', stSystemCategory,
       bmp, '', -1, ICommandCallback(FSetListCallback));
+    CommandTypes.Add(stdINPUTCaption, '', stSystemCategory,
+      bmp, '', -1, ICommandCallback(FInputCallback));
+    CommandTypes.Add(stdRESULTCaption, '', stSystemCategory,
+      bmp, '', -1, ICommandCallback(FResultCallback));
     bmp.LoadFromResourceName(HInstance, UpperCase(IDSAVELOG));
     CommandTypes.Add(stdSaveLogCaption, '', stSystemCategory,
       bmp, '', -1, ICommandCallback(FSaveLogCallback));

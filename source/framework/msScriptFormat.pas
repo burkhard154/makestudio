@@ -29,8 +29,10 @@ type
   EScriptError = class(Exception)
   private
     FLine: Integer;
+    FDetail: string;
   public
     constructor CreateLine(ALine: Integer; const AMessage: string);
+    property Detail: string read FDetail; // message without the line
     property Line: Integer read FLine; // starting with 1
   end;
 
@@ -120,6 +122,11 @@ function ScriptDescriptions: TCommandDescriptions;
 function IsScriptFilename(const AFilename: string): Boolean;
 function IsScriptText(ALines: TStrings): Boolean;
 function IsRelativePath(const S: string): Boolean;
+function ResolvePath(const S, ABaseDir: string): string;
+// Possible name of a variable
+function IsName(const S: string): Boolean;
+// Name in the readable format, or the identifier if there is none
+function ShortCommandName(ACommand: TScriptCommand): string;
 
 // Loads both formats
 procedure LoadScriptFile(AProgram: TScriptProgram; const AFilename: string);
@@ -185,6 +192,8 @@ const
   IdFor = 'block.for';
   IdForEach = 'block.foreach';
   IdSetList = 'command.setlist';
+  IdInput = 'command.input';
+  IdResult = 'command.result';
   IdTry = 'block.try';
   IdElse = 'block.else';
   IdExcept = 'block.except';
@@ -257,6 +266,13 @@ const
     'hidden=DateTimeFormat, text, default=YYYY-MM-DD HH:MM:SS'#10 +
     'format=VersionFormat, text, default=%V1.%V2.%V3.%V4'#10 +
     'replace-vars=ReplaceVars, bool(0|1), default=0'#10 +
+    '[input]'#10'type=command.input'#10'hidden=Varname, text'#10 +
+    'hidden=HasDefault, bool(0|1), default=0'#10'hidden=Value, text'#10 +
+    'type=DataType, enum(text=text|number=number|bool=bool|file=file|' +
+    'folder=folder), default=text'#10'description=Description, text'#10 +
+    'values=ValueCount/Value#, texts'#10 +
+    '[result]'#10'type=command.result'#10'hidden=Varname, text'#10 +
+    'description=Description, text'#10 +
     '[increment]'#10'type=jvcsmak.setvariable'#10'fixed=Operation=1'#10 +
     'main=Varname, name'#10 + SetValues + SetFormats +
     'hidden=ReplaceVars, bool(0|1), default=0'#10 +
@@ -289,6 +305,7 @@ type
     FValues: TParamValues;
     FIsSet: TArray<Boolean>;
     FHasOnError: Boolean;
+    FImpliedType: string; // type of the default value of "input"
     procedure Error(const AMessage: string);
     function Rest: string;
     procedure SkipSpaces;
@@ -314,6 +331,7 @@ type
     procedure ReadForEach;
     procedure ReadEntryList;
     procedure ReadEntryPath(AFunction: Integer);
+    procedure ReadInput;
     procedure ReadSet;
     procedure ReadComment(ADisabled: Boolean);
     procedure ReadParam(const AName: string);
@@ -481,6 +499,7 @@ constructor EScriptError.CreateLine(ALine: Integer; const AMessage: string);
 begin
   CreateFmt(stdScriptErrLine, [ALine, AMessage]);
   FLine := ALine;
+  FDetail := AMessage;
 end;
 
 { TScriptCommand }
@@ -707,7 +726,7 @@ begin
     if (Command = nil) or (Pos('=', S) = 0) then
       Fail(Format(stdScriptErrUnexpected, [S]));
     Key := Cut(S, '=');
-    if Key = 'type' then
+    if (Key = 'type') and (Command.Identifier = '') then
       Command.Identifier := Trim(S)
     else if Key = 'caption' then
     begin
@@ -1279,6 +1298,27 @@ begin
       Exit(False);
     end;
   end
+  else if MatchText(ADescription.Identifier, [IdInput, IdResult]) then
+  begin
+    Name := Take('Varname');
+    if not IsName(Name) then
+      Exit(False);
+    AText := AText + ' ' + Name;
+    if SameText(ADescription.Identifier, IdInput) and
+      (Take('HasDefault') = '1') then
+    begin
+      Value := Take('Value');
+      I := ADescription.IndexOfOriginal('DataType');
+      DataType := AValues[I].Text;
+      // the type follows from the value
+      if ((DataType = 'number') and IsInteger(Value)) or
+        ((DataType = 'bool') and IsBoolWord(Value)) then
+        ADone[I] := True
+      else
+        Value := RenderText(Value);
+      AText := AText + ' = ' + Value;
+    end;
+  end
   else if MatchStr(ADescription.Name, [CmdSet, CmdNow, CmdFileVersion]) then
   begin
     AText := CmdSet + ' ' + Take('Varname') + IfThen(Take('Append') = '1',
@@ -1306,6 +1346,21 @@ begin
         Exit(False);
     end;
   end;
+end;
+
+function ShortCommandName(ACommand: TScriptCommand): string;
+var
+  Description: TCommandDescription;
+  Values: TParamValues;
+begin
+  for Description in ScriptDescriptions do
+    if ExtractValues(Description, ACommand, Values) then
+    begin
+      if MatchStr(Description.Name, [CmdSetList, CmdNow, CmdFileVersion]) then
+        Exit(CmdSet);
+      Exit(Description.Name);
+    end;
+  Result := ACommand.Identifier;
 end;
 
 function WriteSettings(ADescription: TCommandDescription;
@@ -1838,6 +1893,7 @@ begin
   FCurrent.Line := FLine + 1;
   FProgram.Add(FCurrent);
   FHasOnError := False;
+  FImpliedType := 'text';
   SetDescription(ADescription);
 end;
 
@@ -1847,6 +1903,9 @@ var
 begin
   if (FCurrent <> nil) and (FDescription <> nil) then
   begin
+    if SameText(FDescription.Identifier, IdInput) and
+      not FIsSet[FDescription.IndexOfOriginal('DataType')] then
+      SetText('DataType', FImpliedType);
     for I := 0 to High(FValues) do
       if not FIsSet[I] then
         FValues[I] := DefaultValue(FDescription, FValues, I, False);
@@ -1973,6 +2032,23 @@ begin
   if I < 0 then
     Error(stdScriptErrForEach);
   ReadEntryPath(I);
+end;
+
+// NAME / NAME = value
+procedure TScriptReader.ReadInput;
+var
+  Value: TScriptValue;
+begin
+  SetText('Varname', ReadVariableName);
+  if (PeekChar <> '=') or SameText(FDescription.Identifier, IdResult) then
+    Exit;
+  Inc(FPos);
+  Value := ReadValue;
+  CheckSimple(Value);
+  if Value.Kind = vkBare then
+    FImpliedType := IfThen(IsInteger(Value.Text), 'number', 'bool');
+  SetText('HasDefault', '1');
+  SetText('Value', Value.Text);
 end;
 
 // NAME = value / NAME += value / NAME = now("...") / file-version("...")
@@ -2175,6 +2251,8 @@ begin
       ReadCondition
     else if SameText(Description.Identifier, IdFor) then
       ReadFor
+    else if MatchText(Description.Identifier, [IdInput, IdResult]) then
+      ReadInput
     else if Description.Name = CmdSet then
       ReadSet
     else if not AtEnd then

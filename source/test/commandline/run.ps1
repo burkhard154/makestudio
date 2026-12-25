@@ -1,0 +1,93 @@
+# Tests of the command line: inputs, /result, /describe and /check
+#   .\run.ps1 [-Ms <path of ms.exe>]
+param([string]$Ms = "$PSScriptRoot\..\..\..\bin\ms.exe")
+
+$Ms = (Resolve-Path $Ms).Path
+$dir = $PSScriptRoot
+$work = Join-Path ([IO.Path]::GetTempPath()) "makestudio-commandline-$PID"
+$null = New-Item -ItemType Directory $work
+# is started with a relative path
+Copy-Item "$dir\folder.ms", "$dir\sub" $work -Recurse
+
+# Name, script, parameters, exit code, expected value of the expression.
+# $r = content of the file of /result, $out = output of the program
+$tests = @(
+  @('defaults', 'inputs.ms', 'VERSION=5.0', 0, { $r.results.TEXT }, "5.0|Release|3|True|$dir\src\app.txt|$dir\Release\out"),
+  @('types', 'inputs.ms', 'VERSION=5', 0, { "$($r.success) $($r.results.TOTAL.GetType().Name) $($r.results.TOTAL) $($r.results.SIGNED.GetType().Name) $($r.results.SIGNED)" }, 'True Int64 3 Boolean True'),
+  @('given', 'inputs.ms', '"version=a b=c" config=debug COUNT=-7 SIGN=False SOURCE=x.txt TARGET=C:\t', 0, { "$($r.results.TEXT) $($r.results.SIGNED)" }, "a b=c|Debug|-7|False|$work\x.txt|C:\t False"),
+  @('percent', 'inputs.ms', '"VERSION=100%" SOURCE=', 0, { $r.results.TEXT }, "100%|Release|3|True||$dir\Release\out"),
+  @('missing', 'inputs.ms', '', 1, { "$($r.success)|$($r.error.message)|$($r.error.line)|$($r.error.command)" }, 'False|Missing input: VERSION|4|input'),
+  @('unknown', 'inputs.ms', 'VERSION=1 CONFG=Debug', 1, { $r.error.message }, 'Unknown input "CONFG". Possible inputs: VERSION, CONFIG, COUNT, SIGN, SOURCE, TARGET'),
+  @('value', 'inputs.ms', 'VERSION=1 CONFIG=Test', 1, { "$($r.error.message)|$($r.error.line)" }, 'Input "CONFIG": "Test" is not possible here. Possible values: Debug, Release|6'),
+  @('number', 'inputs.ms', 'VERSION=1 COUNT=1.5', 1, { $r.error.message }, 'Input "COUNT": a whole number is expected instead of "1.5"'),
+  @('bool', 'inputs.ms', 'VERSION=1 SIGN=1', 1, { $r.error.message }, 'Input "SIGN": "true" or "false" is expected instead of "1"'),
+  @('result given', 'inputs.ms', 'VERSION=1 TEXT=1', 1, { $r.error.message -like 'Unknown input "TEXT"*' }, $true),
+  @('twice', 'inputs.ms', 'VERSION=1 version=2', 1, { $r.error.message }, 'The input "version" is given twice'),
+  @('parameter', 'inputs.ms', 'VERSION', 1, { $r.error.message }, 'Unexpected parameter "VERSION"'),
+  @('no inputs', 'plain.jmk', 'A=1', 1, { $r.error.message }, 'Unknown input "A". The program does not describe any inputs'),
+  @('plain', 'plain.jmk', '', 0, { "$($r.success) $(@($r.results.psobject.Properties).Count)" }, 'True 0'),
+  @('no file', 'nothing.ms', '', 1, { $r.success -eq $false -and $r.error.message -ne '' }, $true),
+  @('error', 'fails.ms', '', 1, { "$($r.error.message)|$($r.error.code)|$($r.error.command)|$($r.error.line)|$($r.error.file)" }, "Größe falsch|7|raise|8|$dir\fails.ms"),
+  @('error in include', 'fails.ms', 'MODE=include', 1, { "$($r.error.message)|$($r.error.line)|$($r.error.file)" }, "inner|4|$dir\_broken.ms"),
+  @('result not set', 'fails.ms', 'MODE=none', 1, { "$($r.error.message)|$($r.error.line)" }, 'The program did not set the result "DONE"|4'),
+  @('handled', 'fails.ms', 'MODE=handled', 0, { "$($r.success) $($r.results.DONE) $($r.error)" }, 'True yes '),
+  @('include', 'include.ms', '', 0, { $r.results.TEXT }, 'default 1;caller 1;Input "NUMBER": a whole number is expected instead of "x"'),
+  @('include missing', 'include-input.ms', 'MODE=missing', 1, { "$($r.error.message)|$($r.error.line)|$($r.error.command)|$($r.error.code)|$($r.error.file)" }, "Missing input: REQUIRED|4|input|1|$dir\_required.ms"),
+  @('include value', 'include-input.ms', 'MODE=value', 1, { "$($r.error.line)|$($r.error.command)|$($r.error.file)" }, "4|input|$dir\_included.ms"),
+  @('include position', 'include-input.ms', 'MODE=position', 1, { "$($r.error.message)|$($r.error.line)|$($r.error.file)" }, "Inputs and results must be at the beginning of the program|5|$dir\position.ms"),
+  @('include quote', 'include-input.ms', 'MODE=quote', 1, { "$($r.error.message)|$($r.error.line)|$($r.error.file)" }, "The closing quote is missing|3|$dir\quote.ms"),
+  @('include encoding', 'include-input.ms', 'MODE=encoding', 1, { "$($r.error.message -like '*UTF-8*')|$($r.error.line)|$($r.error.file)" }, "True||$dir\_encoding.ms"),
+  @('include handled', 'include-input.ms', 'MODE=handled', 1, { "$($r.error.message)|$($r.error.command)" }, "3 $dir\quote.ms The closing quote is missing|raise"),
+  @('relative', '.\folder.ms', '', 1, { "$($r.error.message)|$($r.error.line)|$($r.error.command)|$($r.error.file)" }, "after $work|5|raise|$work\folder.ms"),
+  @('syntax', 'quote.ms', '', 1, { "$($r.error.message)|$($r.error.line)" }, 'The closing quote is missing|3'),
+  @('describe', '/describe', 'inputs.ms', 0, {
+      $j = $out | ConvertFrom-Json
+      ($j.inputs | ForEach-Object { "$($_.name):$($_.type):$($_.required):$($_.default):$($_.values -join '/')" }) -join ' '
+    }, 'VERSION:text:True:: CONFIG:text:False:Release:Debug/Release COUNT:number:False:3: SIGN:bool:False:True: SOURCE:file:False:src\app.txt: TARGET:folder:False:%CONFIG%\out:'),
+  @('describe results', '/describe', 'inputs.ms', 0, { $j = $out | ConvertFrom-Json; "$($j.results.name) $($j.results[0].description) $($j.inputs[0].description)" }, 'TEXT TOTAL SIGNED All inputs Version number'),
+  @('describe old', '/describe', 'plain.jmk', 0, { $j = $out | ConvertFrom-Json; "$($j.inputs.Count) $($j.results.Count)" }, '0 0'),
+  @('describe error', '/describe', 'position.ms', 1, { "$out$err" }, 'Line 5: Inputs and results must be at the beginning of the program'),
+  @('check', '/check', 'inputs.ms', 0, { $out -like '*No errors*' }, $true),
+  @('check position', '/check', 'position.ms', 1, { $out.Contains("$dir\position.ms(5): Inputs and results must") }, $true),
+  @('check default', '/check', 'default.ms', 1, { $out.Contains("$dir\default.ms(3): Input ""A"": a whole number") }, $true),
+  @('check command', '/check', 'unknown.ms', 1, { $out.Contains("$dir\unknown.ms(6): ") -and $out.Contains('other.command') }, $true),
+  @('check quote', '/check', 'quote.ms', 1, { $out.Contains("$dir\quote.ms(3): The closing quote is missing") }, $true)
+)
+
+# Start eight programs at a time
+$failed = 0
+for ($n = 0; $n -lt $tests.Count; $n += 8) {
+  $running = foreach ($t in $tests[$n..([Math]::Min($n + 7, $tests.Count - 1))]) {
+    $base = Join-Path $work $t[0].Replace(' ', '-')
+    if ($t[1].StartsWith('/')) { $arguments = "$($t[1]) `"$dir\$($t[2])`"" }
+    else {
+      # a file of an earlier run must be replaced
+      Set-Content "$base.json" '{"old":1}'
+      $script = if ($t[1].StartsWith('.')) { $t[1] } else { "$dir\$($t[1])" }
+      $arguments = "`"$script`" $($t[2]) /result $(Split-Path $base -Leaf).json"
+    }
+    $p = Start-Process $Ms -ArgumentList $arguments -WorkingDirectory $work -RedirectStandardOutput "$base.out" -RedirectStandardError "$base.err" -NoNewWindow -PassThru
+    $null = $p.Handle # otherwise the exit code is not available
+    [pscustomobject]@{ Test = $t; Process = $p; Base = $base }
+  }
+  foreach ($x in $running) {
+    $t = $x.Test
+    if ($x.Process.WaitForExit(30000)) { $x.Process.WaitForExit(); $exit = $x.Process.ExitCode }
+    else { $x.Process.Kill(); $x.Process.WaitForExit(); $exit = 'timeout' }
+    $out = [string](Get-Content "$($x.Base).out" -Raw -Encoding oem)
+    $err = "$(Get-Content "$($x.Base).err" -Raw -Encoding oem)".Trim()
+    $r = $null
+    if (Test-Path "$($x.Base).json") { $r = Get-Content "$($x.Base).json" -Raw | ConvertFrom-Json }
+    try { $value = & $t[4] } catch { $value = "$_" }
+    if ("$exit" -eq "$($t[3])" -and "$value" -ceq "$($t[5])") { "ok      $($t[0])" }
+    else {
+      $failed++
+      "FAILED  $($t[0]): exit=$exit, $value"
+      "          expected exit=$($t[3]), $($t[5])"
+      ($out -split "`r?`n" | Select-Object -Last 8) + $err | ForEach-Object { "          $_" }
+    }
+  }
+}
+Remove-Item $work -Recurse
+"$failed failed"
+exit [int]($failed -gt 0)

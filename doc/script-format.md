@@ -30,6 +30,9 @@ In the editor, select the file type in *Save as*. With the command line:
 
 ```
 ms script.ms
+ms script.ms VERSION=5.0.1 /result result.json
+ms /describe script.ms
+ms /check script.ms
 ms /convert old.jmk new.ms
 ms /convert new.ms old.jmk
 ```
@@ -150,6 +153,58 @@ set COUNT = count(FILES)
 - Empty entries are left out, spaces at the beginning and end of an entry are removed.
 - `files` and `folders` work as in `for each`. `count` returns a number, a variable which does not exist is an error.
 - In the editor the command is called *Set list*. It can also be saved in the old format, but versions before 5 do not know it.
+
+## Inputs and results
+
+A script can describe the variables which it expects and returns:
+
+```
+input VERSION
+  description: "Version number, for example 5.0.1"
+input CONFIG = "Release"
+  values: ["Debug" "Release"]
+input SIGN = true
+input SOURCE = "src"
+  type: folder
+result SETUPFILE
+  description: "Complete path of the setup"
+```
+
+- They are at the beginning of the script, only comments may be in front of them.
+- `input NAME` must be given, `input NAME = value` has a default value. Variables in the default value are replaced, inputs above it can be used too.
+- `type:` is `text`, `number` (whole number), `bool` (`true` or `false`), `file` or `folder`. Without it, the type follows from the default value: `5` is a number, `true` is a bool, all others are text.
+- `values:` lists the possible values. Upper and lower case do not matter, the variable gets the spelling of the list.
+- Relative paths of `file` and `folder` start at the folder of the script for default values, and at the current folder on the command line. It is not checked if they exist.
+- `result NAME`: the script must set this variable. Otherwise the run ends with an error.
+- Do not use inputs for passwords. The command line is visible to other programs, and the values are written to the log.
+
+On the command line, the values follow the name of the script. Texts with spaces need quotes: `"TITLE=My program"`. A missing input, an unknown name or a wrong value is an error, and the script is not started.
+
+A script which is started with `include` uses the variables of its caller if they exist, otherwise the default values.
+
+In the editor the commands are called *Input* and *Result*. The editor does not ask for the values yet, there only inputs with a default value are possible.
+
+### For other programs
+
+`/result` writes a JSON file at the end, also after an error. A file of an earlier run is deleted at the start.
+
+```json
+{
+  "success": false,
+  "results": {},
+  "error": {
+    "message": "Undeclared identifier: 'Foo'",
+    "code": 1,
+    "command": "delphi.compile",
+    "line": 9,
+    "file": "C:\\project\\build.ms"
+  }
+}
+```
+
+After a successful run, `results` contains the described results and `error` is missing. `line` is the line in the file, `ErrorLine` in a script is the number of the command. If a file cannot be read, both are the line in the file.
+
+`/describe` writes the inputs and results as JSON to the output, without running the script and without loading plugins. `/check` loads the script and reports syntax errors and unknown commands as `file(line): message`. Included scripts are not checked. The exit code is 1 if there is an error.
 
 ## Commands of the plugins
 

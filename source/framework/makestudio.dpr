@@ -86,6 +86,8 @@ uses
   msScriptView in 'msScriptView.pas',
   msForEach in 'msForEach.pas',
   msEditForEach in 'msEditForEach.pas' {FormEditForEach},
+  msInputs in 'msInputs.pas',
+  msEditInput in 'msEditInput.pas' {FormEditInput},
   msEditRaise in 'msEditRaise.pas' {FormEditRaise};
 
 {$R *.res}

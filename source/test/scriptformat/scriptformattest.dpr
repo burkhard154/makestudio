@@ -254,6 +254,23 @@ begin
   TestRead('set N = count( L )', ['command.setlist|Append=0|Varname=N|' +
     'Source=0|Value=L|Subfolders=0|EntryCount=0']);
 
+  // inputs and results
+  TestRead('input A', ['command.input|Varname=A|HasDefault=0|Value=|' +
+    'DataType=text|Description=|ValueCount=0']);
+  TestRead('Input A="5" description: "x"', ['command.input|Varname=A|' +
+    'HasDefault=1|Value=5|DataType=text|Description=x|ValueCount=0']);
+  TestRead('input A = -5', ['command.input|Varname=A|HasDefault=1|Value=-5|' +
+    'DataType=number|Description=|ValueCount=0']);
+  TestRead('input A = true'#10'input B type: folder', ['command.input|' +
+    'Varname=A|HasDefault=1|Value=true|DataType=bool|Description=|' +
+    'ValueCount=0', 'command.input|Varname=B|HasDefault=0|Value=|' +
+    'DataType=folder|Description=|ValueCount=0']);
+  TestRead('input A = 5'#10'  type: text'#10'  values: ["5" "6"]',
+    ['command.input|Varname=A|HasDefault=1|Value=5|DataType=text|' +
+    'Description=|ValueCount=2|Value1=5|Value2=6']);
+  TestRead('result A'#10'  description: "x"',
+    ['command.result|Varname=A|Description=x']);
+
   // longer text
   TestRead('any.command'#10'  Text: """'#10'    a'#10#10'      b'#10'    """',
     ['any.command|Text=a~~  b']);
@@ -303,6 +320,14 @@ begin
   TestError('set A = count(B', 2, '")"');
   TestError('set A += count(B)', 2, 'Unexpected');
   TestError('set A = ["a"]'#10'replace-vars: true', 3, 'replace-vars');
+  TestError('input', 2, 'name');
+  TestError('input "A"', 2, 'name');
+  TestError('input A =', 2, 'missing');
+  TestError('input A = x', 2, 'quotes');
+  TestError('input A = ["a"]', 2, 'list');
+  TestError('input A'#10'type: date', 3, 'Possible values');
+  TestError('input A'#10'default: 1', 3, 'default');
+  TestError('result A = 1', 2, 'Unexpected');
   TestError('for each F', 2, '"in"');
   TestError('for each F = 1 to 3', 2, '"in"');
   TestError('for each in FILES', 2, '"in"');
@@ -346,6 +371,19 @@ begin
     'Value=L|Subfolders=0|EntryCount=0|end',
     'set L += ['#10'  "a"'#10']'#10#10'set L = files("*.pas")'#10 +
     '  subfolders: true'#10#10'set N = count(L)'#10);
+  TestWrite('begin command.input|Varname=A|HasDefault=1|Value=|DataType=text|' +
+    'Description=|ValueCount=0|end|begin command.input|Varname=B|HasDefault=1|' +
+    'Value=%A%|DataType=number|Description=|ValueCount=0|end|' +
+    'begin command.input|Varname=C|HasDefault=1|Value=7|DataType=number|' +
+    'Description=|ValueCount=0|end|begin command.input|Varname=D|' +
+    'HasDefault=1|Value=7|DataType=text|Description=d|ValueCount=1|Value1=7|' +
+    'end|begin command.input|Varname=E|HasDefault=0|Value=|DataType=file|' +
+    'Description=|ValueCount=0|end|begin command.result|Varname=F|' +
+    'Description=|end',
+    'input A = ""'#10'input B = "%A%"'#10'  type: number'#10#10 +
+    'input C = 7'#10'input D = "7"'#10'  description: "d"'#10 +
+    '  values: ['#10'    "7"'#10'  ]'#10#10'input E'#10'  type: file'#10#10 +
+    'result F'#10);
   // relative to an unknown folder, or no valid name of a variable
   TestWrite('begin block.foreach|Varname=F|Source=2|Value=a\*|Subfolders=0|' +
     'EntryCount=0|end', 'block.foreach'#10'  Varname: "F"'#10'  Source: "2"'#10 +
