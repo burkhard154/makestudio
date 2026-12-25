@@ -50,7 +50,7 @@ uses
 {$ENDIF DELPHI6_UP}
   Graphics, Clipbrd,Forms, Dialogs, Controls,
   SysUtils, Windows, msvarhandler, msErrorHandling, msForEach,
-  msInputs,
+  msInputs, msRun,
   msResources;
 
 {
@@ -475,6 +475,7 @@ type
     FENDBlockCallback: TENDBlockCallback;
     FFORBlockCallback: TFORBlockCallback;
     FFOREACHBlockCallback: TErrorBlockCallback;
+    FRUNCallback: TErrorBlockCallback;
     FWHILEBlockCallback: TWHILEBlockCallback;
     FINCLUDEBlockCallback: TINCLUDEBlockCallback;
     FCOMMENTBlockCallback: TCOMMENTBlockCallback;
@@ -585,6 +586,9 @@ type
     function Edit: Boolean; override;
     function Run: Boolean; override;
     function RunInclude(aCommand: ICommand2): Boolean; virtual;
+    function RunScript: Boolean;
+    function ExecuteFile(const IncludeFilename: string;
+      const ABeforeExecute: TProc<TProgram> = nil): Boolean;
     function GetDrawHeight(Canvas: TCanvas): Integer; override;
     // Height for drawing the Bitmap
     procedure Draw(Canvas: TCanvas; Rect: TRect; State: TOwnerDrawState;
@@ -660,6 +664,7 @@ type
     FActiveProgram: TProgram;
     FRootProgram: TProgram;
     FIsInclude: Boolean; // to get the stack of INCLUDE Calls
+    FIsCalled: Boolean;
 
     FLoadError: string;
     FLastError: TProgramError;
@@ -782,6 +787,8 @@ type
     property RootProgram: TProgram read FRootProgram write FRootProgram;
     property ActiveProgram: TProgram read FActiveProgram write FActiveProgram;
     property IsInclude: Boolean read FIsInclude write FIsInclude;
+    // Is executed by "run": an include with its own variables
+    property IsCalled: Boolean read FIsCalled write FIsCalled;
 
     property Items[Index: Integer]: TCommand read GetItem
       write SetItem; default;
@@ -1094,6 +1101,8 @@ begin
   FFORBlockCallback := TFORBlockCallback.Create(nil);
   FFOREACHBlockCallback := TErrorBlockCallback.CreateFor(TForEachBlock,
     IDFOREACHBlock, stdFOREACHCaption);
+  FRUNCallback := TErrorBlockCallback.CreateFor(TRunCommand, IDRUN,
+    stdRUNCaption);
   FWHILEBlockCallback := TWHILEBlockCallback.Create(nil);
   FINCLUDEBlockCallback := TINCLUDEBlockCallback.Create(nil);
   FCOMMENTBlockCallback := TCOMMENTBlockCallback.Create(nil);
@@ -1118,6 +1127,7 @@ begin
   FENDBlockCallback.Free;
   FFORBlockCallback.Free;
   FFOREACHBlockCallback.Free;
+  FRUNCallback.Free;
   FWHILEBlockCallback.Free;
   FINCLUDEBlockCallback.Free;
   FTRYBlockCallback.Free;
@@ -1166,6 +1176,8 @@ begin
     Add(stdINCLUDECaption, '', stProgramControlCategory, bmp,
       ProgramDefaultExt + ';' + ScriptFileExt,
       -1, ICommandCallback(FINCLUDEBlockCallback));
+    Add(stdRUNCaption, '', stProgramControlCategory, bmp, '', -1,
+      ICommandCallback(FRUNCallback));
     bmp.LoadFromResourceName(HInstance, UpperCase(IDCOMMENT));
     Add(stdCOMMENTCaption, '', stSystemCategory, bmp, ProgramDefaultExt, -1,
       ICommandCallback(FCOMMENTBlockCallback));
@@ -1624,13 +1636,15 @@ begin
   if FCommand2 <> nil then
   begin
 
-    // the only command which is handeled escpecially is INCLUDE
+    // the only commands which are handeled escpecially are INCLUDE and RUN
     // because a new instance of TProgram is required and the Level of INCLUDES has
     // to be counted to provide a stack overflow
     if CommandItem.Identifier = IDINCLUDEBlock then
     begin
       Result := RunInclude(FCommand2);
     end
+    else if CommandItem.Identifier = IDRUN then
+      Result := RunScript
 
     // else - every other command
     else
@@ -1924,95 +1938,177 @@ end;
 function TCommand.RunInclude(aCommand: ICommand2): Boolean;
 var
   IncludeFilename: String;
+begin
+  Result := False;
+  IncludeFilename := VarhandlerRef.ReplaceVarsInString
+    (FCommand2.ParamValues[stdcFilename]);
+  if FileExists(IncludeFilename) then
+    Result := ExecuteFile(IncludeFilename)
+  else
+  begin
+    SetCommandError(0, Format(stdErrIncludeFileNotFoud, [IncludeFilename]));
+    DoLogbookMessage(Format(stdErrIncludeFileNotFoud, [IncludeFilename]));
+  end;
+end;
+
+// Executes a script with its own variables. Exceptions are errors of this
+// command, for example a missing input
+function TCommand.RunScript: Boolean;
+var
+  Filename: string;
+  Inputs, Results: TNamePairs;
+  Values: TArray<Variant>;
+  Scope: TVariableScope;
+  GetParam: TFunc<string, string>;
+  I: Integer;
+begin
+  GetParam := function(AName: string): string
+    begin
+      Result := FCommand2.ParamValues[AName];
+    end;
+  Filename := VarhandlerRef.ReplaceVarsInString
+    (FCommand2.ParamValues[stdcFilename]);
+  if not FileExists(Filename) then
+    raise Exception.CreateFmt(stdErrRunFileNotFound, [Filename]);
+  Filename := ExpandFileName(Filename);
+
+  // the script does not know the variables in the values
+  Inputs := ReadRunPairs(GetParam, True);
+  for I := 0 to High(Inputs) do
+    Inputs[I].Value := VarhandlerRef.ReplaceVarsInString(Inputs[I].Value);
+  Results := ReadRunPairs(GetParam, False);
+
+  Scope := TVariableScope.Create(VarhandlerRef);
+  try
+    try
+      SetErrorVariables(VarhandlerRef, Default (TProgramError));
+      Result := ExecuteFile(Filename,
+        procedure(AProgram: TProgram)
+        var
+          Descriptions: TArray<TInputDescription>;
+          Input: TNamePair;
+        begin
+          AProgram.IsCalled := True;
+          try
+            Descriptions := AProgram.GetInputs;
+          except
+            on EInputError do
+              Exit; // Execute reports it with the position in the script
+          end;
+          CheckRunNames(Filename, Descriptions, Inputs, Results);
+          for Input in Inputs do
+            AProgram.InputValues.Add(Input.Key + '=' + Input.Value);
+          if FProgram.Filename <> '' then
+            AProgram.InputDir := ExtractFileDir(FProgram.Filename);
+        end);
+      if Result then
+        for I := 0 to High(Results) do
+          Values := Values + [Variant(VarhandlerRef.GetVar(Results[I].Key))];
+    finally
+      Scope.Restore;
+    end;
+  finally
+    Scope.Free;
+  end;
+
+  if not Result then
+    Exit;
+  DoLogbookMessage(Format(stdRunFinished, [Filename]));
+  for I := 0 to High(Results) do
+  begin
+    VarhandlerRef.SetVarEx(Results[I].Value, Values[I]);
+    DoLogbookMessage(Format(stdRunResult, [Results[I].Key, Results[I].Value,
+      VarToStr(Values[I])]));
+  end;
+end;
+
+// Loads and executes another program within this one
+function TCommand.ExecuteFile(const IncludeFilename: string;
+  const ABeforeExecute: TProc<TProgram>): Boolean;
+var
   IncludeProgram: TProgram;
   I: Integer;
   OldFilename:String;
   OldScriptDir: OleVariant;
 begin
   Result := False;
-  IncludeFilename := VarhandlerRef.ReplaceVarsInString
-    (FCommand2.ParamValues[stdcFilename]);
-  if FileExists(IncludeFilename) then
-  begin
+  IncludeProgram := TProgram.Create;
+  OldFilename := FProgram.Filename; //save actual filename
+  OldScriptDir := VarhandlerRef.GetVar(stdcScriptDir);
+  try
+    IncludeProgram.IncludeLevel := FProgram.IncludeLevel + 1;
 
-    IncludeProgram := TProgram.Create;
-    OldFilename := FProgram.Filename; //save actual filename
-    OldScriptDir := VarhandlerRef.GetVar(stdcScriptDir);
-    try
-      IncludeProgram.IncludeLevel := FProgram.IncludeLevel + 1;
+    if IncludeProgram.IncludeLevel < 20 then
+    begin
 
-      if IncludeProgram.IncludeLevel < 20 then
+      // assign Active Program property
+      if FProgram.RootProgram <> nil then
       begin
+        FProgram.RootProgram.ActiveProgram := IncludeProgram;
 
-        // assign Active Program property
-        if FProgram.RootProgram <> nil then
-        begin
-          FProgram.RootProgram.ActiveProgram := IncludeProgram;
+        try
+          // Set Root for include program
+          IncludeProgram.RootProgram := FProgram.RootProgram;
+          IncludeProgram.IsInclude := True;
 
-          try
-            // Set Root for include program
-            IncludeProgram.RootProgram := FProgram.RootProgram;
-            IncludeProgram.IsInclude := True;
+          // assign all Notifications
+          for I := 0 to FProgram.FNotificationList.Count - 1 do
+            IncludeProgram.AddNotification
+              (TProgramNotificationItem(FProgram.FNotificationList.Items[I])
+              .Notification);
 
-            // assign all Notifications
-            for I := 0 to FProgram.FNotificationList.Count - 1 do
-              IncludeProgram.AddNotification
-                (TProgramNotificationItem(FProgram.FNotificationList.Items[I])
-                .Notification);
-
-            // Load Program
-            if not IncludeProgram.LoadFromFile(IncludeFilename) then
-            begin
-              // otherwise an empty program would be successful
-              SetIncludeError(IncludeProgram.LastError);
-              Exit;
-            end;
-
-            // Debugging and Logbook
-            IncludeProgram.HaltOnNextCommand := FProgram.HaltOnNextCommand;
-            IncludeProgram.ClearLogbookOnStart := False;
-
-            // Run Program
-            DoLogbookMessage(Format(stdIncludeStarted, [IncludeFilename]));
-            Result := IncludeProgram.Execute;
-
-          finally
-            // assign active program to caller
-            FProgram.RootProgram.ActiveProgram := FProgram;
-
-            // prevent error on refreshing the active program - clear include
-            // notification list
-            IncludeProgram.FNotificationList.Clear;
-
-            // Refresh previous program
-            FProgram.DoFullRefresh;
-
-            // Debugging
-            FProgram.HaltOnNextCommand := IncludeProgram.HaltOnNextCommand;
+          // Load Program
+          if not IncludeProgram.LoadFromFile(IncludeFilename) then
+          begin
+            // otherwise an empty program would be successful
+            SetIncludeError(IncludeProgram.LastError);
+            Exit;
           end;
-        end;
 
-      end
-      else
-      begin // Stack Overflow
-        SetCommandError(0, stdErrIncludeStackOverflow);
-        FProgram.SyntaxError(stdErrIncludeStackOverflow);
+          // Debugging and Logbook
+          IncludeProgram.HaltOnNextCommand := FProgram.HaltOnNextCommand;
+          IncludeProgram.ClearLogbookOnStart := False;
+
+          // Run Program
+          if Assigned(ABeforeExecute) then
+          begin
+            DoLogbookMessage(Format(stdRunStarted, [IncludeFilename]));
+            ABeforeExecute(IncludeProgram);
+          end
+          else
+            DoLogbookMessage(Format(stdIncludeStarted, [IncludeFilename]));
+          Result := IncludeProgram.Execute;
+
+        finally
+          // assign active program to caller
+          FProgram.RootProgram.ActiveProgram := FProgram;
+
+          // prevent error on refreshing the active program - clear include
+          // notification list
+          IncludeProgram.FNotificationList.Clear;
+
+          // Refresh previous program
+          FProgram.DoFullRefresh;
+
+          // Debugging
+          FProgram.HaltOnNextCommand := IncludeProgram.HaltOnNextCommand;
+        end;
       end;
 
-    finally
-      IncludeProgram.Free;
-      //restore actual filename
-      VarhandlerRef.SetVar( stdcActiveScriptFile, OldFilename);
-      VarhandlerRef.SetVar( stdcActiveScriptDir, ExcludeTrailingPathDelimiter( ExtractFilePath( OldFilename)));
-      if not VarIsEmpty(OldScriptDir) then
-        VarhandlerRef.SetVar(stdcScriptDir, OldScriptDir);
+    end
+    else
+    begin // Stack Overflow
+      SetCommandError(0, stdErrIncludeStackOverflow);
+      FProgram.SyntaxError(stdErrIncludeStackOverflow);
     end;
 
-  end
-  else
-  begin
-    SetCommandError(0, Format(stdErrIncludeFileNotFoud, [IncludeFilename]));
-    DoLogbookMessage(Format(stdErrIncludeFileNotFoud, [IncludeFilename]));
+  finally
+    IncludeProgram.Free;
+    //restore actual filename
+    VarhandlerRef.SetVar( stdcActiveScriptFile, OldFilename);
+    VarhandlerRef.SetVar( stdcActiveScriptDir, ExcludeTrailingPathDelimiter( ExtractFilePath( OldFilename)));
+    if not VarIsEmpty(OldScriptDir) then
+      VarhandlerRef.SetVar(stdcScriptDir, OldScriptDir);
   end;
 end;
 
@@ -2317,7 +2413,7 @@ begin
     if D.IsResult then
     begin
       // a value of the last run must not be taken for the result
-      if not IsInclude and (AStartIndex = 0) then
+      if (IsCalled or not IsInclude) and (AStartIndex = 0) then
         VarhandlerRef.DeleteVar(D.Name);
       Continue;
     end;
@@ -2330,11 +2426,19 @@ begin
         S := VarhandlerRef.ReplaceVarsInString(S);
       Value := ConvertInput(D, S, FInputDir);
     end
-    else if IsInclude and VarhandlerRef.VarExists(D.Name) then
+    else if IsInclude and not IsCalled and VarhandlerRef.VarExists(D.Name) then
       Value := ConvertInput(D, xVarToString(VarhandlerRef.GetVar(D.Name)), '')
     else if D.HasDefault then
-      Value := ConvertInput(D, VarhandlerRef.ReplaceVarsInString(D.Default),
-        Dir)
+      try
+        Value := ConvertInput(D, VarhandlerRef.ReplaceVarsInString(D.Default),
+          Dir);
+      except
+        on E: EInputError do
+        begin
+          E.IsDefault := True;
+          raise;
+        end;
+      end
     else
     begin
       if FirstMissing < 0 then
@@ -2791,6 +2895,13 @@ begin
   except
     on E: EInputError do
     begin
+      if IsCalled and not E.IsDefault then
+      begin
+        // wrong value: the position is the command "run" of the caller
+        SetCommandError(0, E.Message);
+        DoLogbookMessage(E.Message);
+        Exit;
+      end;
       SyntaxError(E.Message, E.Index);
       SetCommandError(0, E.Message);
       if IsInclude then

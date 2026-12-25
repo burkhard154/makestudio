@@ -59,7 +59,7 @@ type
     function DrawItem(Handle: Integer; Left: Integer; Top: Integer;
       Right: Integer; Bottom: Integer; Selected: WordBool; BriefView: WordBool;
       BkColor: OLE_COLOR): WordBool; safecall;
-    procedure SetFilename(const Filename: WideString); safecall;
+    procedure SetFilename(const Filename: WideString); virtual; safecall;
     function Get_Caption: WideString; virtual; safecall;
     procedure Set_Caption(const Value: WideString); safecall;
     function Get_ParamValues(const ParamName: WideString): WideString;

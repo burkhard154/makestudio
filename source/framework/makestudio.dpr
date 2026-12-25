@@ -87,6 +87,9 @@ uses
   msForEach in 'msForEach.pas',
   msEditForEach in 'msEditForEach.pas' {FormEditForEach},
   msInputs in 'msInputs.pas',
+  msDescribe in 'msDescribe.pas',
+  msRun in 'msRun.pas',
+  msEditRun in 'msEditRun.pas' {FormEditRun},
   msEditInput in 'msEditInput.pas' {FormEditInput},
   msAskInputs in 'msAskInputs.pas' {FormAskInputs},
   msEditRaise in 'msEditRaise.pas' {FormEditRaise};

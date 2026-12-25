@@ -71,12 +71,12 @@ type
   end;
 
   TParamKind = (pkText, pkPath, pkName, pkInt, pkBool, pkEnum,
-    pkLines, pkTexts, pkPaths, pkPathPairs);
+    pkLines, pkTexts, pkPaths, pkPathPairs, pkTextPairs);
 
   TParamValue = record
     Text: string;
     Items: TArray<string>;
-    Targets: TArray<string>; // only pkPathPairs
+    Targets: TArray<string>; // only pairs
   end;
 
   TParamDescription = class
@@ -91,6 +91,7 @@ type
     Old: string; // value if it is missing in an old script
     Names, Values: TArray<string>; // pkBool: values for false, true / pkEnum
     function IsList: Boolean;
+    function IsPairs: Boolean;
   end;
 
   TCommandDescription = class
@@ -248,6 +249,9 @@ const
     '[raise]'#10'type=command.raise'#10'main=Message, text'#10 +
     'code=Code, int, default=1'#10 +
     '[include]'#10'type=block.include'#10'main=Filename, path'#10 +
+    '[run]'#10'type=command.run'#10'main=Filename, path'#10 +
+    'inputs=InputCount/InputName#/InputValue#, text-pairs'#10 +
+    'results=ResultCount/ResultName#/ResultVariable#, text-pairs'#10 +
     '[save-log]'#10'type=jvcsmak.savelog'#10'main=Filename, path'#10 +
     '[set]'#10'type=jvcsmak.setvariable'#10'fixed=Operation=0'#10 +
     'hidden=Varname, text'#10 + SetValues + SetFormats +
@@ -545,7 +549,12 @@ end;
 
 function TParamDescription.IsList: Boolean;
 begin
-  Result := Kind in [pkLines, pkTexts, pkPaths, pkPathPairs];
+  Result := Kind in [pkLines, pkTexts, pkPaths, pkPathPairs, pkTextPairs];
+end;
+
+function TParamDescription.IsPairs: Boolean;
+begin
+  Result := Kind in [pkPathPairs, pkTextPairs];
 end;
 
 { TCommandDescription }
@@ -638,7 +647,8 @@ var
   procedure AddParam(const AKey: string; AText: string);
   const
     Kinds: array [TParamKind] of string = ('text', 'path', 'name', 'int',
-      'bool', 'enum', 'lines', 'texts', 'paths', 'path-pairs');
+      'bool', 'enum', 'lines', 'texts', 'paths', 'path-pairs',
+      'text-pairs');
   var
     P: TParamDescription;
     KindName, Args, Entry, S: string;
@@ -670,10 +680,10 @@ var
 
     if P.IsList then
     begin
-      if Length(Parts) <> 2 + Ord(P.Kind = pkPathPairs) then
+      if Length(Parts) <> 2 + Ord(P.IsPairs) then
         Fail(stdScriptErrList);
       P.ItemPrefix := Parts[1].Replace('#', '');
-      if P.Kind = pkPathPairs then
+      if P.IsPairs then
         P.TargetPrefix := Parts[2].Replace('#', '');
     end;
 
@@ -1146,6 +1156,15 @@ function RenderValue(P: TParamDescription; const AValue: TParamValue;
       Result := RenderText(MakeRelativePath(S, ABaseDir));
   end;
 
+  // empty: longer texts are not possible in pairs
+  function RenderShort(const S: string): string;
+  begin
+    if (S.IndexOfAny([#10, #13]) >= 0) then
+      Result := ''
+    else
+      Result := Quote(S);
+  end;
+
   function RenderList: string;
   var
     I: Integer;
@@ -1158,14 +1177,19 @@ function RenderValue(P: TParamDescription; const AValue: TParamValue;
     begin
       if P.Kind = pkTexts then
         Entry := RenderText(AValue.Items[I])
+      else if P.Kind = pkTextPairs then
+        Entry := RenderShort(AValue.Items[I])
       else
         Entry := RenderPath(AValue.Items[I]);
       if Entry = '' then
         Exit('');
       Result := Result + '  ' + Entry;
-      if P.Kind = pkPathPairs then
+      if P.IsPairs then
       begin
-        Target := RenderPath(AValue.Targets[I]);
+        if P.Kind = pkTextPairs then
+          Target := RenderShort(AValue.Targets[I])
+        else
+          Target := RenderPath(AValue.Targets[I]);
         if Target = '' then
           Exit('');
         Result := Result + ' -> ' + Target;
@@ -1819,19 +1843,21 @@ begin
           V.Items := [AValue.Text];
       end;
 
-    pkTexts, pkPaths, pkPathPairs:
+    pkTexts, pkPaths, pkPathPairs, pkTextPairs:
       begin
         if AValue.Kind <> vkList then
           Error(stdScriptErrList);
         if (AValue.Items <> nil) and
-          ((AValue.Targets <> nil) <> (P.Kind = pkPathPairs)) then
-          Error(IfThen(P.Kind = pkPathPairs, stdScriptErrPair,
+          ((AValue.Targets <> nil) <> P.IsPairs) then
+          Error(IfThen(P.IsPairs, stdScriptErrPair,
             Format(stdScriptErrUnexpected, ['->'])));
-        if P.Kind = pkTexts then
-          V.Items := AValue.Items
-        else
-          V.Items := ResolveAll(AValue.Items);
-        V.Targets := ResolveAll(AValue.Targets);
+        V.Items := AValue.Items;
+        V.Targets := AValue.Targets;
+        if P.Kind in [pkPaths, pkPathPairs] then
+        begin
+          V.Items := ResolveAll(V.Items);
+          V.Targets := ResolveAll(V.Targets);
+        end;
       end;
 
     pkBool:

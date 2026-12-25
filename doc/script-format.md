@@ -188,6 +188,23 @@ In the editor the commands are called *Input* and *Result*. Before the start, a 
 - The values are handled like default values: variables are replaced, and relative paths start at the folder of the script.
 - *Run*, *Debug next* and *Run from selected command* ask for the values. `makestudio.exe script /r` starts without the dialog and uses the default values.
 
+### Run another script
+
+`include` executes a script with the same variables. `run` executes it with its own variables:
+
+```
+run "sign.ms"
+  inputs: ["FILE" -> "%SETUPFILE%" "LEVEL" -> "2"]
+  results: ["SIGNED" -> "SETUP_SIGNED"]
+```
+
+- The script only gets the listed inputs and the variables of the system, for example `TempdataFolder`. It cannot see or change the variables of the caller.
+- `inputs:` is a list of `"input" -> "value"`. Variables are replaced, relative paths of `file` and `folder` start at the folder of the calling script. Numbers are also written in quotes.
+- `results:` is a list of `"result" -> "variable"`. The listed results are saved in variables of the caller if the script was successful.
+- A missing input, an unknown name or a wrong value is an error of the command `run`, and the script is not started. An error in the script is passed on with its own file and line, like with `include`.
+- Only variables are separate. Settings of a plugin, for example the selected Delphi version, and the current folder remain changed.
+- In the editor the command is called *Run script*. It can also be saved in the old format, but versions before 5 do not know it.
+
 ### For other programs
 
 `/result` writes a JSON file at the end, also after an error. A file of an earlier run is deleted at the start.
@@ -208,7 +225,7 @@ In the editor the commands are called *Input* and *Result*. Before the start, a 
 
 After a successful run, `results` contains the described results and `error` is missing. `line` is the line in the file, `ErrorLine` in a script is the number of the command. If a file cannot be read, both are the line in the file.
 
-`/describe` writes the inputs and results as JSON to the output, without running the script and without loading plugins. `/check` loads the script and reports syntax errors and unknown commands as `file(line): message`. Included scripts are not checked. The exit code is 1 if there is an error.
+`/describe` writes the inputs and results as JSON to the output, without running the script and without loading plugins. `/check` loads the script and reports syntax errors and unknown commands as `file(line): message`. Scripts which are started with `include` or `run` are not checked. The exit code is 1 if there is an error.
 
 ## Commands of the plugins
 

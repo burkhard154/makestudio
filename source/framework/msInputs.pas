@@ -45,9 +45,12 @@ type
   EInputError = class(Exception)
   private
     FIndex: Integer;
+    FIsDefault: Boolean;
   public
     constructor CreateIndex(AIndex: Integer; const AMessage: string);
     property Index: Integer read FIndex; // command, -1 = none
+    // the default value is wrong, so it is not a mistake of the caller
+    property IsDefault: Boolean read FIsDefault write FIsDefault;
   end;
 
   // Command of a program in the editor or of a file

@@ -12,9 +12,11 @@ unit msDescribe;
 interface
 
 uses
-  System.SysUtils, msProgram;
+  System.SysUtils, msProgram, msInputs;
 
-// Inputs and results of a file, without plugins and without running it
+// Checked inputs and results of a file, without plugins
+function ReadInputs(const AFilename: string): TArray<TInputDescription>;
+// The same as JSON
 function DescribeScript(const AFilename: string): string;
 // Result of the last run, AError is used if the program was not started at all
 function DescribeRun(AProgram: TProgram; ASuccess: Boolean;
@@ -25,7 +27,7 @@ function DescribeError(AProgram: TProgram): string;
 implementation
 
 uses
-  System.JSON, System.Variants, msErrorHandling, msInputs, msScriptFormat,
+  System.JSON, System.Variants, msErrorHandling, msScriptFormat,
   msGlobals;
 
 resourcestring
@@ -80,62 +82,73 @@ begin
     Result := Result + [GetItem(Command)];
 end;
 
-function DescribeScript(const AFilename: string): string;
+function ReadInputs(const AFilename: string): TArray<TInputDescription>;
 var
   Script: TScriptProgram;
+begin
+  Script := TScriptProgram.Create;
+  try
+    LoadScriptFile(Script, AFilename);
+    try
+      Result := CollectInputs(FileItems(Script));
+    except
+      on E: EInputError do
+        raise EScriptError.CreateLine(Script[E.Index].Line, E.Message);
+    end;
+  finally
+    Script.Free;
+  end;
+end;
+
+function DescribeScript(const AFilename: string): string;
+var
+  Descriptions: TArray<TInputDescription>;
   Root, Item: TJSONObject;
   Inputs, Results, Values: TJSONArray;
   D: TInputDescription;
   S: string;
 begin
-  Script := TScriptProgram.Create;
+  Descriptions := ReadInputs(AFilename);
   Root := TJSONObject.Create;
   try
-    LoadScriptFile(Script, AFilename);
     Root.AddPair('file', ExpandFileName(AFilename));
     Inputs := TJSONArray.Create;
     Root.AddPair('inputs', Inputs);
     Results := TJSONArray.Create;
     Root.AddPair('results', Results);
-    try
-      for D in CollectInputs(FileItems(Script)) do
+    for D in Descriptions do
+    begin
+      Item := TJSONObject.Create;
+      if D.IsResult then
+        Results.AddElement(Item)
+      else
+        Inputs.AddElement(Item);
+      Item.AddPair('name', D.Name);
+      if not D.IsResult then
       begin
-        Item := TJSONObject.Create;
-        if D.IsResult then
-          Results.AddElement(Item)
-        else
-          Inputs.AddElement(Item);
-        Item.AddPair('name', D.Name);
-        if not D.IsResult then
+        Item.AddPair('type', D.DataType);
+        Item.AddPair('required', TJSONBool.Create(not D.HasDefault));
+        if D.HasDefault then
+          // paths stay relative to the script, variables are not replaced
+          if D.Default.Contains('%') then
+            Item.AddPair('default', D.Default)
+          else
+            Item.AddPair('default', JsonValue(ConvertInput(D,
+              D.Default, '')));
+        if D.Values <> nil then
         begin
-          Item.AddPair('type', D.DataType);
-          Item.AddPair('required', TJSONBool.Create(not D.HasDefault));
-          if D.HasDefault then
-            // paths stay relative to the script, variables are not replaced
-            if D.Default.Contains('%') then
-              Item.AddPair('default', D.Default)
-            else
-              Item.AddPair('default', JsonValue(ConvertInput(D,
-                D.Default, '')));
-          if D.Values <> nil then
-          begin
-            Values := TJSONArray.Create;
-            Item.AddPair('values', Values);
-            for S in D.Values do
-              Values.Add(S);
-          end;
+          Values := TJSONArray.Create;
+          Item.AddPair('values', Values);
+          for S in D.Values do
+            Values.Add(S);
         end;
-        if D.Description <> '' then
-          Item.AddPair('description', D.Description);
       end;
-    except
-      on E: EInputError do
-        raise EScriptError.CreateLine(Script[E.Index].Line, E.Message);
+      if D.Description <> '' then
+        Item.AddPair('description', D.Description);
     end;
     Result := JsonText(Root);
   finally
     Root.Free;
-    Script.Free;
   end;
 end;
 

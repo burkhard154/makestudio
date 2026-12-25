@@ -40,6 +40,15 @@ end</pre>
 <p>The entries are determined once at the beginning. Changes in the loop have no effect on them.</p>
 <h2><a name="include"></a>Include</h2>
 <p>Executes another program at this point. Both programs use the same variables. If the file does not exist, the command fails.</p>
+<h2><a name="run"></a>Run script</h2>
+<p>Executes another program with its own variables. It only gets the <a href="commands.htm#input">inputs</a> listed here and the variables of the system, and it cannot change the variables of this program.</p>
+<table>
+<tr><th>Setting</th><th>Meaning</th></tr>
+<tr><td>Script</td><td>File name. <b>Edit</b> opens it in a new window.</td></tr>
+<tr><td>Inputs</td><td>One per line: <code>NAME=value</code>. Variables are replaced. Write a value in quotes to keep spaces at the beginning or end.</td></tr>
+<tr><td>Results</td><td>One per line: <code>NAME=variable</code>. The <a href="commands.htm#result">result</a> of the script is saved in this variable.</td></tr>
+</table>
+<p><b>Insert input or result</b> shows what the script describes. If an input is missing, unknown or has a wrong value, the command fails and the script is not started.</p>
 <h2><a name="try"></a>try, except, finally, raise error</h2>
 <p>See <a href="error_handling.htm">Error handling</a>.</p>
 </body>

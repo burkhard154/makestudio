@@ -40,6 +40,18 @@ $tests = @(
   @('include encoding', 'include-input.ms', 'MODE=encoding', 1, { "$($r.error.message -like '*UTF-8*')|$($r.error.line)|$($r.error.file)" }, "True||$dir\_encoding.ms"),
   @('include handled', 'include-input.ms', 'MODE=handled', 1, { "$($r.error.message)|$($r.error.command)" }, "3 $dir\quote.ms The closing quote is missing|raise"),
   @('relative', '.\folder.ms', '', 1, { "$($r.error.message)|$($r.error.line)|$($r.error.command)|$($r.error.file)" }, "after $work|5|raise|$work\folder.ms"),
+  @('run', 'run.ms', '', 0, { "$($r.results.TEXT) $($r.results.TOTAL)" }, "<caller>|1|$dir\sub\a.txt|$dir\x|caller|outer|%LOCAL%|%NUMBER%|%COUNT%|%CALLER%  $dir 6"),
+  @('run missing', 'run.ms', 'MODE=missing', 1, { "$($r.error.message)|$($r.error.line)|$($r.error.command)|$($r.error.file)" }, "Missing input: NAME|19|run|$dir\run.ms"),
+  @('run unknown', 'run.ms', 'MODE=unknown', 1, { "$($r.error.message)|$($r.error.line)" }, 'Unknown input "NAM". Possible inputs: NAME, NUMBER, PATH, TARGET, BAD|22'),
+  @('run twice', 'run.ms', 'MODE=twice', 1, { "$($r.error.message)|$($r.error.line)" }, 'The input "name" is given twice|26'),
+  @('run value', 'run.ms', 'MODE=value', 1, { "$($r.error.message)|$($r.error.line)|$($r.error.file)" }, "Input ""NUMBER"": a whole number is expected instead of ""b""|30|$dir\run.ms"),
+  @('run result', 'run.ms', 'MODE=result', 1, { "$($r.error.message)|$($r.error.line)" }, "The script ""$dir\_called.ms"" does not describe a result ""LOCAL""|34"),
+  @('run file', 'run.ms', 'MODE=file', 1, { "$($r.error.message)|$($r.error.line)" }, "Script ""$dir\nothing.ms"" not found!|39"),
+  @('run error', 'run.ms', 'MODE=error', 1, { "$($r.error.message)|$($r.error.line)|$($r.error.file)" }, "from called|16|$dir\_called.ms"),
+  @('run default', 'run.ms', 'MODE=default', 1, { "$($r.error.line)|$($r.error.command)|$($r.error.file)" }, "3|input|$dir\_calledbad.ms"),
+  @('run handled', 'run.ms', 'MODE=handled', 0, { $r.results.TEXT }, "from called|10|caller|outer|%LOCAL%|first|%CALLER%  $dir"),
+  @('run old', 'run.ms', 'MODE=old', 0, { "$($r.success)" }, 'True'),
+  @('run self', 'run.ms', 'MODE=self', 1, { $r.error.message -like 'Too many*' }, $true),
   @('syntax', 'quote.ms', '', 1, { "$($r.error.message)|$($r.error.line)" }, 'The closing quote is missing|3'),
   @('describe', '/describe', 'inputs.ms', 0, {
       $j = $out | ConvertFrom-Json
