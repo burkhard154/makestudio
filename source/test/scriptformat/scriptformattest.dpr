@@ -254,6 +254,14 @@ begin
   TestRead('set N = count( L )', ['command.setlist|Append=0|Varname=N|' +
     'Source=0|Value=L|Subfolders=0|EntryCount=0']);
 
+  // run
+  TestRead('run "..\a.ms"', ['command.run|Filename=C:\scripts\a.ms|' +
+    'InputCount=0|ResultCount=0']);
+  TestRead('run "%X%\a.ms"'#10'inputs: ["A" -> "x\y" "B" -> "%C%"]'#10 +
+    'results: ["R" -> "S"]', ['command.run|Filename=%X%\a.ms|InputCount=2|' +
+    'InputName1=A|InputName2=B|InputValue1=x\y|InputValue2=%C%|' +
+    'ResultCount=1|ResultName1=R|ResultVariable1=S']);
+
   // inputs and results
   TestRead('input A', ['command.input|Varname=A|HasDefault=0|Value=|' +
     'DataType=text|Description=|ValueCount=0']);
@@ -321,6 +329,7 @@ begin
   TestError('set A += count(B)', 2, 'Unexpected');
   TestError('set A = ["a"]'#10'replace-vars: true', 3, 'replace-vars');
   TestError('input', 2, 'name');
+  TestError('run "a" inputs: ["A"]', 2, '->');
   TestError('input "A"', 2, 'name');
   TestError('input A =', 2, 'missing');
   TestError('input A = x', 2, 'quotes');
@@ -371,6 +380,10 @@ begin
     'Value=L|Subfolders=0|EntryCount=0|end',
     'set L += ['#10'  "a"'#10']'#10#10'set L = files("*.pas")'#10 +
     '  subfolders: true'#10#10'set N = count(L)'#10);
+  TestWrite('begin command.run|Filename=C:\scripts\test\a.ms|InputCount=1|' +
+    'InputName1=A|InputValue1=C:\scripts\test\"x"|ResultCount=0|end',
+    'run "a.ms"'#10'  inputs: ['#10 +
+    '    "A" -> "C:\scripts\test\""x"""'#10'  ]'#10);
   TestWrite('begin command.input|Varname=A|HasDefault=1|Value=|DataType=text|' +
     'Description=|ValueCount=0|end|begin command.input|Varname=B|HasDefault=1|' +
     'Value=%A%|DataType=number|Description=|ValueCount=0|end|' +

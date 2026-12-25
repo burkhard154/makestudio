@@ -239,6 +239,10 @@
 <param name="Local" value="commands.htm">
 </OBJECT>
 <LI><OBJECT type="text/sitemap">
+<param name="Name" value="Run script">
+<param name="Local" value="program_control.htm">
+</OBJECT>
+<LI><OBJECT type="text/sitemap">
 <param name="Name" value="Run">
 <param name="Local" value="running.htm">
 </OBJECT>

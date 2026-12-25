@@ -1103,13 +1103,13 @@ end;
 
 function TxVarHandler.AddVar(AVarname, ACategory: String): TxVar;
 begin
-  Result := AddVar( AVarname, stvDefaultCategory, '', '');
+  Result := AddVar( AVarname, ACategory, '', '');
 end;
 
 function TxVarHandler.AddVar(AVarname, ACategory: String;
   Value: Variant): TxVar;
 begin
-  Result := AddVar( AVarname, stvDefaultCategory, '', '');
+  Result := AddVar( AVarname, ACategory, '', '');
   if Result <>nil then
     Result.Content := Value;
 end;
