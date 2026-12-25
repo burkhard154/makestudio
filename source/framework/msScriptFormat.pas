@@ -1,0 +1,2192 @@
+(*-----------------------------------------------------------------------------
+Make Studio - https://github.com/burkhard154/makestudio
+Copyright (c) 2026 Burkhard Schranz
+Released under the MIT License, see LICENSE.
+
+Readable script format (*.ms), see doc/ideas/script-format.md.
+
+The unit only translates between the old format (*.jmk), the new format and a
+list of commands with parameters. It does not know TProgram or the plugins.
+Short names, default values and paths are taken from descriptions: built in
+for the internal commands, *.commands files for the plugins.
+
+The writer reads back every command. If the result is different, the command
+is written with its original names, so nothing is lost without notice.
+-----------------------------------------------------------------------------*)
+
+unit msScriptFormat;
+
+interface
+
+uses
+  System.Classes, System.SysUtils, System.Generics.Collections;
+
+const
+  ScriptFileExt = '.ms';
+  ScriptFormatVersion = 5;
+
+type
+  EScriptError = class(Exception)
+  private
+    FLine: Integer;
+  public
+    constructor CreateLine(ALine: Integer; const AMessage: string);
+    property Line: Integer read FLine; // starting with 1
+  end;
+
+  TScriptParam = record
+    Name: string;
+    Value: string;
+  end;
+
+  // One command with its original names, the same content as in the old format
+  TScriptCommand = class
+  private
+    FParams: TList<TScriptParam>;
+  public
+    Identifier: string;
+    Disabled: Boolean;
+    IgnoreError: Boolean;
+    HasCaption: Boolean;
+    Caption: string;
+    Line: Integer; // position in the file, starting with 1
+    WrittenShort: Boolean; // result of the last WriteScript
+    constructor Create;
+    destructor Destroy; override;
+    procedure AddParam(const AName, AValue: string);
+    function FindParam(const AName: string; out AValue: string): Boolean;
+    property Params: TList<TScriptParam> read FParams;
+  end;
+
+  TScriptProgram = class(TObjectList<TScriptCommand>)
+  public
+    procedure ReadOld(ALines: TStrings);
+    procedure WriteOld(ALines: TStrings);
+    // ABaseDir: folder of the script, start of relative paths
+    procedure ReadScript(const AText, ABaseDir: string);
+    function WriteScript(const ABaseDir: string): string;
+  end;
+
+  TParamKind = (pkText, pkPath, pkName, pkInt, pkBool, pkEnum,
+    pkLines, pkTexts, pkPaths, pkPathPairs);
+
+  TParamValue = record
+    Text: string;
+    Items: TArray<string>;
+    Targets: TArray<string>; // only pkPathPairs
+  end;
+
+  TParamDescription = class
+  public
+    ShortName: string; // empty = main value
+    Hidden: Boolean; // no short name, only written if it is not the default
+    Original: string; // name of the parameter, or of the counter of a list
+    ItemPrefix, TargetPrefix: string; // lists: name without the number
+    Kind: TParamKind;
+    Default: string;
+    HasOld: Boolean;
+    Old: string; // value if it is missing in an old script
+    Names, Values: TArray<string>; // pkBool: values for false, true / pkEnum
+    function IsList: Boolean;
+  end;
+
+  TCommandDescription = class
+  public
+    Name: string;
+    Identifier: string;
+    AutoCaption: Boolean; // the command creates its caption itself
+    Captions: TArray<string>; // default caption, followed by former ones
+    Fixed: TList<TScriptParam>;
+    FixedPosition: Integer; // number of the parameters in front of them
+    Params: TObjectList<TParamDescription>;
+    constructor Create;
+    destructor Destroy; override;
+    function MainIndex: Integer;
+    function IndexOf(const AShortName: string): Integer;
+    function IndexOfOriginal(const AName: string): Integer;
+  end;
+
+  TCommandDescriptions = class(TObjectList<TCommandDescription>)
+  public
+    procedure LoadFromStrings(ALines: TStrings; const ASource: string);
+    procedure LoadFromFolder(const AFolder: string);
+    function Find(const AName: string): TCommandDescription;
+  end;
+
+// Built-in descriptions and all *.commands files next to the program
+function ScriptDescriptions: TCommandDescriptions;
+
+function IsScriptFilename(const AFilename: string): Boolean;
+function IsScriptText(ALines: TStrings): Boolean;
+
+// Loads both formats
+procedure LoadScriptFile(AProgram: TScriptProgram; const AFilename: string);
+procedure SaveScriptText(const AText, AFilename: string);
+// The extension of the target decides about the format
+procedure ConvertScriptFile(const ASource, ATarget: string);
+
+resourcestring
+  stdScriptErrLine = 'Line %d: %s';
+  stdScriptErrHeader = 'The first line must be "makestudio %d"';
+  stdScriptErrVersion =
+    'Format %d is newer than this version of Make Studio supports';
+  stdScriptErrEncoding = 'The file "%s" is not valid UTF-8';
+  stdScriptErrQuote = 'The closing quote is missing';
+  stdScriptErrNeedQuotes = 'Text must be written in double quotes: %s';
+  stdScriptErrValue = 'A value is missing';
+  stdScriptErrUnexpected = 'Unexpected text: %s';
+  stdScriptErrBlockEnd = 'The closing %s of the text is missing';
+  stdScriptErrBlockIndent =
+    'The line must be indented at least as far as the closing quotes';
+  stdScriptErrListEnd = 'The closing "]" of the list is missing';
+  stdScriptErrListComment = 'Comments are not possible inside of a list';
+  stdScriptErrNoCommand = '"%s:" does not belong to a command';
+  stdScriptErrParam = 'Unknown parameter "%s" of the command "%s"';
+  stdScriptErrTwice = 'The parameter "%s" is given twice';
+  stdScriptErrNoMain = 'The command "%s" has no main value';
+  stdScriptErrNumber = 'A whole number is expected instead of "%s"';
+  stdScriptErrBool = '"true" or "false" is expected instead of "%s"';
+  stdScriptErrEnum = '"%s" is not possible here. Possible values: %s';
+  stdScriptErrNoList = 'A list is not possible here';
+  stdScriptErrList = 'A list in [ ] is expected';
+  stdScriptErrPair = 'Expected: "source" -> "target"';
+  stdScriptErrOnError = '"on-error:" can only be "continue"';
+  stdScriptErrName = 'The name of a variable is expected';
+  stdScriptErrOperator = 'Unknown operator "%s"';
+  stdScriptErrExpected = '"%s" is expected';
+  stdScriptErrForEach = '"for each" is not supported yet';
+  stdScriptErrDecimal = 'Decimal numbers must be written in quotes: %s';
+  stdScriptErrOldEnd = '"end" without "begin"';
+  stdScriptErrOldOpen = '"end" is missing';
+  stdScriptErrWrite = 'The command "%s" cannot be written in this format';
+  stdScriptErrLineBreak =
+    'The command "%s" contains line breaks, the old format does not support them';
+  stdScriptErrDescription = '%s, line %d: %s';
+  stdScriptErrExists = 'The file "%s" already exists';
+
+implementation
+
+uses
+  System.StrUtils, System.Math;
+
+const
+  OldVersionLine = '{796D9287-1850-46A8-9C28-24E627FBC446} Version=3';
+  Header = 'makestudio';
+  // the same as in the editor: the folder of a package (*.dpk), else nothing
+  PackageFolder = '@package-folder';
+
+  IdIf = 'block.if';
+  IdWhile = 'block.while';
+  IdFor = 'block.for';
+  IdTry = 'block.try';
+  IdElse = 'block.else';
+  IdExcept = 'block.except';
+  IdFinally = 'block.finally';
+  IdEnd = 'block.end';
+  IdComment = 'command.comment';
+
+  CmdSet = 'set';
+  CmdNow = 'now';
+  CmdFileVersion = 'file-version';
+  CmdComment = '#';
+
+  // in the order of TBlockCondition1
+  Conditions: array [0 .. 9] of string = ('=', '>', '<', '>=', '<=', '<>',
+    'contains', 'not-contains', 'file-exists', 'path-exists');
+  FirstExistsCondition = 8;
+
+  SetValues = 'hidden=DataType, int, default=0'#10 +
+    'hidden=Value, text'#10 +
+    'hidden=Append, bool(0|1), default=0'#10;
+  SetFormats = 'hidden=Versionfilename, text'#10 +
+    'hidden=DateTimeFormat, text, default=YYYY-MM-DD HH:MM:SS'#10 +
+    'hidden=VersionFormat, text, default=%V1.%V2.%V3.%V4'#10;
+
+  // The commands with a special first line (set, if, ...) are only described
+  // as far as their parameters are concerned, see WriteHead and TScriptReader
+  BuiltInDescriptions =
+    '[#]'#10'type=command.comment'#10'main=Value, text'#10 +
+    '[if]'#10'type=block.if'#10'hidden=Condition, int'#10 +
+    'hidden=Varname, text'#10'hidden=Value, text'#10 +
+    '[while]'#10'type=block.while'#10'hidden=Condition, int'#10 +
+    'hidden=Varname, text'#10'hidden=Value, text'#10 +
+    '[for]'#10'type=block.for'#10'hidden=Varname, text'#10 +
+    'hidden=StartValue, int'#10'hidden=EndValue, int'#10 +
+    '[else]'#10'type=block.else'#10 +
+    '[end]'#10'type=block.end'#10 +
+    '[try]'#10'type=block.try'#10 +
+    '[except]'#10'type=block.except'#10 +
+    '[finally]'#10'type=block.finally'#10 +
+    '[raise]'#10'type=command.raise'#10'main=Message, text'#10 +
+    'code=Code, int, default=1'#10 +
+    '[include]'#10'type=block.include'#10'main=Filename, path'#10 +
+    '[save-log]'#10'type=jvcsmak.savelog'#10'main=Filename, path'#10 +
+    '[set]'#10'type=jvcsmak.setvariable'#10'fixed=Operation=0'#10 +
+    'hidden=Varname, text'#10 + SetValues + SetFormats +
+    'replace-vars=ReplaceVars, bool(0|1), old=0, default=1'#10 +
+    '[now]'#10'type=jvcsmak.setvariable'#10'fixed=Operation=5'#10 +
+    'hidden=Varname, text'#10 + SetValues + SetFormats +
+    'replace-vars=ReplaceVars, bool(0|1), default=0'#10 +
+    '[file-version]'#10'type=jvcsmak.setvariable'#10'fixed=Operation=6'#10 +
+    'hidden=Varname, text'#10 + SetValues +
+    'hidden=Versionfilename, text'#10 +
+    'hidden=DateTimeFormat, text, default=YYYY-MM-DD HH:MM:SS'#10 +
+    'format=VersionFormat, text, default=%V1.%V2.%V3.%V4'#10 +
+    'replace-vars=ReplaceVars, bool(0|1), default=0'#10 +
+    '[increment]'#10'type=jvcsmak.setvariable'#10'fixed=Operation=1'#10 +
+    'main=Varname, name'#10 + SetValues + SetFormats +
+    'hidden=ReplaceVars, bool(0|1), default=0'#10 +
+    '[decrement]'#10'type=jvcsmak.setvariable'#10'fixed=Operation=2'#10 +
+    'main=Varname, name'#10 + SetValues + SetFormats +
+    'hidden=ReplaceVars, bool(0|1), default=0'#10;
+
+type
+  TValueKind = (vkString, vkBlock, vkBare, vkList);
+
+  TScriptValue = record
+    Kind: TValueKind;
+    Text: string;
+    Items: TArray<string>;
+    Targets: TArray<string>;
+  end;
+
+  TParamValues = TArray<TParamValue>;
+
+  TScriptReader = class
+  private
+    FProgram: TScriptProgram;
+    FBaseDir: string;
+    FLines: TArray<string>;
+    FLine: Integer; // index of the current line
+    FPos: Integer;
+    // command which is still open for parameters
+    FCurrent: TScriptCommand;
+    FDescription: TCommandDescription;
+    FValues: TParamValues;
+    FIsSet: TArray<Boolean>;
+    FHasOnError: Boolean;
+    procedure Error(const AMessage: string);
+    function Rest: string;
+    procedure SkipSpaces;
+    function AtEnd: Boolean;
+    function PeekChar: Char;
+    function ReadQuoted: string;
+    function ReadBare: string;
+    function ReadWord(out AIsQuoted: Boolean): string;
+    function ReadBlock: TScriptValue;
+    function ReadList: TScriptValue;
+    function ReadValue: TScriptValue;
+    function ReadSimple: string;
+    function ReadVariableName: string;
+    procedure CheckSimple(const AValue: TScriptValue);
+    procedure SetText(const AOriginal, AValue: string);
+    procedure SetValue(AIndex: Integer; const AValue: TScriptValue;
+      AIsOriginal: Boolean);
+    procedure SetDescription(ADescription: TCommandDescription);
+    procedure StartCommand(ADescription: TCommandDescription);
+    procedure FinishCommand;
+    procedure ReadCondition;
+    procedure ReadFor;
+    procedure ReadSet;
+    procedure ReadComment(ADisabled: Boolean);
+    procedure ReadParam(const AName: string);
+    procedure ReadLine;
+  public
+    constructor Create(AProgram: TScriptProgram; const ABaseDir: string);
+    procedure Read(const AText: string);
+  end;
+
+var
+  FDescriptions: TCommandDescriptions;
+
+{ Helper }
+
+function SplitLines(const AText: string): TArray<string>;
+begin
+  Result := AText.Replace(#13#10, #10).Replace(#13, #10).Split([#10]);
+end;
+
+function SameLines(const A, B: string): Boolean;
+begin
+  Result := A.Replace(#13#10, #10).Replace(#13, #10) =
+    B.Replace(#13#10, #10).Replace(#13, #10);
+end;
+
+function IsInteger(const S: string): Boolean;
+var
+  I, First: Integer;
+begin
+  First := 1;
+  if S.StartsWith('-') then
+    First := 2;
+  Result := Length(S) >= First;
+  for I := First to Length(S) do
+    if not CharInSet(S[I], ['0' .. '9']) then
+      Exit(False);
+end;
+
+function IsBoolWord(const S: string): Boolean;
+begin
+  Result := SameText(S, 'true') or SameText(S, 'false');
+end;
+
+function IsNameChar(C: Char): Boolean;
+begin
+  Result := CharInSet(C, ['A' .. 'Z', 'a' .. 'z', '0' .. '9', '_', '-', '.']) or
+    (Ord(C) >= $C0);
+end;
+
+function IsName(const S: string): Boolean;
+var
+  C: Char;
+begin
+  Result := S <> '';
+  for C in S do
+    if not IsNameChar(C) then
+      Exit(False);
+end;
+
+function IsRelativePath(const S: string): Boolean;
+begin
+  Result := (S <> '') and not CharInSet(S[1], ['%', '\', '/']) and
+    not S.StartsWith('$(') and not((Length(S) > 1) and (S[2] = ':')) and
+    not S.Contains('://');
+end;
+
+function ResolvePath(const S, ABaseDir: string): string;
+begin
+  if IsRelativePath(S) and (ABaseDir <> '') then
+    Result := ExpandFileName(IncludeTrailingPathDelimiter(ABaseDir) + S)
+  else
+    Result := S;
+end;
+
+// Path starting at the script, up to two folders above it. All others stay
+// absolute, for example if only the drive is the same
+function MakeRelativePath(const S, ABaseDir: string): string;
+var
+  Dir, Up, Path: string;
+  I: Integer;
+begin
+  Result := S;
+  if (ABaseDir = '') or (S = '') or CharInSet(S[1], ['%', '$']) or
+    IsRelativePath(S) or (ExpandFileName(S) <> S) then
+    Exit;
+  Dir := ExcludeTrailingPathDelimiter(ABaseDir);
+  Up := '';
+  for I := 0 to 2 do
+  begin
+    Path := '';
+    if SameText(S, Dir) then
+      Path := IfThen(Up = '', '.', ExcludeTrailingPathDelimiter(Up))
+    else if StartsText(Dir + '\', S) and (Length(S) > Length(Dir) + 1) then
+      Path := Up + Copy(S, Length(Dir) + 2);
+    if Path <> '' then
+    begin
+      if not IsRelativePath(Path) then
+        Path := '.\' + Path; // the name of the folder starts with a variable
+      if SameText(ResolvePath(Path, ABaseDir), S) then
+        Result := Path;
+      Exit;
+    end;
+    Dir := ExcludeTrailingPathDelimiter(ExtractFileDir(Dir));
+    if Length(Dir) <= Length(ExtractFileDrive(Dir)) then
+      Exit;
+    Up := Up + '..\';
+  end;
+end;
+
+function Quote(const S: string): string;
+begin
+  Result := '"' + S.Replace('"', '""') + '"';
+end;
+
+function IsOnlyQuotes(const S: string): Boolean;
+begin
+  Result := (S <> '') and (S.Replace('"', '') = '');
+end;
+
+function RenderBlock(const ALines: TArray<string>): string;
+var
+  Fence, Line: string;
+begin
+  Fence := '"""';
+  for Line in ALines do
+    while Line.Contains(Fence) do
+      Fence := Fence + '"';
+  Result := Fence + #10;
+  for Line in ALines do
+    if Line = '' then
+      Result := Result + #10
+    else
+      Result := Result + '  ' + Line + #10;
+  Result := Result + '  ' + Fence;
+end;
+
+function RenderText(const S: string): string;
+begin
+  // only quotes could be taken for the start of a longer text
+  if (S.IndexOfAny([#10, #13]) >= 0) or IsOnlyQuotes(S) then
+    Result := RenderBlock(SplitLines(S))
+  else
+    Result := Quote(S);
+end;
+
+// Text, whole number, true or false
+function RenderSimple(const S: string): string;
+begin
+  if IsInteger(S) or IsBoolWord(S) then
+    Result := S
+  else
+    Result := RenderText(S);
+end;
+
+// Indent the following lines, empty lines stay empty
+function IndentLines(const S: string): string;
+begin
+  Result := S.Replace(#10, #10'  ').Replace(#10'  '#10, #10#10)
+    .Replace(#10'  '#10, #10#10);
+end;
+
+{ EScriptError }
+
+constructor EScriptError.CreateLine(ALine: Integer; const AMessage: string);
+begin
+  CreateFmt(stdScriptErrLine, [ALine, AMessage]);
+  FLine := ALine;
+end;
+
+{ TScriptCommand }
+
+constructor TScriptCommand.Create;
+begin
+  inherited Create;
+  FParams := TList<TScriptParam>.Create;
+end;
+
+destructor TScriptCommand.Destroy;
+begin
+  FParams.Free;
+  inherited;
+end;
+
+procedure TScriptCommand.AddParam(const AName, AValue: string);
+var
+  P: TScriptParam;
+begin
+  P.Name := AName;
+  P.Value := AValue;
+  FParams.Add(P);
+end;
+
+function TScriptCommand.FindParam(const AName: string;
+  out AValue: string): Boolean;
+var
+  P: TScriptParam;
+begin
+  // case-sensitive, because many plugins compare the names like this
+  for P in FParams do
+    if P.Name = AName then
+    begin
+      AValue := P.Value;
+      Exit(True);
+    end;
+  AValue := '';
+  Result := False;
+end;
+
+{ TParamDescription }
+
+function TParamDescription.IsList: Boolean;
+begin
+  Result := Kind in [pkLines, pkTexts, pkPaths, pkPathPairs];
+end;
+
+{ TCommandDescription }
+
+constructor TCommandDescription.Create;
+begin
+  inherited Create;
+  AutoCaption := True;
+  Fixed := TList<TScriptParam>.Create;
+  Params := TObjectList<TParamDescription>.Create;
+end;
+
+destructor TCommandDescription.Destroy;
+begin
+  Fixed.Free;
+  Params.Free;
+  inherited;
+end;
+
+function TCommandDescription.MainIndex: Integer;
+var
+  I: Integer;
+begin
+  for I := 0 to Params.Count - 1 do
+    if (Params[I].ShortName = '') and not Params[I].Hidden then
+      Exit(I);
+  Result := -1;
+end;
+
+function TCommandDescription.IndexOf(const AShortName: string): Integer;
+var
+  I: Integer;
+begin
+  for I := 0 to Params.Count - 1 do
+    if (AShortName <> '') and SameText(Params[I].ShortName, AShortName) then
+      Exit(I);
+  Result := -1;
+end;
+
+function TCommandDescription.IndexOfOriginal(const AName: string): Integer;
+var
+  I: Integer;
+begin
+  for I := 0 to Params.Count - 1 do
+    if SameText(Params[I].Original, AName) then
+      Exit(I);
+  Result := -1;
+end;
+
+{ TCommandDescriptions }
+
+// ; comment
+// [short name of the command]
+// type=identifier of the command
+// fixed=Name=Value              parameter with a fixed value
+// caption=default|former|...    if missing, the command creates it itself
+// main=...                      main value behind the name of the command
+// hidden=...                    parameter without a short name
+// short name=...                all others
+//
+// The parameters are passed to the plugin in this order. It can be important,
+// it should be the same as in the plugin.
+//
+// A parameter is: Name, kind[, old=value][, default=value]
+// The name of lists is: Counter/Item#[/Target#]
+procedure TCommandDescriptions.LoadFromStrings(ALines: TStrings;
+  const ASource: string);
+var
+  I: Integer;
+  Command: TCommandDescription;
+
+  procedure Fail(const AMessage: string);
+  begin
+    raise Exception.CreateFmt(stdScriptErrDescription,
+      [ASource, I + 1, AMessage]);
+  end;
+
+  // Returns the text in front of the separator and removes both
+  function Cut(var S: string; const ASeparator: string): string;
+  var
+    P: Integer;
+  begin
+    P := Pos(ASeparator, S);
+    if P = 0 then
+      P := Length(S) + 1;
+    Result := Trim(Copy(S, 1, P - 1));
+    S := TrimLeft(Copy(S, P + Length(ASeparator)));
+  end;
+
+  procedure AddParam(const AKey: string; AText: string);
+  const
+    Kinds: array [TParamKind] of string = ('text', 'path', 'name', 'int',
+      'bool', 'enum', 'lines', 'texts', 'paths', 'path-pairs');
+  var
+    P: TParamDescription;
+    KindName, Args, Entry, S: string;
+    Parts: TArray<string>;
+    Index: Integer;
+  begin
+    P := TParamDescription.Create;
+    Command.Params.Add(P);
+    P.Hidden := AKey = 'hidden';
+    if (AKey <> 'main') and not P.Hidden then
+      P.ShortName := AKey;
+
+    Parts := Cut(AText, ',').Split(['/']);
+    P.Original := Parts[0];
+
+    Args := '';
+    if StartsText('bool(', AText) or StartsText('enum(', AText) then
+    begin
+      KindName := Cut(AText, '(');
+      Args := Cut(AText, ')');
+      Cut(AText, ',');
+    end
+    else
+      KindName := Cut(AText, ',');
+    Index := IndexStr(KindName, Kinds);
+    if Index < 0 then
+      Fail(Format(stdScriptErrUnexpected, [KindName]));
+    P.Kind := TParamKind(Index);
+
+    if P.IsList then
+    begin
+      if Length(Parts) <> 2 + Ord(P.Kind = pkPathPairs) then
+        Fail(stdScriptErrList);
+      P.ItemPrefix := Parts[1].Replace('#', '');
+      if P.Kind = pkPathPairs then
+        P.TargetPrefix := Parts[2].Replace('#', '');
+    end;
+
+    if P.Kind = pkBool then
+    begin
+      P.Values := Args.Split(['|']);
+      if Length(P.Values) <> 2 then
+        Fail(Format(stdScriptErrUnexpected, [Args]));
+    end
+    else if P.Kind = pkEnum then
+      for Entry in Args.Split(['|']) do
+      begin
+        S := Entry;
+        P.Names := P.Names + [Cut(S, '=')];
+        P.Values := P.Values + [Trim(S)];
+      end;
+
+    P.HasOld := AText.StartsWith('old=');
+    if P.HasOld then
+    begin
+      System.Delete(AText, 1, 4);
+      P.Old := Cut(AText, ',');
+    end;
+    if AText.StartsWith('default=') then
+      P.Default := Copy(AText, 9)
+    else if AText <> '' then
+      Fail(Format(stdScriptErrUnexpected, [AText]));
+  end;
+
+var
+  S, Key: string;
+  F: TScriptParam;
+begin
+  Command := nil;
+  for I := 0 to ALines.Count - 1 do
+  begin
+    S := ALines[I];
+    if (Trim(S) = '') or S.StartsWith(';') then
+      Continue;
+    if S.StartsWith('[') then
+    begin
+      Key := Trim(S).Trim(['[', ']']);
+      if Find(Key) <> nil then
+        Fail(Format(stdScriptErrTwice, [Key]));
+      Command := TCommandDescription.Create;
+      Command.Name := Key;
+      Add(Command);
+      Continue;
+    end;
+    if (Command = nil) or (Pos('=', S) = 0) then
+      Fail(Format(stdScriptErrUnexpected, [S]));
+    Key := Cut(S, '=');
+    if Key = 'type' then
+      Command.Identifier := Trim(S)
+    else if Key = 'caption' then
+    begin
+      Command.AutoCaption := False;
+      Command.Captions := S.Split(['|']);
+    end
+    else if Key = 'fixed' then
+    begin
+      F.Name := Cut(S, '=');
+      F.Value := S;
+      Command.Fixed.Add(F);
+      Command.FixedPosition := Command.Params.Count;
+    end
+    else
+      AddParam(Key, S);
+  end;
+end;
+
+procedure TCommandDescriptions.LoadFromFolder(const AFolder: string);
+var
+  SR: TSearchRec;
+  Lines: TStringList;
+  Path: string;
+begin
+  Path := IncludeTrailingPathDelimiter(AFolder);
+  if FindFirst(Path + '*.commands', faAnyFile, SR) <> 0 then
+    Exit;
+  Lines := TStringList.Create;
+  try
+    repeat
+      Lines.LoadFromFile(Path + SR.Name, TEncoding.UTF8);
+      LoadFromStrings(Lines, SR.Name);
+    until FindNext(SR) <> 0;
+  finally
+    FindClose(SR);
+    Lines.Free;
+  end;
+end;
+
+function TCommandDescriptions.Find(const AName: string): TCommandDescription;
+var
+  Item: TCommandDescription;
+begin
+  for Item in Self do
+    if SameText(Item.Name, AName) then
+      Exit(Item);
+  Result := nil;
+end;
+
+function ScriptDescriptions: TCommandDescriptions;
+var
+  Lines: TStringList;
+  New: TCommandDescriptions;
+begin
+  if FDescriptions = nil then
+  begin
+    New := TCommandDescriptions.Create;
+    Lines := TStringList.Create;
+    try
+      try
+        Lines.Text := BuiltInDescriptions;
+        New.LoadFromStrings(Lines, 'internal');
+        New.LoadFromFolder(ExtractFilePath(ParamStr(0)));
+      except
+        New.Free;
+        raise;
+      end;
+    finally
+      Lines.Free;
+    end;
+    FDescriptions := New;
+  end;
+  Result := FDescriptions;
+end;
+
+{ Values of a described command }
+
+// Text of the old format -> value, booleans are always stored as 1 or 0
+function ValueFromText(P: TParamDescription; const S: string;
+  out AValue: TParamValue): Boolean;
+begin
+  AValue := Default (TParamValue);
+  AValue.Text := S;
+  Result := True;
+  if P.Kind = pkBool then
+    if IsInteger(S) then
+      AValue.Text := IfThen(StrToIntDef(S, 1) <> 0, '1', '0')
+    else
+    begin
+      Result := IsBoolWord(S);
+      AValue.Text := IfThen(SameText(S, 'true'), '1', '0');
+    end;
+end;
+
+// The main value must be known already, so it is described before the others
+function DefaultValue(ADescription: TCommandDescription;
+  const AValues: TParamValues; AIndex: Integer; AOld: Boolean): TParamValue;
+var
+  P: TParamDescription;
+  S, Filename: string;
+begin
+  P := ADescription.Params[AIndex];
+  S := P.Default;
+  if AOld and (P.HasOld or P.IsList) then
+    S := P.Old;
+  if not P.IsList then
+    ValueFromText(P, S, Result)
+  else
+  begin
+    Result := Default (TParamValue);
+    if S = PackageFolder then
+    begin
+      Filename := AValues[ADescription.MainIndex].Text;
+      if SameText(ExtractFileExt(Filename), '.dpk') then
+        Result.Items := [ExcludeTrailingPathDelimiter
+          (ExtractFilePath(Filename))];
+    end;
+  end;
+end;
+
+function SameValue(P: TParamDescription; const A, B: TParamValue): Boolean;
+
+  function SameEntry(const X, Y: string): Boolean;
+  begin
+    if P.Kind in [pkPath, pkPaths, pkPathPairs] then
+      Result := SameText(X, Y)
+    else
+      Result := SameLines(X, Y);
+  end;
+
+var
+  I: Integer;
+begin
+  Result := SameEntry(A.Text, B.Text) and
+    (Length(A.Items) = Length(B.Items)) and
+    (Length(A.Targets) = Length(B.Targets));
+  if not Result then
+    Exit;
+  for I := 0 to High(A.Items) do
+    if not SameEntry(A.Items[I], B.Items[I]) then
+      Exit(False);
+  for I := 0 to High(A.Targets) do
+    if not SameEntry(A.Targets[I], B.Targets[I]) then
+      Exit(False);
+end;
+
+// False if the command does not fit to the description
+function ExtractValues(ADescription: TCommandDescription;
+  ACommand: TScriptCommand; out AValues: TParamValues): Boolean;
+var
+  Used: TStringList;
+
+  function TakeItems(const APrefix: string; ACount: Integer): TArray<string>;
+  var
+    N: Integer;
+  begin
+    SetLength(Result, ACount);
+    for N := 0 to ACount - 1 do
+    begin
+      ACommand.FindParam(APrefix + IntToStr(N + 1), Result[N]);
+      Used.Add(APrefix + IntToStr(N + 1));
+    end;
+  end;
+
+var
+  F: TScriptParam;
+  P: TParamDescription;
+  I, Count: Integer;
+  S: string;
+begin
+  AValues := nil;
+  if not SameText(ADescription.Identifier, ACommand.Identifier) then
+    Exit(False);
+
+  Used := TStringList.Create;
+  try
+    Used.CaseSensitive := True;
+    for F in ADescription.Fixed do
+    begin
+      if not ACommand.FindParam(F.Name, S) or (S <> F.Value) then
+        Exit(False);
+      Used.Add(F.Name);
+    end;
+
+    SetLength(AValues, ADescription.Params.Count);
+    for I := 0 to High(AValues) do
+    begin
+      P := ADescription.Params[I];
+      if not ACommand.FindParam(P.Original, S) then
+        AValues[I] := DefaultValue(ADescription, AValues, I, True)
+      else if not P.IsList then
+      begin
+        if not ValueFromText(P, S, AValues[I]) then
+          Exit(False);
+      end
+      else
+      begin
+        // every entry has a parameter, so the counter cannot be higher
+        if not TryStrToInt(S, Count) or (Count < 0) or
+          (Count > ACommand.Params.Count) then
+          Exit(False);
+        AValues[I].Items := TakeItems(P.ItemPrefix, Count);
+        if P.TargetPrefix <> '' then
+          AValues[I].Targets := TakeItems(P.TargetPrefix, Count);
+      end;
+      Used.Add(P.Original);
+    end;
+
+    // parameters which are not part of the description
+    Used.Sorted := True;
+    for F in ACommand.Params do
+      if not Used.Find(F.Name, I) then
+        Exit(False);
+  finally
+    Used.Free;
+  end;
+
+  // Without "%" in a new value there is nothing to replace, so the option has
+  // no effect. Without this rule it had to be written for most of the variables
+  if (ADescription.Name = CmdSet) and
+    not AValues[ADescription.IndexOfOriginal('Value')].Text.Contains('%') and
+    (AValues[ADescription.IndexOfOriginal('Append')].Text = '0') then
+    AValues[ADescription.IndexOfOriginal('ReplaceVars')].Text := '1';
+  Result := True;
+end;
+
+procedure BuildParams(ADescription: TCommandDescription;
+  const AValues: TParamValues; ACommand: TScriptCommand);
+var
+  F: TScriptParam;
+  P: TParamDescription;
+  I, N: Integer;
+begin
+  ACommand.Identifier := ADescription.Identifier;
+  for I := 0 to Length(AValues) do
+  begin
+    if I = ADescription.FixedPosition then
+      for F in ADescription.Fixed do
+        ACommand.AddParam(F.Name, F.Value);
+    if I = Length(AValues) then
+      Break;
+    P := ADescription.Params[I];
+    if P.IsList then
+    begin
+      // the counter must be first, the plugins create the entries with it
+      ACommand.AddParam(P.Original, IntToStr(Length(AValues[I].Items)));
+      for N := 0 to High(AValues[I].Items) do
+        ACommand.AddParam(P.ItemPrefix + IntToStr(N + 1), AValues[I].Items[N]);
+      for N := 0 to High(AValues[I].Targets) do
+        ACommand.AddParam(P.TargetPrefix + IntToStr(N + 1),
+          AValues[I].Targets[N]);
+    end
+    else if P.Kind = pkBool then
+      ACommand.AddParam(P.Original, P.Values[Ord(AValues[I].Text = '1')])
+    else
+      ACommand.AddParam(P.Original, AValues[I].Text);
+  end;
+end;
+
+// Captions which are created by the command or by default are not written
+function NeedsCaption(ADescription: TCommandDescription;
+  ACommand: TScriptCommand): Boolean;
+begin
+  Result := ACommand.HasCaption;
+  if Result and (ADescription <> nil) then
+    Result := not ADescription.AutoCaption and
+      not MatchStr(ACommand.Caption, ADescription.Captions);
+end;
+
+function SameCommand(ADescription: TCommandDescription;
+  A, B: TScriptCommand): Boolean;
+var
+  ValuesA, ValuesB: TParamValues;
+  I: Integer;
+begin
+  Result := SameText(A.Identifier, B.Identifier) and
+    (A.Disabled = B.Disabled) and (A.IgnoreError = B.IgnoreError) and
+    (NeedsCaption(ADescription, A) = NeedsCaption(ADescription, B));
+  if Result and NeedsCaption(ADescription, A) then
+    Result := SameLines(A.Caption, B.Caption);
+  if not Result then
+    Exit;
+
+  if ADescription = nil then
+  begin
+    if A.Params.Count <> B.Params.Count then
+      Exit(False);
+    for I := 0 to A.Params.Count - 1 do
+      if (A.Params[I].Name <> B.Params[I].Name) or
+        not SameLines(A.Params[I].Value, B.Params[I].Value) then
+        Exit(False);
+  end
+  else
+  begin
+    if not ExtractValues(ADescription, A, ValuesA) or
+      not ExtractValues(ADescription, B, ValuesB) then
+      Exit(False);
+    for I := 0 to High(ValuesA) do
+      if not SameValue(ADescription.Params[I], ValuesA[I], ValuesB[I]) then
+        Exit(False);
+  end;
+end;
+
+{ TScriptProgram: old format }
+
+procedure TScriptProgram.ReadOld(ALines: TStrings);
+var
+  I, P: Integer;
+  S, Key, Name: string;
+  Tokens: TArray<string>;
+  Command: TScriptCommand;
+  Names: TStringList;
+begin
+  Clear;
+  Command := nil;
+  Names := TStringList.Create;
+  try
+    for I := 0 to ALines.Count - 1 do
+    begin
+      S := TrimLeft(ALines[I]);
+      Tokens := Trim(S).Split([' ']);
+      Key := '';
+      if Length(Tokens) > 0 then
+        Key := Tokens[0];
+      if SameText(Key, 'begin') or SameText(Key, 'object') then
+      begin
+        if Command <> nil then
+          raise EScriptError.CreateLine(I + 1, stdScriptErrOldOpen);
+        Command := TScriptCommand.Create;
+        Command.Line := I + 1;
+        Add(Command);
+        if Length(Tokens) > 1 then
+          Command.Identifier := Tokens[1];
+        Names.Clear;
+      end
+      else if SameText(Key, 'end') then
+      begin
+        if Command = nil then
+          raise EScriptError.CreateLine(I + 1, stdScriptErrOldEnd);
+        Command := nil;
+      end
+      else if Command <> nil then
+      begin
+        P := Pos('=', S);
+        Name := Copy(S, 1, P - 1);
+        // like TStringList.Values: the first one counts
+        if (Name = '') or (Names.IndexOf(Name) >= 0) then
+          Continue;
+        Names.Add(Name);
+        S := Copy(S, P + 1);
+        if SameText(Name, 'Caption') then
+        begin
+          Command.HasCaption := True;
+          Command.Caption := S;
+        end
+        else if SameText(Name, 'Ignore') then
+          Command.Disabled := StrToBoolDef(S, False)
+        else if SameText(Name, 'IgnoreError') then
+          Command.IgnoreError := StrToBoolDef(S, False)
+        else
+          Command.AddParam(Name, S);
+      end;
+    end;
+    if Command <> nil then
+      raise EScriptError.CreateLine(ALines.Count, stdScriptErrOldOpen);
+  finally
+    Names.Free;
+  end;
+end;
+
+procedure TScriptProgram.WriteOld(ALines: TStrings);
+var
+  Command: TScriptCommand;
+  P: TScriptParam;
+begin
+  ALines.Clear;
+  ALines.Add(OldVersionLine);
+  for Command in Self do
+  begin
+    ALines.Add('begin ' + Command.Identifier);
+    if Command.HasCaption then
+      ALines.Add('  Caption=' + Command.Caption);
+    ALines.Add('  Ignore=' + IfThen(Command.Disabled, '1', '0'));
+    if Command.IgnoreError then
+      ALines.Add('  IgnoreError=1');
+    for P in Command.Params do
+      ALines.Add('  ' + P.Name + '=' + P.Value);
+    ALines.Add('end');
+  end;
+end;
+
+{ TScriptProgram: new format }
+
+procedure TScriptProgram.ReadScript(const AText, ABaseDir: string);
+var
+  Reader: TScriptReader;
+begin
+  Clear;
+  Reader := TScriptReader.Create(Self, ABaseDir);
+  try
+    Reader.Read(AText);
+  finally
+    Reader.Free;
+  end;
+end;
+
+// False if the value cannot be written in the short form
+function RenderValue(P: TParamDescription; const AValue: TParamValue;
+  const ABaseDir: string; out AText: string): Boolean;
+
+  // empty: the path is relative to something else than the script
+  function RenderPath(const S: string): string;
+  begin
+    if IsRelativePath(S) then
+      Result := ''
+    else
+      Result := RenderText(MakeRelativePath(S, ABaseDir));
+  end;
+
+  function RenderList: string;
+  var
+    I: Integer;
+    Entry, Target: string;
+  begin
+    if Length(AValue.Items) = 0 then
+      Exit('[ ]');
+    Result := '['#10;
+    for I := 0 to High(AValue.Items) do
+    begin
+      if P.Kind = pkTexts then
+        Entry := RenderText(AValue.Items[I])
+      else
+        Entry := RenderPath(AValue.Items[I]);
+      if Entry = '' then
+        Exit('');
+      Result := Result + '  ' + Entry;
+      if P.Kind = pkPathPairs then
+      begin
+        Target := RenderPath(AValue.Targets[I]);
+        if Target = '' then
+          Exit('');
+        Result := Result + ' -> ' + Target;
+      end;
+      Result := Result + #10;
+    end;
+    Result := Result + ']';
+  end;
+
+var
+  I: Integer;
+begin
+  AText := '';
+  case P.Kind of
+    pkText:
+      AText := RenderText(AValue.Text);
+    pkPath:
+      AText := RenderPath(AValue.Text);
+    pkName:
+      if IsName(AValue.Text) then
+        AText := AValue.Text;
+    pkInt:
+      if IsInteger(AValue.Text) then
+        AText := AValue.Text;
+    pkBool:
+      AText := IfThen(AValue.Text = '1', 'true', 'false');
+    pkEnum:
+      begin
+        I := IndexStr(AValue.Text, P.Values);
+        if I >= 0 then
+          AText := P.Names[I];
+      end;
+    pkLines:
+      AText := RenderBlock(AValue.Items);
+  else
+    AText := RenderList;
+  end;
+  Result := AText <> '';
+end;
+
+// Name of the command, or the complete first line of the commands with a
+// special syntax. Values which are written here are marked in ADone
+function WriteHead(ADescription: TCommandDescription;
+  const AValues: TParamValues; const ABaseDir: string;
+  var ADone: TArray<Boolean>; out AText: string): Boolean;
+
+  function Take(const AOriginal: string): string;
+  var
+    I: Integer;
+  begin
+    I := ADescription.IndexOfOriginal(AOriginal);
+    ADone[I] := True;
+    Result := AValues[I].Text;
+  end;
+
+var
+  Name, Value, DataType: string;
+  Condition: Integer;
+begin
+  Result := True;
+  AText := ADescription.Name;
+
+  if ADescription.Name = CmdComment then
+  begin
+    Value := Take('Value');
+    if Value <> '' then
+      AText := AText + ' ' + Value;
+  end
+  else if MatchText(ADescription.Identifier, [IdIf, IdWhile]) then
+  begin
+    Name := Take('Varname');
+    if not IsName(Name) or not TryStrToInt(Take('Condition'), Condition) or
+      not InRange(Condition, 0, High(Conditions)) then
+      Exit(False);
+    if Condition >= FirstExistsCondition then
+      AText := AText + ' ' + Conditions[Condition] + ' ' + Name
+    else
+      AText := AText + ' ' + Name + ' ' + Conditions[Condition] + ' ' +
+        RenderSimple(Take('Value'));
+  end
+  else if SameText(ADescription.Identifier, IdFor) then
+    AText := Format('for %s = %s to %s', [Take('Varname'), Take('StartValue'),
+      Take('EndValue')])
+  else if MatchStr(ADescription.Name, [CmdSet, CmdNow, CmdFileVersion]) then
+  begin
+    AText := CmdSet + ' ' + Take('Varname') + IfThen(Take('Append') = '1',
+      ' += ', ' = ');
+    if ADescription.Name = CmdNow then
+      AText := AText + CmdNow + '(' + Quote(Take('DateTimeFormat')) + ')'
+    else if ADescription.Name = CmdFileVersion then
+    begin
+      Value := Take('Versionfilename');
+      if IsRelativePath(Value) then
+        Exit(False);
+      AText := AText + CmdFileVersion + '(' +
+        Quote(MakeRelativePath(Value, ABaseDir)) + ')';
+    end
+    else
+    begin
+      Value := Take('Value');
+      DataType := Take('DataType');
+      if DataType = '0' then
+        AText := AText + RenderText(Value)
+      else if ((DataType = '1') and IsBoolWord(Value)) or
+        ((DataType = '2') and IsInteger(Value)) then
+        AText := AText + Value
+      else
+        Exit(False);
+    end;
+  end;
+end;
+
+function WriteSettings(ADescription: TCommandDescription;
+  ACommand: TScriptCommand): string;
+begin
+  Result := '';
+  if NeedsCaption(ADescription, ACommand) then
+    Result := Result + #10'  caption: ' +
+      IndentLines(RenderText(ACommand.Caption));
+  if ACommand.IgnoreError then
+    Result := Result + #10'  on-error: continue';
+end;
+
+function WriteShort(ADescription: TCommandDescription;
+  ACommand: TScriptCommand; const ABaseDir: string; out AText: string): Boolean;
+var
+  Values: TParamValues;
+  Done: TArray<Boolean>;
+  I: Integer;
+  P: TParamDescription;
+  S, Params: string;
+begin
+  if not ExtractValues(ADescription, ACommand, Values) then
+    Exit(False);
+  SetLength(Done, Length(Values));
+  if not WriteHead(ADescription, Values, ABaseDir, Done, AText) then
+    Exit(False);
+
+  Params := '';
+  for I := 0 to High(Values) do
+  begin
+    P := ADescription.Params[I];
+    if Done[I] or SameValue(P, Values[I], DefaultValue(ADescription, Values, I,
+      False)) then
+      Continue;
+    if not P.Hidden and RenderValue(P, Values[I], ABaseDir, S) then
+    begin
+      if P.ShortName = '' then
+        AText := AText + ' ' + S
+      else
+        Params := Params + #10'  ' + P.ShortName + ': ' + IndentLines(S);
+    end
+    else if P.IsList then
+      Exit(False)
+    else
+    begin
+      // with its original name the value is passed on unchanged
+      if P.Kind = pkBool then
+        S := IfThen(Values[I].Text = '1', 'true', 'false')
+      else
+        S := IndentLines(RenderText(Values[I].Text));
+      Params := Params + #10'  ' + P.Original + ': ' + S;
+    end;
+  end;
+  AText := AText + Params + WriteSettings(ADescription, ACommand);
+  Result := True;
+end;
+
+function WriteOriginal(ACommand: TScriptCommand): string;
+
+  function NameText(const S: string): string;
+  begin
+    if IsName(S) then
+      Result := S
+    else
+      Result := Quote(S);
+  end;
+
+var
+  P: TScriptParam;
+begin
+  Result := NameText(ACommand.Identifier);
+  for P in ACommand.Params do
+    Result := Result + #10'  ' + NameText(P.Name) + ': ' +
+      IndentLines(RenderText(P.Value));
+  Result := Result + WriteSettings(nil, ACommand);
+end;
+
+function WriteCommand(ACommand: TScriptCommand;
+  const ABaseDir: string): string;
+
+  // Read the text again and compare the result
+  function Check(ADescription: TCommandDescription;
+    const AText: string): Boolean;
+  var
+    Test: TScriptProgram;
+  begin
+    Test := TScriptProgram.Create;
+    try
+      try
+        Test.ReadScript(Format('%s %d'#10'%s', [Header, ScriptFormatVersion,
+          AText]), ABaseDir);
+        Result := (Test.Count = 1) and SameCommand(ADescription, ACommand,
+          Test[0]);
+      except
+        on EScriptError do
+          Result := False;
+      end;
+    finally
+      Test.Free;
+    end;
+  end;
+
+var
+  Description: TCommandDescription;
+  Prefix: string;
+begin
+  Prefix := IfThen(ACommand.Disabled, 'off ', '');
+  ACommand.WrittenShort := True;
+  for Description in ScriptDescriptions do
+    if WriteShort(Description, ACommand, ABaseDir, Result) then
+    begin
+      Result := Prefix + Result;
+      if Check(Description, Result) then
+        Exit;
+    end;
+
+  ACommand.WrittenShort := False;
+  Result := Prefix + WriteOriginal(ACommand);
+  if not Check(nil, Result) then
+    raise EScriptError.CreateLine(ACommand.Line, Format(stdScriptErrWrite,
+      [ACommand.Identifier]));
+end;
+
+function TScriptProgram.WriteScript(const ABaseDir: string): string;
+var
+  Output: TStringBuilder;
+  Command: TScriptCommand;
+  Id, Text, Line, Indent, BaseDir: string;
+  Level: Integer;
+  Closes, Opens, IsComment, AfterLong, AfterComment, AfterOpen: Boolean;
+begin
+  BaseDir := '';
+  if ABaseDir <> '' then
+    BaseDir := ExpandFileName(ABaseDir);
+  Output := TStringBuilder.Create;
+  try
+    Output.Append(Header + ' ' + IntToStr(ScriptFormatVersion) +
+      sLineBreak + sLineBreak);
+    Level := 0;
+    AfterLong := False;
+    AfterComment := False;
+    AfterOpen := True;
+    for Command in Self do
+    begin
+      Id := LowerCase(Command.Identifier);
+      Text := WriteCommand(Command, BaseDir);
+      IsComment := Id = IdComment;
+      Closes := MatchStr(Id, [IdElse, IdExcept, IdFinally, IdEnd]);
+      Opens := MatchStr(Id, [IdIf, IdFor, IdWhile, IdTry, IdElse, IdExcept,
+        IdFinally]);
+      if Closes then
+        Level := Max(0, Level - 1);
+
+      // empty lines around longer commands and before comments
+      if not Closes and (AfterLong or (IsComment and not AfterComment and
+        not AfterOpen)) then
+        Output.Append(sLineBreak);
+
+      Indent := StringOfChar(' ', Level * 2);
+      for Line in Text.Split([#10]) do
+      begin
+        if Line <> '' then
+          Output.Append(Indent + Line);
+        Output.Append(sLineBreak);
+      end;
+
+      if Opens then
+        Inc(Level);
+      AfterLong := Text.Contains(#10);
+      AfterComment := IsComment;
+      AfterOpen := Opens;
+    end;
+    Result := Output.ToString;
+  finally
+    Output.Free;
+  end;
+end;
+
+{ TScriptReader }
+
+constructor TScriptReader.Create(AProgram: TScriptProgram;
+  const ABaseDir: string);
+begin
+  inherited Create;
+  FProgram := AProgram;
+  if ABaseDir <> '' then
+    FBaseDir := ExpandFileName(ABaseDir);
+end;
+
+procedure TScriptReader.Error(const AMessage: string);
+begin
+  raise EScriptError.CreateLine(FLine + 1, AMessage);
+end;
+
+function TScriptReader.Rest: string;
+begin
+  Result := Trim(Copy(FLines[FLine], FPos));
+end;
+
+procedure TScriptReader.SkipSpaces;
+begin
+  while CharInSet(PeekChar, [' ', #9]) do
+    Inc(FPos);
+end;
+
+function TScriptReader.AtEnd: Boolean;
+begin
+  SkipSpaces;
+  Result := FPos > Length(FLines[FLine]);
+end;
+
+function TScriptReader.PeekChar: Char;
+begin
+  if FPos <= Length(FLines[FLine]) then
+    Result := FLines[FLine][FPos]
+  else
+    Result := #0;
+end;
+
+function TScriptReader.ReadQuoted: string;
+var
+  S: string;
+begin
+  S := FLines[FLine];
+  Result := '';
+  Inc(FPos);
+  while FPos <= Length(S) do
+  begin
+    if S[FPos] = '"' then
+    begin
+      Inc(FPos);
+      if PeekChar <> '"' then
+        Exit;
+    end;
+    Result := Result + S[FPos];
+    Inc(FPos);
+  end;
+  Error(stdScriptErrQuote);
+end;
+
+function TScriptReader.ReadBare: string;
+var
+  Start: Integer;
+begin
+  Start := FPos;
+  while IsNameChar(PeekChar) do
+    Inc(FPos);
+  Result := Copy(FLines[FLine], Start, FPos - Start);
+end;
+
+// Name of a command or a parameter
+function TScriptReader.ReadWord(out AIsQuoted: Boolean): string;
+begin
+  SkipSpaces;
+  AIsQuoted := PeekChar = '"';
+  if AIsQuoted then
+    Result := ReadQuoted
+  else
+    Result := ReadBare;
+  if Result = '' then
+    Error(Format(stdScriptErrUnexpected, [Rest]));
+end;
+
+// Longer text between lines with """ or more quotes
+function TScriptReader.ReadBlock: TScriptValue;
+var
+  Fence, Indent, S: string;
+  First, I: Integer;
+begin
+  Fence := Rest;
+  First := FLine + 1;
+  repeat
+    if FLine = High(FLines) then
+    begin
+      FLine := First - 1;
+      Error(Format(stdScriptErrBlockEnd, [Fence]));
+    end;
+    Inc(FLine);
+  until Trim(FLines[FLine]) = Fence;
+  FPos := Length(FLines[FLine]) + 1;
+
+  Result := Default (TScriptValue);
+  Result.Kind := vkBlock;
+  Indent := Copy(FLines[FLine], 1, Pos('"', FLines[FLine]) - 1);
+  SetLength(Result.Items, FLine - First);
+  for I := First to FLine - 1 do
+  begin
+    S := FLines[I];
+    if S.StartsWith(Indent) then
+      Delete(S, 1, Length(Indent))
+    else if Trim(S) = '' then
+      S := ''
+    else
+    begin
+      FLine := I;
+      Error(stdScriptErrBlockIndent);
+    end;
+    Result.Items[I - First] := S;
+  end;
+  Result.Text := string.Join(sLineBreak, Result.Items);
+end;
+
+function TScriptReader.ReadList: TScriptValue;
+var
+  First: Integer;
+begin
+  Result := Default (TScriptValue);
+  Result.Kind := vkList;
+  First := FLine;
+  Inc(FPos);
+  while True do
+  begin
+    while AtEnd do
+    begin
+      if FLine = High(FLines) then
+      begin
+        FLine := First;
+        Error(stdScriptErrListEnd);
+      end;
+      Inc(FLine);
+      FPos := 1;
+    end;
+    case PeekChar of
+      ']':
+        begin
+          Inc(FPos);
+          Exit;
+        end;
+      ',':
+        Inc(FPos); // possible, but not required
+      '#':
+        Error(stdScriptErrListComment);
+      '"':
+        begin
+          Result.Items := Result.Items + [ReadQuoted];
+          SkipSpaces;
+          if Copy(FLines[FLine], FPos, 2) = '->' then
+          begin
+            Inc(FPos, 2);
+            SkipSpaces;
+            if PeekChar <> '"' then
+              Error(stdScriptErrPair);
+            Result.Targets := Result.Targets + [ReadQuoted];
+          end;
+          // either all entries have a target or none
+          if (Result.Targets <> nil) and
+            (Length(Result.Targets) <> Length(Result.Items)) then
+            Error(stdScriptErrPair);
+        end;
+    else
+      Error(Format(stdScriptErrNeedQuotes, [Rest]));
+    end;
+  end;
+end;
+
+function TScriptReader.ReadValue: TScriptValue;
+var
+  S: string;
+begin
+  Result := Default (TScriptValue);
+  if AtEnd then
+    Error(stdScriptErrValue);
+  S := Rest;
+  case PeekChar of
+    '"':
+      if (Length(S) >= 3) and IsOnlyQuotes(S) then
+        Result := ReadBlock
+      else
+        Result.Text := ReadQuoted;
+    '[':
+      Result := ReadList;
+  else
+    Result.Kind := vkBare;
+    Result.Text := ReadBare;
+    if (Result.Text = '') or not CharInSet(PeekChar, [#0, ' ', #9]) then
+      Error(Format(stdScriptErrNeedQuotes, [S]));
+  end;
+end;
+
+procedure TScriptReader.CheckSimple(const AValue: TScriptValue);
+begin
+  if AValue.Kind = vkList then
+    Error(stdScriptErrNoList);
+  if (AValue.Kind = vkBare) and not IsInteger(AValue.Text) and
+    not IsBoolWord(AValue.Text) then
+    Error(Format(stdScriptErrNeedQuotes, [AValue.Text]));
+end;
+
+// Text, whole number, true or false
+function TScriptReader.ReadSimple: string;
+var
+  Value: TScriptValue;
+begin
+  Value := ReadValue;
+  CheckSimple(Value);
+  Result := Value.Text;
+end;
+
+function TScriptReader.ReadVariableName: string;
+begin
+  SkipSpaces;
+  Result := ReadBare;
+  if Result = '' then
+    Error(stdScriptErrName);
+  SkipSpaces;
+end;
+
+procedure TScriptReader.SetText(const AOriginal, AValue: string);
+var
+  I: Integer;
+begin
+  I := FDescription.IndexOfOriginal(AOriginal);
+  FValues[I].Text := AValue;
+  FIsSet[I] := True;
+end;
+
+// AIsOriginal: the original name was used, the value is not changed
+procedure TScriptReader.SetValue(AIndex: Integer; const AValue: TScriptValue;
+  AIsOriginal: Boolean);
+
+  function ResolveAll(const AItems: TArray<string>): TArray<string>;
+  var
+    N: Integer;
+  begin
+    Result := Copy(AItems);
+    for N := 0 to High(Result) do
+      Result[N] := ResolvePath(Result[N], FBaseDir);
+  end;
+
+var
+  P: TParamDescription;
+  V: TParamValue;
+  I: Integer;
+begin
+  P := FDescription.Params[AIndex];
+  if FIsSet[AIndex] then
+    Error(Format(stdScriptErrTwice, [IfThen(P.ShortName <> '', P.ShortName,
+      P.Original)]));
+  V := Default (TParamValue);
+
+  case P.Kind of
+    pkLines:
+      if AValue.Kind = vkBlock then
+        V.Items := AValue.Items
+      else
+      begin
+        CheckSimple(AValue);
+        if AValue.Text <> '' then
+          V.Items := [AValue.Text];
+      end;
+
+    pkTexts, pkPaths, pkPathPairs:
+      begin
+        if AValue.Kind <> vkList then
+          Error(stdScriptErrList);
+        if (AValue.Items <> nil) and
+          ((AValue.Targets <> nil) <> (P.Kind = pkPathPairs)) then
+          Error(IfThen(P.Kind = pkPathPairs, stdScriptErrPair,
+            Format(stdScriptErrUnexpected, ['->'])));
+        if P.Kind = pkTexts then
+          V.Items := AValue.Items
+        else
+          V.Items := ResolveAll(AValue.Items);
+        V.Targets := ResolveAll(AValue.Targets);
+      end;
+
+    pkBool:
+      begin
+        if (AValue.Kind <> vkBare) or not IsBoolWord(AValue.Text) then
+          Error(Format(stdScriptErrBool, [AValue.Text]));
+        V.Text := IfThen(SameText(AValue.Text, 'true'), '1', '0');
+      end;
+
+    pkText, pkPath:
+      begin
+        CheckSimple(AValue);
+        V.Text := AValue.Text;
+        if (P.Kind = pkPath) and not AIsOriginal then
+          V.Text := ResolvePath(V.Text, FBaseDir);
+      end;
+  else
+    if AValue.Kind = vkList then
+      Error(stdScriptErrNoList);
+    V.Text := AValue.Text;
+    if not AIsOriginal then
+      case P.Kind of
+        pkInt:
+          if (AValue.Kind <> vkBare) or not IsInteger(V.Text) then
+            Error(Format(stdScriptErrNumber, [V.Text]));
+        pkName:
+          if AValue.Kind <> vkBare then
+            Error(stdScriptErrName);
+        pkEnum:
+          begin
+            I := IndexText(V.Text, P.Names);
+            if (AValue.Kind <> vkBare) or (I < 0) then
+              Error(Format(stdScriptErrEnum, [V.Text,
+                string.Join(', ', P.Names)]));
+            V.Text := P.Values[I];
+          end;
+      end;
+  end;
+  FValues[AIndex] := V;
+  FIsSet[AIndex] := True;
+end;
+
+procedure TScriptReader.SetDescription(ADescription: TCommandDescription);
+begin
+  FDescription := ADescription;
+  FValues := nil;
+  FIsSet := nil;
+  if FDescription <> nil then
+  begin
+    SetLength(FValues, FDescription.Params.Count);
+    SetLength(FIsSet, FDescription.Params.Count);
+  end;
+end;
+
+procedure TScriptReader.StartCommand(ADescription: TCommandDescription);
+begin
+  FinishCommand;
+  FCurrent := TScriptCommand.Create;
+  FCurrent.Line := FLine + 1;
+  FProgram.Add(FCurrent);
+  FHasOnError := False;
+  SetDescription(ADescription);
+end;
+
+procedure TScriptReader.FinishCommand;
+var
+  I: Integer;
+begin
+  if (FCurrent <> nil) and (FDescription <> nil) then
+  begin
+    for I := 0 to High(FValues) do
+      if not FIsSet[I] then
+        FValues[I] := DefaultValue(FDescription, FValues, I, False);
+    BuildParams(FDescription, FValues, FCurrent);
+  end;
+  FCurrent := nil;
+end;
+
+// NAME = value / file-exists NAME
+procedure TScriptReader.ReadCondition;
+var
+  Name, Operation: string;
+  Start, I: Integer;
+begin
+  Name := ReadVariableName;
+  I := IndexText(Name, Conditions);
+  if (I >= FirstExistsCondition) and IsNameChar(PeekChar) then
+  begin
+    SetText('Condition', IntToStr(I));
+    SetText('Varname', ReadBare);
+    Exit;
+  end;
+
+  Start := FPos;
+  while CharInSet(PeekChar, ['<', '>', '=']) do
+    Inc(FPos);
+  Operation := Copy(FLines[FLine], Start, FPos - Start);
+  if Operation = '' then
+    Operation := ReadBare;
+  I := IndexText(Operation, Conditions);
+  if (I < 0) or (I >= FirstExistsCondition) then
+    Error(Format(stdScriptErrOperator, [Trim(Copy(FLines[FLine], Start))]));
+  SetText('Varname', Name);
+  SetText('Condition', IntToStr(I));
+  SetText('Value', ReadSimple);
+end;
+
+// NAME = 1 to 3
+procedure TScriptReader.ReadFor;
+
+  function ReadNumber: string;
+  var
+    Value: TScriptValue;
+  begin
+    Value := ReadValue;
+    if (Value.Kind <> vkBare) or not IsInteger(Value.Text) then
+      Error(Format(stdScriptErrNumber, [Value.Text]));
+    Result := Value.Text;
+  end;
+
+var
+  Name: string;
+begin
+  Name := ReadVariableName;
+  if SameText(Name, 'each') and (PeekChar <> '=') then
+    Error(stdScriptErrForEach);
+  if PeekChar <> '=' then
+    Error(Format(stdScriptErrExpected, ['=']));
+  Inc(FPos);
+  SetText('Varname', Name);
+  SetText('StartValue', ReadNumber);
+  SkipSpaces;
+  if not SameText(ReadBare, 'to') then
+    Error(Format(stdScriptErrExpected, ['to']));
+  SetText('EndValue', ReadNumber);
+end;
+
+// NAME = value / NAME += value / NAME = now("...") / file-version("...")
+procedure TScriptReader.ReadSet;
+var
+  Name, Func, S: string;
+  Append: Boolean;
+  Value: TScriptValue;
+  Start: Integer;
+begin
+  Name := ReadVariableName;
+  Append := PeekChar = '+';
+  if Append then
+    Inc(FPos);
+  if PeekChar <> '=' then
+    Error(Format(stdScriptErrExpected, ['=']));
+  Inc(FPos);
+  SkipSpaces;
+
+  Start := FPos;
+  Func := ReadBare;
+  if (Func <> '') and (PeekChar = '(') then
+  begin
+    if not MatchText(Func, [CmdNow, CmdFileVersion]) then
+      Error(Format(stdScriptErrUnexpected, [Copy(FLines[FLine], Start)]));
+    SetDescription(ScriptDescriptions.Find(Func));
+    Inc(FPos);
+    SkipSpaces;
+    if PeekChar <> '"' then
+      Error(Format(stdScriptErrNeedQuotes, [Rest]));
+    S := ReadQuoted;
+    if FDescription.Name = CmdNow then
+      SetText('DateTimeFormat', S)
+    else
+      SetText('Versionfilename', ResolvePath(S, FBaseDir));
+    SkipSpaces;
+    if PeekChar <> ')' then
+      Error(Format(stdScriptErrExpected, [')']));
+    Inc(FPos);
+  end
+  else
+  begin
+    FPos := Start;
+    Value := ReadValue;
+    if (Value.Kind = vkBare) and Value.Text.Contains('.') and
+      IsInteger(Value.Text.Replace('.', '')) then
+      Error(Format(stdScriptErrDecimal, [Value.Text]));
+    CheckSimple(Value);
+    if Value.Kind = vkBare then
+    begin
+      if Append then // only possible with text
+        Error(Format(stdScriptErrNeedQuotes, [Value.Text]));
+      SetText('DataType', IfThen(IsInteger(Value.Text), '2', '1'));
+    end;
+    SetText('Value', Value.Text);
+  end;
+  SetText('Varname', Name);
+  SetText('Append', IfThen(Append, '1', '0'));
+end;
+
+// Does not close the current command, more parameters may follow
+procedure TScriptReader.ReadComment(ADisabled: Boolean);
+var
+  S: string;
+  Comment: TScriptCommand;
+begin
+  S := Copy(FLines[FLine], FPos + 1);
+  if S.StartsWith(' ') then
+    Delete(S, 1, 1);
+  Comment := TScriptCommand.Create;
+  FProgram.Add(Comment);
+  Comment.Identifier := IdComment;
+  Comment.Line := FLine + 1;
+  Comment.Disabled := ADisabled;
+  Comment.AddParam('Value', S);
+end;
+
+procedure TScriptReader.ReadParam(const AName: string);
+var
+  Value: TScriptValue;
+  I: Integer;
+  P: TScriptParam;
+begin
+  if FCurrent = nil then
+    Error(Format(stdScriptErrNoCommand, [AName]));
+
+  // settings which are possible for every command
+  if SameText(AName, 'on-error') then
+  begin
+    if FHasOnError then
+      Error(Format(stdScriptErrTwice, [AName]));
+    FHasOnError := True;
+    if not SameText(ReadValue.Text, 'continue') then
+      Error(stdScriptErrOnError);
+    FCurrent.IgnoreError := True;
+  end
+  else if SameText(AName, 'caption') then
+  begin
+    if FCurrent.HasCaption then
+      Error(Format(stdScriptErrTwice, [AName]));
+    FCurrent.Caption := ReadSimple;
+    FCurrent.HasCaption := True;
+  end
+  else if FDescription = nil then
+  begin
+    for P in FCurrent.Params do
+      if SameText(P.Name, AName) then
+        Error(Format(stdScriptErrTwice, [AName]));
+    FCurrent.AddParam(AName, ReadSimple);
+  end
+  else
+  begin
+    I := FDescription.IndexOf(AName);
+    if I < 0 then
+    begin
+      I := FDescription.IndexOfOriginal(AName);
+      if (I < 0) or FDescription.Params[I].IsList then
+        Error(Format(stdScriptErrParam, [AName, FDescription.Name]));
+      Value := ReadValue;
+      SetValue(I, Value, True);
+    end
+    else
+    begin
+      Value := ReadValue;
+      SetValue(I, Value, False);
+    end;
+  end;
+end;
+
+procedure TScriptReader.ReadLine;
+var
+  Name: string;
+  Disabled, IsQuoted: Boolean;
+  Description: TCommandDescription;
+  Start: Integer;
+begin
+  FPos := 1;
+  if AtEnd then
+    Exit;
+  if PeekChar = CmdComment then
+  begin
+    ReadComment(False);
+    Exit;
+  end;
+
+  Start := FPos;
+  Name := ReadWord(IsQuoted);
+  if PeekChar = ':' then
+    FPos := Start // a parameter of the command above
+  else
+  begin
+    Disabled := not IsQuoted and SameText(Name, 'off');
+    if Disabled then
+    begin
+      SkipSpaces;
+      if PeekChar = CmdComment then
+      begin
+        ReadComment(True);
+        Exit;
+      end;
+      Name := ReadWord(IsQuoted);
+    end;
+
+    Description := nil;
+    if not IsQuoted then
+      Description := ScriptDescriptions.Find(Name);
+    // these are only values of "set"
+    if (Description <> nil) and MatchStr(Description.Name,
+      [CmdNow, CmdFileVersion]) then
+      Error(Format(stdScriptErrUnexpected, [Name]));
+
+    StartCommand(Description);
+    FCurrent.Disabled := Disabled;
+    if Description = nil then
+      FCurrent.Identifier := Name
+    else if MatchText(Description.Identifier, [IdIf, IdWhile]) then
+      ReadCondition
+    else if SameText(Description.Identifier, IdFor) then
+      ReadFor
+    else if Description.Name = CmdSet then
+      ReadSet
+    else if not AtEnd then
+    begin
+      // "name:" behind the command is already a parameter, C:\ is not
+      Start := FPos;
+      ReadBare;
+      if (PeekChar = ':') and (Copy(FLines[FLine], FPos, 2) <> ':\') then
+        FPos := Start
+      else
+      begin
+        FPos := Start;
+        if Description.MainIndex < 0 then
+          Error(Format(stdScriptErrNoMain, [Name]));
+        SetValue(Description.MainIndex, ReadValue, False);
+      end;
+    end;
+  end;
+
+  while not AtEnd do
+  begin
+    Start := FPos;
+    Name := ReadWord(IsQuoted);
+    if PeekChar <> ':' then
+      Error(Format(stdScriptErrUnexpected, [Copy(FLines[FLine], Start)]));
+    Inc(FPos);
+    ReadParam(Name);
+  end;
+end;
+
+procedure TScriptReader.Read(const AText: string);
+var
+  Parts: TArray<string>;
+  Version: Integer;
+begin
+  FLines := SplitLines(AText);
+  if FLines = nil then
+    FLines := [''];
+  FLine := 0;
+  Parts := Trim(FLines[0]).Split([' '], TStringSplitOptions.ExcludeEmpty);
+  if (Length(Parts) <> 2) or not SameText(Parts[0], Header) or
+    not TryStrToInt(Parts[1], Version) or (Version < ScriptFormatVersion) then
+    Error(Format(stdScriptErrHeader, [ScriptFormatVersion]));
+  if Version > ScriptFormatVersion then
+    Error(Format(stdScriptErrVersion, [Version]));
+
+  Inc(FLine);
+  while FLine <= High(FLines) do
+  begin
+    ReadLine;
+    Inc(FLine);
+  end;
+  FinishCommand;
+end;
+
+{ Files }
+
+function IsScriptFilename(const AFilename: string): Boolean;
+begin
+  Result := SameText(ExtractFileExt(AFilename), ScriptFileExt);
+end;
+
+function IsScriptText(ALines: TStrings): Boolean;
+begin
+  Result := (ALines.Count > 0) and StartsText(Header + ' ', ALines[0]);
+end;
+
+function LoadUTF8(const AFilename: string): string;
+var
+  Bytes: TBytes;
+  Stream: TFileStream;
+  Encoding: TEncoding;
+  First: Integer;
+begin
+  Stream := TFileStream.Create(AFilename, fmOpenRead or fmShareDenyWrite);
+  try
+    SetLength(Bytes, Stream.Size);
+    Stream.ReadBuffer(Bytes, Length(Bytes));
+  finally
+    Stream.Free;
+  end;
+  First := 0;
+  if (Length(Bytes) >= 3) and (Bytes[0] = $EF) and (Bytes[1] = $BB) and
+    (Bytes[2] = $BF) then
+    First := 3;
+  // 8 = MB_ERR_INVALID_CHARS, otherwise invalid characters would be replaced
+  Encoding := TMBCSEncoding.Create(CP_UTF8, 8, 0);
+  try
+    try
+      Result := Encoding.GetString(Bytes, First, Length(Bytes) - First);
+    except
+      on EEncodingError do
+        raise EScriptError.CreateFmt(stdScriptErrEncoding, [AFilename]);
+    end;
+  finally
+    Encoding.Free;
+  end;
+end;
+
+procedure LoadScriptFile(AProgram: TScriptProgram; const AFilename: string);
+var
+  Lines: TStringList;
+begin
+  Lines := TStringList.Create;
+  try
+    Lines.LoadFromFile(AFilename);
+    if IsScriptFilename(AFilename) or IsScriptText(Lines) then
+      AProgram.ReadScript(LoadUTF8(AFilename),
+        ExtractFileDir(ExpandFileName(AFilename)))
+    else
+      AProgram.ReadOld(Lines);
+  finally
+    Lines.Free;
+  end;
+end;
+
+procedure SaveScriptText(const AText, AFilename: string);
+var
+  Bytes: TBytes;
+  Stream: TFileStream;
+begin
+  Bytes := TEncoding.UTF8.GetBytes(AText);
+  Stream := TFileStream.Create(AFilename, fmCreate);
+  try
+    Stream.WriteBuffer(Bytes, Length(Bytes));
+  finally
+    Stream.Free;
+  end;
+end;
+
+procedure SaveOldFile(AProgram: TScriptProgram; const AFilename: string);
+var
+  Command: TScriptCommand;
+  Param: TScriptParam;
+  Lines: TStringList;
+begin
+  for Command in AProgram do
+    for Param in Command.Params do
+      if Param.Value.IndexOfAny([#10, #13]) >= 0 then
+        raise EScriptError.CreateLine(Command.Line,
+          Format(stdScriptErrLineBreak, [Command.Identifier]));
+  Lines := TStringList.Create;
+  try
+    AProgram.WriteOld(Lines);
+    // like the editor, UTF-8 only if it is necessary
+    if TEncoding.ANSI.GetString(TEncoding.ANSI.GetBytes(Lines.Text)) = Lines.Text
+    then
+      Lines.SaveToFile(AFilename)
+    else
+      Lines.SaveToFile(AFilename, TEncoding.UTF8);
+  finally
+    Lines.Free;
+  end;
+end;
+
+procedure ConvertScriptFile(const ASource, ATarget: string);
+var
+  Prog: TScriptProgram;
+begin
+  if FileExists(ATarget) then
+    raise Exception.CreateFmt(stdScriptErrExists, [ATarget]);
+  Prog := TScriptProgram.Create;
+  try
+    LoadScriptFile(Prog, ASource);
+    if IsScriptFilename(ATarget) then
+      SaveScriptText(Prog.WriteScript(ExtractFileDir(ExpandFileName(ATarget))),
+        ATarget)
+    else
+      SaveOldFile(Prog, ATarget);
+  finally
+    Prog.Free;
+  end;
+end;
+
+initialization
+
+finalization
+
+FDescriptions.Free;
+
+end.

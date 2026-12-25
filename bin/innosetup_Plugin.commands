@@ -1,0 +1,8 @@
+; Short names of the script format for the Inno Setup plugin, see
+; doc/ideas/script-format.md
+
+[innosetup]
+type=innosetup.innosetup5.project
+main=ProjectFile, path
+output=OutputFile, path
+options=Options, text

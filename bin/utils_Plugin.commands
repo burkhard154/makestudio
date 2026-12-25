@@ -1,0 +1,25 @@
+; Short names of the script format for the utilities plugin, see
+; doc/ideas/script-format.md
+
+; Scripts before version 4.2 do not check the exit code
+[batch]
+type=jvcsutils.batchinternal
+check-exit-code=CheckExitCode, bool(0|1), old=0, default=1
+replace-vars=ReplaceVars, bool(0|1), old=0, default=1
+main=BatchLineCount/BatchLine#, lines
+
+; The file must be the last parameter, the plugin takes every name for the file
+[batch-file]
+type=jvcsutils.batchmodule
+check-exit-code=CheckExitCode, bool(0|1), old=0, default=1
+main=BatchFile, path
+
+[copy]
+type=jvcsutils.CopyFilesModule
+caption=Copying files
+main=FileCount/Source#/Target#, path-pairs
+
+[mkdir]
+type=utils.mkdir
+caption=Create directories|Verzeichnisse erstellen
+main=DirectoryCount/Directory#, paths

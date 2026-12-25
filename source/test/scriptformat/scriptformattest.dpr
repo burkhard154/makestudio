@@ -1,0 +1,463 @@
+(*-----------------------------------------------------------------------------
+Make Studio - https://github.com/burkhard154/makestudio
+Copyright (c) 2026 Burkhard Schranz
+Released under the MIT License, see LICENSE.
+
+Tests of the readable script format (*.ms).
+
+  scriptformattest                          syntax tests only
+  scriptformattest <list.txt> [<folder>]    also convert all scripts of a list
+                                            and compare them (one path per line)
+
+Every script is converted, read back and compared twice: the parameters in the
+file, and the parameters which the commands return after loading. For the
+second comparison the program must be in the folder of the plugins.
+Exit code: 0 = successful, 1 = error
+-----------------------------------------------------------------------------*)
+
+program scriptformattest;
+
+{$APPTYPE CONSOLE}
+{$R ..\..\framework\makestudio.tlb}
+
+uses
+  System.SysUtils, System.Classes, System.StrUtils, System.IOUtils,
+  makestudio_TLB, msProgram, msGlobals, msUtils, msScriptFormat;
+
+const
+  Head = 'makestudio 5'#10;
+
+var
+  Failed: Integer;
+
+procedure AddLogLine(S: string);
+begin
+end;
+
+procedure AddLogLines(sl: TStringList);
+begin
+end;
+
+procedure NoLog;
+begin
+end;
+
+procedure Fail(const AName, AMessage: string);
+begin
+  Inc(Failed);
+  Writeln('FAILED  ', AName, ': ', AMessage);
+end;
+
+function ShowCommand(ACommand: TScriptCommand): string;
+var
+  P: TScriptParam;
+begin
+  Result := ACommand.Identifier;
+  if ACommand.Disabled then
+    Result := Result + '|off';
+  if ACommand.IgnoreError then
+    Result := Result + '|ignore';
+  if ACommand.HasCaption then
+    Result := Result + '|Caption=' + ACommand.Caption;
+  for P in ACommand.Params do
+    Result := Result + '|' + P.Name + '=' + P.Value;
+  Result := Result.Replace(#13#10, '~');
+end;
+
+// Reads one or more commands and compares them with the expected parameters
+procedure TestRead(const AText: string; const AExpected: array of string);
+var
+  Script: TScriptProgram;
+  I: Integer;
+begin
+  Script := TScriptProgram.Create;
+  try
+    try
+      Script.ReadScript(Head + AText, 'C:\scripts\test');
+      if Script.Count <> Length(AExpected) then
+        Fail(AText, Format('%d commands', [Script.Count]))
+      else
+        for I := 0 to Script.Count - 1 do
+          if ShowCommand(Script[I]) <> AExpected[I] then
+            Fail(AText, sLineBreak + '  ' + ShowCommand(Script[I]) +
+              sLineBreak + '  ' + AExpected[I]);
+    except
+      on E: Exception do
+        Fail(AText, E.Message);
+    end;
+  finally
+    Script.Free;
+  end;
+end;
+
+procedure TestError(const AText: string; ALine: Integer;
+  const AMessage: string; const AHead: string = Head);
+var
+  Script: TScriptProgram;
+begin
+  Script := TScriptProgram.Create;
+  try
+    try
+      Script.ReadScript(AHead + AText, 'C:\scripts\test');
+      Fail(AText, 'no error');
+    except
+      on E: EScriptError do
+        if (E.Line <> ALine) or not ContainsText(E.Message, AMessage) then
+          Fail(AText, E.Message);
+    end;
+  finally
+    Script.Free;
+  end;
+end;
+
+// Old format -> expected text without the first two lines -> old format
+procedure TestWrite(const AOld, AExpected: string);
+var
+  Script, Again: TScriptProgram;
+  Lines: TStringList;
+  Text: string;
+  I: Integer;
+begin
+  Script := TScriptProgram.Create;
+  Again := TScriptProgram.Create;
+  Lines := TStringList.Create;
+  try
+    try
+      Lines.Text := AOld.Replace('|', #13#10);
+      Script.ReadOld(Lines);
+      Text := Script.WriteScript('C:\scripts\test');
+      Again.ReadScript(Text, 'C:\scripts\test');
+      if Again.WriteScript('C:\scripts\test') <> Text then
+        Fail(AOld, 'different if it is written again');
+      I := Pos(#13#10#13#10, Text);
+      Text := Copy(Text, I + 4).Replace(#13#10, #10);
+      if Text <> AExpected then
+        Fail(AOld, sLineBreak + Text + sLineBreak + AExpected);
+    except
+      on E: Exception do
+        Fail(AOld, E.Message);
+    end;
+  finally
+    Lines.Free;
+    Again.Free;
+    Script.Free;
+  end;
+end;
+
+const
+  SetTail = '|Versionfilename=|DateTimeFormat=YYYY-MM-DD HH:MM:SS' +
+    '|VersionFormat=%V1.%V2.%V3.%V4|ReplaceVars=1';
+
+procedure SyntaxTests;
+begin
+  // commands, comments and settings
+  TestRead('', []);
+  TestRead('# hello'#10'#'#10'#  two'#10'off # no', ['command.comment|Value=hello',
+    'command.comment|Value=', 'command.comment|Value= two',
+    'command.comment|off|Value=no']);
+  TestRead('TRY'#10'Except'#10'finally'#10'end', ['block.try', 'block.except',
+    'block.finally', 'block.end']);
+  TestRead('off include "a.jmk"'#10'on-error: continue',
+    ['block.include|off|ignore|Filename=C:\scripts\test\a.jmk']);
+  TestRead('raise "say ""hello""" code: 5',
+    ['command.raise|Message=say "hello"|Code=5']);
+  TestRead('raise', ['command.raise|Message=|Code=1']);
+  // parameters behind a comment belong to the command in front of it
+  TestRead('raise "x"'#10'# why'#10'  code: 7',
+    ['command.raise|Message=x|Code=7', 'command.comment|Value=why']);
+
+  // paths
+  TestRead('include "..\b.jmk"', ['block.include|Filename=C:\scripts\b.jmk']);
+  TestRead('include "D:\b.jmk"', ['block.include|Filename=D:\b.jmk']);
+  TestRead('include "\\srv\b.jmk"', ['block.include|Filename=\\srv\b.jmk']);
+  TestRead('include "%X%\b.jmk"', ['block.include|Filename=%X%\b.jmk']);
+  TestRead('include ".\%X%\b.jmk"',
+    ['block.include|Filename=C:\scripts\test\%X%\b.jmk']);
+  TestRead('include Filename: "b.jmk"', ['block.include|Filename=b.jmk']);
+
+  // conditions and loops
+  TestRead('if A >= 5', ['block.if|Condition=3|Varname=A|Value=5']);
+  TestRead('if A="x y"', ['block.if|Condition=0|Varname=A|Value=x y']);
+  TestRead('while A contains "x"',
+    ['block.while|Condition=6|Varname=A|Value=x']);
+  TestRead('if file-exists F', ['block.if|Condition=8|Varname=F|Value=']);
+  TestRead('for N = -1 to 3', ['block.for|Varname=N|StartValue=-1|EndValue=3']);
+
+  // variables
+  TestRead('set A = "x"', ['jvcsmak.setvariable|Operation=0|Varname=A|' +
+    'DataType=0|Value=x|Append=0' + SetTail]);
+  TestRead('set A += "x"'#10'  replace-vars: false',
+    ['jvcsmak.setvariable|Operation=0|Varname=A|DataType=0|Value=x|Append=1' +
+    SetTail.Replace('Vars=1', 'Vars=0')]);
+  TestRead('set A = 5', ['jvcsmak.setvariable|Operation=0|Varname=A|' +
+    'DataType=2|Value=5|Append=0' + SetTail]);
+  TestRead('set A = true', ['jvcsmak.setvariable|Operation=0|Varname=A|' +
+    'DataType=1|Value=true|Append=0' + SetTail]);
+  TestRead('set A = now("YYYY")', ['jvcsmak.setvariable|Operation=5|' +
+    'Varname=A|DataType=0|Value=|Append=0|Versionfilename=|' +
+    'DateTimeFormat=YYYY|VersionFormat=%V1.%V2.%V3.%V4|ReplaceVars=0']);
+  TestRead('set A = file-version("a.exe")'#10'  format: "%V1"',
+    ['jvcsmak.setvariable|Operation=6|Varname=A|DataType=0|Value=|Append=0|' +
+    'Versionfilename=C:\scripts\test\a.exe|' +
+    'DateTimeFormat=YYYY-MM-DD HH:MM:SS|VersionFormat=%V1|ReplaceVars=0']);
+
+  // longer text
+  TestRead('any.command'#10'  Text: """'#10'    a'#10#10'      b'#10'    """',
+    ['any.command|Text=a~~  b']);
+  TestRead('any.command'#10'  Text: """"'#10'  """'#10'  """"',
+    ['any.command|Text="""']);
+  TestRead('any.command "odd name": "x"', ['any.command|odd name=x']);
+
+  // descriptions of the plugins
+  TestRead('batch """'#10'  a'#10#10'  """', ['jvcsutils.batchinternal|' +
+    'CheckExitCode=1|ReplaceVars=1|BatchLineCount=2|BatchLine1=a|BatchLine2=']);
+  TestRead('delphi.install "a.dpk"', ['Delphi32.Module|' +
+    'Filename=C:\scripts\test\a.dpk|Action=1|CompilerSwitch=|OutputDir=|' +
+    'SearchPathCount=1|SearchPath1=C:\scripts\test|AllPlattforms=False']);
+  TestRead('delphi.searchpath ['#10'  "a"'#10'  "b" ]'#10'all-platforms: true',
+    ['Delphi32.Module|Filename=|Action=7|CompilerSwitch=|OutputDir=|' +
+    'SearchPathCount=2|SearchPath1=C:\scripts\test\a|' +
+    'SearchPath2=C:\scripts\test\b|AllPlattforms=True']);
+  TestRead('delphi.version 13', ['Delphi32.SetDelphiVersion|Delphiversion=23']);
+  TestRead('copy [ "a" -> "..\b" ]', ['jvcsutils.CopyFilesModule|FileCount=1|' +
+    'Source1=C:\scripts\test\a|Target1=C:\scripts\b']);
+
+  // errors with the number of the line
+  TestError('', 1, 'first line', 'makestudio'#10);
+  TestError('', 1, 'first line', ''#10);
+  TestError('', 1, 'newer', 'makestudio 6'#10);
+  TestError('code: 5', 2, 'does not belong');
+  TestError('raise "x"'#10'  kode: 5', 3, 'kode');
+  TestError('raise "x'#10, 2, 'closing quote');
+  TestError('raise "x" "y"', 2, 'Unexpected');
+  TestError('raise "x"'#10'code: 1'#10'code: 1', 4, 'twice');
+  TestError('raise "x"'#10'code: "1"', 3, 'number');
+  TestError('raise "x" # no', 2, 'Unexpected');
+  TestError('raise "x"'#10'on-error: stop', 3, 'continue');
+  TestError('include a.jmk', 2, 'quotes');
+  TestError('include C:\a.jmk', 2, 'quotes');
+  TestError('if A == 5', 2, 'operator');
+  TestError('if A = x', 2, 'quotes');
+  TestError('set A = 2.5', 2, 'Decimal');
+  TestError('set A += 5', 2, 'quotes');
+  TestError('set A = later("x")', 2, 'Unexpected');
+  TestError('for each F in FILES', 2, 'not supported');
+  TestError('end "x"', 2, 'main value');
+  TestError('batch """'#10'  a', 2, 'closing');
+  TestError('batch """'#10' a'#10'  """', 3, 'indented');
+  TestError('delphi.searchpath ['#10'"a"', 2, 'closing');
+  TestError('delphi.searchpath ['#10'# a'#10']', 3, 'Comments');
+  TestError('delphi.searchpath "a"', 2, 'list');
+  TestError('delphi.version 99', 2, 'Possible values');
+  TestError('copy [ "a" ]', 2, 'target');
+  TestError('copy [ "a" -> "b" "c" ]', 2, 'target');
+
+  // writing
+  TestWrite('begin block.if|Condition=1|Varname=A|Value=2|end|' +
+    'begin command.raise|Caption=raise|Message=x|Code=3|end|' +
+    'begin block.else|end|begin command.comment|Value=c|end|begin block.end|end',
+    'if A > 2'#10'  raise "x"'#10'    code: 3'#10'else'#10'  # c'#10'end'#10);
+  // the option for the exit code did not exist before version 4.2
+  TestWrite('begin jvcsutils.batchinternal|Caption=x|ReplaceVars=1|' +
+    'BatchLineCount=3|BatchLine1=a|BatchLine2=|BatchLine3=  b|end',
+    'batch """'#10'  a'#10#10'    b'#10'  """'#10'  check-exit-code: false'#10);
+  // relative to the Delphi project, not to the script
+  TestWrite('begin Delphi32.Module|Filename=C:\scripts\test\a.dpr|Action=8|' +
+    'OutputDir=..\bin|SearchPathCount=0|end',
+    'delphi.compile "a.dpr"'#10'  OutputDir: "..\bin"'#10);
+  TestWrite('begin block.include|Filename=C:\scripts\test\%X%\a.jmk|end',
+    'include ".\%X%\a.jmk"'#10);
+  TestWrite('begin block.include|Filename=C:\scripts2\a.jmk|end',
+    'include "C:\scripts2\a.jmk"'#10);
+  // without a description, or if a parameter is not known
+  TestWrite('begin my.command|Caption=c|Ignore=-1|A="|B=""x""|end',
+    'off my.command'#10'  A: """'#10'    "'#10'    """'#10 +
+    '  B: """""x"""""'#10'  caption: "c"'#10);
+  TestWrite('begin block.end|IsIgnored=0|end', 'block.end'#10 +
+    '  IsIgnored: "0"'#10);
+  TestWrite('begin command.comment|Value=trailing |end', '# trailing '#10);
+end;
+
+// The state of the commands after loading, without the exceptions of the format
+function LoadedState(const AFilename: string; out AState: string): Boolean;
+var
+  Lines: TStringList;
+  Script: TScriptProgram;
+  Command: TScriptCommand;
+  P: TScriptParam;
+  Value: string;
+  Plain: Boolean;
+begin
+  AState := '';
+  Result := Programhandler.LoadFromFile(AFilename);
+  if not Result then
+    Exit;
+  Lines := TStringList.Create;
+  Script := TScriptProgram.Create;
+  try
+    Programhandler.SaveToStrings(Lines);
+    Script.ReadOld(Lines);
+    for Command in Script do
+    begin
+      AState := AState + Command.Identifier + IfThen(Command.Disabled, ' off') +
+        IfThen(Command.IgnoreError, ' ignore') + #10;
+      // former default captions are replaced by the current ones
+      Value := Command.Caption;
+      if MatchStr(Value, ['Set Delphi32 Version', 'Delphi32 Version setzten']) then
+        Value := 'Set Delphi Version'
+      else if Value = 'Check Delphi32 Version' then
+        Value := 'Check Delphi Version'
+      else if Value = 'Versionsresourcen bearbeiten' then
+        Value := 'Edit Version Resource'
+      else if Value = 'Verzeichnisse erstellen' then
+        Value := 'Create directories';
+      AState := AState + '  ' + Value + #10;
+      // nothing to replace without "%"
+      Plain := SameText(Command.Identifier, 'jvcsmak.setvariable') and
+        Command.FindParam('Operation', Value) and (Value = '0') and
+        Command.FindParam('Append', Value) and not StrToBoolDef(Value, True) and
+        Command.FindParam('Value', Value) and not Value.Contains('%');
+      for P in Command.Params do
+        if not Plain or (P.Name <> 'ReplaceVars') then
+          AState := AState + '  ' + P.Name + '=' + P.Value + #10;
+    end;
+  finally
+    Script.Free;
+    Lines.Free;
+  end;
+end;
+
+function FirstDifference(const A, B: string): string;
+var
+  X, Y: TArray<string>;
+  I: Integer;
+begin
+  X := A.Split([#10]);
+  Y := B.Split([#10]);
+  for I := 0 to High(X) do
+    if (I > High(Y)) or not SameText(X[I], Y[I]) then
+    begin
+      Result := '"' + X[I] + '" -> "';
+      if I <= High(Y) then
+        Result := Result + Y[I];
+      Exit(Result + '"');
+    end;
+  Result := 'more lines';
+end;
+
+function AllRegistered(AScript: TScriptProgram): Boolean;
+var
+  Command: TScriptCommand;
+begin
+  Result := True;
+  for Command in AScript do
+    if CommandTypes.GetItemByID(Command.Identifier) = nil then
+      Exit(False);
+end;
+
+procedure ConvertAll(const AList, AFolder: string);
+var
+  Files: TStringList;
+  Script, Again: TScriptProgram;
+  Filename, Target, Before, After, BaseDir, Text: string;
+  I, Commands, Short, OldLines, NewLines: Integer;
+  Command: TScriptCommand;
+begin
+  InitGlobals(mkCommandLine);
+  InitializeApplication;
+  Files := TStringList.Create;
+  Commands := 0;
+  Short := 0;
+  OldLines := 0;
+  NewLines := 0;
+  try
+    Files.LoadFromFile(AList, TEncoding.UTF8);
+    for I := 0 to Files.Count - 1 do
+    begin
+      Filename := Files[I];
+      // the target is in another folder, but the paths must start at the script
+      BaseDir := ExtractFileDir(Filename);
+      Target := TPath.Combine(AFolder, Format('%.3d_%s.ms',
+        [I, TPath.GetFileNameWithoutExtension(Filename)]));
+      Script := TScriptProgram.Create;
+      Again := TScriptProgram.Create;
+      try
+        try
+          LoadScriptFile(Script, Filename);
+          Text := Script.WriteScript(BaseDir);
+          SaveScriptText(Text, Target);
+          Again.ReadScript(Text, BaseDir);
+          if Again.WriteScript(BaseDir) <> Text then
+            Fail(Filename, 'different if it is written again');
+          Inc(Commands, Script.Count);
+          for Command in Script do
+            if Command.WrittenShort then
+              Inc(Short)
+            else
+              Writeln('original names: ', Filename, ' (', Command.Line, ') ',
+                Command.Identifier);
+          Inc(OldLines, Length(TFile.ReadAllLines(Filename, TEncoding.ANSI)));
+          Inc(NewLines, Length(Text.Split([#10])) - 1);
+
+          // compare what the plugins have got; a copy with absolute paths is
+          // loaded, because the script is not in its original folder
+          if not LoadedState(Filename, Before) then
+            Fail(Filename, 'cannot be loaded')
+          else
+          begin
+            SaveScriptText(Again.WriteScript(''), Target + '.abs.ms');
+            if not LoadedState(Target + '.abs.ms', After) then
+              Fail(Filename, Programhandler.LoadError)
+            else if not SameText(Before, After) then
+              Fail(Filename, FirstDifference(Before, After));
+            // saved by the editor, not possible if a plugin is missing
+            if AllRegistered(Script) then
+            begin
+              Programhandler.SaveToFile(Target + '.abs.ms');
+              if not LoadedState(Target + '.abs.ms', After) then
+                Fail(Filename, 'saved: ' + Programhandler.LoadError)
+              else if not SameText(Before, After) then
+                Fail(Filename, 'saved: ' + FirstDifference(Before, After));
+            end
+            else
+              Writeln('missing plugin: ', Filename);
+            DeleteFile(Target + '.abs.ms');
+          end;
+        except
+          on E: Exception do
+            Fail(Filename, E.Message);
+        end;
+      finally
+        Again.Free;
+        Script.Free;
+      end;
+    end;
+    Writeln(Format('%d scripts, %d commands, %d with short names, ' +
+      '%d lines -> %d lines', [Files.Count, Commands, Short, OldLines,
+      NewLines]));
+  finally
+    Files.Free;
+    FinalizeApplication;
+    FreeGlobals;
+  end;
+end;
+
+begin
+  _AddLog := AddLogLine;
+  _AddLogStrings := AddLogLines;
+  _ClearLog := NoLog;
+  _SaveLogAuto := NoLog;
+  ProgramAddLog := AddLogLine;
+  ProgramClearLog := NoLog;
+  try
+    SyntaxTests;
+    if ParamCount > 0 then
+      ConvertAll(ParamStr(1), IfThen(ParamCount > 1, ParamStr(2),
+        TPath.GetTempPath));
+  except
+    on E: Exception do
+      Fail(E.ClassName, E.Message);
+  end;
+  Writeln(Failed, ' failed');
+  ExitCode := Ord(Failed > 0);
+end.

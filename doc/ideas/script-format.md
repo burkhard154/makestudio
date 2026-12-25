@@ -1,6 +1,8 @@
 # Draft: a readable script format
 
-Status: draft for discussion, December 2026. Nothing of this is implemented. Decided: script language, extension `.ms`, paths relative to the script.
+Status: December 2026. Steps 1 to 3 and the conversion with `ms.exe` are implemented, see [Readable script format](../script-format.md). That document describes the current state, this one the reasons and the next steps.
+
+Different from this draft: `for each`, `folder:` and the folder of the script as working directory of batch commands are still missing. Batch commands run in the data folder of Make Studio as before.
 
 ## Goals
 
@@ -150,7 +152,9 @@ A simple test converter was run on 305 existing scripts with 6018 commands:
 | Lines, all scripts | 54534 | 16395 |
 | `setup/build.jmk` | 339 | 124 |
 
-About 94 % of the commands could be written in a short form, the others with their original names. This only shows that the format is sufficient. Reading the new files back and comparing the result has not been tested yet.
+About 94 % of the commands could be written in a short form, the others with their original names. This only showed that the format is sufficient.
+
+The final reader and writer were tested with 358 scripts and 6722 commands. All were converted, read back and compared without a difference. 99.6 % of the commands have a short form, 61321 lines became 18751.
 
 ## Decisions
 

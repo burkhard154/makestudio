@@ -1,0 +1,20 @@
+; Short names of the script format for the version resource plugin, see
+; doc/ideas/script-format.md
+
+[version.increase]
+type=resources.EditVersion
+fixed=IncreaseSet=1
+caption=Edit Version Resource|Versionsresourcen bearbeiten
+main=Filename, path
+part=IncreaseType, enum(major=0|minor=1|release=2|build=3), default=3
+key=FileVersionKey, text, default=FileVersion
+hidden=NewVersionValue, text, default=0.0.0.0
+
+[version.set]
+type=resources.EditVersion
+fixed=IncreaseSet=0
+caption=Edit Version Resource|Versionsresourcen bearbeiten
+main=Filename, path
+version=NewVersionValue, text, default=0.0.0.0
+key=FileVersionKey, text, default=FileVersion
+hidden=IncreaseType, int, default=3

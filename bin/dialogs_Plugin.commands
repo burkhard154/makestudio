@@ -1,0 +1,10 @@
+; Short names of the script format for the dialogs plugin, see
+; doc/ideas/script-format.md
+
+[message]
+type=dialogs.msgbox
+caption=Messagebox
+main=Text, text
+buttons=Buttons, text, default=[mbOK]
+symbol=Style, enum(none=0|information=1|question=2|warning=3|error=4), default=0
+variable=ReturnValue, text

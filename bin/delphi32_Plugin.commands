@@ -1,0 +1,172 @@
+; Short names of the script format for the Delphi plugin, see
+; doc/ideas/script-format.md
+
+[delphi.version]
+type=Delphi32.SetDelphiVersion
+caption=Set Delphi Version|Set Delphi32 Version|Delphi32 Version setzten
+main=Delphiversion, enum(5=0|6=1|7=2|2005=3|2006=4|2007=5|2009=6|2010=7|XE=8|XE2=9|XE3=10|XE4=11|XE5=12|XE6=13|XE7=14|XE8=15|10=16|10.1=17|10.2=18|10.3=19|10.4=20|11=21|12=22|13=23)
+
+[delphi.check-version]
+type=delphi32.CheckVersion
+caption=Check Delphi Version|Check Delphi32 Version
+main=Version, enum(5=0|6=1|7=2|2005=3|2006=4|2007=5|2009=6|2010=7|XE=8|XE2=9|XE3=10|XE4=11|XE5=12|XE6=13|XE7=14|XE8=15|10=16|10.1=17|10.2=18|10.3=19|10.4=20|11=21|12=22|13=23)
+variable=Variable, text, default=DelphiVersion
+
+[delphi.platform]
+type=delphi.SelectDelphiPlatform
+caption=Select Delphi Platform
+main=Platform, enum(osx32=0|win32=1|win64=2|ios-device=3|ios-simulator=4|android32=5|osx64=6|ios-device32=7|ios-device64=8|android64=9)
+
+[delphi.namespaces]
+type=delphi32.EditNamespaces
+caption=Preset Delphi Namespaces
+main=Namespaces, text
+
+[delphi.resource]
+type=delphi32.brcc32
+main=RCFile, path
+options=Options, text
+
+[delphi.compile]
+type=Delphi32.Module
+main=Filename, path
+fixed=Action=8
+switches=CompilerSwitch, text
+output=OutputDir, path
+search-path=SearchPathCount/SearchPath#, paths, default=@package-folder
+all-platforms=AllPlattforms, bool(False|True), default=False
+
+[delphi.install]
+type=Delphi32.Module
+main=Filename, path
+fixed=Action=1
+switches=CompilerSwitch, text
+output=OutputDir, path
+search-path=SearchPathCount/SearchPath#, paths, default=@package-folder
+all-platforms=AllPlattforms, bool(False|True), default=False
+
+[delphi.uninstall]
+type=Delphi32.Module
+main=Filename, path
+fixed=Action=2
+hidden=CompilerSwitch, text
+hidden=OutputDir, text
+search-path=SearchPathCount/SearchPath#, paths, default=@package-folder
+all-platforms=AllPlattforms, bool(False|True), default=False
+
+[delphi.install-expert]
+type=Delphi32.Module
+main=Filename, path
+fixed=Action=10
+switches=CompilerSwitch, text
+output=OutputDir, path
+search-path=SearchPathCount/SearchPath#, paths, default=@package-folder
+all-platforms=AllPlattforms, bool(False|True), default=False
+
+[delphi.searchpath]
+type=Delphi32.Module
+hidden=Filename, text
+fixed=Action=7
+hidden=CompilerSwitch, text
+hidden=OutputDir, text
+main=SearchPathCount/SearchPath#, paths
+all-platforms=AllPlattforms, bool(False|True), default=False
+
+[delphi.remove-searchpath]
+type=Delphi32.Module
+hidden=Filename, text
+fixed=Action=13
+hidden=CompilerSwitch, text
+hidden=OutputDir, text
+main=SearchPathCount/SearchPath#, paths
+all-platforms=AllPlattforms, bool(False|True), default=False
+
+[delphi.remove-searchpath-tree]
+type=Delphi32.Module
+hidden=Filename, text
+fixed=Action=14
+hidden=CompilerSwitch, text
+hidden=OutputDir, text
+main=SearchPathCount/SearchPath#, paths
+all-platforms=AllPlattforms, bool(False|True), default=False
+
+[delphi.reset-searchpath]
+type=Delphi32.Module
+hidden=Filename, text
+fixed=Action=16
+hidden=CompilerSwitch, text
+hidden=OutputDir, text
+search-path=SearchPathCount/SearchPath#, paths
+all-platforms=AllPlattforms, bool(False|True), default=False
+
+[delphi.remove-user-packages]
+type=Delphi32.Module
+hidden=Filename, text
+fixed=Action=15
+hidden=CompilerSwitch, text
+hidden=OutputDir, text
+search-path=SearchPathCount/SearchPath#, paths
+all-platforms=AllPlattforms, bool(False|True), default=False
+
+[delphi.delete-bpl]
+type=Delphi32.Module
+main=Filename, path
+fixed=Action=11
+hidden=CompilerSwitch, text
+hidden=OutputDir, text
+search-path=SearchPathCount/SearchPath#, paths, default=@package-folder
+all-platforms=AllPlattforms, bool(False|True), default=False
+
+[delphi.delete-dcp]
+type=Delphi32.Module
+main=Filename, path
+fixed=Action=12
+hidden=CompilerSwitch, text
+hidden=OutputDir, text
+search-path=SearchPathCount/SearchPath#, paths, default=@package-folder
+all-platforms=AllPlattforms, bool(False|True), default=False
+
+[delphi.register-com-dll]
+type=Delphi32.Module
+main=Filename, path
+fixed=Action=3
+hidden=CompilerSwitch, text
+hidden=OutputDir, text
+search-path=SearchPathCount/SearchPath#, paths, default=@package-folder
+all-platforms=AllPlattforms, bool(False|True), default=False
+
+[delphi.unregister-com-dll]
+type=Delphi32.Module
+main=Filename, path
+fixed=Action=4
+hidden=CompilerSwitch, text
+hidden=OutputDir, text
+search-path=SearchPathCount/SearchPath#, paths, default=@package-folder
+all-platforms=AllPlattforms, bool(False|True), default=False
+
+[delphi.register-com-exe]
+type=Delphi32.Module
+main=Filename, path
+fixed=Action=5
+hidden=CompilerSwitch, text
+hidden=OutputDir, text
+search-path=SearchPathCount/SearchPath#, paths, default=@package-folder
+all-platforms=AllPlattforms, bool(False|True), default=False
+
+[delphi.unregister-com-exe]
+type=Delphi32.Module
+main=Filename, path
+fixed=Action=6
+hidden=CompilerSwitch, text
+hidden=OutputDir, text
+search-path=SearchPathCount/SearchPath#, paths, default=@package-folder
+all-platforms=AllPlattforms, bool(False|True), default=False
+
+[delphi.run-batch]
+type=Delphi32.Module
+main=Filename, path
+fixed=Action=9
+hidden=CompilerSwitch, text
+hidden=OutputDir, text
+search-path=SearchPathCount/SearchPath#, paths, default=@package-folder
+all-platforms=AllPlattforms, bool(False|True), default=False
