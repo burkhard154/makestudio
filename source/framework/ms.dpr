@@ -51,7 +51,7 @@ program jmak;
 {$IFDEF VCL}
 fdsa
 {$ENDIF}
-  uses SysUtils, Classes, msProgram, msGlobals, msUtils, msResources, DateUtils, JclAnsiStrings, makestudio_TLB;
+  uses SysUtils, Classes, msProgram, msGlobals, msUtils, msResources, msScriptFormat, DateUtils, JclAnsiStrings, makestudio_TLB;
 
 var
   stGlobalLog: TStringList;
@@ -137,7 +137,12 @@ begin
   try
     Writeln('JEDI VCS make util (Project JEDI (www.delphi-jedi.org))');
     Writeln;
-    if ParamCount > 0 then
+    if SameText(ParamStr(1), '/convert') and (ParamCount = 3) then
+    begin
+      ConvertScriptFile(ParamStr(2), ParamStr(3));
+      Writeln(ParamStr(3));
+    end
+    else if ParamCount > 0 then
     begin
       stGlobalLog := TStringList.Create;
       try
@@ -162,7 +167,8 @@ begin
     else
     begin
       Writeln('Usage:');
-      Writeln('ms <file.jmk>');
+      Writeln('ms <file.jmk | file.ms>');
+      Writeln('ms /convert <file.jmk> <file.ms>');
       Writeln('Exit code: 0 = successful, 1 = error');
       ExitCode := 1;
     end;

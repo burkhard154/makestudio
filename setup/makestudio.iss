@@ -21,6 +21,9 @@ ShowLanguageDialog=yes
 
 [Registry]
 Root: HKCR; Subkey: .jmk; ValueType: string; ValueName: ; ValueData: makestudio; Flags: uninsdeletevalue
+Root: HKCR; Subkey: .ms\OpenWithProgids; ValueType: string; ValueName: makestudio; ValueData: ; Flags: uninsdeletevalue uninsdeletekeyifempty
+; other programs use .ms too, so only if the user wants it
+Root: HKCR; Subkey: .ms; ValueType: string; ValueName: ; ValueData: makestudio; Flags: uninsdeletevalue; Tasks: associatems
 Root: HKCR; Subkey: makestudio; ValueType: string; ValueName: ; ValueData: Make Studio Utility; Flags: uninsdeletekey
 Root: HKCR; Subkey: makestudio\DefaultIcon; ValueType: string; ValueName: ; ValueData: {app}\MAKESTUDIO.EXE,0
 Root: HKCR; Subkey: makestudio\shell\open\command; ValueType: string; ValueName: ; ValueData: """{app}\MAKESTUDIO.EXE"" ""%1"""
@@ -56,6 +59,7 @@ Name: PLGEMAIL; Description: Email Plugin; Types: FULL CUSTOM
 Name: PLGMSBUILD; Description: .Net MSBuild Plugin; Types: FULL CUSTOM
 
 [Tasks]
+Name: associatems; Description: Open readable scripts (*.ms) with Make Studio; Flags: unchecked
 Name: desktopicon; Description: {cm:CreateDesktopIcon}; GroupDescription: {cm:AdditionalIcons}; Flags: unchecked
 Name: quicklaunchicon; Description: {cm:CreateQuickLaunchIcon}; GroupDescription: {cm:AdditionalIcons}; Flags: unchecked
 
@@ -66,20 +70,27 @@ Source: "..\bin\ms.exe"; DestDir: "{app}"; Flags: ignoreversion overwritereadonl
 Source: "..\bin\makestudio.kwd"; DestDir: "{app}"; Flags: ignoreversion overwritereadonly; Components: GUI
 Source: "..\bin\jvcs_Plugin.jpl"; DestDir: "{app}"; Flags: ignoreversion overwritereadonly; Components: PLGJVCS
 Source: "..\bin\delphi32_Plugin.jpl"; DestDir: "{app}"; Flags: ignoreversion overwritereadonly; Components: PLGDELPHI32
+Source: "..\bin\delphi32_Plugin.commands"; DestDir: "{app}"; Flags: ignoreversion overwritereadonly; Components: PLGDELPHI32
 Source: "..\bin\EasyBackup_Plugin.jpl"; DestDir: "{app}"; Flags: ignoreversion overwritereadonly; Components: PLGEASYBACKUP
 Source: "..\bin\utils_Plugin.jpl"; DestDir: "{app}"; Flags: ignoreversion overwritereadonly; Components: PLGUTILS
+Source: "..\bin\utils_Plugin.commands"; DestDir: "{app}"; Flags: ignoreversion overwritereadonly; Components: PLGUTILS
 Source: "..\bin\passolo_Plugin.jpl"; DestDir: "{app}"; Flags: ignoreversion overwritereadonly; Components: PLGPASSOLO
 Source: "..\bin\wise_Plugin.jpl"; DestDir: "{app}"; Flags: ignoreversion overwritereadonly; Components: PLGWISE
 Source: "..\bin\dialogs_Plugin.jpl"; DestDir: "{app}"; Flags: ignoreversion overwritereadonly; Components: PLGDIALOGS
+Source: "..\bin\dialogs_Plugin.commands"; DestDir: "{app}"; Flags: ignoreversion overwritereadonly; Components: PLGDIALOGS
 Source: "..\bin\helpandmanual_Plugin.jpl"; DestDir: "{app}"; Flags: ignoreversion overwritereadonly; Components: PLGHELPMAN
 Source: "..\bin\resources_Plugin.jpl"; DestDir: "{app}"; Flags: ignoreversion overwritereadonly; Components: PLGRESOURCE
+Source: "..\bin\resources_Plugin.commands"; DestDir: "{app}"; Flags: ignoreversion overwritereadonly; Components: PLGRESOURCE
 Source: "..\bin\innosetup_Plugin.jpl"; DestDir: "{app}"; Flags: ignoreversion overwritereadonly; Components: PLGINNOSETUP
+Source: "..\bin\innosetup_Plugin.commands"; DestDir: "{app}"; Flags: ignoreversion overwritereadonly; Components: PLGINNOSETUP
 Source: "..\bin\zip_Plugin.jpl"; DestDir: "{app}"; Flags: ignoreversion overwritereadonly; Components: PLGZIP
+Source: "..\bin\zip_Plugin.commands"; DestDir: "{app}"; Flags: ignoreversion overwritereadonly; Components: PLGZIP
 Source: "..\source\plugins\pluginzip\Dll\DelZip179.dll"; DestDir: "{app}"; Flags: ignoreversion overwritereadonly; Components: PLGZIP
 Source: "..\source\plugins\pluginzip\Dll\DelZip192.dll"; DestDir: "{app}"; Flags: ignoreversion overwritereadonly; Components: PLGZIP
 Source: "..\source\plugins\pluginzip\Dll\DelZip190.dll"; DestDir: "{app}"; Flags: ignoreversion overwritereadonly; Components: PLGZIP
 Source: "..\bin\nsis_Plugin.jpl"; DestDir: "{app}"; Flags: ignoreversion overwritereadonly; Components: PLGNSIS
 Source: "..\bin\pscript_Plugin.jpl"; DestDir: "{app}"; Flags: ignoreversion overwritereadonly; Components: PLGPSCRIPT
+Source: "..\bin\pscript_Plugin.commands"; DestDir: "{app}"; Flags: ignoreversion overwritereadonly; Components: PLGPSCRIPT
 Source: "..\bin\codewizard.jpl"; DestDir: "{app}"; Flags: ignoreversion overwritereadonly; Components: PLGWIZARD
 Source: "..\bin\email_plugin.jpl"; DestDir: "{app}"; Flags: ignoreversion overwritereadonly; Components: PLGEMAIL
 Source: "..\bin\msbuild_plugin.jpl"; DestDir: "{app}"; Flags: ignoreversion overwritereadonly; Components: PLGMSBUILD

@@ -1,0 +1,42 @@
+; Short names of the script format for the ZIP plugin, see
+; doc/ideas/script-format.md
+
+; The first entry of the list is the target folder
+[unzip]
+type=Zip.Command
+main=Filename, path
+fixed=Action=tzaUnzipToFolder
+verbose=Verbose, bool(False|True), default=True
+trace=Trace, bool(False|True), default=False
+update=Update, bool(False|True), default=False
+to=Count/Param#, paths
+
+; The first entry of the list is the folder
+[zip.folder]
+type=Zip.Command
+main=Filename, path
+fixed=Action=tzaZipFolder
+verbose=Verbose, bool(False|True), default=True
+trace=Trace, bool(False|True), default=False
+update=Update, bool(False|True), default=False
+folder=Count/Param#, paths
+
+; Files without subdirectories
+[zip.files]
+type=Zip.Command
+main=Filename, path
+fixed=Action=tzaZipWildcard
+verbose=Verbose, bool(False|True), default=True
+trace=Trace, bool(False|True), default=False
+update=Update, bool(False|True), default=False
+files=Count/Param#, paths
+
+; Files including subdirectories
+[zip.tree]
+type=Zip.Command
+main=Filename, path
+fixed=Action=tzaZipWildcardRecurse
+verbose=Verbose, bool(False|True), default=True
+trace=Trace, bool(False|True), default=False
+update=Update, bool(False|True), default=False
+files=Count/Param#, paths

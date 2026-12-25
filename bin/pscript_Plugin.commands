@@ -1,0 +1,6 @@
+; Short names of the script format for the Pascal Script plugin, see
+; doc/ideas/script-format.md
+
+[pascal]
+type=Script.PScript
+main=LineCount/Line#, lines

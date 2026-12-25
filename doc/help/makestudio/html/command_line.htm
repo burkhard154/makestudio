@@ -17,6 +17,10 @@ if errorlevel 1 echo Build failed</pre>
 <tr><td>1</td><td>Error, for example a failed command, a syntax error or a missing file</td></tr>
 </table>
 <p>Make sure that the program does not contain commands that wait for an input, such as <b>Messagebox</b>.</p>
+<h2>Readable scripts</h2>
+<p>Programs can also be saved in a readable text format (<code>*.ms</code>). It is easier to edit and to compare. Select the file type in <b>Save as</b>, or convert a file:</p>
+<pre>ms.exe /convert C:\Build\build.jmk C:\Build\build.ms</pre>
+<p>The other direction is possible too. Existing files are not overwritten. Relative paths in a <code>*.ms</code> file start at the folder of the file.</p>
 <p><code>makestudio.exe</code> with a file name opens the program in the main window.</p>
 </body>
 </html>

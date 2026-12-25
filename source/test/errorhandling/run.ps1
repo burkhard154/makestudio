@@ -1,11 +1,25 @@
 # Runs all test scripts with the command line version of Make Studio.
 # The first comment of a script contains the expected exit code and the
 # expected content of the variable TRACE.
-#   .\run.ps1 [-Ms <path of ms.exe>] [-Filter <name>]
-param([string]$Ms = "$PSScriptRoot\..\..\..\bin\ms.exe", [string]$Filter = '*')
+#   .\run.ps1 [-Ms <path of ms.exe>] [-Filter <name>] [-Convert]
+# -Convert: convert the scripts into the readable format (*.ms) and run these
+param([string]$Ms = "$PSScriptRoot\..\..\..\bin\ms.exe", [string]$Filter = '*', [switch]$Convert)
 
 $failed = 0
-foreach ($file in Get-ChildItem $PSScriptRoot -Filter "$Filter.jmk" | Where-Object Name -NotLike '_*' | Sort-Object Name) {
+$folder = $PSScriptRoot
+$extension = 'jmk'
+if ($Convert) {
+  $extension = 'ms'
+  $folder = Join-Path ([IO.Path]::GetTempPath()) "makestudio-test-$PID"
+  $null = New-Item -ItemType Directory $folder
+  # the scripts include these files with their old names
+  Copy-Item "$PSScriptRoot\_*.jmk" $folder
+  foreach ($file in Get-ChildItem $PSScriptRoot -Filter "$Filter.jmk" | Where-Object Name -NotLike '_*') {
+    & $Ms /convert $file.FullName "$folder\$($file.BaseName).ms" | Out-Null
+    if ($LASTEXITCODE) { $failed++; "FAILED  $($file.BaseName): not converted" }
+  }
+}
+foreach ($file in Get-ChildItem $folder -Filter "$Filter.$extension" | Where-Object Name -NotLike '_*' | Sort-Object Name) {
   $expect = [regex]::Match((Get-Content $file.FullName -Raw), 'EXPECT exit=(\d+) trace=([^\r\n]*)')
   $log = [IO.Path]::GetTempFileName()
   $p = Start-Process $Ms -ArgumentList "`"$($file.FullName)`"" -RedirectStandardOutput $log -NoNewWindow -PassThru
@@ -45,5 +59,6 @@ if ('parallel' -like $Filter) {
   }
   if ($ok) { 'ok      parallel' } else { $failed++; 'FAILED  parallel' }
 }
+if ($Convert) { Remove-Item $folder -Recurse }
 "$failed failed"
 exit [int]($failed -gt 0)

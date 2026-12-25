@@ -563,6 +563,9 @@ type
     FCommand: ICommand;
     FCommand2: ICommand2;
     FCommandItem: TCommandTypeItem;
+    // Commands of missing plugins, they are saved again without a change
+    FUnknownIdentifier: string;
+    FUnknownLines: TStringList;
 
     procedure SetIdentifier(Value: string); override;
     function GetIdentifier: string; override;
@@ -572,6 +575,7 @@ type
   public
     constructor Create(ACommandType: TCommandTypeItem; AProgram: TProgram);
       reintroduce; virtual;
+    constructor CreateUnknown(const AIdentifier: string; AProgram: TProgram);
     destructor Destroy; override;
     procedure SetFilename(AFilename: string);
     procedure GetFromStringList(sl: TStringList); override;
@@ -655,7 +659,10 @@ type
     FRootProgram: TProgram;
     FIsInclude: Boolean; // to get the stack of INCLUDE Calls
 
+    FLoadError: string;
+
     procedure SetCanceled(Value: Boolean);
+    procedure TranslateScript(const AFilename: string; sl: TStrings);
     procedure SyntaxError(const AMessage: string; AIndex: Integer = -1);
     procedure FindTrySections(TryIndex: Integer;
       out ExceptIndex, FinallyIndex, EndIndex: Integer);
@@ -736,6 +743,7 @@ type
     procedure Exchange(Index1, Index2: Integer);
 
     property Filename: string read FFilename write FFilename;
+    property LoadError: string read FLoadError; // of the last LoadFromFile
     property Modified: Boolean read FModified write FModified;
     property Canceled: Boolean read FCanceled write SetCanceled;
     property BriefView: Boolean read FBriefView write SetBriefView;
@@ -794,6 +802,7 @@ const
   //Variables
   stdcActiveScriptFile = 'ActiveScriptFile';
   stdcActiveScriptDir = 'ActiveScriptDir';
+  stdcScriptDir = 'SCRIPTDIR'; // only set by scripts in the new format
 
 var
   ProgramAddLog: procedure(S: string) = nil;
@@ -868,7 +877,7 @@ uses
   FileCtrl,
 {$ENDIF DELPHI5}
   msEditIf, msEditFor, msEditWhile, msEditInclude,
-  msEditComment,
+  msEditComment, msScriptFormat,
   System.UITypes;
 
 resourcestring
@@ -1127,7 +1136,8 @@ begin
     Add(stdRAISECaption, '', stProgramControlCategory, bmp, '', -1,
       ICommandCallback(FRAISECallback));
     bmp.LoadFromResourceName(HInstance, UpperCase(IDINCLUDEBlock));
-    Add(stdINCLUDECaption, '', stProgramControlCategory, bmp, ProgramDefaultExt,
+    Add(stdINCLUDECaption, '', stProgramControlCategory, bmp,
+      ProgramDefaultExt + ';' + ScriptFileExt,
       -1, ICommandCallback(FINCLUDEBlockCallback));
     bmp.LoadFromResourceName(HInstance, UpperCase(IDCOMMENT));
     Add(stdCOMMENTCaption, '', stSystemCategory, bmp, ProgramDefaultExt, -1,
@@ -1319,7 +1329,9 @@ end;
 procedure TCustomCommand.GetFromStringList(sl: TStringList);
 begin
   // FIdentifier := Owner.GetCommandTypeFromStringList(sl);
-  Caption := sl.Values[stdcCaption];
+  // without a caption the command keeps its own one
+  if sl.IndexOfName(stdcCaption) >= 0 then
+    Caption := sl.Values[stdcCaption];
   IsIgnored := StrToBoolDef(sl.Values[stdcIgnore], False);
   IgnoreExecutionError := StrToBoolDef(sl.Values[stdcIgnoreError], False);
 end;
@@ -1377,7 +1389,8 @@ begin
   end;
   Offset := 2;
   Canvas.Font.Style := [fsBold];
-  Canvas.TextOut(2, Rect.Top + Offset, stdErrCommandNotFound + Caption);
+  Canvas.TextOut(2, Rect.Top + Offset, stdErrCommandNotFound +
+    Trim(Identifier + ' ' + Caption));
   // Offset := Canvas.TextHeight(Caption) + 2;
   Canvas.Font.Style := [];
   Canvas.Font.Color := clBlue;
@@ -1428,8 +1441,17 @@ begin
     FCommandItem := nil;
 end;
 
+constructor TCommand.CreateUnknown(const AIdentifier: string;
+  AProgram: TProgram);
+begin
+  Create(nil, AProgram);
+  FUnknownIdentifier := AIdentifier;
+  FUnknownLines := TStringList.Create;
+end;
+
 destructor TCommand.Destroy;
 begin
+  FUnknownLines.Free;
   FCommand := nil;
   FCommand2 := nil;
   inherited Destroy;
@@ -1442,6 +1464,7 @@ end;
 
 function TCommand.GetIdentifier: string;
 begin
+  Result := FUnknownIdentifier;
   if FCommand <> nil then
   begin
     Result := FCommandItem.Identifier;
@@ -1491,6 +1514,11 @@ var
 begin
   inherited GetFromStringList(sl);
   TrimStringListLeft(sl);
+  if FUnknownLines <> nil then
+  begin
+    FUnknownLines.Assign(sl);
+    Exit;
+  end;
   try
     for I := 0 to sl.Count - 1 do
     begin
@@ -1515,6 +1543,18 @@ var
   I: Integer;
 begin
   inherited WriteToStringList(sl);
+  if FUnknownLines <> nil then
+  begin
+    // the caption is written only if there was one
+    if FUnknownLines.IndexOfName(stdcCaption) < 0 then
+      sl.Delete(0);
+    for I := 0 to FUnknownLines.Count - 1 do
+      if not SameText(FUnknownLines.Names[I], stdcCaption) and
+        not SameText(FUnknownLines.Names[I], stdcIgnore) and
+        not SameText(FUnknownLines.Names[I], stdcIgnoreError) then
+        sl.Add(MakeIndent + FUnknownLines[I]);
+  end
+  else
   begin
     sl1 := TStringList.Create;
     try
@@ -1860,6 +1900,7 @@ var
   IncludeProgram: TProgram;
   I: Integer;
   OldFilename:String;
+  OldScriptDir: OleVariant;
 begin
   Result := False;
   IncludeFilename := VarhandlerRef.ReplaceVarsInString
@@ -1869,6 +1910,7 @@ begin
 
     IncludeProgram := TProgram.Create;
     OldFilename := FProgram.Filename; //save actual filename
+    OldScriptDir := VarhandlerRef.GetVar(stdcScriptDir);
     try
       IncludeProgram.IncludeLevel := FProgram.IncludeLevel + 1;
 
@@ -1892,7 +1934,12 @@ begin
                 .Notification);
 
             // Load Program
-            IncludeProgram.LoadFromFile(IncludeFilename);
+            if not IncludeProgram.LoadFromFile(IncludeFilename) then
+            begin
+              // otherwise an empty program would be successful
+              SetCommandError(0, IncludeProgram.LoadError);
+              Exit;
+            end;
 
             // Debugging and Logbook
             IncludeProgram.HaltOnNextCommand := FProgram.HaltOnNextCommand;
@@ -1930,6 +1977,8 @@ begin
       //restore actual filename
       VarhandlerRef.SetVar( stdcActiveScriptFile, OldFilename);
       VarhandlerRef.SetVar( stdcActiveScriptDir, ExcludeTrailingPathDelimiter( ExtractFilePath( OldFilename)));
+      if not VarIsEmpty(OldScriptDir) then
+        VarhandlerRef.SetVar(stdcScriptDir, OldScriptDir);
     end;
 
   end
@@ -2035,7 +2084,7 @@ begin
       Result := TCommand.Create(CommandTypes.GetItemByID(LCommandType), Self)
     else
     begin
-      Result := TCommand.Create(nil, Self);
+      Result := TCommand.CreateUnknown(LCommandType, Self);
       // Result.Caption := Format(stdErrCommandNotFound, [aCommandType]);
     end;
   end;
@@ -2044,42 +2093,99 @@ begin
     Result := TCustomCommand.Create(Self);
 end;
 
+// Translates a script in the new format into the lines of the old one
+procedure TProgram.TranslateScript(const AFilename: string; sl: TStrings);
+var
+  Script: TScriptProgram;
+  Command: TScriptCommand;
+begin
+  Script := TScriptProgram.Create;
+  try
+    LoadScriptFile(Script, AFilename);
+    for Command in Script do
+      if CommandTypes.GetItemByID(Command.Identifier) = nil then
+        DoLogbookMessage(Format(stdErrInLine, [Command.Line,
+          stdErrCommandNotFound + Command.Identifier]));
+    Script.WriteOld(sl);
+  finally
+    Script.Free;
+  end;
+end;
+
 function TProgram.LoadFromFile(AFilename: string): Boolean;
 var
   sl: TStringList;
+  IsScript: Boolean;
 begin
   Result := False;
+  FLoadError := '';
   Clear;
+  // if loading fails, saving must not overwrite the file opened before
+  FFilename := '';
+  Modified := False;
   sl := TStringList.Create;
   try
     try
       sl.LoadFromFile(AFilename);
+      IsScript := IsScriptFilename(AFilename) or IsScriptText(sl);
+      if IsScript then
+        TranslateScript(AFilename, sl);
       FFilename := AFilename;
       Modified := False;
       LoadFromStrings(sl);
       Result := True;
       VarhandlerRef.SetVar( stdcActiveScriptFile, FFilename);
       VarhandlerRef.SetVar( stdcActiveScriptDir, ExcludeTrailingPathDelimiter( ExtractFilePath( FFilename)));
+      if IsScript then
+        VarhandlerRef.SetVar(stdcScriptDir, ExcludeTrailingPathDelimiter
+          (ExtractFilePath(ExpandFileName(FFilename))));
     except
       On E: Exception do
+      begin
+        FLoadError := E.Message;
+        Clear; // no half of a program
+        FFilename := '';
+        Modified := False;
         DoLogbookMessage(E.Message);
+        DoRefresh;
+      end;
     end;
   finally
     sl.Free;
   end;
 end;
 
+// The extension decides about the format
 function TProgram.SaveToFile(AFilename: string): Boolean;
 var
   sl: TStringList;
+  Script: TScriptProgram;
+  ScriptText: string;
 begin
   Result := False;
   sl := TStringList.Create;
   try
     SaveToStrings(sl);
+    if IsScriptFilename(AFilename) then
+    begin
+      // an error must not leave a damaged file behind
+      Script := TScriptProgram.Create;
+      try
+        Script.ReadOld(sl);
+        ScriptText := Script.WriteScript
+          (ExtractFileDir(ExpandFileName(AFilename)));
+      finally
+        Script.Free;
+      end;
+    end
+    else if IsScriptFilename(FFilename) then
+      CheckOldFormat(sl); // the new format allows more than the old one
     FFilename := AFilename;
     Modified := False;
-    sl.SaveToFile(AFilename);
+    if IsScriptFilename(AFilename) then
+      SaveScriptText(ScriptText, AFilename)
+    else
+      sl.SaveToFile(AFilename);
     DoRefresh;
     Result := True;
   finally
@@ -2703,6 +2809,17 @@ begin
     Result := True;
     Exit;
   end;
+
+  // Nothing may be executed if a name is wrong or a plugin is missing. Old
+  // files are not checked, there it was always possible to skip such commands
+  if IsScriptFilename(FFilename) then
+    for I := 0 to Count - 1 do
+      if not Items[I].IsIgnored and
+        (CommandTypes.GetItemByID(Items[I].Identifier) = nil) then
+      begin
+        SyntaxError(stdErrCommandNotFound + Items[I].Identifier, I);
+        Exit(False);
+      end;
 
   Result := Items[Count - 1].ProgramLevel = 0;
 
@@ -4142,7 +4259,8 @@ end;
 
 procedure TINCLUDEBlock.SetFilename(const Filename: WideString);
 begin
-  if SameText(ExtractFileExt(Filename), ProgramDefaultExt) then
+  if SameText(ExtractFileExt(Filename), ProgramDefaultExt) or
+    IsScriptFilename(Filename) then
     FFilename := Filename;
 end;
 

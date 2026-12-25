@@ -1,0 +1,166 @@
+# Readable script format (`.ms`)
+
+Scripts can be saved in a text format that is easy to read, to edit and to compare in Git or SVN. The old format (`.jmk`) still works, and both formats can include each other.
+
+```
+makestudio 5
+
+delphi.version 13
+delphi.platform win32
+
+# our own packages
+delphi.searchpath [
+  "om\omCore"
+  "om\omData"
+]
+  all-platforms: true
+
+delphi.install "om\omCore\omCoreDclD.dpk"
+  switches: "-B -NU%SCRIPTDIR%\dcu"
+
+if DEPLOY = true
+  innosetup "setup\setup.iss"
+    output: "setup\Output\Setup"
+end
+```
+
+## Convert and run
+
+In the editor, select the file type in *Save as*. With the command line:
+
+```
+ms script.ms
+ms /convert old.jmk new.ms
+ms /convert new.ms old.jmk
+```
+
+Existing files are not overwritten. The converter reads back every command and compares it. If a command does not fit its short form, it is written with its original names. So nothing is lost without notice.
+
+## Rules
+
+- The first line is `makestudio 5`. The file is UTF-8.
+- One command per line: the name, then its main value. More parameters follow as `name: value`, on their own lines or behind the main value.
+- Parameters with their default value can be left out. Indentation is only for reading, except in longer text.
+- Text is written in `"quotes"`. A quote inside is doubled (`""`), a backslash is a normal character. Whole numbers, `true`, `false` and fixed names such as `win32` need no quotes.
+- Longer text is written between two lines with `"""`. The indentation of the closing line is removed from every line. If the text contains `"""`, use more quotes outside.
+- Lists are written in `[ ]`, one entry per line, without comments inside.
+- Comments start with `#` on their own line.
+- `off` in front of a command disables it, `on-error: continue` ignores its errors, `caption: "..."` changes its caption.
+- Relative paths start at the folder of the script. In all other texts `%SCRIPTDIR%` contains this folder.
+- Names are not case-sensitive.
+
+An error in a script is reported with the number of its line, and the script is not started. The same applies to unknown commands, for example if a plugin is missing, unless they are disabled with `off`. The editor can open and save such a script.
+
+## Program control and variables
+
+```
+if VERSION >= 5
+else
+end
+
+if file-exists SETUPFILE
+end
+
+for N = 1 to 3
+end
+
+while N < 10
+  increment N
+end
+
+try
+except
+finally
+end
+
+raise "File is missing" code: 5
+include "common.jmk"
+save-log "build.log"
+
+set NAME = "text"
+set COUNT = 5
+set ACTIVE = true
+set LIST += "more text"
+set TODAY = now("YYYYMMDD")
+set VERSION = file-version("bin\app.exe")
+  format: "%V1.%V2"
+decrement COUNT
+```
+
+Conditions: `=` `<>` `<` `>` `<=` `>=` `contains` `not-contains` `file-exists` `path-exists`. The last two expect the name of a variable that contains the path.
+
+`%NAME%` in a value of `set` is replaced. `replace-vars: false` prevents this.
+
+## Commands of the plugins
+
+| Command | Main value | Parameters |
+|---|---|---|
+| `delphi.version` | `5` to `13` |  |
+| `delphi.check-version` | `5` to `13` | `variable:` |
+| `delphi.platform` | `osx32` to `android64` |  |
+| `delphi.namespaces` | text |  |
+| `delphi.resource` | path | `options:` |
+| `delphi.compile` | path | `switches:` `output:` `search-path:` `all-platforms:` |
+| `delphi.install` | path | `switches:` `output:` `search-path:` `all-platforms:` |
+| `delphi.uninstall` | path | `search-path:` `all-platforms:` |
+| `delphi.install-expert` | path | `switches:` `output:` `search-path:` `all-platforms:` |
+| `delphi.searchpath` | list of paths | `all-platforms:` |
+| `delphi.remove-searchpath` | list of paths | `all-platforms:` |
+| `delphi.remove-searchpath-tree` | list of paths | `all-platforms:` |
+| `delphi.reset-searchpath` |  | `search-path:` `all-platforms:` |
+| `delphi.remove-user-packages` |  | `search-path:` `all-platforms:` |
+| `delphi.delete-bpl` | path | `search-path:` `all-platforms:` |
+| `delphi.delete-dcp` | path | `search-path:` `all-platforms:` |
+| `delphi.register-com-dll` | path | `search-path:` `all-platforms:` |
+| `delphi.unregister-com-dll` | path | `search-path:` `all-platforms:` |
+| `delphi.register-com-exe` | path | `search-path:` `all-platforms:` |
+| `delphi.unregister-com-exe` | path | `search-path:` `all-platforms:` |
+| `delphi.run-batch` | path | `search-path:` `all-platforms:` |
+| `batch` | longer text | `check-exit-code:` `replace-vars:` |
+| `batch-file` | path | `check-exit-code:` |
+| `copy` | list of `"source" -> "target"` |  |
+| `mkdir` | list of paths |  |
+| `pascal` | longer text |  |
+| `innosetup` | path | `output:` `options:` |
+| `version.increase` | path | `part:` `key:` |
+| `version.set` | path | `version:` `key:` |
+| `unzip` | path | `verbose:` `trace:` `update:` `to:` |
+| `zip.folder` | path | `verbose:` `trace:` `update:` `folder:` |
+| `zip.files` | path | `verbose:` `trace:` `update:` `files:` |
+| `zip.tree` | path | `verbose:` `trace:` `update:` `files:` |
+| `message` | text | `buttons:` `symbol:` `variable:` |
+
+- `batch` checks the exit code. Use `check-exit-code: false` to switch this off. Batch commands run in the data folder of Make Studio, not in the folder of the script.
+- `delphi.compile` and `delphi.install` add the folder of a package (`.dpk`) to the search path. `search-path: [ ]` prevents this.
+- In `unzip` and `zip.folder` the first entry of `to:` and `folder:` is used.
+
+## Original names
+
+Every parameter can also be written with its original name. The value is then passed on unchanged, also a relative path. For example, this folder is relative to the Delphi project and not to the script:
+
+```
+delphi.compile "source\app.dpr"
+  OutputDir: "..\bin"
+```
+
+Commands without a description are written completely with their original names. So the format works with every plugin:
+
+```
+my.command
+  Filename: "C:\data\file.txt"
+  Mode: "3"
+```
+
+## Descriptions for plugins
+
+The short names are in a text file next to the plugin, for example `bin/zip_Plugin.commands` for `zip_Plugin.jpl`. All files `*.commands` in the program folder are loaded. The syntax is explained in `source/framework/msScriptFormat.pas` at `TCommandDescriptions.LoadFromStrings`.
+
+## Limits
+
+- Empty lines are not kept if a script is saved by the editor.
+- While a script is running, the log shows the number of the command, not the line in the file.
+- `for each` is not available yet.
+
+## Tests
+
+`source/test/scriptformat/scriptformattest.dpr` checks the syntax. With a list of scripts it converts all of them, reads them back and compares the parameters in the file and in the plugins. `source/test/errorhandling/run.ps1 -Convert` runs the tests of the error handling in the new format.

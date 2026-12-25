@@ -1,0 +1,2 @@
+# .ms is a Make Studio script here, not one of the other languages
+*.ms -linguist-detectable

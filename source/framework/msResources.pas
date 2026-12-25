@@ -48,10 +48,11 @@ resourcestring
   tecs_PluginsAlreadyRegistered = 'Plugins already registered!';
 
   {$IFDEF ADDITIVE}
-  rsOpenSaveFileFilter   = 'D-Make Files (*.dmk)|*.dmk|JVCS-Make Files (*.jmk)|*.jmk';
+  rsOpenFileFilter = 'D-Make Files (*.dmk)|*.dmk|Make Studio Files (*.jmk;*.ms)|*.jmk;*.ms';
   {$ELSE}
-  rsOpenSaveFileFilter   = 'Make Studio Files (*.jmk)|*.jmk';
+  rsOpenFileFilter = 'Make Studio Files (*.jmk;*.ms)|*.jmk;*.ms';
   {$ENDIF ADDITIVE}
+  rsSaveFileFilter = 'Make Studio Files (*.jmk)|*.jmk|Readable Scripts (*.ms)|*.ms';
 
   stCloseQuery = 'Do you want to save your changes?';
   stSaveFile = 'To proceed this operation the actual program has to be saved!';
