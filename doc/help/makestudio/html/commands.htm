@@ -34,10 +34,11 @@
 <table>
 <tr><th>Setting</th><th>Meaning</th></tr>
 <tr><td>Type</td><td>Text, whole number, true or false, file or folder. Relative paths start at the folder of the program, on the command line at the current folder.</td></tr>
-<tr><td>Default value</td><td>Is used if no value is given. Without it, the program cannot be started without the value. The main window does not ask for values, so a default value is necessary there.</td></tr>
+<tr><td>Default value</td><td>Is used if no value is given. Without it, the program cannot be started without the value.</td></tr>
 <tr><td>Possible values</td><td>One per line. Other values are an error.</td></tr>
 </table>
-<p>Do not use inputs for passwords, the values are written to the logbook.</p>
+<p>The main window asks for the values before the start and shows the values of the last run. <b>Default values</b> restores the values of the program. Variables such as <code>%SCRIPTDIR%</code> can be used in the values. If the main window is started with the parameter <code>/r</code>, it does not ask and uses the default values.</p>
+<p>Do not use inputs for passwords, the values are stored and written to the logbook.</p>
 <h2><a name="result"></a>Result</h2>
 <p>Describes a variable that contains a result at the end. If the program does not set it, this is an error. Results must be at the beginning of the program, like inputs.</p>
 <h2><a name="savelog"></a>Save logbook</h2>

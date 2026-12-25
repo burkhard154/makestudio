@@ -88,6 +88,7 @@ uses
   msEditForEach in 'msEditForEach.pas' {FormEditForEach},
   msInputs in 'msInputs.pas',
   msEditInput in 'msEditInput.pas' {FormEditInput},
+  msAskInputs in 'msAskInputs.pas' {FormAskInputs},
   msEditRaise in 'msEditRaise.pas' {FormEditRaise};
 
 {$R *.res}

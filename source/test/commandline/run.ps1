@@ -20,6 +20,7 @@ $tests = @(
   @('unknown', 'inputs.ms', 'VERSION=1 CONFG=Debug', 1, { $r.error.message }, 'Unknown input "CONFG". Possible inputs: VERSION, CONFIG, COUNT, SIGN, SOURCE, TARGET'),
   @('value', 'inputs.ms', 'VERSION=1 CONFIG=Test', 1, { "$($r.error.message)|$($r.error.line)" }, 'Input "CONFIG": "Test" is not possible here. Possible values: Debug, Release|6'),
   @('number', 'inputs.ms', 'VERSION=1 COUNT=1.5', 1, { $r.error.message }, 'Input "COUNT": a whole number is expected instead of "1.5"'),
+  @('number hex', 'inputs.ms', 'VERSION=1 COUNT=x7', 1, { $r.error.message }, 'Input "COUNT": a whole number is expected instead of "x7"'),
   @('bool', 'inputs.ms', 'VERSION=1 SIGN=1', 1, { $r.error.message }, 'Input "SIGN": "true" or "false" is expected instead of "1"'),
   @('result given', 'inputs.ms', 'VERSION=1 TEXT=1', 1, { $r.error.message -like 'Unknown input "TEXT"*' }, $true),
   @('twice', 'inputs.ms', 'VERSION=1 version=2', 1, { $r.error.message }, 'The input "version" is given twice'),

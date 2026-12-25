@@ -176,13 +176,17 @@ result SETUPFILE
 - `values:` lists the possible values. Upper and lower case do not matter, the variable gets the spelling of the list.
 - Relative paths of `file` and `folder` start at the folder of the script for default values, and at the current folder on the command line. It is not checked if they exist.
 - `result NAME`: the script must set this variable. Otherwise the run ends with an error.
-- Do not use inputs for passwords. The command line is visible to other programs, and the values are written to the log.
+- Do not use inputs for passwords. The command line is visible to other programs, and the values are written to the log and stored by the editor.
 
 On the command line, the values follow the name of the script. Texts with spaces need quotes: `"TITLE=My program"`. A missing input, an unknown name or a wrong value is an error, and the script is not started.
 
 A script which is started with `include` uses the variables of its caller if they exist, otherwise the default values.
 
-In the editor the commands are called *Input* and *Result*. The editor does not ask for the values yet, there only inputs with a default value are possible.
+In the editor the commands are called *Input* and *Result*. Before the start, a dialog asks for the values. It is created from the descriptions:
+
+- It shows the values of the last run of this script. Only values that differ from the default value are remembered, so a changed default value in the script is used at the next start.
+- The values are handled like default values: variables are replaced, and relative paths start at the folder of the script.
+- *Run*, *Debug next* and *Run from selected command* ask for the values. `makestudio.exe script /r` starts without the dialog and uses the default values.
 
 ### For other programs
 

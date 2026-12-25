@@ -273,6 +273,7 @@ type
     function CheckOpenModified: Boolean;
     function LoadProgram(const AFilename: string): Boolean;
     function ExecuteSaveDialog: Boolean;
+    procedure StartProgram(AStartIndex: Integer; AHalt: Boolean);
     procedure CheckHelpSystem;
   protected
 
@@ -321,7 +322,7 @@ uses
   msInfo, msGlobals, msResources,
   msUtils, msVarListInspect,
   msfrmLogbook, msfrmCommands, msfrmRunListListbox, Contnrs,
-  msFrmSelectCommandTypeByExt, msScriptFormat, System.Math;
+  msFrmSelectCommandTypeByExt, msScriptFormat, msAskInputs, System.Math;
 
 const
   // stored settings
@@ -567,10 +568,27 @@ begin
   ShowDockForm(FormLogbook);
 end;
 
+// Asks for the inputs and starts the program
+procedure TFormMain.StartProgram(AStartIndex: Integer; AHalt: Boolean);
+begin
+  if not AskInputs(Programhandler) then
+    Exit;
+  Programhandler.ReplaceInputVars := True;
+  try
+    if AHalt then
+      Programhandler.HaltOnNextCommand := True;
+    Programhandler.Execute(AStartIndex);
+  finally
+    // other starts must not use these values
+    Programhandler.InputValues.Clear;
+    Programhandler.ReplaceInputVars := False;
+  end;
+end;
+
 procedure TFormMain.acRunExecute(Sender: TObject);
 begin
   if not Programhandler.IsRun then
-    Programhandler.Execute
+    StartProgram(0, False)
   else
     Programhandler.IsPaused := False;
 end;
@@ -620,7 +638,10 @@ begin
     CanClose := True;
 
   if CanClose then
+  begin
     Programhandler.New;
+    ForgetUnsavedInputs;
+  end;
 end;
 
 procedure TFormMain.acEditDirsExecute(Sender: TObject);
@@ -1185,20 +1206,14 @@ begin
     Programhandler.ActiveProgram.IsPaused := False;
   end
   else
-  begin
-    Programhandler.ActiveProgram.HaltOnNextCommand := True;
-    Programhandler.ActiveProgram.Execute
-  end;
+    StartProgram(0, True);
 end;
 
 procedure TFormMain.acDebugCurrentExecute(Sender: TObject);
 begin
   if Programhandler.Selected <> nil then
     if not Programhandler.IsRun then
-    begin
-      Programhandler.HaltOnNextCommand := True;
-      Programhandler.Execute(Programhandler.IndexOf(Programhandler.Selected));
-    end;
+      StartProgram(Programhandler.IndexOf(Programhandler.Selected), True);
 end;
 
 procedure TFormMain.JvDragDrop1Drop(Sender: TObject; Pos: TPoint; Value: TStrings);
