@@ -3992,6 +3992,13 @@ object FormMain: TFormMain
       ShortCut = 123
       OnExecute = acToggleViewExecute
     end
+    object acScriptView: TAction
+      Category = 'View'
+      Caption = 'Readable Script'
+      Hint = 'Shows the program in the readable format next to the list'
+      ShortCut = 122
+      OnExecute = acScriptViewExecute
+    end
     object acExpandList: TAction
       Category = 'View'
       Caption = 'Expand all commands'
@@ -4273,6 +4280,9 @@ object FormMain: TFormMain
       Caption = '&View'
       object exteditor1: TMenuItem
         Action = acToggleView
+      end
+      object mnScriptView: TMenuItem
+        Action = acScriptView
       end
     end
     object mnCommands: TMenuItem

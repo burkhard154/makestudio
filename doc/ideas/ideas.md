@@ -38,6 +38,7 @@ More important than a nice report: finding the cause if something fails.
 
 ## Plugins
 
+- **Installed later:** the setup contains a basic set, further plugins are added when they are needed, without a new setup. Today every installation has all plugins
 - **Without a DLL:** a folder with a description and a PowerShell or Python script. The dialog is created from the description
 - **Git and GitHub:** clone, commit, tag, create a release and upload files
 - **HTTP/REST and JSON:** call web services and use the result

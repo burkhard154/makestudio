@@ -83,6 +83,7 @@ uses
   msEditInclude in 'msEditInclude.pas' {FormEditInclude},
   msErrorHandling in 'msErrorHandling.pas',
   msScriptFormat in 'msScriptFormat.pas',
+  msScriptView in 'msScriptView.pas',
   msEditRaise in 'msEditRaise.pas' {FormEditRaise};
 
 {$R *.res}

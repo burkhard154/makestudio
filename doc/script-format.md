@@ -36,6 +36,15 @@ ms /convert new.ms old.jmk
 
 Existing files are not overwritten. The converter reads back every command and compares it. If a command does not fit its short form, it is written with its original names. So nothing is lost without notice.
 
+## Text view in the editor
+
+*View / Readable Script* (F11) shows the program in this format next to the list of commands, also if the file is saved in the old format. The text is read-only and follows every change.
+
+- The lines of the selected commands are highlighted. A click in the text selects the command in the list.
+- While a program is running, the current command is green. Included scripts are shown while they run.
+- Ctrl+C copies the marked text.
+- Relative paths start at the folder of the file. A program which is not saved yet shows full paths.
+
 ## Rules
 
 - The first line is `makestudio 5`. The file is UTF-8.

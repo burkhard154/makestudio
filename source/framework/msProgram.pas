@@ -704,6 +704,10 @@ type
       : TCustomCommand;
     function LoadFromFile(AFilename: string): Boolean;
     function SaveToFile(AFilename: string): Boolean;
+    // Text in the new format, as it would be saved in AFilename.
+    // ALines: first line of every command
+    function GetScriptText(const AFilename: string;
+      out ALines: TArray<Integer>): string;
 
     // if Insert=true - InsertAt means the position - if InsertAt=-1 then Append
     function LoadFromStrings(sl: TStrings; Insert: Boolean; InsertAt: Integer)
@@ -2155,29 +2159,46 @@ begin
   end;
 end;
 
+function TProgram.GetScriptText(const AFilename: string;
+  out ALines: TArray<Integer>): string;
+var
+  sl: TStringList;
+  Script: TScriptProgram;
+  Dir: string;
+  I: Integer;
+begin
+  Dir := '';
+  if AFilename <> '' then
+    Dir := ExtractFileDir(ExpandFileName(AFilename));
+  sl := TStringList.Create;
+  Script := TScriptProgram.Create;
+  try
+    SaveToStrings(sl);
+    Script.ReadOld(sl);
+    Result := Script.WriteScript(Dir);
+    SetLength(ALines, Script.Count);
+    for I := 0 to Script.Count - 1 do
+      ALines[I] := Script[I].WrittenLine;
+  finally
+    Script.Free;
+    sl.Free;
+  end;
+end;
+
 // The extension decides about the format
 function TProgram.SaveToFile(AFilename: string): Boolean;
 var
   sl: TStringList;
-  Script: TScriptProgram;
   ScriptText: string;
+  Lines: TArray<Integer>;
 begin
   Result := False;
   sl := TStringList.Create;
   try
     SaveToStrings(sl);
+    // an error must not leave a damaged file behind
     if IsScriptFilename(AFilename) then
-    begin
-      // an error must not leave a damaged file behind
-      Script := TScriptProgram.Create;
-      try
-        Script.ReadOld(sl);
-        ScriptText := Script.WriteScript
-          (ExtractFileDir(ExpandFileName(AFilename)));
-      finally
-        Script.Free;
-      end;
-    end
+      ScriptText := GetScriptText(AFilename, Lines)
     else if IsScriptFilename(FFilename) then
       CheckOldFormat(sl); // the new format allows more than the old one
     FFilename := AFilename;
@@ -3062,7 +3083,14 @@ function TProgram.CanPaste: Boolean;
 var
   S: string;
 begin
-  S := Clipboard.AsText;
+  // is called after every change of the selection and must not fail while
+  // another program uses the clipboard
+  try
+    S := Clipboard.AsText;
+  except
+    on EClipboardException do
+      S := '';
+  end;
   Result := (S <> '') and ((Pos(stcBegin, S) <> 0) or (Pos(stcObject, S) <> 0));
 end;
 
