@@ -81,6 +81,7 @@ uses
   msDotNetUtils in 'msDotNetUtils.pas',
   msEditComment in 'msEditComment.pas' {FormEditComment},
   msEditInclude in 'msEditInclude.pas' {FormEditInclude},
+  msCommandResult in 'msCommandResult.pas',
   msErrorHandling in 'msErrorHandling.pas',
   msScriptFormat in 'msScriptFormat.pas',
   msScriptView in 'msScriptView.pas',

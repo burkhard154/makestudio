@@ -175,6 +175,10 @@
 <param name="Local" value="plugin_interfaces.htm">
 </OBJECT>
 <LI><OBJECT type="text/sitemap">
+<param name="Name" value="IJApplication4">
+<param name="Local" value="plugin_interfaces.htm">
+</OBJECT>
+<LI><OBJECT type="text/sitemap">
 <param name="Name" value="Include">
 <param name="Local" value="program_control.htm">
 </OBJECT>
@@ -236,6 +240,10 @@
 </OBJECT>
 <LI><OBJECT type="text/sitemap">
 <param name="Name" value="Result">
+<param name="Local" value="commands.htm">
+</OBJECT>
+<LI><OBJECT type="text/sitemap">
+<param name="Name" value="Save result">
 <param name="Local" value="commands.htm">
 </OBJECT>
 <LI><OBJECT type="text/sitemap">

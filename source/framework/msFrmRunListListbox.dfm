@@ -176,6 +176,10 @@ object FormRunlistLisbox: TFormRunlistLisbox
       Caption = 'Ignore errors'
       OnClick = mnIgnoreErrorsClick
     end
+    object mnSaveResult: TMenuItem
+      Caption = 'Save result...'
+      OnClick = mnSaveResultClick
+    end
     object mnEdit: TMenuItem
       Caption = 'Properties'
       ImageIndex = 7

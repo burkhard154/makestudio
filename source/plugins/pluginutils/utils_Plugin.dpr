@@ -39,6 +39,7 @@ uses
   Classes,
   makestudio_TLB in '..\..\framework\makestudio_TLB.pas',
   msPluginErrors in '..\..\framework\msPluginErrors.pas',
+  msPluginResults in '..\..\framework\msPluginResults.pas',
   ComServ,
   ActiveX,
   synDWrite,

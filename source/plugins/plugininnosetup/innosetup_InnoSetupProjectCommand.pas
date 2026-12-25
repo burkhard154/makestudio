@@ -62,6 +62,8 @@ type
   TPluginInnoSetupProject = class(TComponent, ICommand2, IExecCallback)
   private
     FProjectFile: string;
+    FSetupFile: string; //path of the setup, from the output of the compiler
+    FIsSetupFile: Boolean;
     FOutputFile: string;
     FOptions: string;
   protected
@@ -115,7 +117,10 @@ procedure SetInnoSetupCompiler(Compiler: string);
 implementation
 
 uses
-  ComServ, msPluginErrors, innosetup_Vars, innosetup_InnoSetupProjectEdit, Forms;
+  ComServ, msPluginErrors, msPluginResults, innosetup_Vars, innosetup_InnoSetupProjectEdit, Forms;
+
+const
+  stdcSetupFileLine = 'Resulting Setup program filename is:'; //output of iscc.exe
 
 //Path of iscc.exe - empty if this Inno Setup version is not installed
 function FindInnoSetupCompiler(const AProgramFiles, AFolder: string): string;
@@ -229,10 +234,14 @@ begin
 
   if FileExists(GetInnoSetupCompiler) then
   begin
+    FSetupFile := '';
+    FIsSetupFile := False;
     Self.GetInterface(IExecCallback, CallbackIntf);
     Result := MakeStudio.ExecCmdLine(GetInnoSetupCompiler, S,
               ExtractFilePath(GetInnoSetupCompiler), CallbackIntf) = 0;
-    if not Result then
+    if Result and (FSetupFile <> '') then
+      SetPluginResult(MakeStudio, FSetupFile)
+    else if not Result then
       SetPluginError(MakeStudio, 0, 'Inno Setup failed: ' + FProjectFile);
   end
   else
@@ -333,6 +342,10 @@ procedure TPluginInnoSetupProject.CaptureOutput(const Line: WideString;
 begin
   Aborted := FCanceled;
   MakeStudio.LogMessage(Line);
+  //the path follows in the next line
+  if FIsSetupFile then
+    FSetupFile := Trim(Line);
+  FIsSetupFile := Pos(stdcSetupFileLine, string(Line)) > 0;
 end;
 
 end.

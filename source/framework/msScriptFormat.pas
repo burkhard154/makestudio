@@ -49,6 +49,7 @@ type
     Identifier: string;
     Disabled: Boolean;
     IgnoreError: Boolean;
+    SaveResult: string; // variable for the result of the command
     HasCaption: Boolean;
     Caption: string;
     Line: Integer; // position in the file, starting with 1
@@ -98,6 +99,7 @@ type
   public
     Name: string;
     Identifier: string;
+    ResultText: string; // what the command returns, empty: nothing
     AutoCaption: Boolean; // the command creates its caption itself
     Captions: TArray<string>; // default caption, followed by former ones
     Fixed: TList<TScriptParam>;
@@ -128,6 +130,9 @@ function ResolvePath(const S, ABaseDir: string): string;
 function IsName(const S: string): Boolean;
 // Name in the readable format, or the identifier if there is none
 function ShortCommandName(ACommand: TScriptCommand): string;
+// What the command returns. AIsKnown = False: there is no description
+function CommandResultText(ACommand: TScriptCommand;
+  out AIsKnown: Boolean): string;
 
 // Loads both formats
 procedure LoadScriptFile(AProgram: TScriptProgram; const AFilename: string);
@@ -164,6 +169,7 @@ resourcestring
   stdScriptErrForEach =
     'Expected: name of a variable, list in [ ], files("...") or folders("...")';
   stdScriptErrPair = 'Expected: "source" -> "target"';
+  stdScriptErrNoResult = 'The command "%s" has no result';
   stdScriptErrOnError = '"on-error:" can only be "continue"';
   stdScriptErrName = 'The name of a variable is expected';
   stdScriptErrOperator = 'Unknown operator "%s"';
@@ -309,6 +315,7 @@ type
     FValues: TParamValues;
     FIsSet: TArray<Boolean>;
     FHasOnError: Boolean;
+    FHasResult: Boolean;
     FImpliedType: string; // type of the default value of "input"
     procedure Error(const AMessage: string);
     function Rest: string;
@@ -338,7 +345,7 @@ type
     procedure ReadInput;
     procedure ReadSet;
     procedure ReadComment(ADisabled: Boolean);
-    procedure ReadParam(const AName: string);
+    procedure ReadParam(const AName: string; AIsQuoted: Boolean);
     procedure ReadLine;
   public
     constructor Create(AProgram: TScriptProgram; const ABaseDir: string);
@@ -609,6 +616,7 @@ end;
 // ; comment
 // [short name of the command]
 // type=identifier of the command
+// result=...                    what the command returns, if it does
 // fixed=Name=Value              parameter with a fixed value
 // caption=default|former|...    if missing, the command creates it itself
 // main=...                      main value behind the name of the command
@@ -743,6 +751,8 @@ begin
       Command.AutoCaption := False;
       Command.Captions := S.Split(['|']);
     end
+    else if Key = 'result' then
+      Command.ResultText := S
     else if Key = 'fixed' then
     begin
       F.Name := Cut(S, '=');
@@ -1014,6 +1024,7 @@ var
 begin
   Result := SameText(A.Identifier, B.Identifier) and
     (A.Disabled = B.Disabled) and (A.IgnoreError = B.IgnoreError) and
+    (A.SaveResult = B.SaveResult) and
     (NeedsCaption(ADescription, A) = NeedsCaption(ADescription, B));
   if Result and NeedsCaption(ADescription, A) then
     Result := SameLines(A.Caption, B.Caption);
@@ -1096,6 +1107,8 @@ begin
           Command.Disabled := StrToBoolDef(S, False)
         else if SameText(Name, 'IgnoreError') then
           Command.IgnoreError := StrToBoolDef(S, False)
+        else if SameText(Name, 'SaveResult') then
+          Command.SaveResult := Trim(S)
         else
           Command.AddParam(Name, S);
       end;
@@ -1122,6 +1135,8 @@ begin
     ALines.Add('  Ignore=' + IfThen(Command.Disabled, '1', '0'));
     if Command.IgnoreError then
       ALines.Add('  IgnoreError=1');
+    if Command.SaveResult <> '' then
+      ALines.Add('  SaveResult=' + Command.SaveResult);
     for P in Command.Params do
       ALines.Add('  ' + P.Name + '=' + P.Value);
     ALines.Add('end');
@@ -1387,6 +1402,23 @@ begin
   Result := ACommand.Identifier;
 end;
 
+function CommandResultText(ACommand: TScriptCommand;
+  out AIsKnown: Boolean): string;
+var
+  Description: TCommandDescription;
+  Values: TParamValues;
+begin
+  AIsKnown := False;
+  Result := '';
+  for Description in ScriptDescriptions do
+    if SameText(Description.Identifier, ACommand.Identifier) then
+    begin
+      AIsKnown := True;
+      if ExtractValues(Description, ACommand, Values) then
+        Exit(Description.ResultText);
+    end;
+end;
+
 function WriteSettings(ADescription: TCommandDescription;
   ACommand: TScriptCommand): string;
 begin
@@ -1396,6 +1428,8 @@ begin
       IndentLines(RenderText(ACommand.Caption));
   if ACommand.IgnoreError then
     Result := Result + #10'  on-error: continue';
+  if ACommand.SaveResult <> '' then
+    Result := Result + #10'  result: ' + ACommand.SaveResult;
 end;
 
 function WriteShort(ADescription: TCommandDescription;
@@ -1444,10 +1478,13 @@ begin
 end;
 
 function WriteOriginal(ACommand: TScriptCommand): string;
+const
+  Settings: array [0 .. 2] of string = ('caption', 'on-error', 'result');
 
   function NameText(const S: string): string;
   begin
-    if IsName(S) then
+    // quoted it is a parameter and not a setting
+    if IsName(S) and not MatchText(S, Settings) then
       Result := S
     else
       Result := Quote(S);
@@ -1919,6 +1956,7 @@ begin
   FCurrent.Line := FLine + 1;
   FProgram.Add(FCurrent);
   FHasOnError := False;
+  FHasResult := False;
   FImpliedType := 'text';
   SetDescription(ADescription);
 end;
@@ -2175,7 +2213,7 @@ begin
   Comment.AddParam('Value', S);
 end;
 
-procedure TScriptReader.ReadParam(const AName: string);
+procedure TScriptReader.ReadParam(const AName: string; AIsQuoted: Boolean);
 var
   Value: TScriptValue;
   I: Integer;
@@ -2185,7 +2223,20 @@ begin
     Error(Format(stdScriptErrNoCommand, [AName]));
 
   // settings which are possible for every command
-  if SameText(AName, 'on-error') then
+  if not AIsQuoted and SameText(AName, 'result') then
+  begin
+    if FHasResult then
+      Error(Format(stdScriptErrTwice, [AName]));
+    FHasResult := True;
+    // a command without a description could have a result
+    if (FDescription <> nil) and (FDescription.ResultText = '') then
+      Error(Format(stdScriptErrNoResult, [FDescription.Name]));
+    Value := ReadValue;
+    FCurrent.SaveResult := Value.Text;
+    if (Value.Kind <> vkBare) or not IsName(Value.Text) then
+      Error(stdScriptErrName);
+  end
+  else if not AIsQuoted and SameText(AName, 'on-error') then
   begin
     if FHasOnError then
       Error(Format(stdScriptErrTwice, [AName]));
@@ -2194,7 +2245,7 @@ begin
       Error(stdScriptErrOnError);
     FCurrent.IgnoreError := True;
   end
-  else if SameText(AName, 'caption') then
+  else if not AIsQuoted and SameText(AName, 'caption') then
   begin
     if FCurrent.HasCaption then
       Error(Format(stdScriptErrTwice, [AName]));
@@ -2305,7 +2356,7 @@ begin
     if PeekChar <> ':' then
       Error(Format(stdScriptErrUnexpected, [Copy(FLines[FLine], Start)]));
     Inc(FPos);
-    ReadParam(Name);
+    ReadParam(Name, IsQuoted);
   end;
 end;
 

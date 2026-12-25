@@ -54,7 +54,7 @@ uses
 
 type
   TJApplication = class(TAutoObject, IJApplication, IJApplication2,
-    IJApplication3)
+    IJApplication3, IJApplication4)
   private
     FAbortExec: Boolean;
     FExecCallback: IExecCallback;
@@ -87,6 +87,8 @@ type
     procedure AddCommandByFile(const aFilename: WideString); safecall;
     procedure AddCommand(const CommandID: WideString); safecall;
     procedure SetErrorInfo(Code: Integer; const Text: WideString); safecall;
+    function Get_ResultWanted: WordBool; safecall;
+    procedure SetResult(Value: OleVariant); safecall;
 
     property ApplicationRegKey: WideString read Get_ApplicationRegKey;
     property ApplicationDataFolder: WideString read Get_ApplicationDataFolder;
@@ -106,7 +108,7 @@ implementation
 
 uses
   Classes, ComServ, Forms, msGlobals, msMain, msProgram,
-  msUtils, msResources, msVarHandler, mshelp, msErrorHandling,
+  msUtils, msResources, msVarHandler, mshelp, msCommandResult, msErrorHandling,
   msFrmSelectCommandTypeByExt;
 
 resourcestring
@@ -376,6 +378,16 @@ end;
 procedure TJApplication.SetErrorInfo(Code: Integer; const Text: WideString);
 begin
   SetCommandError(Code, Text);
+end;
+
+function TJApplication.Get_ResultWanted: WordBool;
+begin
+  Result := CommandResultWanted;
+end;
+
+procedure TJApplication.SetResult(Value: OleVariant);
+begin
+  SetCommandResult(Value);
 end;
 
 procedure TJApplication.AddCommand(const CommandID: WideString);

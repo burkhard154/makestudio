@@ -49,7 +49,7 @@ uses
   Variants, Types,
 {$ENDIF DELPHI6_UP}
   Graphics, Clipbrd,Forms, Dialogs, Controls,
-  SysUtils, Windows, msvarhandler, msErrorHandling, msForEach,
+  SysUtils, Windows, msvarhandler, msCommandResult, msErrorHandling, msForEach,
   msInputs, msRun,
   msResources;
 
@@ -512,6 +512,7 @@ type
   private
     FIsIgnored: Boolean;
     FIgnoreExecutionError: Boolean;
+    FResultVariable: string;
     procedure SetBreakpoint(const Value: Boolean);
     procedure SetIgnoreExecutionError(const Value: Boolean);
     procedure SetIsIgnored(const Value: Boolean);
@@ -554,6 +555,8 @@ type
     property IsIgnored: Boolean read FIsIgnored write SetIsIgnored;
     property IgnoreExecutionError: Boolean read FIgnoreExecutionError
       write SetIgnoreExecutionError;
+    // the result of the command is saved in this variable
+    property ResultVariable: string read FResultVariable write FResultVariable;
   end;
 
   // instance of a Command registered by a plugin
@@ -718,6 +721,8 @@ type
     function SaveToFile(AFilename: string): Boolean;
     // Text in the new format, as it would be saved in AFilename.
     // ALines: first line of every command
+    function GetResultText(ACommand: TCustomCommand; out AIsKnown: Boolean)
+      : string;
     function GetScriptText(const AFilename: string;
       out ALines: TArray<Integer>): string;
 
@@ -810,6 +815,7 @@ const
   stdcCaption = 'Caption';
   stdcIgnore = 'Ignore';
   stdcIgnoreError = 'IgnoreError';
+  stdcSaveResult = 'SaveResult';
   stdcCommandType = 'ModuleType';
   stdcVersion = '{796D9287-1850-46A8-9C28-24E627FBC446} Version';
   iProgramVersion = 3;
@@ -889,6 +895,9 @@ resourcestring
   stdErrInLine = 'Line %d: %s';
   stdErrSyntax = 'The program has syntax errors';
   stdErrorsIgnored = 'errors are ignored';
+  stdResultVariable = 'result: %s';
+  stdResultSaved = 'Result saved in %s';
+  stdErrNoResult = 'Command "%s" did not return a result';
   stdErrorIgnored = 'The error is ignored';
   stdErrorHandled = 'Continue with "%s" in line %d';
   stdSyntaxOK = 'Syntax check successful';
@@ -1373,6 +1382,7 @@ begin
     Caption := sl.Values[stdcCaption];
   IsIgnored := StrToBoolDef(sl.Values[stdcIgnore], False);
   IgnoreExecutionError := StrToBoolDef(sl.Values[stdcIgnoreError], False);
+  ResultVariable := Trim(sl.Values[stdcSaveResult]);
 end;
 
 procedure TCustomCommand.WriteToStringList(sl: TStringList);
@@ -1385,6 +1395,9 @@ begin
   if IgnoreExecutionError then
     sl.Add(FillSpaces(ProgramLevel * 2 + 2) + stdcIgnoreError + '=' +
       BoolToStr(IgnoreExecutionError));
+  if ResultVariable <> '' then
+    sl.Add(FillSpaces(ProgramLevel * 2 + 2) + stdcSaveResult + '=' +
+      ResultVariable);
   // sl.Add('  ' + stdcCommandType + '=' + Identifier);
 end;
 
@@ -1561,6 +1574,8 @@ begin
   try
     for I := 0 to sl.Count - 1 do
     begin
+      if SameText(sl.Names[I], stdcSaveResult) then
+        Continue; // not a parameter of the command
       S := sl.Values[sl.Names[I]]; // for error handling
       if FCommand <> nil then
         FCommand.ParamValues[sl.Names[I]] := sl.Values[sl.Names[I]];
@@ -1590,7 +1605,8 @@ begin
     for I := 0 to FUnknownLines.Count - 1 do
       if not SameText(FUnknownLines.Names[I], stdcCaption) and
         not SameText(FUnknownLines.Names[I], stdcIgnore) and
-        not SameText(FUnknownLines.Names[I], stdcIgnoreError) then
+        not SameText(FUnknownLines.Names[I], stdcIgnoreError) and
+        not SameText(FUnknownLines.Names[I], stdcSaveResult) then
         sl.Add(MakeIndent + FUnknownLines[I]);
   end
   else
@@ -1716,6 +1732,7 @@ end;
 procedure TCommand.Draw(Canvas: TCanvas; Rect: TRect; State: TOwnerDrawState;
   ABreakPoint: Integer);
 var
+  Note: string;
   TextRect: TRect;
   CommandBitmapRect: TRect;
   GutterRect: TRect;
@@ -1837,12 +1854,17 @@ begin
     end;
   end;
 
-  if IgnoreExecutionError and not IsIgnored then
+  Note := '';
+  if ResultVariable <> '' then
+    Note := Format(stdResultVariable, [ResultVariable]);
+  if IgnoreExecutionError then
+    Note := Note + IfThen(Note <> '', ', ') + stdErrorsIgnored;
+  if (Note <> '') and not IsIgnored then
   begin
     SetCanvasTextColor(clGrayText);
     Canvas.Font.Style := [fsItalic];
-    Canvas.TextOut(TextRect.Right - Canvas.TextWidth(stdErrorsIgnored) -
-      ScalePixel(8), TextRect.Top + 2, stdErrorsIgnored);
+    Canvas.TextOut(TextRect.Right - Canvas.TextWidth(Note) -
+      ScalePixel(8), TextRect.Top + 2, Note);
   end;
 
   // paint bitmap
@@ -2292,6 +2314,28 @@ begin
   end;
 end;
 
+// Description of the result of a command. AIsKnown = False: the plugin has no
+// description, so nobody knows if there is a result
+function TProgram.GetResultText(ACommand: TCustomCommand;
+  out AIsKnown: Boolean): string;
+var
+  sl: TStringList;
+  Script: TScriptProgram;
+begin
+  sl := TStringList.Create;
+  Script := TScriptProgram.Create;
+  try
+    ACommand.WriteToStringList(sl);
+    sl.Insert(0, 'begin ' + ACommand.Identifier);
+    sl.Add('end');
+    Script.ReadOld(sl);
+    Result := CommandResultText(Script[0], AIsKnown);
+  finally
+    Script.Free;
+    sl.Free;
+  end;
+end;
+
 function TProgram.GetScriptText(const AFilename: string;
   out ALines: TArray<Integer>): string;
 var
@@ -2663,9 +2707,31 @@ var
   end;
 
   // Failed: exception, and for commands which control the flow only exceptions
+  // Saves the result of a successful command in the variable of "result"
+  function SaveResult(AItem: TCustomCommand): Boolean;
+  var
+    Value: OleVariant;
+  begin
+    Result := True;
+    if AItem.ResultVariable = '' then
+      Exit;
+    Result := GetCommandResult(Value);
+    if Result then
+    begin
+      VarhandlerRef.SetVarEx(AItem.ResultVariable, Value);
+      DoLogbookMessage(Format(stdResultSaved, [AItem.ResultVariable]));
+    end
+    else
+    begin
+      SetCommandError(0, Format(stdErrNoResult, [AItem.Caption]));
+      DoLogbookMessage(Format(stdErrNoResult, [AItem.Caption]));
+    end;
+  end;
+
   function RunItem(Index: Integer; out Failed: Boolean): Boolean;
   begin
     ResetCommandError;
+    ResetCommandResult(Items[Index].ResultVariable <> '');
     Failed := False;
     try
       Result := Items[Index].Run;
@@ -2818,7 +2884,11 @@ var
         else if Ident = IDRAISE then
           Failed := True
         else
+        begin
           Failed := not RunItem(I, Failed);
+          if not Failed and not Canceled then
+            Failed := not SaveResult(Items[I]);
+        end;
 
         if Canceled then
           Break;
