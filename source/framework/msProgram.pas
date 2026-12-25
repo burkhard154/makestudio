@@ -2160,7 +2160,8 @@ begin
       IsScript := IsScriptFilename(AFilename) or IsScriptText(sl);
       if IsScript then
         TranslateScript(AFilename, sl);
-      FFilename := AFilename;
+      // commands can change the current folder
+      FFilename := ExpandFileName(AFilename);
       Modified := False;
       LoadFromStrings(sl);
       Result := True;
@@ -2174,7 +2175,7 @@ begin
       begin
         FLoadError := E.Message;
         FLastError.Message := E.Message;
-        FLastError.Filename := AFilename;
+        FLastError.Filename := ExpandFileName(AFilename);
         if (E is EScriptError) and (EScriptError(E).Line > 0) then
         begin
           FLoadErrorLine := EScriptError(E).Line;
@@ -2352,7 +2353,10 @@ var
 begin
   FLastError.Clear;
   FLastError.Message := AMessage;
+  FLastError.Code := DefaultErrorCode;
   FLastError.Line := AIndex + 1;
+  if (AIndex >= 0) and (AIndex < Count) then
+    FLastError.Command := Items[AIndex].Caption;
   FLastError.Filename := FFilename;
 
   S := AMessage;
@@ -2757,6 +2761,9 @@ begin
   if not CheckSyntax then
   begin
     SetCommandError(0, stdErrSyntax);
+    // the program which includes this one gets the original position
+    if IsInclude then
+      SetIncludeError(FLastError);
     Exit;
   end;
 
@@ -2778,6 +2785,8 @@ begin
     begin
       SyntaxError(E.Message, E.Index);
       SetCommandError(0, E.Message);
+      if IsInclude then
+        SetIncludeError(FLastError);
       Exit;
     end;
   end;

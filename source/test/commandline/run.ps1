@@ -6,6 +6,8 @@ $Ms = (Resolve-Path $Ms).Path
 $dir = $PSScriptRoot
 $work = Join-Path ([IO.Path]::GetTempPath()) "makestudio-commandline-$PID"
 $null = New-Item -ItemType Directory $work
+# is started with a relative path
+Copy-Item "$dir\folder.ms", "$dir\sub" $work -Recurse
 
 # Name, script, parameters, exit code, expected value of the expression.
 # $r = content of the file of /result, $out = output of the program
@@ -30,6 +32,10 @@ $tests = @(
   @('result not set', 'fails.ms', 'MODE=none', 1, { "$($r.error.message)|$($r.error.line)" }, 'The program did not set the result "DONE"|4'),
   @('handled', 'fails.ms', 'MODE=handled', 0, { "$($r.success) $($r.results.DONE) $($r.error)" }, 'True yes '),
   @('include', 'include.ms', '', 0, { $r.results.TEXT }, 'default 1;caller 1;Input "NUMBER": a whole number is expected instead of "x"'),
+  @('include missing', 'include-input.ms', 'MODE=missing', 1, { "$($r.error.message)|$($r.error.line)|$($r.error.command)|$($r.error.code)|$($r.error.file)" }, "Missing input: REQUIRED|4|input|1|$dir\_required.ms"),
+  @('include value', 'include-input.ms', 'MODE=value', 1, { "$($r.error.line)|$($r.error.command)|$($r.error.file)" }, "4|input|$dir\_included.ms"),
+  @('include position', 'include-input.ms', 'MODE=position', 1, { "$($r.error.message)|$($r.error.line)|$($r.error.file)" }, "Inputs and results must be at the beginning of the program|5|$dir\position.ms"),
+  @('relative', '.\folder.ms', '', 1, { "$($r.error.message)|$($r.error.line)|$($r.error.command)|$($r.error.file)" }, "after $work|5|raise|$work\folder.ms"),
   @('syntax', 'quote.ms', '', 1, { "$($r.error.message)|$($r.error.line)" }, 'The closing quote is missing|3'),
   @('describe', '/describe', 'inputs.ms', 0, {
       $j = $out | ConvertFrom-Json
@@ -54,7 +60,8 @@ for ($n = 0; $n -lt $tests.Count; $n += 8) {
     else {
       # a file of an earlier run must be replaced
       Set-Content "$base.json" '{"old":1}'
-      $arguments = "`"$dir\$($t[1])`" $($t[2]) /result $(Split-Path $base -Leaf).json"
+      $script = if ($t[1].StartsWith('.')) { $t[1] } else { "$dir\$($t[1])" }
+      $arguments = "`"$script`" $($t[2]) /result $(Split-Path $base -Leaf).json"
     }
     $p = Start-Process $Ms -ArgumentList $arguments -WorkingDirectory $work -RedirectStandardOutput "$base.out" -RedirectStandardError "$base.err" -NoNewWindow -PassThru
     $null = $p.Handle # otherwise the exit code is not available
