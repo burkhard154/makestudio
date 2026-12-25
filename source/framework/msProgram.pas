@@ -563,6 +563,9 @@ type
     FCommand: ICommand;
     FCommand2: ICommand2;
     FCommandItem: TCommandTypeItem;
+    // Commands of missing plugins, they are saved again without a change
+    FUnknownIdentifier: string;
+    FUnknownLines: TStringList;
 
     procedure SetIdentifier(Value: string); override;
     function GetIdentifier: string; override;
@@ -572,6 +575,7 @@ type
   public
     constructor Create(ACommandType: TCommandTypeItem; AProgram: TProgram);
       reintroduce; virtual;
+    constructor CreateUnknown(const AIdentifier: string; AProgram: TProgram);
     destructor Destroy; override;
     procedure SetFilename(AFilename: string);
     procedure GetFromStringList(sl: TStringList); override;
@@ -654,6 +658,7 @@ type
     FActiveProgram: TProgram;
     FRootProgram: TProgram;
     FIsInclude: Boolean; // to get the stack of INCLUDE Calls
+    FLoadError: string;
 
     procedure SetCanceled(Value: Boolean);
     procedure SyntaxError(const AMessage: string; AIndex: Integer = -1);
@@ -736,6 +741,7 @@ type
     procedure Exchange(Index1, Index2: Integer);
 
     property Filename: string read FFilename write FFilename;
+    property LoadError: string read FLoadError; // of the last LoadFromFile
     property Modified: Boolean read FModified write FModified;
     property Canceled: Boolean read FCanceled write SetCanceled;
     property BriefView: Boolean read FBriefView write SetBriefView;
@@ -1377,7 +1383,8 @@ begin
   end;
   Offset := 2;
   Canvas.Font.Style := [fsBold];
-  Canvas.TextOut(2, Rect.Top + Offset, stdErrCommandNotFound + Caption);
+  Canvas.TextOut(2, Rect.Top + Offset, stdErrCommandNotFound +
+    Trim(Identifier + ' ' + Caption));
   // Offset := Canvas.TextHeight(Caption) + 2;
   Canvas.Font.Style := [];
   Canvas.Font.Color := clBlue;
@@ -1428,8 +1435,17 @@ begin
     FCommandItem := nil;
 end;
 
+constructor TCommand.CreateUnknown(const AIdentifier: string;
+  AProgram: TProgram);
+begin
+  Create(nil, AProgram);
+  FUnknownIdentifier := AIdentifier;
+  FUnknownLines := TStringList.Create;
+end;
+
 destructor TCommand.Destroy;
 begin
+  FUnknownLines.Free;
   FCommand := nil;
   FCommand2 := nil;
   inherited Destroy;
@@ -1442,6 +1458,7 @@ end;
 
 function TCommand.GetIdentifier: string;
 begin
+  Result := FUnknownIdentifier;
   if FCommand <> nil then
   begin
     Result := FCommandItem.Identifier;
@@ -1491,6 +1508,11 @@ var
 begin
   inherited GetFromStringList(sl);
   TrimStringListLeft(sl);
+  if FUnknownLines <> nil then
+  begin
+    FUnknownLines.Assign(sl);
+    Exit;
+  end;
   try
     for I := 0 to sl.Count - 1 do
     begin
@@ -1515,6 +1537,18 @@ var
   I: Integer;
 begin
   inherited WriteToStringList(sl);
+  if FUnknownLines <> nil then
+  begin
+    // the caption is written only if there was one
+    if FUnknownLines.IndexOfName(stdcCaption) < 0 then
+      sl.Delete(0);
+    for I := 0 to FUnknownLines.Count - 1 do
+      if not SameText(FUnknownLines.Names[I], stdcCaption) and
+        not SameText(FUnknownLines.Names[I], stdcIgnore) and
+        not SameText(FUnknownLines.Names[I], stdcIgnoreError) then
+        sl.Add(MakeIndent + FUnknownLines[I]);
+  end
+  else
   begin
     sl1 := TStringList.Create;
     try
@@ -1892,7 +1926,12 @@ begin
                 .Notification);
 
             // Load Program
-            IncludeProgram.LoadFromFile(IncludeFilename);
+            if not IncludeProgram.LoadFromFile(IncludeFilename) then
+            begin
+              // otherwise an empty program would be successful
+              SetCommandError(0, IncludeProgram.LoadError);
+              Exit;
+            end;
 
             // Debugging and Logbook
             IncludeProgram.HaltOnNextCommand := FProgram.HaltOnNextCommand;
@@ -2035,7 +2074,7 @@ begin
       Result := TCommand.Create(CommandTypes.GetItemByID(LCommandType), Self)
     else
     begin
-      Result := TCommand.Create(nil, Self);
+      Result := TCommand.CreateUnknown(LCommandType, Self);
       // Result.Caption := Format(stdErrCommandNotFound, [aCommandType]);
     end;
   end;
@@ -2049,7 +2088,11 @@ var
   sl: TStringList;
 begin
   Result := False;
+  FLoadError := '';
   Clear;
+  // if loading fails, saving must not overwrite the file opened before
+  FFilename := '';
+  Modified := False;
   sl := TStringList.Create;
   try
     try
@@ -2062,7 +2105,14 @@ begin
       VarhandlerRef.SetVar( stdcActiveScriptDir, ExcludeTrailingPathDelimiter( ExtractFilePath( FFilename)));
     except
       On E: Exception do
+      begin
+        FLoadError := E.Message;
+        Clear; // no half of a program
+        FFilename := '';
+        Modified := False;
         DoLogbookMessage(E.Message);
+        DoRefresh;
+      end;
     end;
   finally
     sl.Free;
