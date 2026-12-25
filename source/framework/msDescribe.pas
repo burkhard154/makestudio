@@ -140,13 +140,12 @@ begin
 end;
 
 // The program only knows the number of the command, the file has more lines
-procedure FindPosition(const AError: TProgramError; ALoadLine: Integer;
-  out ALine: Integer; out ACommand: string);
+procedure FindPosition(const AError: TProgramError; out ALine: Integer; out ACommand: string);
 var
   Script: TScriptProgram;
 begin
   ACommand := '';
-  ALine := ALoadLine;
+  ALine := AError.FileLine;
   if (ALine > 0) or (AError.Line <= 0) or not FileExists(AError.Filename) then
     Exit;
   Script := TScriptProgram.Create;
@@ -196,7 +195,7 @@ begin
       else if AProgram <> nil then
       begin
         E := AProgram.LastError;
-        FindPosition(E, AProgram.LoadErrorLine, Line, Command);
+        FindPosition(E, Line, Command);
         if E.Message = '' then
           E.Message := stdRunCanceled;
       end;
@@ -224,7 +223,7 @@ var
   Line: Integer;
   Command: string;
 begin
-  FindPosition(AProgram.LastError, AProgram.LoadErrorLine, Line, Command);
+  FindPosition(AProgram.LastError, Line, Command);
   Result := ExpandFileName(AProgram.LastError.Filename);
   if Line > 0 then
     Result := Result + '(' + IntToStr(Line) + ')';

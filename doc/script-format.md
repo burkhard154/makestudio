@@ -202,7 +202,7 @@ In the editor the commands are called *Input* and *Result*. The editor does not 
 }
 ```
 
-After a successful run, `results` contains the described results and `error` is missing. `line` is the line in the file, `ErrorLine` in a script is the number of the command.
+After a successful run, `results` contains the described results and `error` is missing. `line` is the line in the file, `ErrorLine` in a script is the number of the command. If a file cannot be read, both are the line in the file.
 
 `/describe` writes the inputs and results as JSON to the output, without running the script and without loading plugins. `/check` loads the script and reports syntax errors and unknown commands as `file(line): message`. Included scripts are not checked. The exit code is 1 if there is an error.
 

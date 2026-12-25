@@ -35,6 +35,9 @@ $tests = @(
   @('include missing', 'include-input.ms', 'MODE=missing', 1, { "$($r.error.message)|$($r.error.line)|$($r.error.command)|$($r.error.code)|$($r.error.file)" }, "Missing input: REQUIRED|4|input|1|$dir\_required.ms"),
   @('include value', 'include-input.ms', 'MODE=value', 1, { "$($r.error.line)|$($r.error.command)|$($r.error.file)" }, "4|input|$dir\_included.ms"),
   @('include position', 'include-input.ms', 'MODE=position', 1, { "$($r.error.message)|$($r.error.line)|$($r.error.file)" }, "Inputs and results must be at the beginning of the program|5|$dir\position.ms"),
+  @('include quote', 'include-input.ms', 'MODE=quote', 1, { "$($r.error.message)|$($r.error.line)|$($r.error.file)" }, "The closing quote is missing|3|$dir\quote.ms"),
+  @('include encoding', 'include-input.ms', 'MODE=encoding', 1, { "$($r.error.message -like '*UTF-8*')|$($r.error.line)|$($r.error.file)" }, "True||$dir\_encoding.ms"),
+  @('include handled', 'include-input.ms', 'MODE=handled', 1, { "$($r.error.message)|$($r.error.command)" }, "3 $dir\quote.ms The closing quote is missing|raise"),
   @('relative', '.\folder.ms', '', 1, { "$($r.error.message)|$($r.error.line)|$($r.error.command)|$($r.error.file)" }, "after $work|5|raise|$work\folder.ms"),
   @('syntax', 'quote.ms', '', 1, { "$($r.error.message)|$($r.error.line)" }, 'The closing quote is missing|3'),
   @('describe', '/describe', 'inputs.ms', 0, {

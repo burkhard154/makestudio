@@ -662,7 +662,6 @@ type
     FIsInclude: Boolean; // to get the stack of INCLUDE Calls
 
     FLoadError: string;
-    FLoadErrorLine: Integer;
     FLastError: TProgramError;
     FInputValues: TStringList;
     FInputDir: string;
@@ -755,8 +754,6 @@ type
 
     property Filename: string read FFilename write FFilename;
     property LoadError: string read FLoadError; // of the last LoadFromFile
-    // line in the file if it could not be read, otherwise 0
-    property LoadErrorLine: Integer read FLoadErrorLine;
     // why LoadFromFile, CheckSyntax or Execute returned False
     property LastError: TProgramError read FLastError;
     // checked inputs and results
@@ -1963,7 +1960,7 @@ begin
             if not IncludeProgram.LoadFromFile(IncludeFilename) then
             begin
               // otherwise an empty program would be successful
-              SetCommandError(0, IncludeProgram.LoadError);
+              SetIncludeError(IncludeProgram.LastError);
               Exit;
             end;
 
@@ -2147,7 +2144,6 @@ var
 begin
   Result := False;
   FLoadError := '';
-  FLoadErrorLine := 0;
   FLastError.Clear;
   Clear;
   // if loading fails, saving must not overwrite the file opened before
@@ -2174,11 +2170,14 @@ begin
       On E: Exception do
       begin
         FLoadError := E.Message;
+        FLastError.Code := DefaultErrorCode;
         FLastError.Message := E.Message;
         FLastError.Filename := ExpandFileName(AFilename);
         if (E is EScriptError) and (EScriptError(E).Line > 0) then
         begin
-          FLoadErrorLine := EScriptError(E).Line;
+          // there are no commands, so this is the only position
+          FLastError.Line := EScriptError(E).Line;
+          FLastError.FileLine := FLastError.Line;
           FLastError.Message := EScriptError(E).Detail;
         end;
         Clear; // no half of a program
