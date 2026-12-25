@@ -3,23 +3,24 @@
 # expected content of the variable TRACE.
 #   .\run.ps1 [-Ms <path of ms.exe>] [-Filter <name>] [-Convert]
 # -Convert: convert the scripts into the readable format (*.ms) and run these
+# Scripts which are not possible in the old format are stored as *.ms
 param([string]$Ms = "$PSScriptRoot\..\..\..\bin\ms.exe", [string]$Filter = '*', [switch]$Convert)
 
 $failed = 0
 $folder = $PSScriptRoot
-$extension = 'jmk'
+$extensions = '.jmk', '.ms'
 if ($Convert) {
-  $extension = 'ms'
   $folder = Join-Path ([IO.Path]::GetTempPath()) "makestudio-test-$PID"
   $null = New-Item -ItemType Directory $folder
   # the scripts include these files with their old names
   Copy-Item "$PSScriptRoot\_*.jmk" $folder
+  Copy-Item "$PSScriptRoot\$Filter.ms" $folder
   foreach ($file in Get-ChildItem $PSScriptRoot -Filter "$Filter.jmk" | Where-Object Name -NotLike '_*') {
     & $Ms /convert $file.FullName "$folder\$($file.BaseName).ms" | Out-Null
     if ($LASTEXITCODE) { $failed++; "FAILED  $($file.BaseName): not converted" }
   }
 }
-foreach ($file in Get-ChildItem $folder -Filter "$Filter.$extension" | Where-Object Name -NotLike '_*' | Sort-Object Name) {
+foreach ($file in Get-ChildItem $folder -Filter "$Filter.*" | Where-Object { $_.Extension -in $extensions -and $_.Name -notlike '_*' } | Sort-Object Name) {
   $expect = [regex]::Match((Get-Content $file.FullName -Raw), 'EXPECT exit=(\d+) trace=([^\r\n]*)')
   $log = [IO.Path]::GetTempFileName()
   $p = Start-Process $Ms -ArgumentList "`"$($file.FullName)`"" -RedirectStandardOutput $log -NoNewWindow -PassThru

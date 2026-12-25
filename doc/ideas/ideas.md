@@ -8,7 +8,7 @@ Make Studio started as a tool to set up the Delphi IDE. Today it automates seque
 
 Data processing is an example outside of Delphi: Make Studio has already been extended in-house with plugins which download measurement files, convert them, calculate, check limits and create a report. It needed a copy of the complete source code. This shows what is missing:
 
-- **Lists and `for each`:** pass a list of files or devices from one command to the next. Today this is done with text files
+- **Lists:** `for each` is available in version 5. Still missing: commands which return a list. Pass a list of files or devices from one command to the next. Today this is done with text files
 - **Results of commands:** every command can return values, for example the number of files found
 - **Passwords:** save them in the Windows Credential Manager, the script only contains a name
 - **Own editions without a copy:** own plugins, name, icon and a selection of plugins, with the same core

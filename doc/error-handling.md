@@ -35,6 +35,8 @@ If the message is empty, the current error is raised again. This is useful after
 
 *Ignore errors* in the context menu of the program list applies to a single command. The program continues if this command fails. These lines are marked with "errors are ignored". The variables below contain the error, so the next command can check it.
 
+If the error of a `for`, `for each` or `while` is ignored, the program continues after the `end` of the loop.
+
 ## Variables
 
 | Variable | Content |

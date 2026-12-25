@@ -49,7 +49,7 @@ uses
   Variants, Types,
 {$ENDIF DELPHI6_UP}
   Graphics, Clipbrd,Forms, Dialogs, Controls,
-  SysUtils, Windows, msvarhandler, msErrorHandling,
+  SysUtils, Windows, msvarhandler, msErrorHandling, msForEach,
   msResources;
 
 {
@@ -473,6 +473,7 @@ type
     FELSEBlockCallback: TELSEBlockCallback;
     FENDBlockCallback: TENDBlockCallback;
     FFORBlockCallback: TFORBlockCallback;
+    FFOREACHBlockCallback: TErrorBlockCallback;
     FWHILEBlockCallback: TWHILEBlockCallback;
     FINCLUDEBlockCallback: TINCLUDEBlockCallback;
     FCOMMENTBlockCallback: TCOMMENTBlockCallback;
@@ -815,6 +816,8 @@ var
 
   ProgramGutterWidth: Integer = 50;
 
+  VarhandlerRef: TxVarhandler = nil;
+
   // Pixel value for 96 dpi scaled to the current screen resolution
 function ScalePixel(Value: Integer): Integer;
 // Draws a (transparent) glyph scaled to the current screen resolution
@@ -889,7 +892,6 @@ resourcestring
 
 var
   _CommandTypes: TCommandTypes = nil;
-  VarhandlerRef: TxVarhandler = nil;
 
 function ScalePixel(Value: Integer): Integer;
 begin
@@ -1074,6 +1076,8 @@ begin
   FELSEBlockCallback := TELSEBlockCallback.Create(nil);
   FENDBlockCallback := TENDBlockCallback.Create(nil);
   FFORBlockCallback := TFORBlockCallback.Create(nil);
+  FFOREACHBlockCallback := TErrorBlockCallback.CreateFor(TForEachBlock,
+    IDFOREACHBlock, stdFOREACHCaption);
   FWHILEBlockCallback := TWHILEBlockCallback.Create(nil);
   FINCLUDEBlockCallback := TINCLUDEBlockCallback.Create(nil);
   FCOMMENTBlockCallback := TCOMMENTBlockCallback.Create(nil);
@@ -1097,6 +1101,7 @@ begin
   FELSEBlockCallback.Free;
   FENDBlockCallback.Free;
   FFORBlockCallback.Free;
+  FFOREACHBlockCallback.Free;
   FWHILEBlockCallback.Free;
   FINCLUDEBlockCallback.Free;
   FTRYBlockCallback.Free;
@@ -1124,6 +1129,8 @@ begin
     bmp.LoadFromResourceName(HInstance, UpperCase(IDFORBlock));
     Add(stdFORCaption, '', stProgramControlCategory, bmp, '', -1,
       ICommandCallback(FFORBlockCallback));
+    Add(stdFOREACHCaption, '', stProgramControlCategory, bmp, '', -1,
+      ICommandCallback(FFOREACHBlockCallback));
     bmp.LoadFromResourceName(HInstance, UpperCase(IDWHILEBlock));
     Add(stdWHILECaption, '', stProgramControlCategory, bmp, '', -1,
       ICommandCallback(FWHILEBlockCallback));
@@ -2461,7 +2468,7 @@ var
 
   procedure DoRun(_StartIndex: Integer);
   var
-    I, I1, li: Integer;
+    I, J, I1, li: Integer;
     Ok, Failed: Boolean;
     Ident: string;
     Error: TProgramError;
@@ -2470,6 +2477,10 @@ var
     I1 := I;
     li := -1;
     EnterFrames(I);
+    // the last run could have been stopped within a loop
+    for J := 0 to Count - 1 do
+      if Items[J].Identifier = IDFOREACHBlock then
+        Items[J].Notifiy('Reset', 0);
     while I < Count do
     begin
       DoSetProgress(Items[I].Caption, 0, Count, I);
@@ -2518,9 +2529,10 @@ var
           begin
             I := GetBlockForward(I, IDENDBlock);
           end
-          else if (Ident = IDFORBlock) or (Ident = IDWHILEBlock) then
+          else if (Ident = IDFORBlock) or (Ident = IDFOREACHBlock) or
+            (Ident = IDWHILEBlock) then
           begin
-            if (Ident = IDFORBlock) and (li < I) then
+            if (Ident <> IDWHILEBlock) and (li < I) then
               Items[I].Notifiy('Reset', 0);
             Ok := RunItem(I, Failed);
             if Failed then
@@ -2552,6 +2564,8 @@ var
             end
             else if GetBlockBackward(I, IDFORBlock) > -1 then
               I := GetBlockBackward(I, IDFORBlock)
+            else if GetBlockBackward(I, IDFOREACHBlock) > -1 then
+              I := GetBlockBackward(I, IDFOREACHBlock)
             else if GetBlockBackward(I, IDWHILEBlock) > -1 then
               I := GetBlockBackward(I, IDWHILEBlock)
             else // If or Else
@@ -2578,7 +2592,13 @@ var
           begin
             SetErrorVariables(VarhandlerRef, Error);
             DoLogbookMessage(stdErrorIgnored);
-            Inc(I);
+            // A loop which cannot begin is skipped. Otherwise "end" would
+            // return to the same error again and again
+            if (Ident = IDFORBlock) or (Ident = IDFOREACHBlock) or
+              (Ident = IDWHILEBlock) then
+              I := GetBlockForward(I, IDENDBlock) + 1
+            else
+              Inc(I);
           end
           else
           begin
@@ -2943,6 +2963,7 @@ begin
     begin
       if SameText(Items[I].Identifier, IDIFBlock) or
         SameText(Items[I].Identifier, IDFORBlock) or
+        SameText(Items[I].Identifier, IDFOREACHBlock) or
         SameText(Items[I].Identifier, IDWHILEBlock) or
         SameText(Items[I].Identifier, IDTRYBlock) then
       begin

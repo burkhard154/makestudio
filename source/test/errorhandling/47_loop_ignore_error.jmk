@@ -1,0 +1,170 @@
+{796D9287-1850-46A8-9C28-24E627FBC446} Version=3
+begin command.comment
+  Ignore=0
+  Value=EXPECT exit=0 trace=1;2;f;v;n1;-;
+end
+begin command.comment
+  Ignore=0
+  Value=ignored error at the beginning of a loop: the loop is skipped
+end
+begin jvcsmak.setvariable
+  Ignore=0
+  Operation=0
+  Varname=TRACE
+  DataType=0
+  Value=
+  Append=0
+  Versionfilename=
+  DateTimeFormat=YYYY-MM-DD HH:MM:SS
+  VersionFormat=%V1.%V2.%V3.%V4
+  ReplaceVars=1
+end
+begin block.for
+  Ignore=0
+  Varname=N
+  StartValue=1
+  EndValue=2
+end
+begin block.foreach
+  Ignore=0
+  IgnoreError=1
+  Varname=F
+  Source=2
+  Value=%ActiveScriptDir%\missing\*
+  Subfolders=0
+  EntryCount=0
+end
+begin jvcsmak.setvariable
+  Ignore=0
+  Operation=0
+  Varname=TRACE
+  DataType=0
+  Value=never;
+  Append=1
+  Versionfilename=
+  DateTimeFormat=YYYY-MM-DD HH:MM:SS
+  VersionFormat=%V1.%V2.%V3.%V4
+  ReplaceVars=1
+end
+begin block.end
+  Ignore=0
+end
+begin jvcsmak.setvariable
+  Ignore=0
+  Operation=0
+  Varname=TRACE
+  DataType=0
+  Value=%N%;
+  Append=1
+  Versionfilename=
+  DateTimeFormat=YYYY-MM-DD HH:MM:SS
+  VersionFormat=%V1.%V2.%V3.%V4
+  ReplaceVars=1
+end
+begin block.end
+  Ignore=0
+end
+begin block.if
+  Ignore=0
+  Condition=6
+  Varname=ErrorMessage
+  Value=missing
+end
+begin jvcsmak.setvariable
+  Ignore=0
+  Operation=0
+  Varname=TRACE
+  DataType=0
+  Value=f;
+  Append=1
+  Versionfilename=
+  DateTimeFormat=YYYY-MM-DD HH:MM:SS
+  VersionFormat=%V1.%V2.%V3.%V4
+  ReplaceVars=1
+end
+begin block.end
+  Ignore=0
+end
+begin block.foreach
+  Ignore=0
+  IgnoreError=1
+  Varname=F
+  Source=0
+  Value=NOT_EXISTING
+  Subfolders=0
+  EntryCount=0
+end
+begin block.end
+  Ignore=0
+end
+begin block.if
+  Ignore=0
+  Condition=6
+  Varname=ErrorMessage
+  Value=NOT_EXISTING
+end
+begin jvcsmak.setvariable
+  Ignore=0
+  Operation=0
+  Varname=TRACE
+  DataType=0
+  Value=v;
+  Append=1
+  Versionfilename=
+  DateTimeFormat=YYYY-MM-DD HH:MM:SS
+  VersionFormat=%V1.%V2.%V3.%V4
+  ReplaceVars=1
+end
+begin block.end
+  Ignore=0
+end
+begin command.comment
+  Ignore=0
+  Value=the variable of the loop is no number any more
+end
+begin block.for
+  Ignore=0
+  IgnoreError=1
+  Varname=N
+  StartValue=1
+  EndValue=3
+end
+begin jvcsmak.setvariable
+  Ignore=0
+  Operation=0
+  Varname=TRACE
+  DataType=0
+  Value=n%N%;
+  Append=1
+  Versionfilename=
+  DateTimeFormat=YYYY-MM-DD HH:MM:SS
+  VersionFormat=%V1.%V2.%V3.%V4
+  ReplaceVars=1
+end
+begin jvcsmak.setvariable
+  Ignore=0
+  Operation=0
+  Varname=N
+  DataType=0
+  Value=x
+  Append=0
+  Versionfilename=
+  DateTimeFormat=YYYY-MM-DD HH:MM:SS
+  VersionFormat=%V1.%V2.%V3.%V4
+  ReplaceVars=1
+end
+begin block.end
+  Ignore=0
+end
+begin jvcsmak.setvariable
+  Ignore=0
+  Operation=0
+  Varname=TRACE
+  DataType=0
+  Value=-;
+  Append=1
+  Versionfilename=
+  DateTimeFormat=YYYY-MM-DD HH:MM:SS
+  VersionFormat=%V1.%V2.%V3.%V4
+  ReplaceVars=1
+end

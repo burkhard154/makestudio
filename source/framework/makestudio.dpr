@@ -84,6 +84,8 @@ uses
   msErrorHandling in 'msErrorHandling.pas',
   msScriptFormat in 'msScriptFormat.pas',
   msScriptView in 'msScriptView.pas',
+  msForEach in 'msForEach.pas',
+  msEditForEach in 'msEditForEach.pas' {FormEditForEach},
   msEditRaise in 'msEditRaise.pas' {FormEditRaise};
 
 {$R *.res}

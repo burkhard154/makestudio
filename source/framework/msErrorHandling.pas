@@ -70,10 +70,13 @@ type
     function Get_OwnerDraw: WordBool; safecall;
     function Get_PreviewText: WideString; virtual; safecall;
     function Notify(const Notification: WideString; Parameter: OleVariant)
-      : OleVariant; safecall;
+      : OleVariant; virtual; safecall;
     function Get_Properties: IDispatch; safecall;
   public
     constructor CreateBlock(const ACaption: string); virtual;
+    // keeps the message of an exception, like PluginSafeCallException
+    function SafeCallException(ExceptObject: TObject; ExceptAddr: Pointer)
+      : HResult; override;
   end;
 
   TErrorBlockClass = class of TErrorBlock;
@@ -144,7 +147,7 @@ resourcestring
 implementation
 
 uses
-  msEditRaise;
+  System.Win.ComObj, msEditRaise;
 
 var
   CommandMessage: string;
@@ -255,6 +258,12 @@ function TErrorBlock.DrawItem(Handle, Left, Top, Right, Bottom: Integer;
   Selected, BriefView: WordBool; BkColor: OLE_COLOR): WordBool;
 begin
   Result := True; // auto
+end;
+
+function TErrorBlock.SafeCallException(ExceptObject: TObject;
+  ExceptAddr: Pointer): HResult;
+begin
+  Result := HandleSafeCallException(ExceptObject, ExceptAddr, ICommand, '', '');
 end;
 
 function TErrorBlock.EditItem: WordBool;

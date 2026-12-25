@@ -73,6 +73,10 @@ end
 for N = 1 to 3
 end
 
+for each FILE in files("packages\*.dpk")
+  subfolders: true
+end
+
 while N < 10
   increment N
 end
@@ -99,6 +103,34 @@ decrement COUNT
 Conditions: `=` `<>` `<` `>` `<=` `>=` `contains` `not-contains` `file-exists` `path-exists`. The last two expect the name of a variable that contains the path.
 
 `%NAME%` in a value of `set` is replaced. `replace-vars: false` prevents this.
+
+### for each
+
+Repeats the commands for every entry. The variable contains the current entry, for example `%FILE%`.
+
+| Entries | Example |
+|---|---|
+| Lines of a variable | `for each NAME in NAMES` |
+| Fixed list | `for each NAME in ["one" "two"]` |
+| Files | `for each FILE in files("src\*.dpr")` |
+| Folders | `for each FOLDER in folders("C:\Projects\*")` |
+
+- The entries are determined once at the beginning. Changes in the loop have no effect on them.
+- Files and folders have their full path and are sorted by name. `subfolders: true` also searches in all subfolders. A folder which does not exist is an error, no match is not.
+- Empty lines of a variable are skipped. A variable which does not exist is an error.
+- A variable gets several lines with a longer text, or from Pascal Script with `VarSet`:
+
+```
+set NAMES = """
+  one
+  two
+  """
+for each NAME in NAMES
+  delphi.compile "%NAME%.dpr"
+end
+```
+
+The old format supports `for each`, but not variables with several lines in the command `set`.
 
 ## Commands of the plugins
 
@@ -168,7 +200,6 @@ The short names are in a text file next to the plugin, for example `bin/zip_Plug
 
 - Empty lines are not kept if a script is saved by the editor.
 - While a script is running, the log shows the number of the command, not the line in the file.
-- `for each` is not available yet.
 
 ## Tests
 
