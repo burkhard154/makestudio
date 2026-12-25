@@ -21,6 +21,9 @@ ShowLanguageDialog=yes
 
 [Registry]
 Root: HKCR; Subkey: .jmk; ValueType: string; ValueName: ; ValueData: makestudio; Flags: uninsdeletevalue
+Root: HKCR; Subkey: .ms\OpenWithProgids; ValueType: string; ValueName: makestudio; ValueData: ; Flags: uninsdeletevalue uninsdeletekeyifempty
+; other programs use .ms too, so only if the user wants it
+Root: HKCR; Subkey: .ms; ValueType: string; ValueName: ; ValueData: makestudio; Flags: uninsdeletevalue; Tasks: associatems
 Root: HKCR; Subkey: makestudio; ValueType: string; ValueName: ; ValueData: Make Studio Utility; Flags: uninsdeletekey
 Root: HKCR; Subkey: makestudio\DefaultIcon; ValueType: string; ValueName: ; ValueData: {app}\MAKESTUDIO.EXE,0
 Root: HKCR; Subkey: makestudio\shell\open\command; ValueType: string; ValueName: ; ValueData: """{app}\MAKESTUDIO.EXE"" ""%1"""
@@ -56,6 +59,7 @@ Name: PLGEMAIL; Description: Email Plugin; Types: FULL CUSTOM
 Name: PLGMSBUILD; Description: .Net MSBuild Plugin; Types: FULL CUSTOM
 
 [Tasks]
+Name: associatems; Description: Open readable scripts (*.ms) with Make Studio; Flags: unchecked
 Name: desktopicon; Description: {cm:CreateDesktopIcon}; GroupDescription: {cm:AdditionalIcons}; Flags: unchecked
 Name: quicklaunchicon; Description: {cm:CreateQuickLaunchIcon}; GroupDescription: {cm:AdditionalIcons}; Flags: unchecked
 

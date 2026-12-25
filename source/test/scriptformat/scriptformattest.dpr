@@ -345,14 +345,39 @@ begin
   Result := 'more lines';
 end;
 
-function AllRegistered(AScript: TScriptProgram): Boolean;
+// Commands of missing plugins must be saved without a change
+procedure EditorTests(const AFolder: string);
+const
+  Unknown = 'begin missing.command|  Caption=c|  Ignore=-1|  IgnoreError=-1|' +
+    '  File=C:\a.txt|  Odd= x=y |end|begin missing.other|  Ignore=0|  A=|end';
 var
-  Command: TScriptCommand;
+  Lines, Saved: TStringList;
+  Filename: string;
 begin
-  Result := True;
-  for Command in AScript do
-    if CommandTypes.GetItemByID(Command.Identifier) = nil then
-      Exit(False);
+  Lines := TStringList.Create;
+  Saved := TStringList.Create;
+  try
+    Filename := TPath.Combine(AFolder, 'scriptformat-test.jmk');
+    Lines.Text := '{796D9287-1850-46A8-9C28-24E627FBC446} Version=3'#13#10 +
+      string(Unknown).Replace('|', #13#10);
+    Lines.SaveToFile(Filename);
+    Programhandler.LoadFromFile(Filename);
+    Programhandler.SaveToFile(Filename);
+    Saved.LoadFromFile(Filename);
+    if Saved.Text <> Lines.Text then
+      Fail('missing plugin', sLineBreak + Saved.Text);
+
+    // after an error the name of the last file must be forgotten
+    TFile.WriteAllText(Filename + '.ms', 'makestudio 5'#10'raise "x');
+    if Programhandler.LoadFromFile(Filename + '.ms') or
+      (Programhandler.Filename <> '') or (Programhandler.Count > 0) then
+      Fail('file with an error', Programhandler.Filename);
+    DeleteFile(Filename);
+    DeleteFile(Filename + '.ms');
+  finally
+    Saved.Free;
+    Lines.Free;
+  end;
 end;
 
 procedure ConvertAll(const AList, AFolder: string);
@@ -365,6 +390,7 @@ var
 begin
   InitGlobals(mkCommandLine);
   InitializeApplication;
+  EditorTests(AFolder);
   Files := TStringList.Create;
   Commands := 0;
   Short := 0;
@@ -410,17 +436,12 @@ begin
               Fail(Filename, Programhandler.LoadError)
             else if not SameText(Before, After) then
               Fail(Filename, FirstDifference(Before, After));
-            // saved by the editor, not possible if a plugin is missing
-            if AllRegistered(Script) then
-            begin
-              Programhandler.SaveToFile(Target + '.abs.ms');
-              if not LoadedState(Target + '.abs.ms', After) then
-                Fail(Filename, 'saved: ' + Programhandler.LoadError)
-              else if not SameText(Before, After) then
-                Fail(Filename, 'saved: ' + FirstDifference(Before, After));
-            end
-            else
-              Writeln('missing plugin: ', Filename);
+            // saved by the editor
+            Programhandler.SaveToFile(Target + '.abs.ms');
+            if not LoadedState(Target + '.abs.ms', After) then
+              Fail(Filename, 'saved: ' + Programhandler.LoadError)
+            else if not SameText(Before, After) then
+              Fail(Filename, 'saved: ' + FirstDifference(Before, After));
             DeleteFile(Target + '.abs.ms');
           end;
         except

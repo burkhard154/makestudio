@@ -26,6 +26,8 @@ end
 
 ## Convert and run
 
+In the editor, select the file type in *Save as*. With the command line:
+
 ```
 ms script.ms
 ms /convert old.jmk new.ms
@@ -157,7 +159,6 @@ The short names are in a text file next to the plugin, for example `bin/zip_Plug
 
 - Empty lines are not kept if a script is saved by the editor.
 - While a script is running, the log shows the number of the command, not the line in the file.
-- The file dialogs of the editor do not offer `.ms` yet.
 - `for each` is not available yet.
 
 ## Tests

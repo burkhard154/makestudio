@@ -263,6 +263,8 @@ type
     procedure ReplaceDialogReplace(Sender: TObject);
   private
     function CheckOpenModified: Boolean;
+    function LoadProgram(const AFilename: string): Boolean;
+    function ExecuteSaveDialog: Boolean;
     procedure CheckHelpSystem;
   protected
 
@@ -311,7 +313,7 @@ uses
   msInfo, msGlobals, msResources,
   msUtils, msVarListInspect,
   msfrmLogbook, msfrmCommands, msfrmRunListListbox, Contnrs,
-  msFrmSelectCommandTypeByExt;
+  msFrmSelectCommandTypeByExt, msScriptFormat;
 
 {$R *.dfm}
 
@@ -335,8 +337,9 @@ begin
   Actionhandler.PluginMenu := Extra1;
   Caption := stCaption;
 
-  OpenDialog.Filter := rsOpenSaveFileFilter;
-  SaveDialog.Filter := rsOpenSaveFileFilter;
+  OpenDialog.Filter := rsOpenFileFilter;
+  OpenDialog.DefaultExt := Copy(ProgramDefaultExt, 2);
+  SaveDialog.Filter := rsSaveFileFilter;
 
   acModuleUp.ShortCut := ShortCut(VK_UP, [ssCtrl]);
   acModuleDown.ShortCut := ShortCut(VK_DOWN, [ssCtrl]);
@@ -417,13 +420,38 @@ begin
     Programhandler.Selected.Edit;
 end;
 
+function TFormMain.LoadProgram(const AFilename: string): Boolean;
+begin
+  Result := Programhandler.LoadFromFile(AFilename);
+  if not Result then
+    MessageDlg(AFilename + sLineBreak + sLineBreak + Programhandler.LoadError,
+      mtError, [mbOK], 0);
+end;
+
+// The format of the file depends on the extension
+function TFormMain.ExecuteSaveDialog: Boolean;
+var
+  Extension: string;
+begin
+  Extension := ProgramDefaultExt;
+  SaveDialog.FilterIndex := 1;
+  if IsScriptFilename(SaveDialog.Filename) then
+  begin
+    Extension := ScriptFileExt;
+    SaveDialog.FilterIndex := 2;
+  end;
+  // Windows changes it if another type is selected in the dialog
+  SaveDialog.DefaultExt := Copy(Extension, 2);
+  Result := SaveDialog.Execute;
+end;
+
 procedure TFormMain.acOpenExecute(Sender: TObject);
 begin
   if CheckOpenModified then
     if OpenDialog.Execute then
     begin
-      Programhandler.LoadFromFile(OpenDialog.Filename);
-      JvMRUManager.Add(OpenDialog.Filename, 0);
+      if LoadProgram(OpenDialog.Filename) then
+        JvMRUManager.Add(OpenDialog.Filename, 0);
     end;
 end;
 
@@ -455,7 +483,11 @@ begin
         if FindCmdLineSwitch('e', ['-', '/'], True) then
           Forms.Application.Terminate;
       end;
-    end;
+    end
+    // no dialog if the program was started without a user
+    else if not FindCmdLineSwitch('r', ['-', '/'], True) then
+      MessageDlg(ParamStr(1) + sLineBreak + sLineBreak +
+        Programhandler.LoadError, mtError, [mbOK], 0);
   end;
 end;
 
@@ -500,7 +532,7 @@ begin
         begin
           if Programhandler.Filename <> '' then
             Programhandler.SaveToFile(Programhandler.Filename)
-          else if SaveDialog.Execute then
+          else if ExecuteSaveDialog then
           begin
             Programhandler.SaveToFile(SaveDialog.Filename);
           end
@@ -605,7 +637,7 @@ begin
         begin
           if Programhandler.Filename <> '' then
             Programhandler.SaveToFile(Programhandler.Filename)
-          else if SaveDialog.Execute then
+          else if ExecuteSaveDialog then
           begin
             Programhandler.SaveToFile(SaveDialog.Filename);
           end
@@ -672,7 +704,7 @@ begin
         begin
           if Programhandler.Filename <> '' then
             Programhandler.SaveToFile(Programhandler.Filename)
-          else if SaveDialog.Execute then
+          else if ExecuteSaveDialog then
           begin
             Programhandler.SaveToFile(SaveDialog.Filename);
           end
@@ -1018,13 +1050,13 @@ end;
 procedure TFormMain.JvMRUManagerClick(Sender: TObject; const RecentName, Caption: string; UserData: Integer);
 begin
   if CheckOpenModified then
-    Programhandler.LoadFromFile(RecentName);
+    LoadProgram(RecentName);
 end;
 
 procedure TFormMain.acSaveAsExecute(Sender: TObject);
 begin
   SaveDialog.Filename := Programhandler.Filename;
-  if SaveDialog.Execute then
+  if ExecuteSaveDialog then
   begin
     Programhandler.SaveToFile(SaveDialog.Filename);
     JvMRUManager.Add(SaveDialog.Filename, 0);
