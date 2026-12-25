@@ -50,6 +50,7 @@ $tests = @(
   @('run error', 'run.ms', 'MODE=error', 1, { "$($r.error.message)|$($r.error.line)|$($r.error.file)" }, "from called|16|$dir\_called.ms"),
   @('run default', 'run.ms', 'MODE=default', 1, { "$($r.error.line)|$($r.error.command)|$($r.error.file)" }, "3|input|$dir\_calledbad.ms"),
   @('run handled', 'run.ms', 'MODE=handled', 0, { $r.results.TEXT }, "from called|10|caller|outer|%LOCAL%|first|%CALLER%  $dir"),
+  @('run system', 'run.ms', 'MODE=system', 0, { $x = $r.results.TEXT -split '\|'; "$(($x[0..2] -join '|') -eq ($x[3..5] -join '|')) $($x[0..2] -notlike '*%*' -ne '' | Measure-Object | ForEach-Object Count) $($x[1] -eq $x[7]) $($x[6])" }, "True 3 True $dir\_system.ms"),
   @('run old', 'run.ms', 'MODE=old', 0, { "$($r.success)" }, 'True'),
   @('run self', 'run.ms', 'MODE=self', 1, { $r.error.message -like 'Too many*' }, $true),
   @('syntax', 'quote.ms', '', 1, { "$($r.error.message)|$($r.error.line)" }, 'The closing quote is missing|3'),

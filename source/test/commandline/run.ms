@@ -62,6 +62,12 @@ if MODE = "handled"
     set TEXT += "|%ErrorMessage%|%SEEN%"
   end
 end
+if MODE = "system"
+  set EXPECTED = "%TempdataFolder%|%WindowsFolder%|%PersonalFolder%|"
+  run "_system.ms"
+    results: ["SEEN" -> "SEEN"]
+  set TEXT = "%EXPECTED%%SEEN%|%WindowsFolder%"
+end
 if MODE = "old"
   run "plain.jmk"
 end
