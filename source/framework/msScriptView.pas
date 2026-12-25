@@ -297,6 +297,8 @@ begin
     scCtrl + Ord('X'), scCtrl + Ord('V'), VK_DELETE, VK_INSERT,
       scShift + VK_DELETE, scShift + VK_INSERT:
       ; // read-only
+    scCtrl + VK_UP, scCtrl + VK_DOWN, scCtrl + Ord('Y'):
+      Message.Result := 0; // only for the editor, without the main menu
   else
     Message.Result := 0;
     inherited;
