@@ -22,7 +22,7 @@ program scriptformattest;
 
 uses
   System.SysUtils, System.Classes, System.StrUtils, System.IOUtils,
-  makestudio_TLB, msProgram, msGlobals, msUtils, msScriptFormat;
+  makestudio_TLB, msProgram, msGlobals, msUtils, msScriptFormat, msForEach;
 
 const
   Head = 'makestudio 5'#10;
@@ -144,6 +144,20 @@ begin
   end;
 end;
 
+// The dialog of "for each" must not change the entries
+procedure TestEntries(const AEntries: TArray<string>; const AText: string);
+var
+  Text: string;
+begin
+  Text := EntriesToText(AEntries);
+  if Text.Replace(sLineBreak, '~') <> AText then
+    Fail(AText, Text);
+  if string.Join('|', TextToEntries(Text)) <> string.Join('|', AEntries) then
+    Fail(AText, string.Join('|', TextToEntries(Text)));
+  if Length(TextToEntries(Text)) <> Length(AEntries) then
+    Fail(AText, 'number of entries');
+end;
+
 const
   SetTail = '|Versionfilename=|DateTimeFormat=YYYY-MM-DD HH:MM:SS' +
     '|VersionFormat=%V1.%V2.%V3.%V4|ReplaceVars=1';
@@ -193,6 +207,15 @@ begin
     'EntryCount=0']);
   TestRead('for each F in folders( "%X%\*" )',
     ['block.foreach|Varname=F|Source=3|Value=%X%\*|Subfolders=0|EntryCount=0']);
+  TestEntries(nil, '');
+  TestEntries(['a b', '%B%', 'c "d"'], 'a b~%B%~c "d"~');
+  TestEntries(['', ' a ', '', ''], '""~" a "~""~""~');
+  TestEntries(['"', '""', '"a"', '"a" b "c"', ' "'],
+    '""""~""""""~"""a"""~"""a"" b ""c"""~" """~');
+  // typed by the user
+  if string.Join('|', TextToEntries(#13#10' a '#13#10#13#10'"a" "b"'#13#10 +
+    '"'#13#10'"C:\x y"')) <> 'a|"a" "b"|"|C:\x y' then
+    Fail('TextToEntries', 'typed text');
   // variables with the names of the new words
   TestRead('for each = 1 to 2',
     ['block.for|Varname=each|StartValue=1|EndValue=2']);

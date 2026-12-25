@@ -34,7 +34,7 @@ end</pre>
 <table>
 <tr><th>Source</th><th>Entries</th></tr>
 <tr><td>Lines of a variable</td><td>One entry per line, empty lines are skipped. If the variable does not exist, the command fails.</td></tr>
-<tr><td>List</td><td>Fixed entries, variables are replaced</td></tr>
+<tr><td>List</td><td>Fixed entries, one per line, variables are replaced. Write an entry in quotes to keep spaces at the beginning or end, for example <code>" a "</code>. An empty entry is <code>""</code>.</td></tr>
 <tr><td>Files, Folders</td><td>Everything that matches the path, for example <code>C:\Projects\*.dpr</code>, with the full path and sorted by name. If the folder does not exist, the command fails.</td></tr>
 </table>
 <p>The entries are determined once at the beginning. Changes in the loop have no effect on them.</p>

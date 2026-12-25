@@ -67,7 +67,7 @@ begin
       Form.cbVariable.Text := M.Value
     else
       Form.edPath.Text := M.Value;
-    Form.mmList.Lines.Text := string.Join(sLineBreak, M.Entries);
+    Form.mmList.Lines.Text := EntriesToText(M.Entries);
     Form.cbSubfolders.Checked := M.Subfolders;
     Form.SourceClick(nil);
 
@@ -87,7 +87,7 @@ begin
     else if Form.rbList.Checked then
     begin
       M.Source := fsList;
-      M.Entries := SplitEntries(Form.mmList.Lines.Text);
+      M.Entries := TextToEntries(Form.mmList.Lines.Text);
     end
     else
     begin

@@ -2592,7 +2592,13 @@ var
           begin
             SetErrorVariables(VarhandlerRef, Error);
             DoLogbookMessage(stdErrorIgnored);
-            Inc(I);
+            // A loop which cannot begin is skipped. Otherwise "end" would
+            // return to the same error again and again
+            if (Ident = IDFORBlock) or (Ident = IDFOREACHBlock) or
+              (Ident = IDWHILEBlock) then
+              I := GetBlockForward(I, IDENDBlock) + 1
+            else
+              Inc(I);
           end
           else
           begin

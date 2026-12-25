@@ -63,7 +63,7 @@ object FormEditForEach: TFormEditForEach
     Top = 128
     Width = 433
     Height = 17
-    Caption = 'List, one entry per line'
+    Caption = 'List, one entry per line. Quotes keep spaces: " a ", empty entry: ""'
     TabOrder = 3
     OnClick = SourceClick
   end

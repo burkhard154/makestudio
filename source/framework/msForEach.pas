@@ -59,6 +59,10 @@ type
 
 // All lines which are not empty
 function SplitEntries(const AText: string): TArray<string>;
+// Fixed entries for the dialog, one per line. Entries which would get lost or
+// change (empty, spaces at the beginning or end) are written in quotes
+function EntriesToText(const AEntries: TArray<string>): string;
+function TextToEntries(const AText: string): TArray<string>;
 // Full names, sorted. Raises an exception if the folder does not exist
 function FindEntries(const AMask: string; AFolders, ASubfolders: Boolean)
   : TArray<string>;
@@ -97,6 +101,35 @@ begin
   for S in AText.Replace(#13, #10).Split([#10]) do
     if Trim(S) <> '' then
       Result := Result + [Trim(S)];
+end;
+
+function EntriesToText(const AEntries: TArray<string>): string;
+var
+  S: string;
+begin
+  Result := '';
+  for S in AEntries do
+    if (S = '') or (S <> Trim(S)) or S.StartsWith('"') then
+      Result := Result + '"' + S.Replace('"', '""') + '"' + sLineBreak
+    else
+      Result := Result + S + sLineBreak;
+end;
+
+function TextToEntries(const AText: string): TArray<string>;
+var
+  I: Integer;
+  S: string;
+begin
+  Result := SplitEntries(AText);
+  for I := 0 to High(Result) do
+    if (Length(Result[I]) >= 2) and Result[I].StartsWith('"') and
+      Result[I].EndsWith('"') then
+    begin
+      S := Copy(Result[I], 2, Length(Result[I]) - 2);
+      // a single quote inside: the line is not written in quotes
+      if not S.Replace('""', '').Contains('"') then
+        Result[I] := S.Replace('""', '"');
+    end;
 end;
 
 function CompareNames(List: TStringList; Index1, Index2: Integer): Integer;
