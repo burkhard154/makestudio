@@ -2,25 +2,45 @@
 
 Collected in December 2026 after version 4.2. These are ideas, not decisions, unless marked as decided.
 
-## Direction
+## Direction (decided)
 
-Make Studio started as a tool to set up the Delphi IDE. Today it automates sequences of any kind. How useful it is depends on the plugins, the commands and the interfaces to operate it.
+Make Studio is a general automation tool: build software, sign, translate, process data. Delphi stays important, but it is one area of several.
 
-Data processing is an example outside of Delphi: Make Studio has already been extended in-house with plugins which download measurement files, convert them, calculate, check limits and create a report. It needed a copy of the complete source code. This shows what is missing:
+**People and AI tools create repeatable sequences together, Make Studio runs them reliably.** AI writes, checks and explains a script. Make Studio runs it the same way every time, handles errors, protects passwords and keeps a log.
 
-- **Lists:** `for each` is available in version 5. Still missing: commands which return a list. Pass a list of files or devices from one command to the next. Today this is done with text files
-- **Results of commands:** every command can return values, for example the number of files found
-- **Passwords:** save them in the Windows Credential Manager, the script only contains a name
-- **Own editions without a copy:** own plugins, name, icon and a selection of plugins, with the same core
+Data processing shows what is missing. Make Studio has already been extended in-house with plugins which download measurement files, convert them, calculate, check limits and create a report. Today AI writes such a calculation as a short Python script, a compiled plugin is not needed for it. The sequence around it is still needed, and it is the same everywhere: get new items, process each of them, check, report, notify.
+
+What was learned from it:
+
+- **Lists and results:** the list of files was passed from command to command as a text file
+- **Only new items:** a list of events with the states "new", "repeated" and "removed" prevented repeated messages
+- **Passwords:** they were stored in the script. They belong in the Windows Credential Manager, the script only contains a name
+- **Own editions without a copy:** own plugins, name, icon and a selection of plugins, with the same core. It needed a copy of the complete source code
 - **Run without supervision:** schedule, log for every run, message after an error
 
-## Suggested main topics for version 5
+## Order for version 5 (decided)
 
-1. **Readable script format:** a small script language, decided. Draft: [script-format.md](script-format.md)
-2. **AI interface**
-3. **Simple plugins without a DLL**
+Already available: [readable script format](script-format.md), text view in the editor, `for each`.
 
-They belong together: the description of the commands is needed for all three.
+1. **Inputs, results and lists** for scripts and commands. Draft: [inputs-results.md](inputs-results.md)
+2. **Passwords** in the Windows Credential Manager, before AI tools read scripts
+3. **Plugins without a DLL**, in Python or PowerShell. First examples: code signing, Git and GitHub, HTTP
+4. **MCP server** for AI tools: first read and check, run only after approval
+5. **Only new items**, schedule, message after an error
+6. **AI as a command** in a script
+
+Two sequences are the test for the general core. Both should work without a new DLL:
+
+- Build a setup, sign and publish it
+- Check new measurement files and create a report
+
+Delphi, signing, translation and data become separate packages of plugins on the same core.
+
+## AI
+
+1. **AI operates Make Studio:** list commands, write, check and start scripts, evaluate errors
+2. **Scripts as tools for AI:** a script with described inputs and results can be called by AI. It only starts sequences which were approved
+3. **AI as a command:** for example translate texts, draft a change log, summarize a report. The result is checked or approved afterwards. Calculations and limits stay normal code
 
 ## Troubleshooting
 
