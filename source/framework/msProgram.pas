@@ -50,6 +50,7 @@ uses
 {$ENDIF DELPHI6_UP}
   Graphics, Clipbrd,Forms, Dialogs, Controls,
   SysUtils, Windows, msvarhandler, msErrorHandling, msForEach,
+  msInputs,
   msResources;
 
 {
@@ -661,6 +662,11 @@ type
     FIsInclude: Boolean; // to get the stack of INCLUDE Calls
 
     FLoadError: string;
+    FLoadErrorLine: Integer;
+    FLastError: TProgramError;
+    FInputValues: TStringList;
+    FInputDir: string;
+    procedure PrepareInputs(AStartIndex: Integer);
 
     procedure SetCanceled(Value: Boolean);
     procedure TranslateScript(const AFilename: string; sl: TStrings);
@@ -749,6 +755,15 @@ type
 
     property Filename: string read FFilename write FFilename;
     property LoadError: string read FLoadError; // of the last LoadFromFile
+    // line in the file if it could not be read, otherwise 0
+    property LoadErrorLine: Integer read FLoadErrorLine;
+    // why LoadFromFile, CheckSyntax or Execute returned False
+    property LastError: TProgramError read FLastError;
+    // checked inputs and results
+    function GetInputs: TArray<TInputDescription>;
+    // Name=value for the next start, relative paths begin at InputDir
+    property InputValues: TStringList read FInputValues;
+    property InputDir: string read FInputDir write FInputDir;
     property Modified: Boolean read FModified write FModified;
     property Canceled: Boolean read FCanceled write SetCanceled;
     property BriefView: Boolean read FBriefView write SetBriefView;
@@ -885,7 +900,7 @@ uses
 {$ENDIF DELPHI5}
   msEditIf, msEditFor, msEditWhile, msEditInclude,
   msEditComment, msScriptFormat,
-  System.UITypes;
+  System.UITypes, System.StrUtils;
 
 resourcestring
   StrErrorSettingParam = 'Error in "%s":Property=%s - %s';
@@ -2005,6 +2020,7 @@ constructor TProgram.Create;
 begin
   inherited Create;
   FNotificationList := TCollection.Create(TProgramNotificationItem);
+  FInputValues := TStringList.Create;
   FFilename := '';
   FModified := False;
   FCanceled := False;
@@ -2031,6 +2047,7 @@ begin
 
   ClearNotifications;
   FNotificationList.Free;
+  FInputValues.Free;
 
   FBreakpointBmp.Free;
   FCommentBmp.Free;
@@ -2130,6 +2147,8 @@ var
 begin
   Result := False;
   FLoadError := '';
+  FLoadErrorLine := 0;
+  FLastError.Clear;
   Clear;
   // if loading fails, saving must not overwrite the file opened before
   FFilename := '';
@@ -2154,6 +2173,13 @@ begin
       On E: Exception do
       begin
         FLoadError := E.Message;
+        FLastError.Message := E.Message;
+        FLastError.Filename := AFilename;
+        if (E is EScriptError) and (EScriptError(E).Line > 0) then
+        begin
+          FLoadErrorLine := EScriptError(E).Line;
+          FLastError.Message := EScriptError(E).Detail;
+        end;
         Clear; // no half of a program
         FFilename := '';
         Modified := False;
@@ -2221,6 +2247,100 @@ begin
   end;
 end;
 
+function TProgram.GetInputs: TArray<TInputDescription>;
+
+  function GetItem(ACommand: TCommand): TProgramItem;
+  begin
+    Result.Identifier := ACommand.Identifier;
+    Result.Disabled := ACommand.IsIgnored;
+    Result.GetParam := function(AName: string): string
+      begin
+        Result := '';
+        if ACommand.FCommand2 <> nil then
+          Result := ACommand.FCommand2.ParamValues[AName];
+      end;
+  end;
+
+var
+  I: Integer;
+  ProgramItems: TArray<TProgramItem>;
+begin
+  SetLength(ProgramItems, Count);
+  for I := 0 to Count - 1 do
+    ProgramItems[I] := GetItem(Items[I]);
+  Result := CollectInputs(ProgramItems);
+end;
+
+// Sets the variables of the inputs. A program which is included uses the
+// variables of its caller if they exist
+procedure TProgram.PrepareInputs(AStartIndex: Integer);
+var
+  Inputs: TArray<TInputDescription>;
+  D: TInputDescription;
+  I, FirstMissing: Integer;
+  Names, Missing, Dir: string;
+  IsKnown: Boolean;
+  Value: Variant;
+begin
+  Inputs := GetInputs;
+
+  Names := '';
+  for D in Inputs do
+    if not D.IsResult then
+      Names := Names + IfThen(Names <> '', ', ') + D.Name;
+  for I := 0 to FInputValues.Count - 1 do
+  begin
+    IsKnown := False;
+    for D in Inputs do
+      IsKnown := IsKnown or
+        (not D.IsResult and SameText(D.Name, FInputValues.Names[I]));
+    if not IsKnown then
+      if Names = '' then
+        raise EInputError.CreateIndex(-1, Format(stdErrInputUnknownNone,
+          [FInputValues.Names[I]]))
+      else
+        raise EInputError.CreateIndex(-1, Format(stdErrInputUnknown,
+          [FInputValues.Names[I], Names]));
+  end;
+
+  Dir := '';
+  if FFilename <> '' then
+    Dir := ExtractFileDir(ExpandFileName(FFilename));
+  Missing := '';
+  FirstMissing := -1;
+  for D in Inputs do
+  begin
+    if D.IsResult then
+    begin
+      // a value of the last run must not be taken for the result
+      if not IsInclude and (AStartIndex = 0) then
+        VarhandlerRef.DeleteVar(D.Name);
+      Continue;
+    end;
+
+    I := FInputValues.IndexOfName(D.Name);
+    if I >= 0 then
+      Value := ConvertInput(D, FInputValues.ValueFromIndex[I], FInputDir)
+    else if IsInclude and VarhandlerRef.VarExists(D.Name) then
+      Value := ConvertInput(D, xVarToString(VarhandlerRef.GetVar(D.Name)), '')
+    else if D.HasDefault then
+      Value := ConvertInput(D, VarhandlerRef.ReplaceVarsInString(D.Default),
+        Dir)
+    else
+    begin
+      if FirstMissing < 0 then
+        FirstMissing := D.Index;
+      Missing := Missing + IfThen(Missing <> '', ', ') + D.Name;
+      Continue;
+    end;
+    VarhandlerRef.SetVarEx(D.Name, Value);
+    DoLogbookMessage(Format(stdInputValue, [D.Name, VarToStr(Value)]));
+  end;
+  if Missing <> '' then
+    raise EInputError.CreateIndex(FirstMissing, Format(stdErrInputMissing,
+      [Missing]));
+end;
+
 function TProgram.Execute: Boolean;
 begin
   Result := Execute(0);
@@ -2230,6 +2350,11 @@ procedure TProgram.SyntaxError(const AMessage: string; AIndex: Integer = -1);
 var
   S: string;
 begin
+  FLastError.Clear;
+  FLastError.Message := AMessage;
+  FLastError.Line := AIndex + 1;
+  FLastError.Filename := FFilename;
+
   S := AMessage;
   if AIndex >= 0 then
     S := Format(stdErrInLine, [AIndex + 1, AMessage]);
@@ -2278,6 +2403,7 @@ type
 
 var
   HadError: Boolean;
+  D: TInputDescription;
   Frames: TArray<TTryFrame>; // active try blocks, the innermost at the end
 
   procedure PushFrame(TryIndex: Integer);
@@ -2358,6 +2484,7 @@ var
       end;
       SetLength(Frames, Length(Frames) - 1);
     end;
+    FLastError := AError;
     // for the program which includes this one
     SetIncludeError(AError);
     Result := -1;
@@ -2626,6 +2753,7 @@ var
 
 begin
   Result := False;
+  FLastError.Clear;
   if not CheckSyntax then
   begin
     SetCommandError(0, stdErrSyntax);
@@ -2644,6 +2772,17 @@ begin
   end;
 
   try
+    PrepareInputs(StartIndex);
+  except
+    on E: EInputError do
+    begin
+      SyntaxError(E.Message, E.Index);
+      SetCommandError(0, E.Message);
+      Exit;
+    end;
+  end;
+
+  try
     DoSetProgress('', StartIndex, Count, 1);
     IsPaused := False;
     IsRun := True;
@@ -2651,9 +2790,23 @@ begin
 
     try
       DoRun(StartIndex);
+      if (StartIndex = 0) and not Canceled and not HadError then
+        for D in GetInputs do
+          if D.IsResult and not VarhandlerRef.VarExists(D.Name) then
+          begin
+            ResetCommandError;
+            SetCommandError(0, Format(stdErrResultMissing, [D.Name]));
+            DoLogbookMessage(Format(stdErrResultMissing, [D.Name]));
+            HandleError(GetCommandError(Items[D.Index].Caption, Filename,
+              D.Index + 1));
+            HadError := True;
+            Break;
+          end;
     except
       on E: Exception do
       begin
+        FLastError.Message := E.Message;
+        FLastError.Filename := Filename;
         DoLogbookMessage(E.Message);
         HadError := True;
       end;
@@ -2861,6 +3014,16 @@ begin
         SyntaxError(stdErrCommandNotFound + Items[I].Identifier, I);
         Exit(False);
       end;
+
+  try
+    GetInputs;
+  except
+    on E: EInputError do
+    begin
+      SyntaxError(E.Message, E.Index);
+      Exit(False);
+    end;
+  end;
 
   Result := Items[Count - 1].ProgramLevel = 0;
 

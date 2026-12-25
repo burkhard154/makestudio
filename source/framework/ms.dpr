@@ -51,10 +51,13 @@ program jmak;
 {$IFDEF VCL}
 fdsa
 {$ENDIF}
-  uses SysUtils, Classes, msProgram, msGlobals, msUtils, msResources, msScriptFormat, DateUtils, JclAnsiStrings, makestudio_TLB;
+  uses SysUtils, Classes, msProgram, msGlobals, msUtils, msResources, msScriptFormat, msDescribe, DateUtils, JclAnsiStrings, makestudio_TLB;
 
 var
   stGlobalLog: TStringList;
+  InputValues: TStringList;
+  ResultFile: string;
+  ParamError: string;
 
   // Console Output
 procedure ConsoleAddLog(S: string);
@@ -119,14 +122,81 @@ begin
   AddLog('');
 end;
 
+procedure NoLog(S: string);
+begin
+end;
+
+procedure NoLogStrings(sl: TStringList);
+begin
+end;
+
+// Parameters behind the name of the script: NAME=value, /result <file>
+procedure ReadParams;
+var
+  i: Integer;
+  S: string;
+begin
+  i := 2;
+  while i <= ParamCount do
+  begin
+    S := ParamStr(i);
+    if SameText(S, '/result') and (i < ParamCount) and (ResultFile = '') then
+    begin
+      Inc(i);
+      // commands can change the current folder
+      ResultFile := ExpandFileName(ParamStr(i));
+    end
+    else if ParamError <> '' then
+      // the first error is enough, but /result may follow
+    else if (Pos('=', S) < 2) or S.StartsWith('/') then
+      ParamError := Format('Unexpected parameter "%s"', [S])
+    else if InputValues.IndexOfName(Copy(S, 1, Pos('=', S) - 1)) >= 0 then
+      ParamError := Format('The input "%s" is given twice',
+        [Copy(S, 1, Pos('=', S) - 1)])
+    else
+      InputValues.Add(S);
+    Inc(i);
+  end;
+  // the file of the last run must not be taken for the result of this one
+  if (ResultFile <> '') and FileExists(ResultFile) and
+    not SysUtils.DeleteFile(ResultFile) then
+    raise Exception.CreateFmt('The file "%s" cannot be written', [ResultFile]);
+end;
+
+procedure SaveResult(const AText: string);
+begin
+  if ResultFile <> '' then
+    SaveScriptText(AText + sLineBreak, ResultFile);
+end;
+
 // Returns False if the program could not be loaded or was stopped by an error
-function RunProgram(AFilename: string): Boolean;
+function RunProgram(AFilename, AInputDir: string): Boolean;
 begin
   InitGlobals(mkCommandLine);
   try
     InitializeApplication;
     // ListPlugins;
+    Programhandler.InputValues.Assign(InputValues);
+    Programhandler.InputDir := AInputDir;
     Result := Programhandler.LoadFromFile(AFilename) and Programhandler.Execute;
+    SaveResult(DescribeRun(Programhandler, Result));
+    FinalizeApplication;
+  finally
+    FreeGlobals;
+  end;
+end;
+
+function CheckProgram(AFilename: string): Boolean;
+begin
+  InitGlobals(mkCommandLine);
+  try
+    InitializeApplication;
+    Result := Programhandler.LoadFromFile(AFilename) and
+      Programhandler.CheckSyntax;
+    if Result then
+      Writeln('No errors')
+    else
+      Writeln(StrAnsiToOem(DescribeError(Programhandler)));
     FinalizeApplication;
   finally
     FreeGlobals;
@@ -135,17 +205,48 @@ end;
 
 begin
   try
+    if SameText(ParamStr(1), '/describe') and (ParamCount = 2) then
+    begin
+      // only JSON, so other programs can read the output
+      try
+        Writeln(DescribeScript(ParamStr(2)));
+      except
+        on E: Exception do
+        begin
+          ExitCode := 1;
+          Writeln(ErrOutput, StrAnsiToOem(E.Message));
+        end;
+      end;
+      Exit;
+    end;
+
     Writeln('JEDI VCS make util (Project JEDI (www.delphi-jedi.org))');
     Writeln;
-    if SameText(ParamStr(1), '/convert') and (ParamCount = 3) then
+    if SameText(ParamStr(1), '/check') and (ParamCount = 2) then
+    begin
+      _AddLog := NoLog;
+      _AddLogStrings := NoLogStrings;
+      ProgramAddLog := NoLog;
+      if not CheckProgram(ParamStr(2)) then
+        ExitCode := 1;
+    end
+    else if SameText(ParamStr(1), '/convert') and (ParamCount = 3) then
     begin
       ConvertScriptFile(ParamStr(2), ParamStr(3));
       Writeln(ParamStr(3));
     end
-    else if ParamCount > 0 then
+    else if (ParamCount > 0) and not ParamStr(1).StartsWith('/') then
     begin
       stGlobalLog := TStringList.Create;
+      InputValues := TStringList.Create;
       try
+        ReadParams;
+        if ParamError <> '' then
+        begin
+          SaveResult(DescribeRun(nil, False, ParamError));
+          raise Exception.Create(ParamError);
+        end;
+
         _AddLog := ConsoleAddLog;
         _AddLogStrings := ConsoleAddLogStrings;
         _ClearLog := ConsoleClearLog;
@@ -158,16 +259,19 @@ begin
         AddLog('');
         AddLog(stdCmdLoadedPlugins);
 
-        if not RunProgram(ParamStr(1)) then
+        if not RunProgram(ParamStr(1), GetCurrentDir) then
           ExitCode := 1;
       finally
+        InputValues.Free;
         stGlobalLog.Free;
       end;
     end
     else
     begin
       Writeln('Usage:');
-      Writeln('ms <file.jmk | file.ms>');
+      Writeln('ms <file.jmk | file.ms> [NAME=value ...] [/result <file.json>]');
+      Writeln('ms /describe <file>    inputs and results as JSON');
+      Writeln('ms /check <file>       check the syntax without running');
       Writeln('ms /convert <file.jmk> <file.ms>');
       Writeln('Exit code: 0 = successful, 1 = error');
       ExitCode := 1;

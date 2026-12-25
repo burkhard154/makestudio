@@ -179,6 +179,10 @@
 <param name="Local" value="program_control.htm">
 </OBJECT>
 <LI><OBJECT type="text/sitemap">
+<param name="Name" value="Input">
+<param name="Local" value="commands.htm">
+</OBJECT>
+<LI><OBJECT type="text/sitemap">
 <param name="Name" value="Interfaces">
 <param name="Local" value="plugin_interfaces.htm">
 </OBJECT>
@@ -229,6 +233,10 @@
 <LI><OBJECT type="text/sitemap">
 <param name="Name" value="raise error">
 <param name="Local" value="error_handling.htm">
+</OBJECT>
+<LI><OBJECT type="text/sitemap">
+<param name="Name" value="Result">
+<param name="Local" value="commands.htm">
 </OBJECT>
 <LI><OBJECT type="text/sitemap">
 <param name="Name" value="Run">
