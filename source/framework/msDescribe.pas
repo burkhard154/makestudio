@@ -28,7 +28,7 @@ implementation
 
 uses
   System.JSON, System.Variants, msErrorHandling, msScriptFormat, msSecrets,
-  msGlobals;
+  msGlobals, msJson;
 
 resourcestring
   stdRunCanceled = 'The program was canceled';
@@ -60,6 +60,21 @@ begin
     Result := TJSONNumber.Create(Int64(AValue))
   else
     Result := TJSONString.Create(VarToStr(AValue));
+end;
+
+// Objects and lists from JSON are written as they are, not as text
+function ItemValue(const AItem: TJsonItem): TJSONValue;
+var
+  Number: Double;
+begin
+  Result := nil;
+  if VarIsStr(AItem.Value) then
+    if AItem.IsNumber and TryJsonNumber(AItem.Value, Number) then
+      Result := TJSONNumber.Create(string(AItem.Value))
+    else
+      Result := ParseJson(AItem.Value);
+  if Result = nil then
+    Result := JsonValue(AItem.Value);
 end;
 
 function FileItems(AScript: TScriptProgram): TArray<TProgramItem>;
@@ -208,7 +223,7 @@ begin
     begin
       for D in AProgram.GetInputs do
         if D.IsResult then
-          Results.AddPair(D.Name, JsonValue(Varhandler.GetVar(D.Name)));
+          Results.AddPair(D.Name, ItemValue(Varhandler.GetItem(D.Name)));
     end
     else
     begin

@@ -13,7 +13,7 @@ interface
 
 uses
   System.Classes, System.SysUtils, System.Generics.Collections,
-  msErrorHandling, msVarHandler, msInputs;
+  msErrorHandling, msVarHandler, msInputs, msJson;
 
 const
   IDRUN = 'command.run';
@@ -67,7 +67,7 @@ type
   private type
     TSavedVariable = record
       Name, Category, Hint, FullFormatText: string;
-      Content: OleVariant;
+      Item: TJsonItem;
     end;
   private
     FVarhandler: TxVarHandler;
@@ -339,7 +339,7 @@ begin
       FVariables[I].Category := Category;
       FVariables[I].Hint := Hint;
       FVariables[I].FullFormatText := FullFormatText;
-      FVariables[I].Content := Content;
+      FVariables[I].Item := FVarhandler.GetItem(Varname);
     end;
   RemoveVariables;
 end;
@@ -360,8 +360,10 @@ begin
   RemoveVariables;
   // the variables of the system still exist, but can have another value
   for V in FVariables do
-    FVarhandler.AddVar(V.Name, V.Category, V.Hint, V.FullFormatText)
-      .Content := V.Content;
+  begin
+    FVarhandler.AddVar(V.Name, V.Category, V.Hint, V.FullFormatText);
+    FVarhandler.SetItem(V.Name, V.Item);
+  end;
 end;
 
 end.

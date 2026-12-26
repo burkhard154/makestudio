@@ -98,7 +98,7 @@ An environment variable with one million characters arrived completely in Python
 
 ## Lists, tables and JSON
 
-A result can be a text, a number, a bool, a list of texts, or any other JSON value. A list of texts becomes a list with one entry per line, like today. Everything else is saved as **JSON**, a new type of a variable. Existing plugins see it as text.
+A result can be a text, a number, a bool, a list of texts, or any other JSON value. A list of texts becomes a list with one entry per line, like today. Everything else is saved as **JSON** text. Make Studio recognizes it by the content, so it also works for the output of a program. Existing plugins see it as text.
 
 ```
 github.release "v5.0"
@@ -213,7 +213,7 @@ Existing plugins with a DLL stay as they are.
 
 1. Done: load C# plugins for the .NET Framework 4, example and test
 2. Done: `program`, `python` and `powershell` with inputs, results and dialogs. How they work is described in [script-format.md](../script-format.md#other-programs)
-3. JSON in variables
+3. Done: JSON in variables, see [script-format.md](../script-format.md#json)
 4. Plugin folders, `description`, `use`, commands in the editor, `ms /plugin new`, `check` and `list`, templates for DLLs
 5. The plugins `signing`, `http` and `github`, included in the setup
 6. Catalog and `ms /plugin install`
@@ -228,7 +228,7 @@ Every step has its own tests and documentation.
 | Languages for DLLs? | Delphi and C#, an example for C++. Lazarus is not supported any more | Only Delphi would exclude most developers |
 | Java, Kotlin, Rust, Swift? | As external plugins | Every program which reads environment variables and writes JSON is possible |
 | Own dialogs in external plugins? | No, the dialog is created | Who needs an own dialog writes a DLL |
-| Tables as result? | JSON as type of a variable, access with `%NAME.value%` | Existing plugins still see a text |
+| Tables as result? | JSON in variables, access with `%NAME.value%` | Existing plugins still see a text |
 | How does code get its values? | Only with `inputs:`, not with `%NAME%` in the code | A value can never become code |
 | Which PowerShell? | 5.1, version 7 only if the script says so | Same behaviour on every computer |
 | Python packages? | Not installed by Make Studio, but `.venv` is used | An installation in the background changes the computer and needs the internet |

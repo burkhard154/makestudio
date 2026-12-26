@@ -14,7 +14,7 @@ unit msForEach;
 interface
 
 uses
-  System.SysUtils, System.Variants, msErrorHandling;
+  System.SysUtils, System.Variants, msErrorHandling, msJson;
 
 const
   // must start with "block." like all commands with begin and end
@@ -34,7 +34,7 @@ type
     FSubfolders: Boolean;
     FEntries: TArray<string>;
   protected
-    function GetRunEntries: TArray<string>;
+    function GetRunEntries: TArray<TJsonItem>;
     function EntriesCaption: string;
     function EditItem: WordBool; override; safecall;
     function Get_ParamValues(const ParamName: WideString): WideString;
@@ -56,7 +56,7 @@ type
   private
     // The entries are determined once, when the loop begins
     FIsRunning: Boolean;
-    FRunEntries: TArray<string>;
+    FRunEntries: TArray<TJsonItem>;
     FRunIndex: Integer;
   protected
     function ExecuteItem: WordBool; override; safecall;
@@ -136,6 +136,16 @@ begin
   for S in AText.Replace(#13, #10).Split([#10]) do
     if Trim(S) <> '' then
       Result := Result + [Trim(S)];
+end;
+
+// The entries of a JSON list or of a text with one entry per line
+function GetEntries(const AText: string): TArray<TJsonItem>;
+var
+  S: string;
+begin
+  if not GetJsonEntries(AText, Result) then
+    for S in SplitEntries(AText) do
+      Result := Result + [TextToItem(S)];
 end;
 
 function EntriesToText(const AEntries: TArray<string>): string;
@@ -249,31 +259,30 @@ begin
   Result := DlgEditEntries(Self);
 end;
 
-function TEntriesCommand.GetRunEntries: TArray<string>;
+function TEntriesCommand.GetRunEntries: TArray<TJsonItem>;
 var
-  I: Integer;
-  Path: string;
+  Item: TJsonItem;
+  Path, S: string;
 begin
+  Result := nil;
   case FSource of
     fsVariable:
       begin
-        if not VarhandlerRef.VarExists(FValue) then
+        if not VarhandlerRef.FindItem(FValue, Item) then
           raise Exception.CreateFmt(stdErrEntriesVariable, [FValue]);
-        Result := SplitEntries(VarToStr(VarhandlerRef.GetVar(FValue)));
+        Result := GetEntries(VarToStr(Item.Value));
       end;
     fsList:
-      begin
-        Result := Copy(FEntries);
-        for I := 0 to High(Result) do
-          Result[I] := VarhandlerRef.ReplaceVarsInString(Result[I]);
-      end;
+      for S in FEntries do
+        Result := Result + [TextToItem(VarhandlerRef.ReplaceVarsInString(S))];
   else
     Path := VarhandlerRef.ReplaceVarsInString(FValue);
     if IsRelativePath(Path) then
       Path := IncludeTrailingPathDelimiter
         (VarToStr(VarhandlerRef.GetVar(stdcActiveScriptDir))) + Path;
-    Result := FindEntries(ExpandFileName(Path), FSource = fsFolders,
-      FSubfolders);
+    for S in FindEntries(ExpandFileName(Path), FSource = fsFolders,
+      FSubfolders) do
+      Result := Result + [TextToItem(S)];
   end;
 end;
 
@@ -299,8 +308,9 @@ begin
   Result := FRunIndex <= High(FRunEntries);
   if Result then
   begin
-    VarhandlerRef.SetVar(FVarname, FRunEntries[FRunIndex]);
-    LogMessage(Format(stdForEachValue, [FVarname, FRunEntries[FRunIndex]]));
+    VarhandlerRef.SetItem(FVarname, FRunEntries[FRunIndex]);
+    LogMessage(Format(stdForEachValue, [FVarname,
+      VarToStr(FRunEntries[FRunIndex].Value)]));
     Inc(FRunIndex);
   end
   else
@@ -432,20 +442,25 @@ end;
 
 function TSetListCommand.ExecuteItem: WordBool;
 var
+  Entries: TArray<TJsonItem>;
+  Entry, Part: TJsonItem;
   List: TArray<string>;
 begin
-  List := GetRunEntries;
+  Entries := GetRunEntries;
   if Source = fsVariable then
   begin
-    VarhandlerRef.SetVarEx(Varname, Length(List));
-    LogMessage(Format(stdForEachValue, [Varname, IntToStr(Length(List))]));
+    VarhandlerRef.SetVarEx(Varname, Length(Entries));
+    LogMessage(Format(stdForEachValue, [Varname, IntToStr(Length(Entries))]));
   end
   else
   begin
-    // an entry can contain the name of another list
-    List := SplitEntries(string.Join(sLineBreak, List));
+    List := nil;
     if FAppend and VarhandlerRef.VarExists(Varname) then
-      List := SplitEntries(VarToStr(VarhandlerRef.GetVar(Varname))) + List;
+      Entries := [VarhandlerRef.GetItem(Varname)] + Entries;
+    // an entry can contain the name of another list
+    for Entry in Entries do
+      for Part in GetEntries(VarToStr(Entry.Value)) do
+        List := List + SplitEntries(VarToStr(Part.Value));
     VarhandlerRef.SetVarEx(Varname, string.Join(sLineBreak, List));
     LogMessage(Format(stdSetListResult, [Varname, Length(List)]));
   end;

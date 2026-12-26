@@ -20,5 +20,8 @@
 <p>Use <code>%ActiveScriptDir%</code> for paths, then the program works in any folder. <b>Edit / Replace with ActiveScriptDir</b> changes existing paths.</p>
 <h2>Data types</h2>
 <p>A variable contains a text, yes/no, an integer or a floating point number. The data type is selected in <b>Set variable</b> and matters for comparisons such as greater or less.</p>
+<h2><a name="json"></a>JSON</h2>
+<p>If a variable contains a JSON object or list, its values can be used directly: <code>%RELEASE.url%</code>, or <code>%RELEASE.files.0.name%</code> for the first entry of a list. This also works in conditions and in <a href="program_control.htm#foreach">for each</a>, there without <code>%</code>.</p>
+<p>A value that does not exist is an error. If the variable does not contain JSON, the text stays as it is. A variable with exactly this name comes first. Conditions compare numbers from JSON as numbers.</p>
 </body>
 </html>

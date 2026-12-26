@@ -155,6 +155,30 @@ set COUNT = count(FILES)
 - `files` and `folders` work as in `for each`. `count` returns a number, a variable which does not exist is an error.
 - In the editor the command is called *Set list*. It can also be saved in the old format, but versions before 5 do not know it.
 
+### JSON
+
+If a variable contains a JSON object or a JSON list, its values can be used directly. The JSON usually comes from [another program](#other-programs), but any text which is valid JSON works.
+
+```
+message "%RELEASE.url%"
+message "%RELEASE.files.0.name%"
+
+for each ROW in MEASUREMENTS
+  if ROW.max > 9
+    message "%ROW.name%: %ROW.max%"
+  end
+end
+```
+
+- The parts of the name are separated by dots, the first entry of a list is `0`. Upper and lower case only matter if two names differ in nothing else.
+- `for each` goes through the entries of a list, also of a list inside: `for each FILE in RELEASE.files`. An object is one entry, because PowerShell writes a list with only one entry this way. `count` returns the number of entries.
+- A value which does not exist is an error. If the variable does not contain JSON, `%NAME.value%` stays as it is.
+- A variable with exactly this name comes first: after `set RELEASE.url = "x"`, `%RELEASE.url%` is `x`.
+- Conditions compare numbers from JSON as numbers, so `10.5` is greater than `9`. `set MAX = "%ROW.max%"` keeps this. Numbers with decimals are written in quotes in a script: `if ROW.max > "9.5"`.
+- `null` is an empty text, `true` and `false` can be compared with `true` and `false`.
+- Results which contain JSON are written to the file of `/result` as JSON, not as text.
+- Values cannot be changed, and there are no filters or calculations. Use Python or PowerShell for this.
+
 ## Inputs and results
 
 A script can describe the variables which it expects and returns:

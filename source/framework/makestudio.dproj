@@ -222,6 +222,7 @@
             <Form>FormEditRun</Form>
         </DCCReference>
         <DCCReference Include="msProcess.pas"/>
+        <DCCReference Include="msJson.pas"/>
         <DCCReference Include="msExternal.pas"/>
         <DCCReference Include="msEditExternal.pas">
             <Form>FormEditExternal</Form>

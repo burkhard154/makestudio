@@ -46,7 +46,7 @@ interface
 uses
   ComObj, ActiveX, StdVCL, Graphics, makestudio_TLB,
   Classes, Windows, Dialogs, Controls, SysUtils, Forms,
-  msprogram, msvarhandler, JclFileUtils, JclStrings;
+  msprogram, msvarhandler, msErrorHandling, msJson, JclFileUtils, JclStrings;
 
 type
 
@@ -191,7 +191,7 @@ uses
   Variants, Types,
   {$ENDIF DELPHI6_UP}
   ComServ, msResources, msGlobals, msUtils,
-  msEditSetVariable, msEditSaveLog, msErrorHandling, msForEach,
+  msEditSetVariable, msEditSaveLog, msForEach,
   msInputs, msExternal;
 
 
@@ -362,6 +362,7 @@ var
   B: Boolean;
   S: string;
   F: Double;
+  Item: TJsonItem;
 
   verinfo: TJclFileVersionInfo;
   sl: TStringList;
@@ -378,9 +379,16 @@ begin
                 S := xVarToString(Varhandler.GetVar(Varname)) + VarValue
               else
                 S := VarValue;
-              if ReplaceVars then
-                S :=  Varhandler.ReplaceVarsInString(S);
-              Varhandler.SetVarEx(Varname, S);
+              // a number from JSON stays a number
+              if ReplaceVars and not Append and
+                Varhandler.FindReference(S, Item) and Item.IsNumber then
+                Varhandler.SetItem(Varname, Item)
+              else
+              begin
+                if ReplaceVars then
+                  S :=  Varhandler.ReplaceVarsInString(S);
+                Varhandler.SetVarEx(Varname, S);
+              end;
             end;
           varBaseBool:
             begin
@@ -482,6 +490,7 @@ begin
             begin
               AddLog(Format(stdErrSetVariableLog, [Varname, S]));
               AddLog(E.Message);
+              SetCommandError(0, E.Message);
               Result := False;
             end;
           end;
@@ -490,9 +499,13 @@ begin
 
     AddLog(Format(stdSetVariableLog, [Varname, xVarToString(Varhandler.GetVar(Varname))]));
   except
-    S := VarValue;
-    AddLog(Format(stdErrSetVariableLog, [Varname, S]));
-    Result := False;
+    on E: Exception do
+    begin
+      S := VarValue;
+      AddLog(Format(stdErrSetVariableLog, [Varname, S]));
+      SetCommandError(0, E.Message);
+      Result := False;
+    end;
   end
 end;
 

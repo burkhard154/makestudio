@@ -131,6 +131,9 @@ type
     property ParamNames[Index: Integer]: WideString read Get_ParamNames;
     property ParamCount: Integer read Get_ParamCount;
   public
+    // keeps the message of an exception
+    function SafeCallException(ExceptObject: TObject; ExceptAddr: Pointer)
+      : HResult; override;
     constructor Create(AOwner: TComponent); override;
     destructor Destroy; override;
 
@@ -291,6 +294,9 @@ type
     property ParamNames[Index: Integer]: WideString read Get_ParamNames;
     property ParamCount: Integer read Get_ParamCount;
   public
+    // keeps the message of an exception
+    function SafeCallException(ExceptObject: TObject; ExceptAddr: Pointer)
+      : HResult; override;
     constructor Create(AOwner: TComponent); override;
     destructor Destroy; override;
 
@@ -334,6 +340,9 @@ type
     property ParamNames[Index: Integer]: WideString read Get_ParamNames;
     property ParamCount: Integer read Get_ParamCount;
   public
+    // keeps the message of an exception
+    function SafeCallException(ExceptObject: TObject; ExceptAddr: Pointer)
+      : HResult; override;
     constructor Create(AOwner: TComponent); override;
     destructor Destroy; override;
 
@@ -922,7 +931,7 @@ uses
   FileCtrl,
 {$ENDIF DELPHI5}
   msEditIf, msEditFor, msEditWhile, msEditInclude,
-  msEditComment, msScriptFormat, msProcess,
+  msEditComment, msScriptFormat, msProcess, msJson,
   System.UITypes, System.StrUtils;
 
 resourcestring
@@ -1985,7 +1994,7 @@ function TCommand.RunScript: Boolean;
 var
   Filename: string;
   Inputs, Results: TNamePairs;
-  Values: TArray<Variant>;
+  Values: TArray<TJsonItem>;
   Scope: TVariableScope;
   GetParam: TFunc<string, string>;
   I: Integer;
@@ -2031,7 +2040,7 @@ begin
         end);
       if Result then
         for I := 0 to High(Results) do
-          Values := Values + [Variant(VarhandlerRef.GetVar(Results[I].Key))];
+          Values := Values + [VarhandlerRef.GetItem(Results[I].Key)];
     finally
       Scope.Restore;
     end;
@@ -2044,9 +2053,9 @@ begin
   DoLogbookMessage(Format(stdRunFinished, [Filename]));
   for I := 0 to High(Results) do
   begin
-    VarhandlerRef.SetVarEx(Results[I].Value, Values[I]);
+    VarhandlerRef.SetItem(Results[I].Value, Values[I]);
     DoLogbookMessage(Format(stdRunResult, [Results[I].Key, Results[I].Value,
-      VarToStr(Values[I])]));
+      VarToStr(Values[I].Value)]));
   end;
 end;
 
@@ -3832,6 +3841,74 @@ begin
   // Canceled := ACanceled;
 end;
 
+function TIFBlock.SafeCallException(ExceptObject: TObject;
+  ExceptAddr: Pointer): HResult;
+begin
+  Result := HandleSafeCallException(ExceptObject, ExceptAddr, ICommand, '', '');
+end;
+
+function TWHILEBlock.SafeCallException(ExceptObject: TObject;
+  ExceptAddr: Pointer): HResult;
+begin
+  Result := HandleSafeCallException(ExceptObject, ExceptAddr, ICommand, '', '');
+end;
+
+function TINCLUDEBlock.SafeCallException(ExceptObject: TObject;
+  ExceptAddr: Pointer): HResult;
+begin
+  Result := HandleSafeCallException(ExceptObject, ExceptAddr, ICommand, '', '');
+end;
+
+// AValue is the text in the script
+function CheckCondition(const AItem: TJsonItem; ACondition: TBlockCondition1;
+  const AValue: Variant): Boolean;
+var
+  Relation: TVariantRelationship;
+  A, B: Double;
+begin
+  Result := False;
+  case ACondition of
+    bcContains:
+      Exit(Pos(VarToStr(AValue), VarToStr(AItem.Value)) > 0);
+    bcNotContains:
+      Exit(Pos(VarToStr(AValue), VarToStr(AItem.Value)) = 0);
+    bcFileExists:
+      Exit(FileExists(VarToStr(AItem.Value)));
+    bcPathExists:
+      Exit(DirectoryExists(VarToStr(AItem.Value)));
+  end;
+
+  // the text "10.5" would be less than "9"
+  if AItem.IsNumber and TryJsonNumber(VarToStr(AItem.Value), A) and
+    TryJsonNumber(Trim(VarToStr(AValue)), B) then
+  begin
+    if A = B then
+      Relation := vrEqual
+    else if A < B then
+      Relation := vrLessThan
+    else
+      Relation := vrGreaterThan;
+  end
+  else
+    Relation := VarCompareValue(AItem.Value, AValue);
+
+  case ACondition of
+    bcEqual:
+      Result := Relation = vrEqual;
+    bcGreater:
+      Result := Relation = vrGreaterThan;
+    bcLess:
+      Result := Relation = vrLessThan;
+    bcGreaterEqual:
+      Result := Relation in [vrEqual, vrGreaterThan];
+    bcLessEqual:
+      Result := Relation in [vrEqual, vrLessThan];
+    bcNotEqual:
+      // vrLessThan or vrGreaterThan, vrNotEqual only if there is no order
+      Result := Relation <> vrEqual;
+  end;
+end;
+
 constructor TIFBlock.Create(AOwner: TComponent);
 begin
   inherited Create(AOwner);
@@ -3852,43 +3929,17 @@ begin
 end;
 
 function TIFBlock.ExecuteItem: WordBool;
+var
+  Item: TJsonItem;
 begin
   Result := False;
 
-  if not VarhandlerRef.VarExists(Varname) then
+  // outside of "try", a wrong name in JSON is an error
+  if not VarhandlerRef.FindItem(Varname, Item) then
     VarhandlerRef.SetVarEx(Varname, '');
 
   try
-    case Condition of
-      bcEqual:
-        Result := VarCompareValue(VarhandlerRef.GetVar(Varname), VarValue)
-          = vrEqual;
-      bcGreater:
-        Result := VarCompareValue(VarhandlerRef.GetVar(Varname), VarValue)
-          = vrGreaterThan;
-      bcLess:
-        Result := VarCompareValue(VarhandlerRef.GetVar(Varname), VarValue)
-          = vrLessThan;
-      bcGreaterEqual:
-        Result := (VarCompareValue(VarhandlerRef.GetVar(Varname), VarValue)
-          = vrEqual) or (VarCompareValue(VarhandlerRef.GetVar(Varname),
-          VarValue) = vrGreaterThan);
-      bcLessEqual:
-        Result := (VarCompareValue(VarhandlerRef.GetVar(Varname), VarValue)
-          = vrEqual) or (VarCompareValue(VarhandlerRef.GetVar(Varname),
-          VarValue) = vrLessThan);
-      bcNotEqual:
-        Result := VarCompareValue(VarhandlerRef.GetVar(Varname), VarValue)
-          = vrNotEqual;
-      bcContains:
-        Result := Pos(VarValue, VarhandlerRef.GetVar(Varname)) > 0;
-      bcNotContains:
-        Result := Pos(VarValue, VarhandlerRef.GetVar(Varname)) = 0;
-      bcFileExists:
-        Result := FileExists(VarhandlerRef.GetVar(Varname));
-      bcPathExists:
-        Result := DirectoryExists(VarhandlerRef.GetVar(Varname));
-    end;
+    Result := CheckCondition(Item, Condition, VarValue);
 
     DoLogbookMessage(FCaption + ' ' + Varname + ' ' +
       GetCondition1Text(Condition) + ' ' + VarValue);
@@ -4566,43 +4617,17 @@ begin
 end;
 
 function TWHILEBlock.ExecuteItem: WordBool;
+var
+  Item: TJsonItem;
 begin
   Result := False;
 
-  if not VarhandlerRef.VarExists(Varname) then
+  // outside of "try", a wrong name in JSON is an error
+  if not VarhandlerRef.FindItem(Varname, Item) then
     VarhandlerRef.SetVarEx(Varname, '');
 
   try
-    case Condition of
-      bcEqual:
-        Result := VarCompareValue(VarhandlerRef.GetVar(Varname), VarValue)
-          = vrEqual;
-      bcGreater:
-        Result := VarCompareValue(VarhandlerRef.GetVar(Varname), VarValue)
-          = vrGreaterThan;
-      bcLess:
-        Result := VarCompareValue(VarhandlerRef.GetVar(Varname), VarValue)
-          = vrLessThan;
-      bcGreaterEqual:
-        Result := (VarCompareValue(VarhandlerRef.GetVar(Varname), VarValue)
-          = vrEqual) or (VarCompareValue(VarhandlerRef.GetVar(Varname),
-          VarValue) = vrGreaterThan);
-      bcLessEqual:
-        Result := (VarCompareValue(VarhandlerRef.GetVar(Varname), VarValue)
-          = vrEqual) or (VarCompareValue(VarhandlerRef.GetVar(Varname),
-          VarValue) = vrLessThan);
-      bcNotEqual:
-        Result := VarCompareValue(VarhandlerRef.GetVar(Varname), VarValue)
-          = vrNotEqual;
-      bcContains:
-        Result := Pos(VarValue, VarhandlerRef.GetVar(Varname)) > 0;
-      bcNotContains:
-        Result := Pos(VarValue, VarhandlerRef.GetVar(Varname)) = 0;
-      bcFileExists:
-        Result := FileExists(VarhandlerRef.GetVar(Varname));
-      bcPathExists:
-        Result := DirectoryExists(VarhandlerRef.GetVar(Varname));
-    end;
+    Result := CheckCondition(Item, Condition, VarValue);
 
     DoLogbookMessage(FCaption + ' ' + Varname + ' ' +
       GetCondition1Text(Condition) + ' ' + VarValue);

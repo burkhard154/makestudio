@@ -42,7 +42,8 @@ uses
   {$IFDEF DELPHIXE2_UP}
   System.UITypes,
   {$ENDIF}
-  Classes, Contnrs, ActiveX, makestudio_TLB, SysUtils, ComObj, Dialogs, Forms, Controls, ExtCtrls;
+  System.JSON, Classes, Contnrs, ActiveX, makestudio_TLB, SysUtils, ComObj, Dialogs, Forms, Controls, ExtCtrls,
+  msJson;
 
 const
   stcVarTextDelimiter = '%';
@@ -112,6 +113,7 @@ type
     FVarname: string;
     FFullFormatText: string;
     FContent: OleVariant;
+    FIsNumber: Boolean;
     FCategory: string;
     FVarhandler: TxVarHandler;
     procedure SetContent(Value: OleVariant);
@@ -151,6 +153,8 @@ type
     property FullFormatText: string read FFullFormatText write FFullFormatText;
     //:The content (Variant) of the variable
     property Content: OleVariant read FContent write SetContent;
+    //:Is a number from JSON, conditions compare it as a number
+    property IsNumber: Boolean read FIsNumber;
 
     property AsString: string read GetAsString write SetAsString;
   end;
@@ -223,6 +227,17 @@ type
     procedure DeleteNotifier(ANotifier: IVarCallback);
     //:Check if a variable already exists
     function VarExists(AVarname: string): Boolean;
+    {:Value of a variable or, with "NAME.value", of a JSON object or list in it.
+    A variable with exactly this name comes first. Raises EJsonPath if the
+    variable contains JSON, but not this value}
+    function FindItem(const AName: string; out AItem: TJsonItem): Boolean;
+    function GetItem(const AVarname: string): TJsonItem;
+    //:AText is nothing but one %NAME%
+    function FindReference(const AText: string; out AItem: TJsonItem): Boolean;
+    //:Keeps the message of an exception for plugins
+    function SafeCallException(ExceptObject: TObject; ExceptAddr: Pointer): HResult; override;
+    //:Create or change a variable
+    procedure SetItem(const AVarname: string; const AItem: TJsonItem);
     //:Saves a whole category as a DGroup object - type cast only if it fits into a DText or DChannel
     procedure SaveVarCat(ACategory, Filename: string);
     //:Saves all Variables grouped by categories into a DFile
@@ -288,7 +303,7 @@ function xBaseDataType(V: Variant): Integer;
 implementation
 
 uses
-  msVarListInspect, msSecrets;
+  msVarListInspect, msSecrets, msErrorHandling;
 
 function GetVarOLEIID(V: Variant): TGUID;
 var
@@ -736,6 +751,7 @@ end;
 procedure TxVar.SetContent(Value: OleVariant);
 begin
   FContent := Value;
+  FIsNumber := False;
   FVarhandler.DoOnVarChanged(Varname, Value);
 end;
 
@@ -910,6 +926,74 @@ begin
   Result := FindXVar(AVarname) <> nil;
 end;
 
+function TxVarHandler.SafeCallException(ExceptObject: TObject; ExceptAddr: Pointer): HResult;
+begin
+  Result := HandleSafeCallException(ExceptObject, ExceptAddr, IVars, '', '');
+end;
+
+function TxVarHandler.GetItem(const AVarname: string): TJsonItem;
+begin
+  Result.Value := GetVar(AVarname);
+  Result.IsNumber := VarExists(AVarname) and FindXVar(AVarname).IsNumber;
+end;
+
+function TxVarHandler.FindReference(const AText: string; out AItem: TJsonItem)
+  : Boolean;
+var
+  Name: string;
+begin
+  AItem := TextToItem('');
+  Name := Copy(AText, 2, Length(AText) - 2);
+  Result := (Name <> '') and
+    (AText = stcVarTextDelimiter + Name + stcVarTextDelimiter) and
+    (Pos(stcVarTextDelimiter, Name) = 0) and FindItem(Name, AItem);
+end;
+
+procedure TxVarHandler.SetItem(const AVarname: string; const AItem: TJsonItem);
+begin
+  SetVarEx(AVarname, AItem.Value);
+  if VarExists(AVarname) then
+    FindXVar(AVarname).FIsNumber := AItem.IsNumber;
+end;
+
+function TxVarHandler.FindItem(const AName: string; out AItem: TJsonItem)
+  : Boolean;
+var
+  I: Integer;
+  Name, Path: string;
+  Json, Value: TJSONValue;
+begin
+  AItem := TextToItem('');
+  Result := VarExists(AName);
+  if Result then
+  begin
+    AItem := GetItem(AName);
+    Exit;
+  end;
+
+  for I := Length(AName) - 1 downto 2 do
+  begin
+    if AName[I] <> '.' then
+      Continue;
+    Name := Copy(AName, 1, I - 1);
+    if not VarExists(Name) then
+      Continue;
+    Json := ParseJson(FindXVar(Name).AsString);
+    if Json = nil then
+      Continue;
+    try
+      Path := Copy(AName, I + 1);
+      Value := FindJsonPath(Json, Path);
+      if Value = nil then
+        raise EJsonPath.CreateFmt(stdErrJsonPath, [AName, Name, Path]);
+      AItem := GetJsonItem(Value);
+      Exit(True);
+    finally
+      Json.Free;
+    end;
+  end;
+end;
+
 procedure TxVarHandler.GetStructureList(AList: TStringList);
 var
   I, idx: Integer;
@@ -944,7 +1028,16 @@ end;
 
 function TxVarHandler.ReplaceVarsInString(const Value: WideString): WideString;
 begin
-  Result := DoReplaceVars(Value, False);
+  try
+    Result := DoReplaceVars(Value, False);
+  except
+    // most plugins lose the message of an exception
+    on E: EJsonPath do
+    begin
+      SetCommandError(0, E.Message);
+      raise;
+    end;
+  end;
 end;
 
 function TxVarHandler.ReplaceVarsExceptSecrets(const Value: string): string;
@@ -953,7 +1046,8 @@ begin
 end;
 
 function TxVarHandler.DoReplaceVars(const Value: WideString; KeepSecrets: Boolean): WideString;
-var s, _var:String;
+var s, _var, _text:String;
+    Item: TJsonItem;
     Positions : TList;
     i:Integer;
 begin
@@ -971,12 +1065,14 @@ begin
       for i:=1 to (Positions.Count div 2) do begin
         _var := Copy( s, Integer( Positions[ i*2-2])+1,
                       Integer( Positions[ i*2-1])-Integer( Positions[ i*2-2])-1);
-        if VarExists( _var) then
-          if KeepSecrets and ContainsSecret( FindXVar( _var).AsString) then
-            AddProgramSecret( _var, FindXVar( _var).AsString)
+        if FindItem( _var, Item) then begin
+          _text := xVarToString( Item.Value);
+          if KeepSecrets and ContainsSecret( _text) then
+            AddProgramSecret( _var, _text)
           else
             Result := StringReplace( Result, stcVarTextDelimiter+_var+stcVarTextDelimiter,
-                    FindXVar( _var).AsString, [rfReplaceAll]);
+                    _text, [rfReplaceAll]);
+        end;
       end;
 
   finally
@@ -990,10 +1086,12 @@ begin
 end;
 
 function TxVarHandler.iiGet_Values(const Varname: WideString): OleVariant;
+var
+  Item: TJsonItem;
 begin
   Result := '';
-  if VarExists(Varname) then
-    Result := GetVar(Varname);
+  if FindItem(Varname, Item) then
+    Result := Item.Value;
 end;
 
 procedure TxVarHandler.iiSet_Values(const Varname: WideString; Value: OleVariant);
@@ -1036,8 +1134,15 @@ begin
 end;
 
 function TxVarHandler.iiVarExists(const Varname: WideString): WordBool;
+var
+  Item: TJsonItem;
 begin
-  Result := VarExists(Varname);
+  try
+    Result := FindItem(Varname, Item);
+  except
+    on EJsonPath do
+      Result := False;
+  end;
 end;
 
 function TxVarHandler.BaseDataType(const Varname: WideString): varBaseType;

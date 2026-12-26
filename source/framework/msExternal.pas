@@ -14,7 +14,7 @@ interface
 
 uses
   System.SysUtils, System.Classes, msErrorHandling, msRun,
-  msProcess;
+  msProcess, msJson;
 
 const
   IDPROGRAM = 'command.program';
@@ -353,46 +353,6 @@ begin
     Result := Encoding.GetString(Bytes, Start, Length(Bytes) - Start);
 end;
 
-// A list of texts gets one line per entry, like all lists. Everything else is
-// saved as JSON
-function JsonToValue(AValue: TJSONValue): OleVariant;
-var
-  Entry: TJSONValue;
-  Number: Integer;
-  LongNumber: Int64;
-  List: string;
-begin
-  if AValue is TJSONNull then
-    Exit('');
-  if AValue is TJSONBool then
-    Exit(TJSONBool(AValue).AsBoolean);
-  if AValue is TJSONNumber then
-  begin
-    if TryStrToInt(AValue.Value, Number) then
-      Exit(Number);
-    if TryStrToInt64(AValue.Value, LongNumber) then
-      Exit(LongNumber);
-    // always with a point, does not depend on the language of Windows
-    Exit(AValue.Value);
-  end;
-  if AValue is TJSONString then
-    Exit(AValue.Value);
-
-  if AValue is TJSONArray then
-  begin
-    List := '';
-    for Entry in TJSONArray(AValue) do
-    begin
-      if (Entry.ClassType <> TJSONString) or
-        (Entry.Value.IndexOfAny([#10, #13]) >= 0) then
-        Exit(AValue.ToString);
-      List := List + IfThen(List <> '', sLineBreak) + Entry.Value;
-    end;
-    Exit(List);
-  end;
-  Result := AValue.ToString;
-end;
-
 procedure CheckExternalNames(const AInputs, AResults: TNamePairs);
 var
   I, J: Integer;
@@ -538,7 +498,7 @@ end;
 procedure TExternalCommand.SaveResults(const AResultFile: string);
 var
   Json: TJSONValue;
-  Values: TArray<OleVariant>;
+  Values: TArray<TJsonItem>;
   Pair, Found: TJSONPair;
   I: Integer;
 begin
@@ -560,16 +520,16 @@ begin
           Found := Pair;
       if Found = nil then
         raise Exception.CreateFmt(stdErrExternalResult, [Results[I].Key]);
-      Values := Values + [JsonToValue(Found.JsonValue)];
+      Values := Values + [GetJsonItem(Found.JsonValue)];
     end;
   finally
     Json.Free;
   end;
   for I := 0 to High(Results) do
   begin
-    VarhandlerRef.SetVarEx(Results[I].Value, Values[I]);
+    VarhandlerRef.SetItem(Results[I].Value, Values[I]);
     LogMessage(Format(stdRunResult, [Results[I].Key, Results[I].Value,
-      VarToStr(Values[I])]));
+      VarToStr(Values[I].Value)]));
   end;
 end;
 
