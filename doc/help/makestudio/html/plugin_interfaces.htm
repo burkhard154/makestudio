@@ -26,7 +26,7 @@
 <tr><td><code>AddCreditInfo</code>, <code>AddAdditionalInfo</code></td><td>Texts for the info dialog</td></tr>
 <tr><td><code>ApplicationRegKey</code>, <code>ApplicationDataFolder</code></td><td>Registry key and folder for settings</td></tr>
 </table>
-<h2><a name="ijapplication2"></a>IJApplication2, IJApplication3, IJApplication4</h2>
+<h2><a name="ijapplication2"></a>IJApplication2, IJApplication3, IJApplication4, IJApplication5</h2>
 <table>
 <tr><th>Member</th><th>Purpose</th></tr>
 <tr><td><code>IJApplication2.MakeKind</code></td><td>Main window (<code>mkGUI</code>) or command line (<code>mkCommandLine</code>)</td></tr>
@@ -35,10 +35,12 @@
 <tr><td><code>IJApplication3.SetErrorInfo</code></td><td>Code and message of an error, since version 4.2</td></tr>
 <tr><td><code>IJApplication4.SetResult</code></td><td>Result of the command, since version 5</td></tr>
 <tr><td><code>IJApplication4.ResultWanted</code></td><td><code>True</code> if the result of the running command is saved in a variable</td></tr>
+<tr><td><code>IJApplication5.ReplaceVarsExceptSecrets</code></td><td>Replaces variables in a text that is written to a file, since version 5</td></tr>
 </table>
 <p>Call <code>SetErrorInfo( Code, Text)</code> before <code>ExecuteItem</code> returns <code>False</code>. The values are available in <code>%ErrorCode%</code> and <code>%ErrorMessage%</code>. Without this call Make Studio uses a general message. Older versions do not have the interface, so check with <code>Supports</code>.</p>
 <p>For Delphi the unit <code>msPluginErrors.pas</code> contains <code>SetPluginError</code>, which includes this check, and <code>PluginSafeCallException</code>. Call the latter in an overridden <code>SafeCallException</code> of your command class, otherwise the message of an exception is lost.</p>
 <p>Call <code>SetResult( Value)</code> before <code>ExecuteItem</code> returns <code>True</code>. The value is a text, a number or a logical value, a list is a text with one entry per line. Describe the result with a line <code>result=...</code> in the file <code>*.commands</code> of the plugin. For Delphi the unit <code>msPluginResults.pas</code> contains <code>SetPluginResult</code> and <code>PluginResultWanted</code>, which do nothing in older versions.</p>
+<p><code>ReplaceVarsExceptSecrets( Text)</code> does not replace variables with a password. The next call of <code>ExecCmdLine</code> passes them to the program as environment variables with the same name. Use it for batch files and similar. For Delphi the unit <code>msPluginSecrets.pas</code> contains <code>PluginReplaceVars</code>, which also works with older versions.</p>
 <h2><a name="icommand"></a>ICommand, ICommand2</h2>
 <table>
 <tr><th>Member</th><th>Purpose</th></tr>

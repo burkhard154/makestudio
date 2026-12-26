@@ -174,6 +174,8 @@ resourcestring
   stdScriptErrName = 'The name of a variable is expected';
   stdScriptErrOperator = 'Unknown operator "%s"';
   stdScriptErrExpected = '"%s" is expected';
+  stdScriptErrSecret = 'The password must not be in the script. ' +
+    'Write "secret %s from" and the name of the stored password';
   stdScriptErrDecimal = 'Decimal numbers must be written in quotes: %s';
   stdScriptErrOldEnd = '"end" without "begin"';
   stdScriptErrOldOpen = '"end" is missing';
@@ -201,6 +203,7 @@ const
   IdSetList = 'command.setlist';
   IdInput = 'command.input';
   IdResult = 'command.result';
+  IdSecret = 'command.secret';
   IdTry = 'block.try';
   IdElse = 'block.else';
   IdExcept = 'block.except';
@@ -283,6 +286,9 @@ const
     'values=ValueCount/Value#, texts'#10 +
     '[result]'#10'type=command.result'#10'hidden=Varname, text'#10 +
     'description=Description, text'#10 +
+    '[secret]'#10'type=command.secret'#10'hidden=Varname, text'#10 +
+    'hidden=SecretName, text'#10'user=UserVariable, name'#10 +
+    'description=Description, text'#10 +
     '[increment]'#10'type=jvcsmak.setvariable'#10'fixed=Operation=1'#10 +
     'main=Varname, name'#10 + SetValues + SetFormats +
     'hidden=ReplaceVars, bool(0|1), default=0'#10 +
@@ -343,6 +349,7 @@ type
     procedure ReadEntryList;
     procedure ReadEntryPath(AFunction: Integer);
     procedure ReadInput;
+    procedure ReadSecret;
     procedure ReadSet;
     procedure ReadComment(ADisabled: Boolean);
     procedure ReadParam(const AName: string; AIsQuoted: Boolean);
@@ -1337,6 +1344,18 @@ begin
       Exit(False);
     end;
   end
+  else if SameText(ADescription.Identifier, IdSecret) then
+  begin
+    Name := Take('Varname');
+    if not IsName(Name) then
+      Exit(False);
+    AText := AText + ' ' + Name;
+    Value := Take('SecretName');
+    if Value.IndexOfAny([#10, #13]) >= 0 then
+      Exit(False);
+    if Value <> '' then
+      AText := AText + ' from ' + Quote(Value);
+  end
   else if MatchText(ADescription.Identifier, [IdInput, IdResult]) then
   begin
     Name := Take('Varname');
@@ -2115,6 +2134,28 @@ begin
   SetText('Value', Value.Text);
 end;
 
+// NAME / NAME from "name of the password"
+procedure TScriptReader.ReadSecret;
+var
+  Name: string;
+  Start: Integer;
+begin
+  Name := ReadVariableName;
+  SetText('Varname', Name);
+  if PeekChar = '=' then
+    Error(Format(stdScriptErrSecret, [Name]));
+  Start := FPos;
+  if not SameText(ReadBare, 'from') or (PeekChar = ':') then
+  begin
+    FPos := Start; // a parameter in the same line
+    Exit;
+  end;
+  SkipSpaces;
+  if PeekChar <> '"' then
+    Error(Format(stdScriptErrNeedQuotes, [Rest]));
+  SetText('SecretName', ReadQuoted);
+end;
+
 // NAME = value / NAME += value / NAME = now("...") / file-version("...")
 // Lists: NAME = [ "a" "b" ] / files("...") / folders("...") / count(NAME)
 procedure TScriptReader.ReadSet;
@@ -2330,6 +2371,8 @@ begin
       ReadFor
     else if MatchText(Description.Identifier, [IdInput, IdResult]) then
       ReadInput
+    else if SameText(Description.Identifier, IdSecret) then
+      ReadSecret
     else if Description.Name = CmdSet then
       ReadSet
     else if not AtEnd then

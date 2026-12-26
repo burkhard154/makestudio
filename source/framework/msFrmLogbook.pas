@@ -100,7 +100,7 @@ uses
   {$IFDEF DELPHI6_UP}
   DateUtils,
   {$ENDIF DELPHI6_UP}
-  msEditKeywordsForm, msUtils;
+  msEditKeywordsForm, msUtils, msSecrets;
 
 procedure FAddLog(S: string);
 begin
@@ -228,6 +228,7 @@ var
   s1: string;
   P: Integer;
 begin
+  S := MaskSecrets(S);
   s1 := UpperCase(S);
   for I := 0 to Keywords.Count - 1 do
   begin

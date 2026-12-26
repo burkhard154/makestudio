@@ -54,7 +54,7 @@ uses
 
 type
   TJApplication = class(TAutoObject, IJApplication, IJApplication2,
-    IJApplication3, IJApplication4)
+    IJApplication3, IJApplication4, IJApplication5)
   private
     FAbortExec: Boolean;
     FExecCallback: IExecCallback;
@@ -89,6 +89,7 @@ type
     procedure SetErrorInfo(Code: Integer; const Text: WideString); safecall;
     function Get_ResultWanted: WordBool; safecall;
     procedure SetResult(Value: OleVariant); safecall;
+    function ReplaceVarsExceptSecrets(const Text: WideString): WideString; safecall;
 
     property ApplicationRegKey: WideString read Get_ApplicationRegKey;
     property ApplicationDataFolder: WideString read Get_ApplicationDataFolder;
@@ -108,7 +109,7 @@ implementation
 
 uses
   Classes, ComServ, Forms, msGlobals, msMain, msProgram,
-  msUtils, msResources, msVarHandler, mshelp, msCommandResult, msErrorHandling,
+  msUtils, msResources, msVarHandler, mshelp, msCommandResult, msErrorHandling, msSecrets,
   msFrmSelectCommandTypeByExt;
 
 resourcestring
@@ -244,7 +245,12 @@ end;
 
 function TJApplication.ExecCmdLine(const App: WideString; const Args: WideString;
   const Dir: WideString; const Callback: IExecCallback): Integer;
+var
+  CommandLine: string;
+  ExitCode: Integer;
 begin
+  CommandLine := App + ' ' + Args;
+  ExitCode := 0;
   Result := 0; // return exec result in the future
   FAbortExec := False;
   FExecCallback := Callback;
@@ -253,7 +259,12 @@ begin
     AddLog('Error ExecCmdLine:SetCurrentDir("' + Dir + '")');
 
   //without a callback the output is written to the logbook
-  Result := JclSysUtils.Execute(App + ' ' + Args, OnCaptureLine, true, @FAbortExec);
+  RunWithProgramSecrets(
+    procedure
+    begin
+      ExitCode := JclSysUtils.Execute(CommandLine, OnCaptureLine, true, @FAbortExec);
+    end);
+  Result := ExitCode;
 
   FExecCallback := nil;
   SetCommandExitCode(Result);
@@ -340,7 +351,7 @@ begin
   if Assigned(Application) then
     if Assigned(FormMain) then
     begin
-      FormMain.StatusBar.Panels[1].Text := Text;
+      FormMain.StatusBar.Panels[1].Text := MaskSecrets(Text);
       Application.ProcessMessages;
     end;
 end;
@@ -388,6 +399,11 @@ end;
 procedure TJApplication.SetResult(Value: OleVariant);
 begin
   SetCommandResult(Value);
+end;
+
+function TJApplication.ReplaceVarsExceptSecrets(const Text: WideString): WideString;
+begin
+  Result := Varhandler.ReplaceVarsExceptSecrets(Text);
 end;
 
 procedure TJApplication.AddCommand(const CommandID: WideString);

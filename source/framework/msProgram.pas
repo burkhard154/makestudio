@@ -50,7 +50,7 @@ uses
 {$ENDIF DELPHI6_UP}
   Graphics, Clipbrd,Forms, Dialogs, Controls,
   SysUtils, Windows, msvarhandler, msCommandResult, msErrorHandling, msForEach,
-  msInputs, msRun,
+  msInputs, msRun, msSecrets,
   msResources;
 
 {
@@ -2415,14 +2415,65 @@ begin
   Result := CollectInputs(ProgramItems);
 end;
 
+// Variables with passwords of the running program and of its include files
+var
+  SecretVariables: TArray<string>;
+
+// Reads the password. False: it is not stored
+function PrepareSecret(const ADescription: TInputDescription): Boolean;
+var
+  Secret: TSecret;
+  Error: EInputError;
+begin
+  try
+    Result := ReadSecret(ADescription.StoredName, Secret);
+  except
+    on E: Exception do
+    begin
+      Error := EInputError.CreateIndex(ADescription.Index, E.Message);
+      Error.IsDefault := True;
+      raise Error;
+    end;
+  end;
+  if not Result then
+    Exit;
+  SecretVariables := SecretVariables + [ADescription.Name];
+  VarhandlerRef.SetVarEx(ADescription.Name, Secret.Password);
+  if ADescription.UserVariable <> '' then
+    VarhandlerRef.SetVarEx(ADescription.UserVariable, Secret.User);
+  if Secret.IsFromEnvironment then
+    DoLogbookMessage(Format(stdSecretEnvironment, [ADescription.Name,
+      ADescription.StoredName, GetSecretEnvironmentName(SecretEnvironment,
+      ADescription.StoredName)]))
+  else
+    DoLogbookMessage(Format(stdSecretValue, [ADescription.Name,
+      ADescription.StoredName]));
+  if Length(Secret.Password) < MinSecretLength then
+    DoLogbookMessage(Format(stdSecretShort, [ADescription.StoredName]));
+end;
+
+// The next program in the editor must not find the passwords of this one. A
+// variable of the same name without a password is kept
+procedure DeleteSecretVariables;
+var
+  Name: string;
+begin
+  for Name in SecretVariables do
+    if VarhandlerRef.VarExists(Name) and
+      ContainsSecret(xVarToString(VarhandlerRef.GetVar(Name))) then
+      VarhandlerRef.DeleteVar(Name);
+  SecretVariables := nil;
+end;
+
 // Sets the variables of the inputs. A program which is included uses the
 // variables of its caller if they exist
 procedure TProgram.PrepareInputs(AStartIndex: Integer);
 var
   Inputs: TArray<TInputDescription>;
   D: TInputDescription;
-  I, FirstMissing: Integer;
-  Names, Missing, Dir, S: string;
+  I, FirstMissing, FirstMissingSecret: Integer;
+  Names, Missing, MissingSecrets, Dir, S: string;
+  Error: EInputError;
   IsKnown: Boolean;
   Value: Variant;
 begin
@@ -2430,14 +2481,14 @@ begin
 
   Names := '';
   for D in Inputs do
-    if not D.IsResult then
+    if D.IsInput then
       Names := Names + IfThen(Names <> '', ', ') + D.Name;
   for I := 0 to FInputValues.Count - 1 do
   begin
     IsKnown := False;
     for D in Inputs do
       IsKnown := IsKnown or
-        (not D.IsResult and SameText(D.Name, FInputValues.Names[I]));
+        (D.IsInput and SameText(D.Name, FInputValues.Names[I]));
     if not IsKnown then
       if Names = '' then
         raise EInputError.CreateIndex(-1, Format(stdErrInputUnknownNone,
@@ -2452,6 +2503,8 @@ begin
     Dir := ExtractFileDir(ExpandFileName(FFilename));
   Missing := '';
   FirstMissing := -1;
+  MissingSecrets := '';
+  FirstMissingSecret := -1;
   for D in Inputs do
   begin
     if D.IsResult then
@@ -2459,6 +2512,18 @@ begin
       // a value of the last run must not be taken for the result
       if (IsCalled or not IsInclude) and (AStartIndex = 0) then
         VarhandlerRef.DeleteVar(D.Name);
+      Continue;
+    end;
+
+    if D.IsSecret then
+    begin
+      if not PrepareSecret(D) then
+      begin
+        if FirstMissingSecret < 0 then
+          FirstMissingSecret := D.Index;
+        MissingSecrets := MissingSecrets + IfThen(MissingSecrets <> '', ', ') +
+          D.StoredName;
+      end;
       Continue;
     end;
 
@@ -2496,6 +2561,14 @@ begin
   if Missing <> '' then
     raise EInputError.CreateIndex(FirstMissing, Format(stdErrInputMissing,
       [Missing]));
+  if MissingSecrets <> '' then
+  begin
+    // the caller of this program cannot do anything about it
+    Error := EInputError.CreateIndex(FirstMissingSecret,
+      Format(stdErrSecretMissing, [MissingSecrets]));
+    Error.IsDefault := True;
+    raise Error;
+  end;
 end;
 
 function TProgram.Execute: Boolean;
@@ -2515,9 +2588,9 @@ begin
     FLastError.Command := Items[AIndex].Caption;
   FLastError.Filename := FFilename;
 
-  S := AMessage;
+  S := MaskSecrets(AMessage);
   if AIndex >= 0 then
-    S := Format(stdErrInLine, [AIndex + 1, AMessage]);
+    S := Format(stdErrInLine, [AIndex + 1, S]);
 
   // nobody can close a dialog if the command line version runs unattended
   if IsConsole then
@@ -2564,6 +2637,7 @@ type
 var
   HadError: Boolean;
   D: TInputDescription;
+  S: string;
   Frames: TArray<TTryFrame>; // active try blocks, the innermost at the end
 
   procedure PushFrame(TryIndex: Integer);
@@ -2732,6 +2806,7 @@ var
   begin
     ResetCommandError;
     ResetCommandResult(Items[Index].ResultVariable <> '');
+    ClearProgramSecrets;
     Failed := False;
     try
       Result := Items[Index].Run;
@@ -2975,7 +3050,9 @@ begin
       SyntaxError(E.Message, E.Index);
       SetCommandError(0, E.Message);
       if IsInclude then
-        SetIncludeError(FLastError);
+        SetIncludeError(FLastError)
+      else
+        DeleteSecretVariables;
       Exit;
     end;
   end;
@@ -2990,16 +3067,26 @@ begin
       DoRun(StartIndex);
       if (StartIndex = 0) and not Canceled and not HadError then
         for D in GetInputs do
-          if D.IsResult and not VarhandlerRef.VarExists(D.Name) then
+        begin
+          if not D.IsResult then
+            Continue;
+          S := '';
+          if not VarhandlerRef.VarExists(D.Name) then
+            S := Format(stdErrResultMissing, [D.Name])
+          else if ContainsSecret(xVarToString(VarhandlerRef.GetVar(D.Name)))
+          then
+            S := Format(stdErrResultSecret, [D.Name]);
+          if S <> '' then
           begin
             ResetCommandError;
-            SetCommandError(0, Format(stdErrResultMissing, [D.Name]));
-            DoLogbookMessage(Format(stdErrResultMissing, [D.Name]));
+            SetCommandError(0, S);
+            DoLogbookMessage(S);
             HandleError(GetCommandError(Items[D.Index].Caption, Filename,
               D.Index + 1));
             HadError := True;
             Break;
           end;
+        end;
     except
       on E: Exception do
       begin
@@ -3041,7 +3128,10 @@ begin
     Result := True;
 
   if not IsInclude then
+  begin
+    DeleteSecretVariables;
     DoAfterStopProgram;
+  end;
 end;
 
 procedure TProgram.New;

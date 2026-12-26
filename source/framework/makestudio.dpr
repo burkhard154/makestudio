@@ -88,6 +88,8 @@ uses
   msForEach in 'msForEach.pas',
   msEditForEach in 'msEditForEach.pas' {FormEditForEach},
   msInputs in 'msInputs.pas',
+  msSecrets in 'msSecrets.pas',
+  msEditSecret in 'msEditSecret.pas' {FormEditSecret},
   msDescribe in 'msDescribe.pas',
   msRun in 'msRun.pas',
   msEditRun in 'msEditRun.pas' {FormEditRun},

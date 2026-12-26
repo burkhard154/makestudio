@@ -3,9 +3,9 @@ Make Studio - https://github.com/burkhard154/makestudio
 Copyright (c) 2026 Burkhard Schranz
 Released under the MIT License, see LICENSE.
 
-Commands "input" and "result": describe the variables which a program expects
-and returns. They are checked before the start, the commands themselves do
-nothing. See doc/script-format.md.
+Commands "input", "result" and "secret": describe the variables which a program
+expects and returns, and its passwords. They are checked before the start, the
+commands themselves do nothing. See doc/script-format.md.
 -----------------------------------------------------------------------------*)
 
 unit msInputs;
@@ -18,6 +18,7 @@ uses
 const
   IDINPUT = 'command.input';
   IDRESULT = 'command.result';
+  IDSECRET = 'command.secret';
 
   // in the order of the dialog
   InputTypes: array [0 .. 4] of string = ('text', 'number', 'bool', 'file',
@@ -30,9 +31,11 @@ const
   itFolder = 'folder';
 
 type
+  TDescriptionKind = (dkInput, dkResult, dkSecret);
+
   TInputDescription = record
     Index: Integer; // position of the command in the program
-    IsResult: Boolean;
+    Kind: TDescriptionKind;
     Name: string;
     Description: string;
     // only inputs
@@ -40,6 +43,14 @@ type
     HasDefault: Boolean;
     Default: string;
     Values: TArray<string>; // possible values, empty = all
+    // only secrets
+    SecretName: string; // empty = name of the variable
+    UserVariable: string; // empty = the user name is not needed
+    function IsInput: Boolean;
+    function IsResult: Boolean;
+    function IsSecret: Boolean;
+    function StoredName: string;
+    function HasVariable(const AName: string): Boolean;
   end;
 
   EInputError = class(Exception)
@@ -101,7 +112,26 @@ type
     property Values: TArray<string> read FValues write FValues;
   end;
 
-// Returns the inputs and results of a program and checks them
+  // The program only contains the name of the password
+  TSecretCommand = class(TResultCommand)
+  private
+    FSecretName: string;
+    FUserVariable: string;
+  protected
+    function EditItem: WordBool; override; safecall;
+    function Get_Caption: WideString; override; safecall;
+    function Get_ParamValues(const ParamName: WideString): WideString;
+      override; safecall;
+    procedure Set_ParamValues(const ParamName: WideString;
+      const Value: WideString); override; safecall;
+    function Get_ParamNames(Index: Integer): WideString; override; safecall;
+    function Get_ParamCount: Integer; override; safecall;
+  public
+    property SecretName: string read FSecretName write FSecretName;
+    property UserVariable: string read FUserVariable write FUserVariable;
+  end;
+
+// Returns the inputs, results and secrets of a program and checks them
 function CollectInputs(const AItems: TArray<TProgramItem>)
   : TArray<TInputDescription>;
 procedure CheckDescription(const AInput: TInputDescription);
@@ -113,10 +143,11 @@ function ConvertInput(const AInput: TInputDescription;
 resourcestring
   stdINPUTCaption = 'Input';
   stdRESULTCaption = 'Result';
+  stdSECRETCaption = 'Secret';
   stdErrInputName = '"%s" is not a possible name of a variable';
-  stdErrInputTwice = 'The input or result "%s" is described twice';
+  stdErrInputTwice = 'The input, result or secret "%s" is described twice';
   stdErrInputPosition =
-    'Inputs and results must be at the beginning of the program';
+    'Inputs, results and secrets must be at the beginning of the program';
   stdErrInputMissing = 'Missing input: %s';
   stdErrInputUnknown = 'Unknown input "%s". Possible inputs: %s';
   stdErrInputUnknownNone =
@@ -128,11 +159,19 @@ resourcestring
   stdErrInputType = 'Input "%s": unknown type "%s"';
   stdErrResultMissing = 'The program did not set the result "%s"';
   stdInputValue = 'Input "%s" = "%s"';
+  stdErrSecretMissing =
+    'Missing password: %s. Store it with "ms /secret set <name>"';
+  stdErrResultSecret = 'The result "%s" contains a password';
+  stdSecretValue = 'Secret "%s": password "%s"';
+  stdSecretEnvironment =
+    'Secret "%s": password "%s" from the environment variable %s';
+  stdSecretShort = 'The password "%s" is very short. Everything that looks ' +
+    'like it is replaced in the logbook too';
 
 implementation
 
 uses
-  System.StrUtils, msScriptFormat, msEditInput;
+  System.StrUtils, msScriptFormat, msSecrets, msEditInput, msEditSecret;
 
 const
   stdcVarname = 'Varname';
@@ -141,6 +180,38 @@ const
   stdcValue = 'Value';
   stdcDataType = 'DataType';
   stdcValueCount = 'ValueCount';
+  stdcSecretName = 'SecretName';
+  stdcUserVariable = 'UserVariable';
+
+{ TInputDescription }
+
+function TInputDescription.IsInput: Boolean;
+begin
+  Result := Kind = dkInput;
+end;
+
+function TInputDescription.IsResult: Boolean;
+begin
+  Result := Kind = dkResult;
+end;
+
+function TInputDescription.IsSecret: Boolean;
+begin
+  Result := Kind = dkSecret;
+end;
+
+function TInputDescription.StoredName: string;
+begin
+  Result := SecretName;
+  if Result = '' then
+    Result := Name;
+end;
+
+function TInputDescription.HasVariable(const AName: string): Boolean;
+begin
+  Result := (AName <> '') and
+    (SameText(Name, AName) or SameText(UserVariable, AName));
+end;
 
 { EInputError }
 
@@ -157,7 +228,22 @@ begin
   if not IsName(AInput.Name) then
     raise EInputError.CreateIndex(AInput.Index, Format(stdErrInputName,
       [AInput.Name]));
-  if AInput.IsResult then
+  if AInput.IsSecret then
+  begin
+    if (AInput.UserVariable <> '') and not IsName(AInput.UserVariable) then
+      raise EInputError.CreateIndex(AInput.Index, Format(stdErrInputName,
+        [AInput.UserVariable]));
+    if SameText(AInput.UserVariable, AInput.Name) then
+      raise EInputError.CreateIndex(AInput.Index, Format(stdErrInputTwice,
+        [AInput.Name]));
+    try
+      CheckSecretName(AInput.StoredName);
+    except
+      on E: Exception do
+        raise EInputError.CreateIndex(AInput.Index, E.Message);
+    end;
+  end;
+  if not AInput.IsInput then
     Exit;
   if not MatchStr(AInput.DataType, InputTypes) then
     raise EInputError.CreateIndex(AInput.Index, Format(stdErrInputType,
@@ -212,10 +298,17 @@ var
 begin
   Result := Default (TInputDescription);
   Result.Index := AIndex;
-  Result.IsResult := SameText(AItem.Identifier, IDRESULT);
+  if SameText(AItem.Identifier, IDRESULT) then
+    Result.Kind := dkResult
+  else if SameText(AItem.Identifier, IDSECRET) then
+  begin
+    Result.Kind := dkSecret;
+    Result.SecretName := AItem.GetParam(stdcSecretName);
+    Result.UserVariable := AItem.GetParam(stdcUserVariable);
+  end;
   Result.Name := AItem.GetParam(stdcVarname);
   Result.Description := AItem.GetParam(stdcDescription);
-  if Result.IsResult then
+  if not Result.IsInput then
     Exit;
   Result.HasDefault := AItem.GetParam(stdcHasDefault) = '1';
   if Result.HasDefault then
@@ -239,7 +332,8 @@ begin
     if AItems[I].Disabled or SameText(AItems[I].Identifier, 'command.comment')
     then
       Continue;
-    if not MatchText(AItems[I].Identifier, [IDINPUT, IDRESULT]) then
+    if not MatchText(AItems[I].Identifier, [IDINPUT, IDRESULT,
+      IDSECRET]) then
     begin
       IsStarted := True;
       Continue;
@@ -249,8 +343,13 @@ begin
     New := ReadDescription(AItems[I], I);
     CheckDescription(New);
     for Other in Result do
-      if SameText(Other.Name, New.Name) then
+    begin
+      if Other.HasVariable(New.Name) then
         raise EInputError.CreateIndex(I, Format(stdErrInputTwice, [New.Name]));
+      if Other.HasVariable(New.UserVariable) then
+        raise EInputError.CreateIndex(I, Format(stdErrInputTwice,
+          [New.UserVariable]));
+    end;
     Result := Result + [New];
   end;
 end;
@@ -392,6 +491,61 @@ end;
 function TInputCommand.Get_ParamCount: Integer;
 begin
   Result := 6 + Length(FValues);
+end;
+
+{ TSecretCommand }
+
+function TSecretCommand.EditItem: WordBool;
+begin
+  Result := DlgEditSecret(Self);
+end;
+
+function TSecretCommand.Get_Caption: WideString;
+begin
+  Result := stdSECRETCaption + ' ' + Varname;
+  if FSecretName <> '' then
+    Result := Result + ' from "' + FSecretName + '"';
+end;
+
+function TSecretCommand.Get_ParamValues(const ParamName: WideString)
+  : WideString;
+begin
+  if SameText(ParamName, stdcSecretName) then
+    Result := FSecretName
+  else if SameText(ParamName, stdcUserVariable) then
+    Result := FUserVariable
+  else
+    Result := inherited Get_ParamValues(ParamName);
+end;
+
+procedure TSecretCommand.Set_ParamValues(const ParamName, Value: WideString);
+begin
+  if SameText(ParamName, stdcSecretName) then
+    FSecretName := Value
+  else if SameText(ParamName, stdcUserVariable) then
+    FUserVariable := Value
+  else
+    inherited Set_ParamValues(ParamName, Value);
+end;
+
+function TSecretCommand.Get_ParamNames(Index: Integer): WideString;
+begin
+  Result := '';
+  case Index of
+    0:
+      Result := stdcVarname;
+    1:
+      Result := stdcSecretName;
+    2:
+      Result := stdcUserVariable;
+    3:
+      Result := stdcDescription;
+  end;
+end;
+
+function TSecretCommand.Get_ParamCount: Integer;
+begin
+  Result := 4;
 end;
 
 end.

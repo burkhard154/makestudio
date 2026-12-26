@@ -38,9 +38,20 @@
 <tr><td>Possible values</td><td>One per line. Other values are an error.</td></tr>
 </table>
 <p>The main window asks for the values before the start and shows the values of the last run. <b>Default values</b> restores the values of the program. Variables such as <code>%SCRIPTDIR%</code> can be used in the values. If the main window is started with the parameter <code>/r</code>, it does not ask and uses the default values.</p>
-<p>Do not use inputs for passwords, the values are stored and written to the logbook.</p>
+<p>Do not use inputs for passwords, the values are stored and written to the logbook. Use <a href="#secret">Secret</a>.</p>
 <h2><a name="result"></a>Result</h2>
 <p>Describes a variable that contains a result at the end. If the program does not set it, this is an error. Results must be at the beginning of the program, like inputs.</p>
+<h2><a name="secret"></a>Secret</h2>
+<p>Reads a password from the Windows Credential Manager into a variable. The program only contains the name of the password. Secrets must be at the beginning of the program, like inputs.</p>
+<table>
+<tr><th>Setting</th><th>Meaning</th></tr>
+<tr><td>Name of the variable</td><td>Use it like every other variable, for example <code>%SIGN_PASSWORD%</code></td></tr>
+<tr><td>Name of the stored password</td><td>Empty: the same as the variable</td></tr>
+<tr><td>Variable for the user name</td><td>Contains the user name if one is stored. Can be empty.</td></tr>
+</table>
+<p>Store the password once for every user, see <a href="command_line.htm#secret">command line</a>. If a password is missing, the program is not started.</p>
+<p>Passwords are replaced by <code>***</code> in the logbook, in error messages and in the list of variables. They are also not written to the temporary file of <b>Internal Batch command list</b>.</p>
+<p>This does not protect against a malicious program: everything that runs as the user can read the entries of the user.</p>
 <h2><a name="saveresult"></a>Save the result of a command</h2>
 <p><b>Save result...</b> in the context menu of the program saves the result of a single command in a variable, for example the output of a batch command, the path of a setup or the files of an extracted archive. The line is marked with the name of the variable. The menu item is grey if the command has no result.</p>
 <p>The variable is only set if the command was successful.</p>

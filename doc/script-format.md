@@ -177,7 +177,7 @@ result SETUPFILE
 - `values:` lists the possible values. Upper and lower case do not matter, the variable gets the spelling of the list.
 - Relative paths of `file` and `folder` start at the folder of the script for default values, and at the current folder on the command line. It is not checked if they exist.
 - `result NAME`: the script must set this variable. Otherwise the run ends with an error.
-- Do not use inputs for passwords. The command line is visible to other programs, and the values are written to the log and stored by the editor.
+- Do not use inputs for passwords, use [`secret`](#passwords). The command line is visible to other programs, and the values are written to the log and stored by the editor.
 
 On the command line, the values follow the name of the script. Texts with spaces need quotes: `"TITLE=My program"`. A missing input, an unknown name or a wrong value is an error, and the script is not started.
 
@@ -231,6 +231,48 @@ innosetup "setup.iss"
 - Text is taken over like it appears in the log. Some programs, for example `dir`, use a different character set for umlauts. For lists of files use `files("...")`.
 - In the editor: *Save result...* in the context menu of a command.
 
+### Passwords
+
+The script only contains the name of a password. The password itself is stored in the Windows Credential Manager, encrypted for the user.
+
+```
+secret SIGN_PASSWORD from "signing"
+  user: SIGN_USER
+  description: "Password of the certificate"
+
+batch """
+  signtool sign /f cert.pfx /p "%SIGN_PASSWORD%" setup.exe
+  """
+```
+
+Store it once for every user and computer:
+
+```
+ms /secret set signing
+ms /secret set signing /user "account name"
+ms /secret list
+ms /secret delete signing
+```
+
+- `set` asks for the password without showing it. It can also read the first line of a pipe. The password is never a parameter, because other programs can see the command line.
+- `secret` is at the beginning of the script, together with `input` and `result`. Without `from`, the name is the same as the variable. `user:` is optional, the variable is empty if no user name is stored.
+- All passwords are read before the first command. If one is missing, the script is not started.
+- In Windows the entry is called `MakeStudio/signing`. Scripts cannot read other entries.
+- Build servers can use environment variables instead, they have priority: `MAKESTUDIO_SECRET_SIGNING` and `MAKESTUDIO_USER_SIGNING`. The name is in capital letters, all characters except A-Z and 0-9 become `_`.
+- `include` and `run`: every script describes its own passwords.
+
+Make Studio replaces passwords by `***` in the log, in error messages, in the file of `/result` and in the list of variables, no matter which variable contains them. A `result` of the script which contains a password is an error.
+
+`batch` writes its commands to a temporary file. Passwords are not written there, the command prompt gets them as environment variables with the same name. In the script nothing changes. This needs `replace-vars: true`, which is the default.
+
+What it does not protect against:
+
+- A malicious script. Every program of the user can read the entries.
+- A password which a program prints in another form, for example encoded.
+- Command lines: while a program runs, other programs can see its parameters.
+- Files which other commands write, for example the compiler options of `delphi.compile` in `dcc32.cfg`.
+- Very short passwords are also replaced where they are part of another word. For fewer than four characters there is a warning.
+
 ### For other programs
 
 `/result` writes a JSON file at the end, also after an error. A file of an earlier run is deleted at the start.
@@ -251,7 +293,7 @@ innosetup "setup.iss"
 
 After a successful run, `results` contains the described results and `error` is missing. `line` is the line in the file, `ErrorLine` in a script is the number of the command. If a file cannot be read, both are the line in the file.
 
-`/describe` writes the inputs and results as JSON to the output, without running the script and without loading plugins. `/check` loads the script and reports syntax errors and unknown commands as `file(line): message`. Scripts which are started with `include` or `run` are not checked. The exit code is 1 if there is an error.
+`/describe` writes the inputs, the results and the names of the passwords as JSON to the output, without running the script and without loading plugins. `/check` loads the script and reports syntax errors and unknown commands as `file(line): message`. Scripts which are started with `include` or `run` are not checked. The exit code is 1 if there is an error.
 
 ## Commands of the plugins
 

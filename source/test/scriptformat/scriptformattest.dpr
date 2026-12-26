@@ -256,6 +256,14 @@ begin
   TestRead('set N = count( L )', ['command.setlist|Append=0|Varname=N|' +
     'Source=0|Value=L|Subfolders=0|EntryCount=0']);
 
+  // secret
+  TestRead('secret A', ['command.secret|Varname=A|SecretName=|UserVariable=|' +
+    'Description=']);
+  TestRead('Secret A from "b c" user: D'#10'description: "x"',
+    ['command.secret|Varname=A|SecretName=b c|UserVariable=D|Description=x']);
+  TestRead('secret A user: D', ['command.secret|Varname=A|SecretName=|' +
+    'UserVariable=D|Description=']);
+
   // result of a command
   TestRead('batch "x"'#10'result: TAG', ['jvcsutils.batchinternal|SaveResult=TAG|' +
     'CheckExitCode=1|ReplaceVars=1|BatchLineCount=1|BatchLine1=x']);
@@ -347,6 +355,11 @@ begin
   TestError('input A'#10'type: date', 3, 'Possible values');
   TestError('input A'#10'default: 1', 3, 'default');
   TestError('result A = 1', 2, 'Unexpected');
+  TestError('secret', 2, 'name');
+  TestError('secret A = "x"', 2, 'must not be in the script');
+  TestError('secret A from b', 2, 'quotes');
+  TestError('secret A from', 2, 'quotes');
+  TestError('secret A user: "b c"', 2, 'name');
   TestError('for each F', 2, '"in"');
   TestError('for each F = 1 to 3', 2, '"in"');
   TestError('for each in FILES', 2, '"in"');
@@ -392,6 +405,10 @@ begin
     '  subfolders: true'#10#10'set N = count(L)'#10);
   TestWrite('begin my.command|SaveResult=B|Result=a|end',
     'my.command'#10'  "Result": "a"'#10'  result: B'#10);
+  TestWrite('begin command.secret|Varname=A|SecretName=b|UserVariable=C|' +
+    'Description=|end|begin command.secret|Varname=B|SecretName=|' +
+    'UserVariable=|Description=x|end',
+    'secret A from "b"'#10'  user: C'#10#10'secret B'#10'  description: "x"'#10);
   TestWrite('begin command.run|Filename=C:\scripts\test\a.ms|InputCount=1|' +
     'InputName1=A|InputValue1=C:\scripts\test\"x"|ResultCount=0|end',
     'run "a.ms"'#10'  inputs: ['#10 +

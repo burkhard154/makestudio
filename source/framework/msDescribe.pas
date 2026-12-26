@@ -3,8 +3,8 @@ Make Studio - https://github.com/burkhard154/makestudio
 Copyright (c) 2026 Burkhard Schranz
 Released under the MIT License, see LICENSE.
 
-Information for other programs as JSON: inputs and results of a script, and
-the result of a run. See doc/script-format.md.
+Information for other programs as JSON: inputs, results and passwords of a
+script, and the result of a run. See doc/script-format.md.
 -----------------------------------------------------------------------------*)
 
 unit msDescribe;
@@ -14,7 +14,7 @@ interface
 uses
   System.SysUtils, msProgram, msInputs;
 
-// Checked inputs and results of a file, without plugins
+// Checked inputs, results and secrets of a file, without plugins
 function ReadInputs(const AFilename: string): TArray<TInputDescription>;
 // The same as JSON
 function DescribeScript(const AFilename: string): string;
@@ -27,7 +27,7 @@ function DescribeError(AProgram: TProgram): string;
 implementation
 
 uses
-  System.JSON, System.Variants, msErrorHandling, msScriptFormat,
+  System.JSON, System.Variants, msErrorHandling, msScriptFormat, msSecrets,
   msGlobals;
 
 resourcestring
@@ -104,7 +104,7 @@ function DescribeScript(const AFilename: string): string;
 var
   Descriptions: TArray<TInputDescription>;
   Root, Item: TJSONObject;
-  Inputs, Results, Values: TJSONArray;
+  Inputs, Results, Secrets, Values: TJSONArray;
   D: TInputDescription;
   S: string;
 begin
@@ -116,15 +116,26 @@ begin
     Root.AddPair('inputs', Inputs);
     Results := TJSONArray.Create;
     Root.AddPair('results', Results);
+    Secrets := TJSONArray.Create;
+    Root.AddPair('secrets', Secrets);
     for D in Descriptions do
     begin
       Item := TJSONObject.Create;
       if D.IsResult then
         Results.AddElement(Item)
+      else if D.IsSecret then
+        Secrets.AddElement(Item)
       else
         Inputs.AddElement(Item);
       Item.AddPair('name', D.Name);
-      if not D.IsResult then
+      if D.IsSecret then
+      begin
+        Item.AddPair('from', D.StoredName);
+        Item.AddPair('stored', TJSONBool.Create(IsSecretStored(D.StoredName)));
+        if D.UserVariable <> '' then
+          Item.AddPair('user', D.UserVariable);
+      end;
+      if D.IsInput then
       begin
         Item.AddPair('type', D.DataType);
         Item.AddPair('required', TJSONBool.Create(not D.HasDefault));
@@ -216,14 +227,14 @@ begin
         E.Code := DefaultErrorCode;
       Error := TJSONObject.Create;
       Root.AddPair('error', Error);
-      Error.AddPair('message', E.Message);
+      Error.AddPair('message', MaskSecrets(E.Message));
       Error.AddPair('code', TJSONNumber.Create(E.Code));
       if Command <> '' then
         Error.AddPair('command', Command);
       if Line > 0 then
         Error.AddPair('line', TJSONNumber.Create(Line));
       if E.Filename <> '' then
-        Error.AddPair('file', ExpandFileName(E.Filename));
+        Error.AddPair('file', MaskSecrets(ExpandFileName(E.Filename)));
     end;
     Result := JsonText(Root);
   finally

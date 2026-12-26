@@ -51,7 +51,7 @@ program jmak;
 {$IFDEF VCL}
 fdsa
 {$ENDIF}
-  uses SysUtils, Classes, msProgram, msGlobals, msUtils, msResources, msScriptFormat, msDescribe, DateUtils, JclAnsiStrings, makestudio_TLB;
+  uses SysUtils, Classes, msProgram, msGlobals, msUtils, msResources, msScriptFormat, msDescribe, msSecrets, msSecretConsole, DateUtils, JclAnsiStrings, makestudio_TLB;
 
 var
   stGlobalLog: TStringList;
@@ -62,6 +62,7 @@ var
   // Console Output
 procedure ConsoleAddLog(S: string);
 begin
+  S := MaskSecrets(S);
   Writeln(StrAnsiToOem(S));
   stGlobalLog.Add(S)
 end;
@@ -70,9 +71,8 @@ procedure ConsoleAddLogStrings(sl: TStringList);
 var
   i: Integer;
 begin
-  stGlobalLog.AddStrings(sl);
   for i := 0 to sl.Count - 1 do
-    Writeln(StrAnsiToOem(sl[i]));
+    ConsoleAddLog(sl[i]);
 end;
 
 procedure ConsoleClearLog;
@@ -97,7 +97,7 @@ begin
     stGlobalLog.SaveToFile(S);
   except
     On E: Exception do
-      Writeln(StrAnsiToOem(E.Message));
+      Writeln(StrAnsiToOem(MaskSecrets(E.Message)));
   end
 end;
 
@@ -107,7 +107,7 @@ begin
     stGlobalLog.SaveToFile(Filename);
   except
     On E: Exception do
-      Writeln(StrAnsiToOem(E.Message));
+      Writeln(StrAnsiToOem(MaskSecrets(E.Message)));
   end
 end;
 
@@ -220,6 +220,12 @@ begin
       Exit;
     end;
 
+    if SameText(ParamStr(1), '/secret') then
+    begin
+      ExitCode := RunSecretCommand;
+      Exit;
+    end;
+
     Writeln('JEDI VCS make util (Project JEDI (www.delphi-jedi.org))');
     Writeln;
     if SameText(ParamStr(1), '/check') and (ParamCount = 2) then
@@ -270,9 +276,12 @@ begin
     begin
       Writeln('Usage:');
       Writeln('ms <file.jmk | file.ms> [NAME=value ...] [/result <file.json>]');
-      Writeln('ms /describe <file>    inputs and results as JSON');
+      Writeln('ms /describe <file>    inputs, results and passwords as JSON');
       Writeln('ms /check <file>       check the syntax without running');
       Writeln('ms /convert <file.jmk> <file.ms>');
+      Writeln('ms /secret set <name> [/user <user name>]    store a password');
+      Writeln('ms /secret delete <name>');
+      Writeln('ms /secret list');
       Writeln('Exit code: 0 = successful, 1 = error');
       ExitCode := 1;
     end;
@@ -281,7 +290,7 @@ begin
     begin
       ExitCode := 1;
       if not(E is EAbort) then
-        Writeln('[', E.ClassName, '] ', E.Message);
+        Writeln('[', E.ClassName, '] ', MaskSecrets(E.Message));
     end;
   end;
 

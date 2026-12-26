@@ -113,13 +113,14 @@ procedure CheckRunNames(const AFilename: string;
   const ADescriptions: TArray<TInputDescription>;
   const AInputs, AResults: TNamePairs);
 
-  function IsDescribed(const AName: string; AIsResult: Boolean): Boolean;
+  function IsDescribed(const AName: string; AKind: TDescriptionKind)
+    : Boolean;
   var
     D: TInputDescription;
   begin
     Result := False;
     for D in ADescriptions do
-      Result := Result or (D.IsResult = AIsResult) and
+      Result := Result or (D.Kind = AKind) and
         SameText(D.Name, AName);
   end;
 
@@ -132,7 +133,7 @@ begin
   Names := '';
   Missing := '';
   for D in ADescriptions do
-    if not D.IsResult then
+    if D.IsInput then
     begin
       Names := Names + IfThen(Names <> '', ', ') + D.Name;
       IsGiven := D.HasDefault;
@@ -148,7 +149,7 @@ begin
       if SameText(AInputs[I].Key, AInputs[J].Key) then
         raise EInputError.CreateIndex(-1, Format(stdErrRunInputTwice,
           [AInputs[I].Key]));
-    if not IsDescribed(AInputs[I].Key, False) then
+    if not IsDescribed(AInputs[I].Key, dkInput) then
       if Names = '' then
         raise EInputError.CreateIndex(-1, Format(stdErrInputUnknownNone,
           [AInputs[I].Key]))
@@ -161,7 +162,7 @@ begin
 
   for I := 0 to High(AResults) do
   begin
-    if not IsDescribed(AResults[I].Key, True) then
+    if not IsDescribed(AResults[I].Key, dkResult) then
       raise EInputError.CreateIndex(-1, Format(stdErrRunResultUnknown,
         [AFilename, AResults[I].Key]));
     if not IsName(AResults[I].Value) then
