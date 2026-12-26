@@ -47,11 +47,7 @@ begin
     Exit;
   End;
 
-  try
-    SetupSmtp;
-  except
-    on E: Exception do MakeStudio.LogMessage('Exception: ' + E.Message);
-  end;
+  SetupSmtp;
 
   try
     // Test email settings

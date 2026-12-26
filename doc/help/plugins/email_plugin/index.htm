@@ -9,6 +9,8 @@
 <body>
 <h1>E-mail</h1>
 <p><b>Send email</b> sends an e-mail with a subject and a text. <b>Send test email...</b> in the dialog checks the settings.</p>
-<p>The mail server, the user and the encryption are set in the menu <b>Extra / Network / Email</b>.</p>
+<p>The mail server, the user, the password and the encryption are set in the menu <b>Extra / Network / Email</b>.</p>
+<p>The password is stored encrypted in the Windows Credential Manager, with the name <code>email-plugin</code>. Older versions stored it unencrypted in the registry. It is moved when Make Studio starts for the first time. If you use an older version again afterwards, you have to enter the password there again.</p>
+<p>On a build server the environment variable <code>MAKESTUDIO_SECRET_EMAIL_PLUGIN</code> can be used instead. Without a user name the plugin does not sign in.</p>
 </body>
 </html>

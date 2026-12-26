@@ -2,173 +2,168 @@ object FormEmailSettings: TFormEmailSettings
   Left = 300
   Top = 113
   BorderStyle = bsDialog
-  Caption = 'Email Settings'
-  ClientHeight = 297
-  ClientWidth = 563
+  Caption = 'Email settings'
+  ClientHeight = 323
+  ClientWidth = 465
   Color = clBtnFace
-  Constraints.MaxHeight = 325
-  Constraints.MinHeight = 325
-  Constraints.MinWidth = 300
   Font.Charset = DEFAULT_CHARSET
   Font.Color = clWindowText
   Font.Height = -11
   Font.Name = 'Tahoma'
   Font.Style = []
-  OldCreateOrder = False
   Position = poScreenCenter
-  DesignSize = (
-    563
-    297)
   PixelsPerInch = 96
   TextHeight = 13
-  object Label1: TLabel
-    Left = 16
-    Top = 16
-    Width = 254
-    Height = 13
-    Caption = 'These settings will be used by the mail plugin'
-    Font.Charset = DEFAULT_CHARSET
-    Font.Color = clWindowText
-    Font.Height = -11
-    Font.Name = 'Tahoma'
-    Font.Style = [fsBold]
-    ParentFont = False
-  end
   object cxLabel2: TLabel
-    Left = 12
-    Top = 49
-    Width = 53
+    Left = 16
+    Top = 19
+    Width = 70
     Height = 13
-    Caption = 'Mail Server'
-    Transparent = True
+    Caption = '&Mail server'
+    FocusControl = edMailserver
   end
   object cxLabel4: TLabel
-    Left = 12
-    Top = 76
-    Width = 48
+    Left = 16
+    Top = 50
+    Width = 70
     Height = 13
-    Caption = 'Username'
-    Transparent = True
+    Caption = '&User name'
+    FocusControl = edMailuser
   end
   object cxLabel3: TLabel
-    Left = 12
-    Top = 103
-    Width = 46
+    Left = 16
+    Top = 81
+    Width = 70
     Height = 13
-    Caption = 'Password'
-    Transparent = True
+    Caption = '&Password'
+    FocusControl = edMailpassword
   end
   object cxLabel5: TLabel
-    Left = 12
-    Top = 130
-    Width = 17
+    Left = 16
+    Top = 112
+    Width = 70
     Height = 13
-    Caption = 'SSL'
-    Transparent = True
+    Caption = '&Encryption'
+    FocusControl = cbMailSSL
   end
   object cxLabel6: TLabel
-    Left = 12
-    Top = 157
-    Width = 40
+    Left = 16
+    Top = 143
+    Width = 70
     Height = 13
-    Caption = 'SSL Port'
-    Transparent = True
+    Caption = 'P&ort'
+    FocusControl = edMailSSLPort
   end
   object cxLabel7: TLabel
-    Left = 12
-    Top = 184
-    Width = 61
+    Left = 16
+    Top = 174
+    Width = 70
     Height = 13
-    Caption = 'Email Sender'
-    Transparent = True
+    Caption = 'Sender &name'
+    FocusControl = edMailSenderName
   end
   object cxLabel8: TLabel
-    Left = 12
-    Top = 211
-    Width = 62
+    Left = 16
+    Top = 205
+    Width = 70
     Height = 13
-    Caption = 'Emailaddress'
-    Transparent = True
+    Caption = 'Sender &address'
+    FocusControl = edMailsenderaddress
+  end
+  object Label1: TLabel
+    Left = 16
+    Top = 240
+    Width = 433
+    Height = 26
+    AutoSize = False
+    Caption = 
+      'Used by all "Send email" commands. Windows stores the password e' +
+      'ncrypted for your user.'
+    WordWrap = True
+  end
+  object lbPasswordHint: TLabel
+    Left = 344
+    Top = 81
+    Width = 106
+    Height = 26
+    AutoSize = False
+    Caption = 'Not stored yet'
+    WordWrap = True
   end
   object edMailserver: TEdit
     Left = 120
-    Top = 48
-    Width = 430
+    Top = 16
+    Width = 313
     Height = 21
-    Anchors = [akLeft, akTop, akRight]
-    TabOrder = 6
+    TabOrder = 0
   end
   object edMailuser: TEdit
     Left = 120
-    Top = 75
-    Width = 430
+    Top = 47
+    Width = 313
     Height = 21
-    Anchors = [akLeft, akTop, akRight]
-    TabOrder = 8
+    TabOrder = 1
+    OnChange = edMailuserChange
   end
   object edMailpassword: TEdit
     Left = 120
-    Top = 102
-    Width = 430
+    Top = 78
+    Width = 209
     Height = 21
-    Anchors = [akLeft, akTop, akRight]
     PasswordChar = '*'
-    TabOrder = 0
+    TabOrder = 2
+  end
+  object cbMailSSL: TComboBox
+    Left = 120
+    Top = 109
+    Width = 209
+    Height = 21
+    Style = csDropDownList
+    TabOrder = 3
+    Items.Strings = (
+      'None'
+      'TLS (STARTTLS)')
   end
   object edMailSSLPort: TEdit
     Left = 120
-    Top = 156
-    Width = 430
+    Top = 140
+    Width = 73
     Height = 21
-    Anchors = [akLeft, akTop, akRight]
-    TabOrder = 1
-    Text = '0'
+    TabOrder = 4
   end
   object edMailSenderName: TEdit
     Left = 120
-    Top = 183
-    Width = 430
+    Top = 171
+    Width = 313
     Height = 21
-    Anchors = [akLeft, akTop, akRight]
-    TabOrder = 2
+    TabOrder = 5
   end
   object edMailsenderaddress: TEdit
     Left = 120
-    Top = 210
-    Width = 430
+    Top = 202
+    Width = 313
     Height = 21
-    Anchors = [akLeft, akTop, akRight]
-    TabOrder = 3
+    TabOrder = 6
   end
   object btOk: TButton
-    Left = 12
-    Top = 248
+    Left = 16
+    Top = 282
     Width = 75
     Height = 25
     Caption = 'Ok'
     Default = True
     ModalResult = 1
-    TabOrder = 4
+    TabOrder = 7
+    OnClick = btOkClick
   end
   object btCancel: TButton
-    Left = 104
-    Top = 248
+    Left = 96
+    Top = 282
     Width = 75
     Height = 25
     Cancel = True
     Caption = 'Cancel'
     ModalResult = 2
-    TabOrder = 5
-  end
-  object cbMailSSL: TComboBox
-    Left = 120
-    Top = 129
-    Width = 420
-    Height = 21
-    Style = csDropDownList
-    TabOrder = 7
-    Items.Strings = (
-      'keine Verschl'#252'sselung'
-      'SSL/TLS')
+    TabOrder = 8
   end
 end

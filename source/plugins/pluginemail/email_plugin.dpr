@@ -9,9 +9,10 @@ uses
   PlginEmailmodule in 'PlginEmailmodule.pas',
   PlginEmailedit in 'PlginEmailedit.pas' {FormEditParams},
   PlginEmailactions in 'PlginEmailactions.pas' {FormActions},
-  PlginEmailactiontest in 'PlginEmailactiontest.pas' {FormActionTest},
   ActiveX,
   makestudio_TLB in '..\..\framework\makestudio_TLB.pas',
+  msSecrets in '..\..\framework\msSecrets.pas',
+  msPluginErrors in '..\..\framework\msPluginErrors.pas',
   emailsettings in 'emailsettings.pas' {FormEmailSettings};
 
 {$E jpl}
@@ -59,6 +60,7 @@ var
 begin
   Result := 0;
   MakeStudio := AMakeStudioApp;
+  MovePasswordFromRegistry;
   with MakeStudio do
   begin
     try
