@@ -174,7 +174,7 @@ begin
   Inputs := nil;
   try
     for D in AProgram.GetInputs do
-      if not D.IsResult then
+      if D.IsInput then
         Inputs := Inputs + [D];
   except
     on EInputError do

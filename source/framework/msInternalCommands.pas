@@ -200,6 +200,7 @@ var
   FSetListCallback: TErrorBlockCallback;
   FInputCallback: TErrorBlockCallback;
   FResultCallback: TErrorBlockCallback;
+  FSecretCallback: TErrorBlockCallback;
   FSaveLogCallback: TSaveLogCallback;
 
 
@@ -209,6 +210,7 @@ begin
   FSetListCallback.Free;
   FInputCallback.Free;
   FResultCallback.Free;
+  FSecretCallback.Free;
   FSaveLogCallback.Free;
 
 end;
@@ -226,6 +228,8 @@ begin
       stdINPUTCaption);
     FResultCallback := TErrorBlockCallback.CreateFor(TResultCommand, IDRESULT,
       stdRESULTCaption);
+    FSecretCallback := TErrorBlockCallback.CreateFor(TSecretCommand, IDSECRET,
+      stdSECRETCaption);
     FSaveLogCallback := TSaveLogCallback.Create(nil);
 
     bmp.LoadFromResourceName(HInstance, UpperCase(IDSETVARIABLE));
@@ -237,6 +241,8 @@ begin
       bmp, '', -1, ICommandCallback(FInputCallback));
     CommandTypes.Add(stdRESULTCaption, '', stSystemCategory,
       bmp, '', -1, ICommandCallback(FResultCallback));
+    CommandTypes.Add(stdSECRETCaption, '', stSystemCategory,
+      bmp, '', -1, ICommandCallback(FSecretCallback));
     bmp.LoadFromResourceName(HInstance, UpperCase(IDSAVELOG));
     CommandTypes.Add(stdSaveLogCaption, '', stSystemCategory,
       bmp, '', -1, ICommandCallback(FSaveLogCallback));

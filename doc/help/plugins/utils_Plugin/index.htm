@@ -12,6 +12,7 @@
 <p>Runs commands of the Windows command prompt. The internal list is part of the program, the external one is a <code>.bat</code> file.</p>
 <p><b>An exit code other than 0 is an error</b> decides whether the command fails if the batch returns an exit code. The option is on for new commands. In programs saved with versions before 4.2 it is off.</p>
 <p>With <b>Save result...</b> in the context menu the output is saved in a variable. The command lines themselves are then not printed.</p>
+<p>Variables with a password are passed to the internal list as environment variables, so the password is not written to a file. In the commands nothing changes.</p>
 <h2><a name="copy"></a>Copying files, Create directories</h2>
 <p>Copies one or more files or creates folders. Existing files are overwritten. <b>Copying files</b> stops at the first file that cannot be copied.</p>
 </body>

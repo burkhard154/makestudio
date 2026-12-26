@@ -23,9 +23,19 @@ if errorlevel 1 echo Build failed</pre>
 <p>If an input is missing, unknown or has a wrong value, the program is not started. <code>/result</code> writes a JSON file with the results or the error for other programs.</p>
 <table>
 <tr><th>Call</th><th>Function</th></tr>
-<tr><td><code>ms.exe /describe build.ms</code></td><td>Shows the inputs and results as JSON</td></tr>
+<tr><td><code>ms.exe /describe build.ms</code></td><td>Shows the inputs, the results and the names of the passwords as JSON</td></tr>
 <tr><td><code>ms.exe /check build.ms</code></td><td>Checks the syntax without running the program</td></tr>
 </table>
+<h2><a name="secret"></a>Passwords</h2>
+<p>The command <a href="commands.htm#secret">Secret</a> reads passwords from the Windows Credential Manager. Store them for the current user with:</p>
+<pre>ms.exe /secret set signing</pre>
+<table>
+<tr><th>Call</th><th>Function</th></tr>
+<tr><td><code>ms.exe /secret set signing</code></td><td>Asks for the password and stores it. Add <code>/user "name"</code> to store a user name too.</td></tr>
+<tr><td><code>ms.exe /secret list</code></td><td>Shows the names of the stored passwords</td></tr>
+<tr><td><code>ms.exe /secret delete signing</code></td><td>Deletes the password</td></tr>
+</table>
+<p>On a build server the environment variables <code>MAKESTUDIO_SECRET_SIGNING</code> and <code>MAKESTUDIO_USER_SIGNING</code> can be used instead. They have priority.</p>
 <h2>Readable scripts</h2>
 <p>Programs can also be saved in a readable text format (<code>*.ms</code>). It is easier to edit and to compare. Select the file type in <b>Save as</b>, or convert a file:</p>
 <pre>ms.exe /convert C:\Build\build.jmk C:\Build\build.ms</pre>

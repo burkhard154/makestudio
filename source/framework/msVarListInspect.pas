@@ -38,7 +38,7 @@ interface
 uses
   Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms,
   Dialogs, ImgList, ComCtrls, StdCtrls, ExtCtrls, ToolWin,
-  JvComponent, JvDockControlForm, msVarhandler, msglobals,
+  JvComponent, JvDockControlForm, msVarhandler, msSecrets, msglobals,
   JvComponentBase, JvEmbeddedForms, System.ImageList;
 
 type
@@ -77,7 +77,7 @@ procedure TFormVarlistInspect.FillList;
     begin
       li := lvVars.Items.Add;
       li.Caption := AVar.Varname;
-      li.SubItems.Add(AVar.AsString);
+      li.SubItems.Add(AVar.DisplayText);
       li.SubItems.Add(AVar.Category);
       li.SubItems.Add(AVar.Hint);
     end;
@@ -109,7 +109,7 @@ begin
   for I:=0 to lvVars.Items.Count-1 do
   begin
     if SameText(Varname, lvVars.Items[I].Caption) then
-      lvVars.Items[I].SubItems[0] := Value;
+      lvVars.Items[I].SubItems[0] := MaskSecrets(Value);
   end;
   Result := 0;
 end;

@@ -109,7 +109,8 @@ end;
 function TFormEditInput.GetDescription: TInputDescription;
 begin
   Result := Default (TInputDescription);
-  Result.IsResult := not FIsInput;
+  if not FIsInput then
+    Result.Kind := dkResult;
   Result.Name := Trim(edVarname.Text);
   Result.Description := Trim(edDescription.Text);
   if not FIsInput then

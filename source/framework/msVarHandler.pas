@@ -126,6 +126,8 @@ type
     destructor Destroy; override;
 
     function GetFormatText: string;
+    //:Text for the user, without passwords
+    function DisplayText: string;
     procedure Show;
     function DataTypeStr: string;
 
@@ -250,6 +252,11 @@ type
     procedure GetVarList(AList: TStrings);
     {:Replaces the Variable %%<Varname>%% within the given string ; IVars.ReplaceVarsInString}
     function ReplaceVarsInString(const Value: WideString): WideString; safecall;
+    {:The same, but variables with a password are not replaced. They are passed to
+    the next external program, see msSecrets}
+    function ReplaceVarsExceptSecrets(const Value: string): string;
+  private
+    function DoReplaceVars(const Value: WideString; KeepSecrets: Boolean): WideString;
   published
     //:The variables collection of TxVar
     property Vars: TCollection read FVars write FVars;
@@ -281,7 +288,7 @@ function xBaseDataType(V: Variant): Integer;
 implementation
 
 uses
-  msVarListInspect;
+  msVarListInspect, msSecrets;
 
 function GetVarOLEIID(V: Variant): TGUID;
 var
@@ -930,7 +937,22 @@ begin
     AList.Add(TxVar(FVars.Items[I]).Varname);
 end;
 
+function TxVar.DisplayText: string;
+begin
+  Result := MaskSecrets(AsString);
+end;
+
 function TxVarHandler.ReplaceVarsInString(const Value: WideString): WideString;
+begin
+  Result := DoReplaceVars(Value, False);
+end;
+
+function TxVarHandler.ReplaceVarsExceptSecrets(const Value: string): string;
+begin
+  Result := DoReplaceVars(Value, True);
+end;
+
+function TxVarHandler.DoReplaceVars(const Value: WideString; KeepSecrets: Boolean): WideString;
 var s, _var:String;
     Positions : TList;
     i:Integer;
@@ -950,7 +972,10 @@ begin
         _var := Copy( s, Integer( Positions[ i*2-2])+1,
                       Integer( Positions[ i*2-1])-Integer( Positions[ i*2-2])-1);
         if VarExists( _var) then
-          Result := StringReplace( Result, stcVarTextDelimiter+_var+stcVarTextDelimiter,
+          if KeepSecrets and ContainsSecret( FindXVar( _var).AsString) then
+            AddProgramSecret( _var, FindXVar( _var).AsString)
+          else
+            Result := StringReplace( Result, stcVarTextDelimiter+_var+stcVarTextDelimiter,
                     FindXVar( _var).AsString, [rfReplaceAll]);
       end;
 

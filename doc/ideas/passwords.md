@@ -1,6 +1,6 @@
-# Draft: passwords
+# Passwords
 
-Status: December 2026, draft. Step 2 of the [direction for version 5](ideas.md). The last section contains the decisions which are still open.
+Status: December 2026, decided. Step 2 of the [direction for version 5](ideas.md). Part 1 of the [steps](#steps) is implemented, see [script-format.md](../script-format.md#passwords).
 
 ## Why
 
@@ -32,7 +32,7 @@ ms /secret set signing
 ## In the script
 
 - `secret VARIABLE from "name"` is at the beginning of the script, together with `input` and `result`. Without `from` the name is the same as the variable.
-- `user: VARIABLE` also reads the user name, if one is stored.
+- `user: VARIABLE` also reads the user name, if one is stored. It is stored with `ms /secret set <name> /user <user name>`.
 - All passwords are read before the first command runs. A missing one is an error before the start, not after twenty minutes of building.
 - `%SIGN_PASSWORD%` is used like every other variable, so existing plugins work without a change.
 - There is no way to write the password itself into this command. `from` instead of `=` avoids that somebody enters it there by mistake.
@@ -43,7 +43,7 @@ ms /secret set signing
 - **Editor:** *Extra / Passwords...* shows the names, with *Add*, *Change* and *Delete*. A stored password is never shown. If one is missing at the start, the editor asks for it and stores it. `ms.exe` never asks when it runs a script.
 - **Name in Windows:** `MakeStudio/<name>`. Scripts can only read entries with this prefix, not the other passwords of the user.
 - **Another user:** the entries belong to one Windows user. A scheduled task or a service with its own account needs its own entry.
-- **Build servers:** if the environment variable `MAKESTUDIO_SECRET_SIGNING` is set, it is used instead. GitHub Actions and similar services pass their secrets this way.
+- **Build servers:** if the environment variable `MAKESTUDIO_SECRET_SIGNING` is set, it is used instead, and `MAKESTUDIO_USER_SIGNING` for the user name. GitHub Actions and similar services pass their secrets this way.
 
 ## Not visible in the output
 
@@ -85,7 +85,7 @@ The e-mail plugin stores the password of the mail server unencrypted in the regi
 
 ## Steps
 
-1. `secret`, `ms /secret`, replacing in the output, environment variables for `batch`
+1. Done: `secret`, `ms /secret`, replacing in the output, environment variables for `batch`
 2. *Extra / Passwords...* and the question before the start in the editor
 3. E-mail plugin
 
@@ -93,7 +93,7 @@ Every step gets its own tests, documentation and pull request. Tests use their o
 
 ## Decisions
 
-| Question | Suggestion | Reason |
+| Question | Decision | Reason |
 |---|---|---|
 | How is it written? | `secret NAME from "name"` | With `=` it would look as if the password belongs there |
 | When is it read? | Before the first command | A missing password is noticed at once |

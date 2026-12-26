@@ -122,7 +122,7 @@ const
 implementation
 
 uses
-  ComServ, msPluginErrors, msPluginResults, utils_Vars, utils_EditBatchModule, utils_EditBatchInternal;
+  ComServ, msPluginErrors, msPluginResults, msPluginSecrets, utils_Vars, utils_EditBatchModule, utils_EditBatchInternal;
 
 function TBatchModuleCallback.CreateCommand: IDispatch;
 begin
@@ -221,9 +221,10 @@ begin
         st := TStringList.Create;
         try
           st.Assign( BatchStrings);
+          //other users can read the file, so it must not contain passwords
           if ReplaceVars then
             for i:=0 to st.Count-1 do
-              st[i] := MakeStudio.Variables.ReplaceVarsInString( st[i]);
+              st[i] := PluginReplaceVars( MakeStudio, st[i]);
           s := PathAddSeparator( MakeStudio.ApplicationDataFolder) + Format( stdcInternalBatchFilename, [GetCurrentProcessId]);
           TempFile := s;
           st.SaveToFile( s);

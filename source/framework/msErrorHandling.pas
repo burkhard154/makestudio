@@ -148,7 +148,7 @@ resourcestring
 implementation
 
 uses
-  System.Win.ComObj, msEditRaise;
+  System.Win.ComObj, msSecrets, msEditRaise;
 
 var
   CommandMessage: string;
@@ -179,7 +179,7 @@ end;
 procedure SetCommandError(ACode: Integer; const AMessage: string);
 begin
   CommandCode := ACode;
-  CommandMessage := Trim(AMessage);
+  CommandMessage := MaskSecrets(Trim(AMessage));
 end;
 
 procedure SetCommandExitCode(ACode: Integer);
@@ -236,7 +236,7 @@ end;
 procedure SetErrorVariables(AVarhandler: TxVarHandler;
   const AError: TProgramError);
 begin
-  AVarhandler.SetVar(stdcErrorMessage, AError.Message);
+  AVarhandler.SetVar(stdcErrorMessage, MaskSecrets(AError.Message));
   AVarhandler.SetVar(stdcErrorCode, AError.Code);
   AVarhandler.SetVar(stdcErrorCommand, AError.Command);
   AVarhandler.SetVar(stdcErrorLine, AError.Line);

@@ -31,6 +31,7 @@ library makestudio
   interface ICommand2;
   interface IJApplication3;
   interface IJApplication4;
+  interface IJApplication5;
 
 
   [
@@ -311,6 +312,19 @@ library makestudio
     HRESULT _stdcall ResultWanted([out, retval] VARIANT_BOOL* Value);
     [id(0x000001F6), helpstring("Result of the running command, call it before ExecuteItem returns. Lists: one entry per line")]
     HRESULT _stdcall SetResult([in] VARIANT Value);
+  };
+
+  [
+    uuid(A4D2C7E1-6B35-4F09-9C8E-51B7F3E0D926),
+    version(1.0),
+    helpstring("Adds passwords, since Make Studio 5"),
+    dual,
+    oleautomation
+  ]
+  interface IJApplication5: IJApplication4
+  {
+    [id(0x00000259), helpstring("Replaces variables, but passes passwords as environment variables to the next ExecCmdLine")]
+    HRESULT _stdcall ReplaceVarsExceptSecrets([in] BSTR Text, [out, retval] BSTR* Value);
   };
 
   [

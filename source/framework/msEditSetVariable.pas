@@ -126,7 +126,7 @@ end;
 procedure TFormEditSetVariable.cbVarsChange(Sender: TObject);
 begin
   if Varhandler.VarExists(cbVars.Text) then
-    lbContent.Caption := Varhandler.FindXVar(cbVars.Text).AsString
+    lbContent.Caption := Varhandler.FindXVar(cbVars.Text).DisplayText
   else
     lbContent.Caption := '';
 end;

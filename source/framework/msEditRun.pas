@@ -186,6 +186,8 @@ begin
       raise Exception.CreateFmt(stdEditRunNotFound, [GetFilename]);
     for D in ReadInputs(GetFilename) do
     begin
+      if D.IsSecret then
+        Continue; // the script reads it itself
       if D.IsResult then
         Text := stdEditRunResult
       else if D.HasDefault then
