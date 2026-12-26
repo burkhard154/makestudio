@@ -59,6 +59,7 @@ Existing files are not overwritten. The converter reads back every command and c
 - Comments start with `#` on their own line.
 - `off` in front of a command disables it, `on-error: continue` ignores its errors, `caption: "..."` changes its caption.
 - Relative paths start at the folder of the script. In all other texts `%SCRIPTDIR%` contains this folder.
+- `result: NAME` saves the result of a command in a variable, see [Results of commands](#results-of-commands).
 - Names are not case-sensitive.
 
 An error in a script is reported with the number of its line, and the script is not started. The same applies to unknown commands, for example if a plugin is missing, unless they are disabled with `off`. The editor can open and save such a script.
@@ -205,6 +206,31 @@ run "sign.ms"
 - Only variables are separate. Settings of a plugin, for example the selected Delphi version, and the current folder remain changed.
 - In the editor the command is called *Run script*. It can also be saved in the old format, but versions before 5 do not know it.
 
+### Results of commands
+
+Some commands return a result. `result:` saves it in a variable:
+
+```
+batch """
+  git describe --tags
+  """
+  result: TAG
+
+innosetup "setup.iss"
+  result: SETUPFILE
+```
+
+| Command | Result |
+|---|---|
+| `batch`, `batch-file` | Output of the commands, also their error messages. The command lines themselves are not part of it, and they are not in the log either if `result:` is used. |
+| `innosetup` | Path of the setup. Options for quiet mode like `/Q` are ignored if `result:` is used, because the compiler would not print the path. |
+| `unzip` | All files of the archive with their path after extracting, as a list for `for each` |
+
+- The variable is only set if the command was successful. After an ignored error it keeps its former value.
+- `result:` is an error if the command has no result. For plugins without a description this is only known when the command runs.
+- Text is taken over like it appears in the log. Some programs, for example `dir`, use a different character set for umlauts. For lists of files use `files("...")`.
+- In the editor: *Save result...* in the context menu of a command.
+
 ### For other programs
 
 `/result` writes a JSON file at the end, also after an error. A file of an earlier run is deleted at the start.
@@ -289,7 +315,7 @@ my.command
 
 ## Descriptions for plugins
 
-The short names are in a text file next to the plugin, for example `bin/zip_Plugin.commands` for `zip_Plugin.jpl`. All files `*.commands` in the program folder are loaded. The syntax is explained in `source/framework/msScriptFormat.pas` at `TCommandDescriptions.LoadFromStrings`.
+The short names are in a text file next to the plugin, for example `bin/zip_Plugin.commands` for `zip_Plugin.jpl`. All files `*.commands` in the program folder are loaded. A line `result=...` describes what the command returns, without it `result:` is not possible. The syntax is explained in `source/framework/msScriptFormat.pas` at `TCommandDescriptions.LoadFromStrings`.
 
 ## Limits
 

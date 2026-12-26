@@ -30,6 +30,7 @@ library makestudio
   interface IJApplication2;
   interface ICommand2;
   interface IJApplication3;
+  interface IJApplication4;
 
 
   [
@@ -295,6 +296,21 @@ library makestudio
   {
     [id(0x00000191), helpstring("Describes the error of the running command, call it before ExecuteItem returns False")]
     HRESULT _stdcall SetErrorInfo([in] long Code, [in] BSTR Text);
+  };
+
+  [
+    uuid(3E9A6D18-52C4-4B7E-A1F3-90D7C64B2E15),
+    version(1.0),
+    helpstring("Adds results of commands, since Make Studio 5"),
+    dual,
+    oleautomation
+  ]
+  interface IJApplication4: IJApplication3
+  {
+    [propget, id(0x000001F5), helpstring("The result of the running command is saved in a variable")]
+    HRESULT _stdcall ResultWanted([out, retval] VARIANT_BOOL* Value);
+    [id(0x000001F6), helpstring("Result of the running command, call it before ExecuteItem returns. Lists: one entry per line")]
+    HRESULT _stdcall SetResult([in] VARIANT Value);
   };
 
   [

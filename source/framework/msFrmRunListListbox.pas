@@ -63,6 +63,7 @@ type
     N2: TMenuItem;
     mnEdit: TMenuItem;
     mnIgnoreErrors: TMenuItem;
+    mnSaveResult: TMenuItem;
     ActionList1: TActionList;
     PanelInclude: TPanel;
     Label1: TLabel;
@@ -75,6 +76,7 @@ type
     procedure mnDeleteClick(Sender: TObject);
     procedure mnEditClick(Sender: TObject);
     procedure mnIgnoreErrorsClick(Sender: TObject);
+    procedure mnSaveResultClick(Sender: TObject);
     procedure ModuleListBoxClick(Sender: TObject);
     procedure ModuleListBoxDragDrop(Sender, Source: TObject; X, Y: Integer);
     procedure ModuleListBoxDragOver(Sender, Source: TObject; X, Y: Integer;
@@ -123,7 +125,13 @@ implementation
 {$R *.dfm}
 
 uses
-  msmain, msErrorHandling;
+  msmain, msErrorHandling, msScriptFormat;
+
+resourcestring
+  stdSaveResult = 'Save result';
+  stdSaveResultPrompt = 'Variable for the result (%s). Empty: do not save it';
+  stdSaveResultUnknown = 'see the help of the plugin';
+  stdErrSaveResultName = '"%s" is not a possible name of a variable';
 
 procedure TFormRunlistLisbox.ModuleListBoxDblClick(Sender: TObject);
 begin
@@ -454,8 +462,49 @@ begin
   Programhandler.Refresh;
 end;
 
+// A variable which is already set can always be removed
+function CanSaveResult(M: TCommand): Boolean;
+var
+  IsKnown: Boolean;
+begin
+  Result := CanIgnoreErrors(M) and ((M.ResultVariable <> '') or
+    (Programhandler.GetResultText(M, IsKnown) <> '') or not IsKnown);
+end;
+
+procedure TFormRunlistLisbox.mnSaveResultClick(Sender: TObject);
+var
+  M: TCommand;
+  Name, Text: string;
+  IsKnown: Boolean;
+begin
+  M := Programhandler.Selected;
+  if not CanSaveResult(M) then
+    Exit;
+
+  Text := Programhandler.GetResultText(M, IsKnown);
+  if Text = '' then
+    Text := stdSaveResultUnknown;
+  Name := M.ResultVariable;
+  repeat
+    if not InputQuery(stdSaveResult, Format(stdSaveResultPrompt, [Text]),
+      Name) then
+      Exit;
+    Name := Trim(Name);
+    if (Name = '') or IsName(Name) then
+      Break;
+    MessageDlg(Format(stdErrSaveResultName, [Name]), mtError, [mbOK], 0);
+  until False;
+
+  if Name = M.ResultVariable then
+    Exit;
+  M.ResultVariable := Name;
+  Programhandler.Modified := True;
+  Programhandler.Refresh;
+end;
+
 procedure TFormRunlistLisbox.PopupListPopup(Sender: TObject);
 begin
+  mnSaveResult.Enabled := CanSaveResult(Programhandler.Selected);
   mnIgnoreErrors.Enabled := CanIgnoreErrors(Programhandler.Selected);
   mnIgnoreErrors.Checked := mnIgnoreErrors.Enabled and
     Programhandler.Selected.IgnoreExecutionError;

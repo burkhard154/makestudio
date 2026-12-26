@@ -62,6 +62,8 @@ type
   TPluginInnoSetupProject = class(TComponent, ICommand2, IExecCallback)
   private
     FProjectFile: string;
+    FSetupFile: string; //path of the setup, from the output of the compiler
+    FIsSetupFile: Boolean;
     FOutputFile: string;
     FOptions: string;
   protected
@@ -115,7 +117,10 @@ procedure SetInnoSetupCompiler(Compiler: string);
 implementation
 
 uses
-  ComServ, msPluginErrors, innosetup_Vars, innosetup_InnoSetupProjectEdit, Forms;
+  ComServ, StrUtils, msPluginErrors, msPluginResults, innosetup_Vars, innosetup_InnoSetupProjectEdit, Forms;
+
+const
+  stdcSetupFileLine = 'Resulting Setup program filename is:'; //output of iscc.exe
 
 //Path of iscc.exe - empty if this Inno Setup version is not installed
 function FindInnoSetupCompiler(const AProgramFiles, AFolder: string): string;
@@ -203,6 +208,36 @@ begin
   Result := PluginSafeCallException(ExceptObject, ExceptAddr);
 end;
 
+//Removes the options for quiet mode. With them the compiler does not print the
+//path of the setup. All other options remain unchanged
+function RemoveQuietOptions(const AOptions: string): string;
+var
+  I, Start: Integer;
+  Quoted: Boolean;
+  Part: string;
+begin
+  Result := '';
+  I := 1;
+  while I <= Length(AOptions) do
+  begin
+    //spaces and the following option, which can contain spaces in quotes
+    Start := I;
+    while (I <= Length(AOptions)) and (AOptions[I] <= ' ') do
+      Inc(I);
+    Quoted := False;
+    while (I <= Length(AOptions)) and (Quoted or (AOptions[I] > ' ')) do
+    begin
+      if AOptions[I] = '"' then
+        Quoted := not Quoted;
+      Inc(I);
+    end;
+    Part := Copy(AOptions, Start, I - Start);
+    if not MatchText(StringReplace(Trim(Part), '"', '', [rfReplaceAll]),
+      ['/q', '/qp', '-q', '-qp', '--quiet', '--quiet-progress']) then
+      Result := Result + Part;
+  end;
+end;
+
 function TPluginInnoSetupProject.ExecuteItem: WordBool;
 var
   S, s1: string;
@@ -225,14 +260,23 @@ begin
     ForceDirectories(ExtractFilePath(s1));
   end;
   if FOptions <> '' then
-    S := S + ' ' + MakeStudio.Variables.ReplaceVarsInString(FOptions);
+  begin
+    s1 := MakeStudio.Variables.ReplaceVarsInString(FOptions);
+    if PluginResultWanted(MakeStudio) then
+      s1 := RemoveQuietOptions(s1);
+    S := S + ' ' + s1;
+  end;
 
   if FileExists(GetInnoSetupCompiler) then
   begin
+    FSetupFile := '';
+    FIsSetupFile := False;
     Self.GetInterface(IExecCallback, CallbackIntf);
     Result := MakeStudio.ExecCmdLine(GetInnoSetupCompiler, S,
               ExtractFilePath(GetInnoSetupCompiler), CallbackIntf) = 0;
-    if not Result then
+    if Result and (FSetupFile <> '') then
+      SetPluginResult(MakeStudio, FSetupFile)
+    else if not Result then
       SetPluginError(MakeStudio, 0, 'Inno Setup failed: ' + FProjectFile);
   end
   else
@@ -333,6 +377,10 @@ procedure TPluginInnoSetupProject.CaptureOutput(const Line: WideString;
 begin
   Aborted := FCanceled;
   MakeStudio.LogMessage(Line);
+  //the path follows in the next line
+  if FIsSetupFile then
+    FSetupFile := Trim(Line);
+  FIsSetupFile := Pos(stdcSetupFileLine, string(Line)) > 0;
 end;
 
 end.

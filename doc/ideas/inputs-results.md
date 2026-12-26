@@ -1,6 +1,6 @@
 # Draft: inputs, results and lists
 
-Status: December 2026. Step 1 of the [direction for version 5](ideas.md). The last section contains the decisions. Steps 1 to 4 are implemented, see [Readable script format](../script-format.md).
+Status: December 2026. Step 1 of the [direction for version 5](ideas.md). The last section contains the decisions. All steps are implemented, see [Readable script format](../script-format.md).
 
 ## Why
 
@@ -135,6 +135,7 @@ batch """
 
 - `result:` belongs to the command like `on-error:`, plugins do not store the name themselves.
 - A plugin calls the new function `IJApplication4.SetResult(Value)` before `ExecuteItem` returns, like `SetErrorInfo` today. Lists are passed as text with one entry per line.
+- With `IJApplication4.ResultWanted` a plugin knows whether the result is used. `batch` then does not print the command lines, otherwise they would be part of the result.
 - The file `*.commands` describes the result, so the editor, the documentation and AI tools know it. If a command has no result, `result:` is an error.
 - First commands: `batch` and `batch-file` (output), `innosetup` (path of the setup), `unzip` (files). `message` keeps `variable:`.
 

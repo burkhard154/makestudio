@@ -3,6 +3,7 @@
 
 [innosetup]
 type=innosetup.innosetup5.project
+result=path of the setup
 main=ProjectFile, path
 output=OutputFile, path
 options=Options, text

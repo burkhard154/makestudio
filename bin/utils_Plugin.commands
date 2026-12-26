@@ -4,6 +4,7 @@
 ; Scripts before version 4.2 do not check the exit code
 [batch]
 type=jvcsutils.batchinternal
+result=output of the commands
 check-exit-code=CheckExitCode, bool(0|1), old=0, default=1
 replace-vars=ReplaceVars, bool(0|1), old=0, default=1
 main=BatchLineCount/BatchLine#, lines
@@ -11,6 +12,7 @@ main=BatchLineCount/BatchLine#, lines
 ; The file must be the last parameter, the plugin takes every name for the file
 [batch-file]
 type=jvcsutils.batchmodule
+result=output of the commands
 check-exit-code=CheckExitCode, bool(0|1), old=0, default=1
 main=BatchFile, path
 

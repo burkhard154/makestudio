@@ -55,6 +55,7 @@ type
     FBatchStrings : TStringList;
     FReplaceVars : Boolean;
     FCheckExitCode : Boolean;
+    FOutput: TStringList; //only while the result is wanted
   protected
     function MeasureItem(Handle: Integer; BriefView: WordBool): Integer; safecall;
     function EditItem: WordBool; safecall;
@@ -121,7 +122,7 @@ const
 implementation
 
 uses
-  ComServ, msPluginErrors, utils_Vars, utils_EditBatchModule, utils_EditBatchInternal;
+  ComServ, msPluginErrors, msPluginResults, utils_Vars, utils_EditBatchModule, utils_EditBatchInternal;
 
 function TBatchModuleCallback.CreateCommand: IDispatch;
 begin
@@ -169,6 +170,32 @@ begin
   end;
 end;
 
+//cmd /q does not print the commands themselves, so the output is the result.
+//Like CreateProcess the file may contain spaces without quotes
+function QuietCommandLine(const ACommand: string): string;
+var
+  I: Integer;
+begin
+  Result := Trim(ACommand);
+  if not Result.StartsWith('"') then
+    for I := 1 to Length(Result) do
+      if ((I = Length(Result)) or (Result[I + 1] = ' ')) and
+        FileExists(Copy(Result, 1, I)) then
+      begin
+        Result := '"' + Copy(Result, 1, I) + '"' + Copy(Result, I + 1);
+        Break;
+      end;
+  Result := Format('"%s" /q /s /c "%s"', [SysUtils.GetEnvironmentVariable('ComSpec'), Result]);
+end;
+
+//Without empty lines at the end
+function OutputText(ALines: TStrings): string;
+begin
+  while (ALines.Count > 0) and (Trim(ALines[ALines.Count - 1]) = '') do
+    ALines.Delete(ALines.Count - 1);
+  Result := string.Join(sLineBreak, ALines.ToStringArray);
+end;
+
 function TBatchModule.ExecuteItem: WordBool;
 var s:String;
     TempFile:String;
@@ -207,8 +234,16 @@ begin
   end;
 
   try
-    ExitCode := MakeStudio.ExecCmdLine(s, '', ExtractFilePath(s), IExecCallback(Self));
+    if PluginResultWanted(MakeStudio) then
+    begin
+      FOutput := TStringList.Create;
+      ExitCode := MakeStudio.ExecCmdLine(QuietCommandLine(s), '', ExtractFilePath(s), IExecCallback(Self));
+      SetPluginResult(MakeStudio, OutputText(FOutput));
+    end
+    else
+      ExitCode := MakeStudio.ExecCmdLine(s, '', ExtractFilePath(s), IExecCallback(Self));
   finally
+    FreeAndNil(FOutput);
     if TempFile <> '' then
       SysUtils.DeleteFile( TempFile);
   end;
@@ -358,6 +393,8 @@ procedure TBatchModule.CaptureOutput(const Line: WideString; var Aborted: WordBo
 begin
   Aborted := Canceled;
   MakeStudio.LogMessage(  Line);
+  if FOutput <> nil then
+    FOutput.Add(Line);
 end;
 
 function TBatchModule.Get_Properties: IDispatch;

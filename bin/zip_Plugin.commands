@@ -4,6 +4,7 @@
 ; The first entry of the list is the target folder
 [unzip]
 type=Zip.Command
+result=files of the archive with the path after extracting, one per line
 main=Filename, path
 fixed=Action=tzaUnzipToFolder
 verbose=Verbose, bool(False|True), default=True

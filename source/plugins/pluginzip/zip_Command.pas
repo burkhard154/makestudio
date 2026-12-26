@@ -54,6 +54,7 @@ type
     function ZipWildcardRecourse:Integer;
     function ZipWildcard:Integer;
     function CheckRootDir(Dirs: TStrings; ContainsWildcard: Boolean): String;
+    function GetUnzippedFiles: string;
     procedure CheckDeleteZipFile;
   protected
     function MeasureItem(Handle: Integer; BriefView: WordBool): Integer; safecall;
@@ -111,7 +112,7 @@ const
 implementation
 
 uses
-  ComServ, zip_CommandEdit;
+  ComServ, msPluginResults, zip_CommandEdit;
 
 resourcestring
   StrExecutingZipComman = 'Executing Zip Command...';
@@ -297,6 +298,27 @@ begin
   end;
 end;
 
+//Paths of the files in the archive after extracting, one per line
+function TPluginZipCommand.GetUnzippedFiles: string;
+var
+  I: Integer;
+  S: string;
+  Files: TStringList;
+begin
+  Files := TStringList.Create;
+  try
+    for I := 0 to ZipMaster.Count - 1 do
+    begin
+      S := StringReplace( ZipMaster[I].FileName, '/', '\', [rfReplaceAll]);
+      if (S <> '') and (S[Length( S)] <> '\') then //no folders
+        Files.Add( PathAddSeparator( ZipMaster.ExtrBaseDir) + S);
+    end;
+    Result := string.Join( sLineBreak, Files.ToStringArray);
+  finally
+    Files.Free;
+  end;
+end;
+
 function TPluginZipCommand.EditItem: WordBool;
 var i:Integer;
 begin
@@ -351,6 +373,8 @@ begin
 
   ZipMaster.OnMessage := nil;
   Result := (ZipMaster.ErrCode=0) and not(ZipMaster.Cancel);
+  if Result and (ZipAction = tzaUnzipToFolder) then
+    SetPluginResult( MakeStudio, GetUnzippedFiles);
 end;
 
 function TPluginZipCommand.MeasureItem(Handle: Integer; BriefView: WordBool): Integer;

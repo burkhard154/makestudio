@@ -57,6 +57,8 @@ begin
     Result := Result + '|off';
   if ACommand.IgnoreError then
     Result := Result + '|ignore';
+  if ACommand.SaveResult <> '' then
+    Result := Result + '|SaveResult=' + ACommand.SaveResult;
   if ACommand.HasCaption then
     Result := Result + '|Caption=' + ACommand.Caption;
   for P in ACommand.Params do
@@ -254,6 +256,11 @@ begin
   TestRead('set N = count( L )', ['command.setlist|Append=0|Varname=N|' +
     'Source=0|Value=L|Subfolders=0|EntryCount=0']);
 
+  // result of a command
+  TestRead('batch "x"'#10'result: TAG', ['jvcsutils.batchinternal|SaveResult=TAG|' +
+    'CheckExitCode=1|ReplaceVars=1|BatchLineCount=1|BatchLine1=x']);
+  TestRead('my.command'#10'"result": "a" result: B', ['my.command|SaveResult=B|result=a']);
+
   // run
   TestRead('run "..\a.ms"', ['command.run|Filename=C:\scripts\a.ms|' +
     'InputCount=0|ResultCount=0']);
@@ -329,6 +336,9 @@ begin
   TestError('set A += count(B)', 2, 'Unexpected');
   TestError('set A = ["a"]'#10'replace-vars: true', 3, 'replace-vars');
   TestError('input', 2, 'name');
+  TestError('mkdir ["a"]'#10'result: A', 3, 'no result');
+  TestError('batch "a" result: A result: B', 2, 'twice');
+  TestError('batch "a" result: "A"', 2, 'name');
   TestError('run "a" inputs: ["A"]', 2, '->');
   TestError('input "A"', 2, 'name');
   TestError('input A =', 2, 'missing');
@@ -380,6 +390,8 @@ begin
     'Value=L|Subfolders=0|EntryCount=0|end',
     'set L += ['#10'  "a"'#10']'#10#10'set L = files("*.pas")'#10 +
     '  subfolders: true'#10#10'set N = count(L)'#10);
+  TestWrite('begin my.command|SaveResult=B|Result=a|end',
+    'my.command'#10'  "Result": "a"'#10'  result: B'#10);
   TestWrite('begin command.run|Filename=C:\scripts\test\a.ms|InputCount=1|' +
     'InputName1=A|InputValue1=C:\scripts\test\"x"|ResultCount=0|end',
     'run "a.ms"'#10'  inputs: ['#10 +
@@ -546,7 +558,7 @@ end;
 procedure EditorTests(const AFolder: string);
 const
   Unknown = 'begin missing.command|  Caption=c|  Ignore=-1|  IgnoreError=-1|' +
-    '  File=C:\a.txt|  Odd= x=y |end|begin missing.other|  Ignore=0|  A=|end';
+    '  SaveResult=V|  File=C:\a.txt|  Odd= x=y |end|begin missing.other|  Ignore=0|  A=|end';
 var
   Lines, Saved: TStringList;
   Filename: string;

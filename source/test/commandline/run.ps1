@@ -53,6 +53,15 @@ $tests = @(
   @('run system', 'run.ms', 'MODE=system', 0, { $x = $r.results.TEXT -split '\|'; "$(($x[0..2] -join '|') -eq ($x[3..5] -join '|')) $($x[0..2] -notlike '*%*' -ne '' | Measure-Object | ForEach-Object Count) $($x[1] -eq $x[7]) $($x[6])" }, "True 3 True $dir\_system.ms"),
   @('run old', 'run.ms', 'MODE=old', 0, { "$($r.success)" }, 'True'),
   @('run self', 'run.ms', 'MODE=self', 1, { $r.error.message -like 'Too many*' }, $true),
+  @('result', 'result.ms', '', 0, { $r.results.TEXT -replace "`r`n", '/' }, 'one//two /three '),
+  @('result empty', 'result.ms', 'MODE=quiet', 0, { "<$($r.results.TEXT)>" }, '<>'),
+  @('result file', 'result.ms', 'MODE=file', 0, { $r.results.TEXT -replace "`r`n", '/' }, "args  /$dir\sub"),
+  @('result file parameters', 'result.ms', 'MODE=args', 0, { $r.results.TEXT -replace "`r`n", '/' }, "args first ""second one""/$dir\sub"),
+  @('result list', 'result.ms', 'MODE=each', 0, { $r.results.TEXT }, '<x><y>'),
+  @('result failed', 'result.ms', 'MODE=failed', 0, { $r.results.TEXT }, 'old 3'),
+  @('result none', 'result.ms', 'MODE=none', 1, { "$($r.error.message -like '*did not return a result')|$($r.error.line)" }, 'True|51'),
+  @('result off', 'result.ms', 'MODE=off', 0, { $r.results.TEXT }, 'old'),
+  @('result of mkdir', 'noresult.ms', '', 1, { "$($r.error.message)|$($r.error.line)" }, 'The command "mkdir" has no result|4'),
   @('syntax', 'quote.ms', '', 1, { "$($r.error.message)|$($r.error.line)" }, 'The closing quote is missing|3'),
   @('describe', '/describe', 'inputs.ms', 0, {
       $j = $out | ConvertFrom-Json
