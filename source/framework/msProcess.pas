@@ -335,7 +335,9 @@ end;
 
 procedure TOutputReader.Finish;
 begin
-  while not ProcessCanceled and ReadAvailable do;
+  // everything the program has written is already in the pipe. Not until it is
+  // empty: a program in the background could write to it without a break
+  ReadAvailable;
   if FBuffer <> nil then
     Line(FBuffer);
   FBuffer := nil;

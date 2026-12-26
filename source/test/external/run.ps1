@@ -13,6 +13,8 @@ $leftOver = "$([IO.Path]::GetTempPath())makestudio-*.json"
 $before = @(Get-ChildItem $leftOver).Count
 
 Copy-Item "$dir\venv.ms" $work
+$null = New-Item -ItemType Directory "$work\new"
+Copy-Item "$dir\newvenv.ms" "$work\new"
 python -m venv --without-pip "$work\.venv"
 if ($LASTEXITCODE) { throw 'The virtual environment cannot be created' }
 
@@ -51,8 +53,10 @@ $tests = @(
   @('reserved', 1, { $r.error.message }, 'The name "results" is not possible for an input'),
   @('twice', 1, { $r.error.message }, 'The input "a" is given twice'),
   @('background', 0, { $p = Get-Process -Id $x; "$($p.ProcessName -like 'python*') $($seconds -lt 30)"; $p.Kill() }, 'True True'),
+  @('noisy background', 0, { $p = Get-Process -Id ($x -split '/' -match '^\d+$')[0] -ErrorAction Ignore; "$($seconds -lt 15)"; if ($p) { $p.Kill() } }, 'True'),
   @('called', 0, { $x }, 'file.py called sub ü'),
   @('venv', 0, { $x }, 'True'),
+  @('new venv', 0, { $x }, 'True'),
   @('venv too old', 1, { "$($r.error.message -like '*3.999 or later*') $($r.error.message.Contains("$work\.venv")) $($r.error.message -match '\x29, ')" }, 'True True False')
 )
 
@@ -68,6 +72,7 @@ for ($n = 0; $n -lt $tests.Count; $n += 8) {
     $base = Join-Path $work $t[0].Replace(' ', '-')
     $arguments = switch ($t[0]) {
       'venv' { "`"$work\venv.ms`"" }
+      'new venv' { "`"$work\new\newvenv.ms`"" }
       'venv too old' { "`"$work\venv.ms`" VERSION=3.999" }
       default { "`"$dir\external.ms`" `"MODE=$_`"" }
     }

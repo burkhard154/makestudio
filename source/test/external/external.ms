@@ -276,6 +276,16 @@ if MODE = "background"
     result: TEXT
 end
 
+if MODE = "noisy background"
+  python """
+    import subprocess, sys
+    code = "import time\nend = time.time() + 20\nwhile time.time() < end: print('x' * 1000)"
+    p = subprocess.Popen([sys.executable, "-c", code])
+    print(p.pid)
+    """
+    result: TEXT
+end
+
 if MODE = "sleep"
   python """
     import os, time

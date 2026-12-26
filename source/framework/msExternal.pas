@@ -265,8 +265,8 @@ end;
 function FindPython(const ADir, AMinimum: string): TPython;
 var
   Python: TPython;
-  Key, Filename, Found: string;
-  IsFound: Boolean;
+  Filename, Found: string;
+  IsFound, HasVenv: Boolean;
 
   procedure Test(const AFilename: string; const AArguments: TArray<string>);
   begin
@@ -282,18 +282,19 @@ var
 begin
   if (AMinimum <> '') and not IsPythonVersion(AMinimum) then
     raise Exception.CreateFmt(stdErrPythonVersion, [AMinimum]);
-  Key := LowerCase(ADir) + '|' + AMinimum;
-  if FoundPythons.TryGetValue(Key, Result) and FileExists(Result.Filename) then
-    Exit;
-
   IsFound := False;
   Found := '';
   Filename := IncludeTrailingPathDelimiter(ADir) + '.venv\Scripts\python.exe';
-  if FileExists(Filename) then
+  HasVenv := FileExists(Filename);
+  // is not kept, the script or the user can create or replace it at any time
+  if HasVenv then
     // its packages are needed, so another Python is no replacement
     Test(Filename, [])
   else
   begin
+    if FoundPythons.TryGetValue(AMinimum, Result) and FileExists(Result.Filename)
+    then
+      Exit;
     for Filename in FindInPath('py.exe') do
       Test(Filename, ['-3']);
     for Filename in FindInPath('python.exe') do
@@ -304,7 +305,8 @@ begin
       raise Exception.CreateFmt(stdErrPythonOld, [AMinimum, Found])
     else
       raise Exception.Create(stdErrPythonNone);
-  FoundPythons.AddOrSetValue(Key, Python);
+  if not HasVenv then
+    FoundPythons.AddOrSetValue(AMinimum, Python);
   Result := Python;
 end;
 
