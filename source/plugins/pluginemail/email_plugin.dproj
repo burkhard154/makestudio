@@ -90,10 +90,9 @@
         <DCCReference Include="PlginEmailactions.pas">
             <Form>FormActions</Form>
         </DCCReference>
-        <DCCReference Include="PlginEmailactiontest.pas">
-            <Form>FormActionTest</Form>
-        </DCCReference>
         <DCCReference Include="..\..\framework\makestudio_TLB.pas"/>
+        <DCCReference Include="..\..\framework\msSecrets.pas"/>
+        <DCCReference Include="..\..\framework\msPluginErrors.pas"/>
         <DCCReference Include="emailsettings.pas">
             <Form>FormEmailSettings</Form>
             <FormType>dfm</FormType>

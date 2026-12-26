@@ -73,8 +73,8 @@ object FormEditSecret: TFormEditSecret
   object lbStore: TLabel
     Left = 16
     Top = 212
-    Width = 433
-    Height = 60
+    Width = 313
+    Height = 52
     AutoSize = False
     ShowAccelChar = False
     WordWrap = True
@@ -109,6 +109,15 @@ object FormEditSecret: TFormEditSecret
     Height = 21
     TabOrder = 3
   end
+  object btStore: TButton
+    Left = 344
+    Top = 212
+    Width = 105
+    Height = 25
+    Caption = '&Store...'
+    TabOrder = 4
+    OnClick = btStoreClick
+  end
   object btOk: TButton
     Left = 16
     Top = 288
@@ -117,7 +126,7 @@ object FormEditSecret: TFormEditSecret
     Caption = 'Ok'
     Default = True
     ModalResult = 1
-    TabOrder = 4
+    TabOrder = 5
     OnClick = btOkClick
   end
   object btCancel: TButton
@@ -128,6 +137,6 @@ object FormEditSecret: TFormEditSecret
     Cancel = True
     Caption = 'Cancel'
     ModalResult = 2
-    TabOrder = 5
+    TabOrder = 6
   end
 end

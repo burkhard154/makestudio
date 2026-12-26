@@ -210,6 +210,12 @@
         <DCCReference Include="msEditSecret.pas">
             <Form>FormEditSecret</Form>
         </DCCReference>
+        <DCCReference Include="msStoreSecret.pas">
+            <Form>FormStoreSecret</Form>
+        </DCCReference>
+        <DCCReference Include="msSecretList.pas">
+            <Form>FormSecretList</Form>
+        </DCCReference>
         <DCCReference Include="msDescribe.pas"/>
         <DCCReference Include="msRun.pas"/>
         <DCCReference Include="msEditRun.pas">

@@ -838,7 +838,13 @@ const
   stdcActiveScriptDir = 'ActiveScriptDir';
   stdcScriptDir = 'SCRIPTDIR'; // only set by scripts in the new format
 
+type
+  TSecretMissing = reference to function(const ADescription: TInputDescription;
+    const AFilename: string): Boolean;
+
 var
+  // The editor can store a missing password. nil: it is an error
+  OnSecretMissing: TSecretMissing;
   ProgramAddLog: procedure(S: string) = nil;
   ProgramClearLog: procedure = nil;
   ProgramDefaultExt: String = '.jmk';
@@ -2415,18 +2421,29 @@ begin
   Result := CollectInputs(ProgramItems);
 end;
 
+// Reads the password. False: it is not stored
+function ReadProgramSecret(const ADescription: TInputDescription;
+  const AFilename: string; AAsk: Boolean; out ASecret: TSecret): Boolean;
+begin
+  Result := ReadSecret(ADescription.StoredName, ASecret);
+  if not Result and AAsk and Assigned(OnSecretMissing) and
+    OnSecretMissing(ADescription, AFilename) then
+    Result := ReadSecret(ADescription.StoredName, ASecret);
+end;
+
 // Variables with passwords of the running program and of its include files
 var
   SecretVariables: TArray<string>;
 
-// Reads the password. False: it is not stored
-function PrepareSecret(const ADescription: TInputDescription): Boolean;
+// False: the password is not stored
+function PrepareSecret(const ADescription: TInputDescription;
+  const AFilename: string; AAsk: Boolean): Boolean;
 var
   Secret: TSecret;
   Error: EInputError;
 begin
   try
-    Result := ReadSecret(ADescription.StoredName, Secret);
+    Result := ReadProgramSecret(ADescription, AFilename, AAsk, Secret);
   except
     on E: Exception do
     begin
@@ -2517,7 +2534,8 @@ begin
 
     if D.IsSecret then
     begin
-      if not PrepareSecret(D) then
+      // after "Cancel" the other passwords are not needed
+      if not PrepareSecret(D, FFilename, FirstMissingSecret < 0) then
       begin
         if FirstMissingSecret < 0 then
           FirstMissingSecret := D.Index;

@@ -37,6 +37,10 @@ procedure CheckSecretName(const AName: string);
 function ReadSecret(const AName: string; out ASecret: TSecret): Boolean;
 function IsSecretStored(const AName: string): Boolean;
 procedure WriteSecret(const AName, AUser, APassword: string);
+// Only entries of Windows, no environment variables
+function HasSecretEntry(const AName: string): Boolean;
+function GetSecretUser(const AName: string): string;
+procedure ChangeSecretUser(const AName, AUser: string);
 // False if there is no entry
 function DeleteSecret(const AName: string): Boolean;
 function ListSecrets: TArray<string>;
@@ -59,6 +63,7 @@ resourcestring
   stdErrSecretEmpty = 'The password is empty';
   stdErrSecretLength = 'The password is too long, %d characters are possible';
   stdErrSecretRead = 'The password "%s" cannot be read: %s';
+  stdErrSecretNotStored = 'The password "%s" is not stored';
 
 implementation
 
@@ -102,23 +107,12 @@ begin
   Result := APrefix + Result;
 end;
 
-function FindSecret(const AName: string; out ASecret: TSecret): Boolean;
+function FindEntry(const AName: string; out ASecret: TSecret): Boolean;
 var
   Entry: PCredential;
   Error: Cardinal;
 begin
   ASecret := Default (TSecret);
-  CheckSecretName(AName);
-  ASecret.Password := System.SysUtils.GetEnvironmentVariable
-    (GetSecretEnvironmentName(SecretEnvironment, AName));
-  if ASecret.Password <> '' then
-  begin
-    ASecret.User := System.SysUtils.GetEnvironmentVariable
-      (GetSecretEnvironmentName(SecretUserEnvironment, AName));
-    ASecret.IsFromEnvironment := True;
-    Exit(True);
-  end;
-
   Entry := nil;
   if not CredRead(PWideChar(SecretPrefix + AName), CRED_TYPE_GENERIC, 0,
     Entry) then
@@ -139,6 +133,23 @@ begin
     CredFree(Entry);
   end;
   Result := ASecret.Password <> '';
+end;
+
+function FindSecret(const AName: string; out ASecret: TSecret): Boolean;
+begin
+  ASecret := Default (TSecret);
+  CheckSecretName(AName);
+  ASecret.Password := System.SysUtils.GetEnvironmentVariable
+    (GetSecretEnvironmentName(SecretEnvironment, AName));
+  if ASecret.Password <> '' then
+  begin
+    ASecret.User := System.SysUtils.GetEnvironmentVariable
+      (GetSecretEnvironmentName(SecretUserEnvironment, AName));
+    ASecret.IsFromEnvironment := True;
+    Exit(True);
+  end;
+
+  Result := FindEntry(AName, ASecret);
 end;
 
 function ReadSecret(const AName: string; out ASecret: TSecret): Boolean;
@@ -180,6 +191,30 @@ begin
   Entry.CredentialBlobSize := Length(APassword) * SizeOf(Char);
   Entry.Persist := CRED_PERSIST_LOCAL_MACHINE; // not on other computers
   Win32Check(CredWrite(PCredential(@Entry), 0));
+end;
+
+function HasSecretEntry(const AName: string): Boolean;
+var
+  Secret: TSecret;
+begin
+  Result := FindEntry(AName, Secret);
+end;
+
+function GetSecretUser(const AName: string): string;
+var
+  Secret: TSecret;
+begin
+  FindEntry(AName, Secret);
+  Result := Secret.User;
+end;
+
+procedure ChangeSecretUser(const AName, AUser: string);
+var
+  Secret: TSecret;
+begin
+  if not FindEntry(AName, Secret) then
+    raise Exception.CreateFmt(stdErrSecretNotStored, [AName]);
+  WriteSecret(AName, AUser, Secret.Password);
 end;
 
 function DeleteSecret(const AName: string): Boolean;

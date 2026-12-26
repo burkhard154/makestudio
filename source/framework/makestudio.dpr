@@ -90,6 +90,8 @@ uses
   msInputs in 'msInputs.pas',
   msSecrets in 'msSecrets.pas',
   msEditSecret in 'msEditSecret.pas' {FormEditSecret},
+  msStoreSecret in 'msStoreSecret.pas' {FormStoreSecret},
+  msSecretList in 'msSecretList.pas' {FormSecretList},
   msDescribe in 'msDescribe.pas',
   msRun in 'msRun.pas',
   msEditRun in 'msEditRun.pas' {FormEditRun},

@@ -49,6 +49,7 @@ type
     property Properties: IDispatch read Get_Properties;
   public
     constructor Create(AOwner: TComponent); override;
+    function SafeCallException(ExceptObject: TObject; ExceptAddr: Pointer): HResult; override;
   end;
 
   //Callback to create an instance of the ICommand
@@ -86,7 +87,7 @@ const
 implementation
 
 uses
-  ComServ, PlginEmailVars, PlginEmailEdit, IdMessage, IdEMailAddress;
+  ComServ, msPluginErrors, PlginEmailVars, PlginEmailEdit, IdMessage, IdEMailAddress;
 
 resourcestring
   StrEmailSent = 'Email successful sent to ';
@@ -107,6 +108,12 @@ begin
   inherited Create(AOwner);
   FCaption := 'Send email';
   LoadFromRegistry;
+end;
+
+// otherwise the message of an error gets lost
+function TPluginSendemail.SafeCallException(ExceptObject: TObject; ExceptAddr: Pointer): HResult;
+begin
+  Result := PluginSafeCallException(ExceptObject, ExceptAddr);
 end;
 
 function TPluginSendemail.EditItem: WordBool;
@@ -136,11 +143,7 @@ begin
   MakeStudio.LogMessage(StrStartSendingEmail);
   FCanceled := False;
 
-  try
-    SetupSmtp;
-  except
-    on E: Exception do MakeStudio.LogMessage('Exception: ' + E.Message);
-  end;
+  SetupSmtp;
 
   try
     // Test email settings
