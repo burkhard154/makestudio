@@ -105,6 +105,28 @@ if MODE = "lists"
   set TEXT = "%TEXT% %COUNT% %COUNT2%"
 end
 
+if MODE = "exact"
+  python """
+    import json, os
+    json.dump({"DATA": {"big": 9007199254740993, "tags": ["", " a ", "b"], "one": ["[1, 2]"]}}, open(os.environ["MS_RESULTS"], "w"))
+    """
+    results: ["DATA" -> "DATA"]
+  if DATA.big = 9007199254740992
+    set TEXT = "never"
+  end
+  if DATA.big > 9007199254740992
+    set TEXT = "bigger"
+  end
+  for each TAG in DATA.tags
+    set TEXT = "%TEXT%<%TAG%>"
+  end
+  for each TAG in DATA.one
+    set TEXT = "%TEXT%<%TAG%>"
+  end
+  set COUNT = count(DATA.tags)
+  set TEXT = "%TEXT%%COUNT%"
+end
+
 if MODE = "copy"
   set MAX = "%ROWS.0.max%"
   if MAX > 9

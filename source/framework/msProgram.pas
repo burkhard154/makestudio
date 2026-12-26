@@ -3865,6 +3865,7 @@ function CheckCondition(const AItem: TJsonItem; ACondition: TBlockCondition1;
 var
   Relation: TVariantRelationship;
   A, B: Double;
+  I, J: Int64;
 begin
   Result := False;
   case ACondition of
@@ -3882,6 +3883,13 @@ begin
   if AItem.IsNumber and TryJsonNumber(VarToStr(AItem.Value), A) and
     TryJsonNumber(Trim(VarToStr(AValue)), B) then
   begin
+    // Double is not exact for large numbers
+    if TryStrToInt64(VarToStr(AItem.Value), I) and
+      TryStrToInt64(Trim(VarToStr(AValue)), J) then
+    begin
+      A := Ord(I > J) - Ord(I < J);
+      B := 0;
+    end;
     if A = B then
       Relation := vrEqual
     else if A < B then

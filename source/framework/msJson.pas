@@ -26,8 +26,8 @@ type
 
 // nil if AText is not a JSON object or list. The caller has to free the result
 function ParseJson(const AText: string): TJSONValue;
-// A list of texts gets one line per entry, like all lists. Other lists and
-// objects stay JSON
+// A list of texts gets one line per entry, like all lists. It stays JSON if this
+// would change an entry, like other lists and objects
 function GetJsonItem(AValue: TJSONValue): TJsonItem;
 // "files.0.name", nil if it does not exist
 function FindJsonPath(AValue: TJSONValue; const APath: string): TJSONValue;
@@ -71,6 +71,7 @@ var
   Number: Integer;
   LongNumber: Int64;
   List: string;
+  Json: TJSONValue;
 begin
   if AValue is TJSONNull then
     Exit(TextToItem(''));
@@ -101,9 +102,17 @@ begin
     for Entry in TJSONArray(AValue) do
     begin
       if (Entry.ClassType <> TJSONString) or
-        (Entry.Value.IndexOfAny([#10, #13]) >= 0) then
+        (Entry.Value.IndexOfAny([#10, #13]) >= 0) or (Entry.Value = '') or
+        (Entry.Value <> Trim(Entry.Value)) then
         Exit(TextToItem(AValue.ToString));
       List := List + IfThen(List <> '', sLineBreak) + Entry.Value;
+    end;
+    // one entry which looks like JSON itself
+    Json := ParseJson(List);
+    if Json <> nil then
+    begin
+      Json.Free;
+      List := AValue.ToString;
     end;
     Exit(TextToItem(List));
   end;
