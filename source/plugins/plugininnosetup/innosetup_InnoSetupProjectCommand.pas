@@ -117,7 +117,7 @@ procedure SetInnoSetupCompiler(Compiler: string);
 implementation
 
 uses
-  ComServ, msPluginErrors, msPluginResults, innosetup_Vars, innosetup_InnoSetupProjectEdit, Forms;
+  ComServ, StrUtils, msPluginErrors, msPluginResults, innosetup_Vars, innosetup_InnoSetupProjectEdit, Forms;
 
 const
   stdcSetupFileLine = 'Resulting Setup program filename is:'; //output of iscc.exe
@@ -208,6 +208,36 @@ begin
   Result := PluginSafeCallException(ExceptObject, ExceptAddr);
 end;
 
+//Removes the options for quiet mode. With them the compiler does not print the
+//path of the setup. All other options remain unchanged
+function RemoveQuietOptions(const AOptions: string): string;
+var
+  I, Start: Integer;
+  Quoted: Boolean;
+  Part: string;
+begin
+  Result := '';
+  I := 1;
+  while I <= Length(AOptions) do
+  begin
+    //spaces and the following option, which can contain spaces in quotes
+    Start := I;
+    while (I <= Length(AOptions)) and (AOptions[I] <= ' ') do
+      Inc(I);
+    Quoted := False;
+    while (I <= Length(AOptions)) and (Quoted or (AOptions[I] > ' ')) do
+    begin
+      if AOptions[I] = '"' then
+        Quoted := not Quoted;
+      Inc(I);
+    end;
+    Part := Copy(AOptions, Start, I - Start);
+    if not MatchText(StringReplace(Trim(Part), '"', '', [rfReplaceAll]),
+      ['/q', '/qp', '-q', '-qp', '--quiet', '--quiet-progress']) then
+      Result := Result + Part;
+  end;
+end;
+
 function TPluginInnoSetupProject.ExecuteItem: WordBool;
 var
   S, s1: string;
@@ -230,7 +260,12 @@ begin
     ForceDirectories(ExtractFilePath(s1));
   end;
   if FOptions <> '' then
-    S := S + ' ' + MakeStudio.Variables.ReplaceVarsInString(FOptions);
+  begin
+    s1 := MakeStudio.Variables.ReplaceVarsInString(FOptions);
+    if PluginResultWanted(MakeStudio) then
+      s1 := RemoveQuietOptions(s1);
+    S := S + ' ' + s1;
+  end;
 
   if FileExists(GetInnoSetupCompiler) then
   begin

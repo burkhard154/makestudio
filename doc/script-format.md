@@ -223,7 +223,7 @@ innosetup "setup.iss"
 | Command | Result |
 |---|---|
 | `batch`, `batch-file` | Output of the commands, also their error messages. The command lines themselves are not part of it, and they are not in the log either if `result:` is used. |
-| `innosetup` | Path of the setup |
+| `innosetup` | Path of the setup. Options for quiet mode like `/Q` are ignored if `result:` is used, because the compiler would not print the path. |
 | `unzip` | All files of the archive with their path after extracting, as a list for `for each` |
 
 - The variable is only set if the command was successful. After an ignored error it keeps its former value.
