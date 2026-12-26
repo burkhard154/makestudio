@@ -76,15 +76,15 @@ type
 
   TPSTypInfoList = Class( TCollection)
   private
-    function GetItem(Index: Integer): TPSTypInfoItem;
-    procedure SetItem(Index: Integer; const Value: TPSTypInfoItem);
+    function GetItem(Index: NativeInt): TPSTypInfoItem;
+    procedure SetItem(Index: NativeInt; const Value: TPSTypInfoItem);
   public
     constructor Create;
     function Add: TPSTypInfoItem;
     procedure AddItems( aItems:TPSTypInfoList);
     function FindItemID(ID: Integer): TPSTypInfoItem;
     function Insert(Index: Integer): TPSTypInfoItem;
-    property Items[ Index:Integer]:TPSTypInfoItem read GetItem write SetItem; default;
+    property Items[Index: NativeInt]:TPSTypInfoItem read GetItem write SetItem; default;
   end;
 
   TPSTypInfo = class( TPersistent)
@@ -400,7 +400,7 @@ begin
   Result := inherited FindItemID( ID) as TPSTypInfoItem;
 end;
 
-function TPSTypInfoList.GetItem(Index: Integer): TPSTypInfoItem;
+function TPSTypInfoList.GetItem(Index: NativeInt): TPSTypInfoItem;
 begin
   Result := inherited GetItem( Index) as TPSTypInfoItem;
 end;
@@ -410,7 +410,7 @@ begin
   Result := inherited Insert( Index) as TPSTypInfoItem;
 end;
 
-procedure TPSTypInfoList.SetItem(Index: Integer; const Value: TPSTypInfoItem);
+procedure TPSTypInfoList.SetItem(Index: NativeInt; const Value: TPSTypInfoItem);
 begin
   inherited SetItem( Index, Value);
 end;

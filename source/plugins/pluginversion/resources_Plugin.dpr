@@ -45,14 +45,10 @@ uses
   resources_Module in 'resources_Module.pas',
   resources_Vars in 'resources_Vars.pas',
   unitResourceVersionInfo in 'unitResourceVersionInfo.pas',
-  unitNTModule in 'unitNTModule.pas',
-  unitPEFile in 'unitPEFile.pas',
   unitResFile in 'unitResFile.pas',
   unitResourceDetails in 'unitResourceDetails.pas',
-  unitResourceExaminer in 'unitResourceExaminer.pas',
   resourcesEditMultipleVersionResourceEdit in 'resourcesEditMultipleVersionResourceEdit.pas' {FormEditEditMultipleVersionResourceParams},
   resourcesEditMultipleVersionResourceCommand in 'resourcesEditMultipleVersionResourceCommand.pas',
-  unitRCFile in 'unitRCFile.pas',
   SimpleRCVersionInfo in 'SimpleRCVersionInfo.pas';
 
 {$E jpl}

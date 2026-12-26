@@ -8,7 +8,7 @@
 </head>
 <body>
 <h1>Creating plugins</h1>
-<p>A plugin is a 32-bit DLL with the extension <code>.jpl</code>. Make Studio loads all plugins from its own folder at startup. Plugins can add commands and menu items.</p>
+<p>A plugin is a 64-bit DLL with the extension <code>.jpl</code>. Plugins of version 4 have 32 bit and must be built again. Make Studio loads all plugins from its own folder at startup. Plugins can add commands and menu items.</p>
 <p>The easiest way is a wizard in the menu <b>Extra</b> (plugin <code>codewizard.jpl</code>). It creates a complete Delphi project or a new command for an existing one. Examples for other languages are in the folder <code>source/examples</code> of the repository.</p>
 <h2>Exported functions</h2>
 <table>

@@ -21,6 +21,6 @@ For your own plugin copy this folder and change the names:
 - Empty texts from Make Studio are `null`, use `value ?? ""`.
 - `MakeStudio.cs` contains the interfaces and stays unchanged.
 
-Make Studio is a 32-bit program and loads the .NET Framework 4, which is part of Windows 10 and 11. Plugins which were built for .NET Framework 2.0 to 3.5 are also loaded with it. DLLs for .NET 5 and later are not possible.
+Make Studio is a 64-bit program and loads the .NET Framework 4, which is part of Windows 10 and 11. Build the plugin for `AnyCPU` or `x64`, not for `x86`. Plugins which were built for .NET Framework 2.0 to 3.5 are also loaded with it. DLLs for .NET 5 and later are not possible.
 
 `source/test/csharpplugin/run.ps1` builds and tests this example.

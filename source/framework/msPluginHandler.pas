@@ -136,8 +136,8 @@ type
 //Plugin List
   TMakeStudioPlugins = class(TObjectList)
   private
-    function GetItems(Index: Integer): TMakeStudioPlugin;
-    procedure SetItems(Index: Integer; AMakeStudioPlugin: TMakeStudioPlugin);
+    function GetItems(Index: NativeInt): TMakeStudioPlugin;
+    procedure SetItems(Index: NativeInt; AMakeStudioPlugin: TMakeStudioPlugin);
     function GetItemsByName(ID: string): TMakeStudioPlugin;
     procedure SetItemsByName(ID: string; AMakeStudioPlugin: TMakeStudioPlugin);
   public
@@ -146,7 +146,7 @@ type
     function Remove(AMakeStudioPlugin: TMakeStudioPlugin): Integer;
     function IndexOf(AMakeStudioPlugin: TMakeStudioPlugin): Integer;
     procedure Insert(Index: Integer; AMakeStudioPlugin: TMakeStudioPlugin);
-    property Items[Index: Integer]: TMakeStudioPlugin read GetItems write SetItems; default;
+    property Items[Index: NativeInt]: TMakeStudioPlugin read GetItems write SetItems; default;
     property ItemsByName[ItemID: string]: TMakeStudioPlugin read GetItemsByName write SetItemsByName;
   end;
 
@@ -582,7 +582,7 @@ begin
   Result := inherited Add(AMakeStudioPlugin);
 end;
 
-function TMakeStudioPlugins.GetItems(Index: Integer): TMakeStudioPlugin;
+function TMakeStudioPlugins.GetItems(Index: NativeInt): TMakeStudioPlugin;
 begin
   Result := TMakeStudioPlugin(inherited Items[Index]);
 end;
@@ -602,7 +602,7 @@ begin
   Result := inherited Remove(AMakeStudioPlugin);
 end;
 
-procedure TMakeStudioPlugins.SetItems(Index: Integer; AMakeStudioPlugin: TMakeStudioPlugin);
+procedure TMakeStudioPlugins.SetItems(Index: NativeInt; AMakeStudioPlugin: TMakeStudioPlugin);
 begin
   inherited Items[Index] := AMakeStudioPlugin;
 end;
@@ -682,6 +682,9 @@ begin
       AddLog(Format(tecs_ErrorLoadingPlugin, [AFilename]));
       AddLog(Format(tecs_ErrorLoadingPluginClass, [plgItem.PluginClassName]));
       AddLog(E.Message);
+      if (E is EOleSysError) and
+        (EOleSysError(E).ErrorCode = HResultFromWin32(ERROR_BAD_FORMAT)) then
+        AddLog(tecs_PluginWrongPlatform);
     end;
   end;
 
@@ -724,6 +727,7 @@ function TMakeStudioPluginHandler.LoadPlugin(AFilename: string): Boolean;
 var
   proc: Pointer;
   lHandle: THandle;
+  Error: DWORD;
   I: Integer;
   plgItem: TMakeStudioPlugin;
   sl: TStringList;
@@ -735,6 +739,7 @@ begin
 
   Result := False;
   lHandle := LoadLibrary(PChar(AFilename));
+  Error := GetLastError;
 
   if lHandle > 0 then
   begin
@@ -785,7 +790,13 @@ begin
     end;
   end
   else
+  begin
     AddLog(Format(tecs_ErrorLoadingPlugin, [AFilename]));
+    if Error = ERROR_BAD_EXE_FORMAT then
+      AddLog(tecs_PluginWrongPlatform)
+    else
+      AddLog(SysErrorMessage(Error));
+  end;
 end;
 
 procedure TMakeStudioPluginHandler.LoadAllLibs;

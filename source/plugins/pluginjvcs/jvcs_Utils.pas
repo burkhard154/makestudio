@@ -236,7 +236,7 @@ function GetJvcsExe: String;
 begin
   Result := RegReadStringDef( HKCU, stdcRegKey, stdcRegJvcsExe, '');
   if Result = '' then  //not in Registry - use default
-    Result := PathAddSeparator( GetProgramFilesFolder) + stdcPathJVCS + stdcRegJvcsExe;
+    Result := PathAddSeparator( GetEnvironmentVariable('ProgramFiles(x86)')) + stdcPathJVCS + stdcRegJvcsExe;
 end;
 
 procedure SetJvcsExe( Value: String);

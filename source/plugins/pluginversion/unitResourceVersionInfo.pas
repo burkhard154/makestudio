@@ -192,7 +192,7 @@ begin { ExportToStream }
           p := stringInfoStream.Position;
           strg := TVersionStringValue (fChildStrings [i]);
           wValue := strg.fValue;
-          SaveVersionHeader (stringInfoStream, 0, Length (strg.fValue) + 1, 1, strg.KeyName, wValue [1]);
+          SaveVersionHeader (stringInfoStream, 0, Length (strg.fValue) + 1, 1, strg.KeyName, PWideChar (wValue)^);
           wSize := stringInfoStream.Size - p;
           stringInfoStream.Seek (p, soFromBeginning);
           stringInfoStream.Write (wSize, sizeof (wSize));
@@ -283,17 +283,17 @@ end;
 
 procedure TVersionInfoResourceDetails.GetFixedFileInfo;
 var
-  p : PChar;
+  p : PAnsiChar;
   t, wLength, wValueLength, wType : word;
   key : string;
 
   varwLength, varwValueLength, varwType : word;
   varKey : string;
 
-  function GetVersionHeader (var p : PChar; var wLength, wValueLength, wType : word; var key : string) : Integer;
+  function GetVersionHeader (var p : PAnsiChar; var wLength, wValueLength, wType : word; var key : string) : Integer;
   var
     szKey : PWideChar;
-    baseP : PChar;
+    baseP : PAnsiChar;
   begin
     baseP := p;
     wLength := PWord (p)^;
@@ -310,9 +310,9 @@ var
     key := szKey;
   end;
 
-  procedure GetStringChildren (var base : PChar; len : word);
+  procedure GetStringChildren (var base : PAnsiChar; len : word);
   var
-    p, strBase : PChar;
+    p, strBase : PAnsiChar;
     t, wLength, wValueLength, wType, wStrLength, wStrValueLength, wStrType : word;
     key, value : string;
     langID, codePage : Integer;
@@ -352,9 +352,9 @@ var
     base := p
   end;
 
-  procedure GetVarChildren (var base : PChar; len : word);
+  procedure GetVarChildren (var base : PAnsiChar; len : word);
   var
-    p, strBase : PChar;
+    p, strBase : PAnsiChar;
     t, wLength, wValueLength, wType: word;
     key : string;
     v : DWORD;

@@ -195,13 +195,13 @@ type
    PHH_AKLINK = ^THH_AKLINK;
    THH_AKLINK = record
      cbStruct: integer;
-     fReserved: boolean;
+     fReserved: BOOL;
      pszKeywords: pchar;
      pszUrl: pchar;
      pszMsgText: pchar;
      pszMsgTitle: pchar;
      pszMsgWindow: pchar;
-     fIndexOnFail: boolean;
+     fIndexOnFail: BOOL;
    end;
 
    PHH_POPUP = ^THH_POPUP;
@@ -283,10 +283,10 @@ type
      description: PWideChar;
    end;
 
-   THtmlHelpA = function(hwndCaller: THandle; pszFile: pchar; uCommand: cardinal; dwData: longint): THandle; stdCall;
+   THtmlHelpW = function(hwndCaller: THandle; pszFile: pchar; uCommand: cardinal; dwData: DWORD_PTR): THandle; stdCall;
 
 var
-   HtmlHelpA: THtmlHelpA;
+   HtmlHelpW: THtmlHelpW;
    HHCTRL: THandle;
 
 function LoadHH: boolean;
@@ -299,13 +299,13 @@ implementation
 function HTMLhelpInstalled: boolean;
 begin
   if HHCTRL = 0 then LoadHH;
-  result := assigned(HtmlHelpA);
+  result := assigned(HtmlHelpW);
 end;
 
 procedure HelpContent( aHelpFile:String);
 begin
   if not HTMLhelpInstalled then exit; //result false
-  HtmlHelpA(0, pchar(aHelpFile), HH_DISPLAY_TOC, 0);  //show table of contents
+  HtmlHelpW(0, pchar(aHelpFile), HH_DISPLAY_TOC, 0);  //show table of contents
 end;
 
 function HelpKeyword(aHelpFile, aKeyword: string): boolean;
@@ -327,17 +327,17 @@ begin
         pszMsgWindow := '';
         fIndexOnFail := true;
    end;
-   result := HtmlHelpA(0, pchar(aHelpfile), HH_DISPLAY_TOPIC, 0) <> 0;  //create window
-   if result then result := HtmlHelpA(0, pchar(aHelpfile), HH_KEYWORD_LOOKUP, longint(@aHH_AKLINK)) <> 0;
+   result := HtmlHelpW(0, pchar(aHelpfile), HH_DISPLAY_TOPIC, 0) <> 0;  //create window
+   if result then result := HtmlHelpW(0, pchar(aHelpfile), HH_KEYWORD_LOOKUP, DWORD_PTR(@aHH_AKLINK)) <> 0;
 end;
 
 function LoadHH: boolean;
 begin
   if HHCTRL = 0 then
   try
-    HtmlHelpA := nil;
+    HtmlHelpW := nil;
     HHCTRL := LoadLibrary('HHCTRL.OCX');
-    if (HHCTRL <> 0) then HtmlHelpA := GetProcAddress(HHCTRL, 'HtmlHelpA');
+    if (HHCTRL <> 0) then HtmlHelpW := GetProcAddress(HHCTRL, 'HtmlHelpW');
   except
 {no error here, HTML HELP is not or not properly installed}
   end;

@@ -33,7 +33,7 @@ message "Signed: %THUMBPRINT%"
 | C++, also Qt | documented interface and an example, which is built and loaded before every release |
 
 - **C#** works with the .NET Framework 4, which is part of Windows. Before version 5 only plugins for 2.0 to 3.5 could be loaded. The example is in `source/examples/csharp`, its test in `source/test/csharpplugin`. DLLs for .NET 5 and later cannot be loaded, programs can be external plugins.
-- **32 bit:** Make Studio is a 32-bit program, so are the DLLs.
+- **64 bit:** Version 5 is a 64-bit program, so are the DLLs. Plugins of version 4 must be built again. If a plugin for 32 bit is found, the log says so. See [64-bit.md](../64-bit.md).
 - **Stable interface:** existing methods are never changed. New ones get a new interface, like `IJApplication5`.
 - The templates of the wizard have to be renewed. The one for C# contains syntax errors and refers to a type library with an old name.
 
@@ -91,7 +91,7 @@ An environment variable with one million characters arrived completely in Python
 
 ### Which Python and which PowerShell
 
-- `powershell` is Windows PowerShell 5.1, with 64 bit although Make Studio is a 32-bit program. Every Windows has it, so a script behaves the same on every computer. `version: 7` uses PowerShell 7, and is an error if it is not installed.
+- `powershell` is Windows PowerShell 5.1, with 64 bit. Every Windows has it, so a script behaves the same on every computer. `version: 7` uses PowerShell 7, and is an error if it is not installed.
 - `python` is found with the launcher `py`, then in the `PATH`. The placeholder of Windows which only opens the Microsoft Store is skipped. `version: "3.10"` is the oldest possible version.
 - If the folder of the script contains `.venv`, its Python is used.
 - Make Studio does not install Python or packages. The error message says what is missing.

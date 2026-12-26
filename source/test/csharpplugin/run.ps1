@@ -23,7 +23,7 @@ try {
   }
   $csc = "$env:windir\Microsoft.NET\Framework\v3.5\csc.exe"
   if (Test-Path $csc) {
-    $builds['net35'] = { & $csc /nologo /target:library /platform:x86 "/out:$temp\out\jpl.example.csharp.dll" "$temp\src\*.cs" }
+    $builds['net35'] = { & $csc /nologo /target:library /platform:anycpu "/out:$temp\out\jpl.example.csharp.dll" "$temp\src\*.cs" }
   } else { 'skipped net35, the compiler is not installed' }
 
   foreach ($name in $builds.Keys) {
@@ -39,6 +39,12 @@ try {
     Check "$name reason of an error" ($r.results.REASON -match 'The text is empty')
     Remove-Item "$temp\bin\jpl.example.csharp.dll", "$temp\result.json" -ErrorAction Ignore
   }
+
+  # a plugin for 32 bit is not loaded, the reason must be in the output
+  $null = dotnet build "$temp\src" -c Release -v q --no-incremental -o "$temp\out86" -p:PlatformTarget=x86
+  Copy-Item "$temp\out86\jpl.example.csharp.dll" "$temp\bin"
+  $out = (& "$temp\bin\ms.exe" "$PSScriptRoot\csharp.ms" 2>&1) -join "`n"
+  Check 'x86 reason' ($LASTEXITCODE -ne 0 -and $out -match 'It was built for 32 bit')
 } finally { Remove-Item $temp -Recurse -Force -ErrorAction Ignore }
 "$script:failed failed"
 exit [int]($script:failed -gt 0)

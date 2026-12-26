@@ -189,7 +189,7 @@ procedure omPrefixStrings(prefix: string; AStringsIn: TStrings; prefixOptions: T
   AStringsOut: TStrings = nil);
 
 var
-  XUTILSROOTKEY: DWORD = HKEY_CURRENT_USER;
+  XUTILSROOTKEY: HKEY = HKEY_CURRENT_USER;
 
 implementation
 
@@ -238,15 +238,19 @@ begin
       SetEnvironmentVariable(PChar(Name), PChar(Value));
 
       { Send Message To All Top Window for Refresh }
-      SendMessage(HWND_BROADCAST, WM_SETTINGCHANGE, 0, Integer(PChar('Environment')));
+      SendMessage(HWND_BROADCAST, WM_SETTINGCHANGE, 0, LPARAM(PChar('Environment')));
     finally
       Free;
     end
 end;
 
+const
+  // Delphi is installed by a 32-bit setup
+  DelphiRegistryView = KEY_WOW64_32KEY;
+
 procedure WriteRegStringLM(const Key, Name, Value: string);
 begin
-  with TRegistry.Create(KEY_WRITE) do
+  with TRegistry.Create(KEY_WRITE or DelphiRegistryView) do
     try
       RootKey := XUTILSROOTKEY;
       if OpenKey(Key, True) then
@@ -259,7 +263,7 @@ end;
 function ReadRegStringLM(const Key, Name, Default: string): string;
 begin
   Result := Default;
-  with TRegistry.Create(KEY_READ) do
+  with TRegistry.Create(KEY_READ or DelphiRegistryView) do
     try
       RootKey := XUTILSROOTKEY;
       if KeyExists(Key) and OpenKeyReadOnly(Key) and ValueExists(Name) then
@@ -271,7 +275,7 @@ end;
 
 procedure WriteRegIntLM(const Key, Name: string; Value: Integer);
 begin
-  with TRegistry.Create(KEY_WRITE) do
+  with TRegistry.Create(KEY_WRITE or DelphiRegistryView) do
     try
       RootKey := XUTILSROOTKEY;
       if OpenKey(Key, True) then
@@ -284,7 +288,7 @@ end;
 function ReadRegIntLM(const Key, Name: string; Default: Integer): Integer;
 begin
   Result := Default;
-  with TRegistry.Create(KEY_READ) do
+  with TRegistry.Create(KEY_READ or DelphiRegistryView) do
     try
       RootKey := XUTILSROOTKEY;
       if KeyExists(Key) and OpenKeyReadOnly(Key) and ValueExists(Name) then
@@ -296,7 +300,7 @@ end;
 
 procedure WriteFloatIntLM(const Key, Name: string; Value: Double);
 begin
-  with TRegistry.Create(KEY_WRITE) do
+  with TRegistry.Create(KEY_WRITE or DelphiRegistryView) do
     try
       RootKey := XUTILSROOTKEY;
       if OpenKey(Key, True) then
@@ -309,7 +313,7 @@ end;
 function ReadRegFloatLM(const Key, Name: string; Default: Double): Double;
 begin
   Result := Default;
-  with TRegistry.Create(KEY_READ) do
+  with TRegistry.Create(KEY_READ or DelphiRegistryView) do
     try
       RootKey := XUTILSROOTKEY;
       if KeyExists(Key) and OpenKeyReadOnly(Key) and ValueExists(Name) then
@@ -525,7 +529,7 @@ end;
 function CheckDelphiVersion(AVersion: TDelphiVersion): Boolean;
 var
   S: string;
-  tempKey: DWORD;
+  tempKey: HKEY;
 begin
   Result := False;
   S := '';

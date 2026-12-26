@@ -114,7 +114,7 @@ function CreateDotNetObject(const Filename, TypeName: WideString): OleVariant;
 implementation
 
 var
-  FPU: Word;
+  FPU: {$IFDEF CPUX64}Cardinal{$ELSE}Word{$ENDIF};
   DotNetVersion: PWideChar = nil;
   DotNetBuildFlavor: PWideChar = nil;
   DotNetStartupFlags: TCorStartupFlags = 0;
@@ -133,13 +133,22 @@ end;
 
 procedure DotNetSetFPU;
 begin
+{$IFDEF CPUX64}
+  FPU := GetMXCSR;
+  SetMXCSR($1F80); // no exceptions
+{$ELSE}
   FPU := Get8087CW;
   Set8087CW($133F);
+{$ENDIF}
 end;
 
 procedure DotNetRestoreFPU;
 begin
+{$IFDEF CPUX64}
+  SetMXCSR(FPU);
+{$ELSE}
   Set8087CW(FPU);
+{$ENDIF}
 end;
 
 procedure DotNetCheck(H: HRESULT);

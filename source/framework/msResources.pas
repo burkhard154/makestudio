@@ -42,7 +42,8 @@ resourcestring
   sttwr_StrNoFunctionReturn = 'No return value for function';
   sttwr_LoadingPlugin = 'Loading Plugin %s...';
   tecs_CannotLoadRequiredPlugin = 'Necessary Plugin %s could not be loaded!';
-  tecs_ErrorLoadingPlugin = 'Plungin %s could not be loaded';
+  tecs_ErrorLoadingPlugin = 'Plugin %s could not be loaded';
+  tecs_PluginWrongPlatform = 'It was built for 32 bit. Make Studio 5 needs a plugin for 64 bit, build it again for Win64, x64 or AnyCPU';
   tecs_ErrorLoadingPluginClass = 'Classname = %s';
   tecs_NoAppInterface = 'Application Interface could not be created';
   tecs_PluginsAlreadyRegistered = 'Plugins already registered!';

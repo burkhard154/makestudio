@@ -45,7 +45,7 @@ function IsProcessCanceled: Boolean;
 function FindProgram(const AName, ADir: string): string;
 // All programs with this name in the folders of PATH
 function FindInPath(const AName: string): TArray<string>;
-// This program has 32 bit, Windows would redirect the folder System32
+// For a 32-bit program, Windows would redirect the folder System32
 function GetSystemFilename(const AFilename: string): string;
 
 // UTF-8, or the given character set if the text is not valid

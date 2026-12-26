@@ -958,6 +958,39 @@ begin
   end;
 end;
 
+// This program cannot load a DLL with 32 bit, so regsvr32 has to register it
+procedure RunRegsvr32(const AFilename: string; AUnregister: Boolean);
+var
+  CommandLine: string;
+  Startup: TStartupInfo;
+  Process: TProcessInformation;
+  ExitCode: DWORD;
+begin
+  CommandLine := '"' + PathAddSeparator(GetEnvironmentVariable('SystemRoot')) +
+    'SysWOW64\regsvr32.exe" /s ';
+  if AUnregister then
+    CommandLine := CommandLine + '/u ';
+  CommandLine := CommandLine + '"' + AFilename + '"';
+  MakeStudio.LogMessage(CommandLine);
+
+  FillChar(Startup, SizeOf(Startup), 0);
+  Startup.cb := SizeOf(Startup);
+  if not CreateProcess(nil, PChar(CommandLine), nil, nil, False, 0, nil, nil,
+    Startup, Process) then
+  begin
+    MakeStudio.LogMessage('ERROR ' + SysErrorMessage(GetLastError));
+    Exit;
+  end;
+  try
+    WaitForSingleObject(Process.hProcess, INFINITE);
+    GetExitCodeProcess(Process.hProcess, ExitCode);
+    MakeStudio.LogMessage('Result=' + IntToStr(ExitCode));
+  finally
+    CloseHandle(Process.hThread);
+    CloseHandle(Process.hProcess);
+  end;
+end;
+
 procedure TDelphi32Module.UnRegisterCOMDLL;
 var
   H: THandle;
@@ -992,6 +1025,8 @@ begin
     MakeStudio.LogMessage('FreeLibrary: "' + aFilename + '"');
     FreeLibrary(H);
   end
+  else if GetLastError = ERROR_BAD_EXE_FORMAT then
+    RunRegsvr32(aFilename, True)
   else
   begin
     err := GetLastError;
@@ -1037,6 +1072,8 @@ begin
     MakeStudio.LogMessage('FreeLibrary: "' + aFilename + '"');
     FreeLibrary(H);
   end
+  else if GetLastError = ERROR_BAD_EXE_FORMAT then
+    RunRegsvr32(aFilename, False)
   else
   begin
     err := GetLastError;

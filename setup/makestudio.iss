@@ -6,6 +6,8 @@ OutputBaseFilename=MakeStudioSetup_Actual
 AppName=Make Studio
 AppVerName=Make Studio
 DefaultDirName={commonpf}\optiMEAS\MakeStudio
+ArchitecturesAllowed=x64compatible
+ArchitecturesInstallIn64BitMode=x64compatible
 DefaultGroupName=optiMEAS\MakeStudio
 LicenseFile=License.rtf
 Compression=lzma
@@ -85,9 +87,7 @@ Source: "..\bin\innosetup_Plugin.jpl"; DestDir: "{app}"; Flags: ignoreversion ov
 Source: "..\bin\innosetup_Plugin.commands"; DestDir: "{app}"; Flags: ignoreversion overwritereadonly; Components: PLGINNOSETUP
 Source: "..\bin\zip_Plugin.jpl"; DestDir: "{app}"; Flags: ignoreversion overwritereadonly; Components: PLGZIP
 Source: "..\bin\zip_Plugin.commands"; DestDir: "{app}"; Flags: ignoreversion overwritereadonly; Components: PLGZIP
-Source: "..\source\plugins\pluginzip\Dll\DelZip179.dll"; DestDir: "{app}"; Flags: ignoreversion overwritereadonly; Components: PLGZIP
-Source: "..\source\plugins\pluginzip\Dll\DelZip192.dll"; DestDir: "{app}"; Flags: ignoreversion overwritereadonly; Components: PLGZIP
-Source: "..\source\plugins\pluginzip\Dll\DelZip190.dll"; DestDir: "{app}"; Flags: ignoreversion overwritereadonly; Components: PLGZIP
+Source: "..\source\plugins\pluginzip\Dll\DelZip192x64.dll"; DestDir: "{app}"; Flags: ignoreversion overwritereadonly; Components: PLGZIP
 Source: "..\bin\nsis_Plugin.jpl"; DestDir: "{app}"; Flags: ignoreversion overwritereadonly; Components: PLGNSIS
 Source: "..\bin\pscript_Plugin.jpl"; DestDir: "{app}"; Flags: ignoreversion overwritereadonly; Components: PLGPSCRIPT
 Source: "..\bin\pscript_Plugin.commands"; DestDir: "{app}"; Flags: ignoreversion overwritereadonly; Components: PLGPSCRIPT

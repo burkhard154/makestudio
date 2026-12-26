@@ -120,7 +120,7 @@ function GetNSISCompiler: string;
 begin
   Result := RegReadStringDef(HKCU, stdcRegKey, stdcRegNSISExe, '');
   if Result = '' then  //not in Registry - use default
-    Result := PathAddSeparator(PathAddSeparator(GetProgramFilesFolder)
+    Result := PathAddSeparator(PathAddSeparator(GetEnvironmentVariable('ProgramFiles(x86)'))
               + stdcPathNSIS) + stdcRegNSISExe;
 end;
 

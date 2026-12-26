@@ -469,10 +469,10 @@ type
 
   TCommandTypeItemList = class(TList)
   private
-    function GetItem(Index: Integer): TCommandTypeItem;
-    procedure SetItem(Index: Integer; const Value: TCommandTypeItem);
+    function GetItem(Index: NativeInt): TCommandTypeItem;
+    procedure SetItem(Index: NativeInt; const Value: TCommandTypeItem);
   public
-    property Items[Index: Integer]: TCommandTypeItem read GetItem
+    property Items[Index: NativeInt]: TCommandTypeItem read GetItem
       write SetItem; default;
   end;
 
@@ -495,7 +495,7 @@ type
     FImageHeight: Integer;
     FImageWidth: Integer;
 
-    function GetCommandTypeItem(Value: Integer): TCommandTypeItem;
+    function GetCommandTypeItem(Value: NativeInt): TCommandTypeItem;
     procedure AddSystemCommands;
   public
     constructor Create; reintroduce; virtual;
@@ -510,7 +510,7 @@ type
     function GetItemCountByExtension(AFileExtension: string): Integer;
     function GetItemsByExtension(AFileExtension: string): TCommandTypeItemList;
     function GetItemByCompatibilityIndex(AIndex: Integer): TCommandTypeItem;
-    property Items[Index: Integer]: TCommandTypeItem
+    property Items[Index: NativeInt]: TCommandTypeItem
       read GetCommandTypeItem; default;
     property ImageWidth: Integer read FImageWidth write FImageWidth;
     property ImageHeight: Integer read FImageHeight write FImageHeight;
@@ -691,8 +691,8 @@ type
     procedure FindTrySections(TryIndex: Integer;
       out ExceptIndex, FinallyIndex, EndIndex: Integer);
 
-    function GetItem(Index: Integer): TCommand;
-    procedure SetItem(Index: Integer; Value: TCommand);
+    function GetItem(Index: NativeInt): TCommand;
+    procedure SetItem(Index: NativeInt; Value: TCommand);
     function GetSelectedCount: Integer;
     procedure SetBriefView(const Value: Boolean);
     procedure SetShowLines(const Value: Boolean);
@@ -804,7 +804,7 @@ type
     // Is executed by "run": an include with its own variables
     property IsCalled: Boolean read FIsCalled write FIsCalled;
 
-    property Items[Index: Integer]: TCommand read GetItem
+    property Items[Index: NativeInt]: TCommand read GetItem
       write SetItem; default;
   end;
 
@@ -1236,7 +1236,7 @@ begin
   M.Bitmap.PixelFormat := pf8bit;
 end;
 
-function TCommandTypes.GetCommandTypeItem(Value: Integer): TCommandTypeItem;
+function TCommandTypes.GetCommandTypeItem(Value: NativeInt): TCommandTypeItem;
 begin
   Result := TCommandTypeItem(inherited Items[Value]);
 end;
@@ -3482,12 +3482,12 @@ begin
     not(SameText(aCommand.Identifier, IDINCLUDEBlock));
 end;
 
-function TProgram.GetItem(Index: Integer): TCommand;
+function TProgram.GetItem(Index: NativeInt): TCommand;
 begin
   Result := TCommand(inherited Items[Index]);
 end;
 
-procedure TProgram.SetItem(Index: Integer; Value: TCommand);
+procedure TProgram.SetItem(Index: NativeInt; Value: TCommand);
 begin
   inherited Items[Index] := Value;
 end;
@@ -4912,12 +4912,12 @@ end;
 
 { TCommandTypeItemList }
 
-function TCommandTypeItemList.GetItem(Index: Integer): TCommandTypeItem;
+function TCommandTypeItemList.GetItem(Index: NativeInt): TCommandTypeItem;
 begin
   Result := TCommandTypeItem(inherited Items[Index]);
 end;
 
-procedure TCommandTypeItemList.SetItem(Index: Integer;
+procedure TCommandTypeItemList.SetItem(Index: NativeInt;
   const Value: TCommandTypeItem);
 begin
   inherited Items[Index] := Value;

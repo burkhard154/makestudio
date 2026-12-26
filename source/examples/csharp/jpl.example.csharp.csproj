@@ -2,7 +2,9 @@
   <PropertyGroup>
     <!-- Make Studio loads the .NET Framework, not .NET 5 or later -->
     <TargetFramework>net48</TargetFramework>
-    <PlatformTarget>x86</PlatformTarget>
+    <!-- Make Studio has 64 bit, a plugin for x86 cannot be loaded -->
+    <PlatformTarget>AnyCPU</PlatformTarget>
+    <Prefer32Bit>false</Prefer32Bit>
     <UseWindowsForms>true</UseWindowsForms>
     <!-- JPL.<two or more names>.dll, the namespace must be the same -->
     <AssemblyName>jpl.example.csharp</AssemblyName>

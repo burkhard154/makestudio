@@ -12,7 +12,7 @@ end
 begin delphi.SelectDelphiPlatform
   Caption=Select Delphi Platform
   Ignore=0
-  Platform=1
+  Platform=2
 end
 begin delphi32.EditNamespaces
   Caption=Preset Delphi Namespaces

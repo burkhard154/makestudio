@@ -109,8 +109,8 @@ implementation
 
 uses
   ComServ, resources_Vars, resources_Edit,
-  unitResFile, unitRCFile, unitResourceDetails,
-  unitResourceVersionInfo, unitResourceExaminer,
+  unitResFile, unitResourceDetails,
+  unitResourceVersionInfo,
   SimpleRCVersionInfo;
 
 function TPluginVersionsresourcenndernCallback.CreateCommand: IDispatch;

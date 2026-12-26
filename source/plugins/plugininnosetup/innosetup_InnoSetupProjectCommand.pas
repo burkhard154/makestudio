@@ -138,9 +138,9 @@ begin
   if Result = '' then  //not in Registry - use the newest installed version
     Result := FindInnoSetupCompiler(GetEnvironmentVariable('ProgramW6432'), stdcPathIscc7);
   if Result = '' then
-    Result := FindInnoSetupCompiler(GetProgramFilesFolder, stdcPathIscc7);
-  if Result = '' then
-    Result := PathAddSeparator(PathAddSeparator(GetProgramFilesFolder)
+    Result := FindInnoSetupCompiler(GetEnvironmentVariable('ProgramFiles(x86)'), stdcPathIscc7);
+  if Result = '' then  //older versions have 32 bit
+    Result := PathAddSeparator(PathAddSeparator(GetEnvironmentVariable('ProgramFiles(x86)'))
               + stdcPathIscc) + stdcRegIsccExe;
 end;
 
