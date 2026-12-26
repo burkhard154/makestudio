@@ -206,6 +206,45 @@ run "sign.ms"
 - Only variables are separate. Settings of a plugin, for example the selected Delphi version, and the current folder remain changed.
 - In the editor the command is called *Run script*. It can also be saved in the old format, but versions before 5 do not know it.
 
+### Other programs
+
+`python` and `powershell` contain code, `python-file` and `powershell-file` the path of a file. `program` starts any other program. Values are passed in both directions:
+
+```
+python """
+  import json, os, statistics
+  values = [float(v) for v in os.environ["MS_VALUES"].splitlines()]
+  with open(os.environ["MS_RESULTS"], "w") as f:
+    json.dump({"MEAN": statistics.mean(values)}, f)
+  """
+  version: "3.10"
+  inputs: ["VALUES" -> "%VALUES%"]
+  results: ["MEAN" -> "MEAN"]
+
+powershell """
+  $file = Get-Item $env:MS_FILE
+  @{ SIZE = $file.Length } | ConvertTo-Json | Set-Content $env:MS_RESULTS
+  """
+  inputs: ["FILE" -> "%SETUPFILE%"]
+  results: ["SIZE" -> "SIZE"]
+
+program "tools\check.exe"
+  arguments: ["--strict" "%SETUPFILE%"]
+  result: OUTPUT
+```
+
+- **Inputs** are environment variables with `MS_` in front of the name. Variables are replaced in the values, but not in the code: a value can never become code.
+- **Passwords** are passed the same way, `inputs: ["PASSWORD" -> "%SIGN_PASSWORD%"]`. Other programs can see `arguments:` while the program runs, inputs not.
+- **Results** are written by the program to the file named in `MS_RESULTS`, as one JSON object. `results:` is a list of `"result" -> "variable"`, a missing one is an error. A list of texts becomes a list for `for each`, other lists and objects are saved as JSON text. Numbers with decimals are saved as text with a point.
+- `result: NAME` saves the output of the program, without its error messages.
+- **Errors:** every exit code except 0 is an error. The message is the last line of the error output.
+- The current folder is the folder of the script. A `program` without a folder in its name is searched there and in the `PATH`, others are relative to the script. Batch files need `batch-file`.
+- UTF-8 output is recognized. Programs cannot ask questions, their input is empty. If you stop the script, the program and all programs started by it are stopped too.
+
+`python` uses the virtual environment `.venv` in the folder of the script. Without one, it uses the newest Python 3 of the launcher `py`, then the ones in the `PATH`. `version:` is the oldest possible version. Make Studio does not install Python or packages.
+
+`powershell` is Windows PowerShell 5.1 with 64 bit, `version: 7` uses PowerShell 7. A failed command ends the code with an error, for example `Get-Item` of a missing file. If the last program started by the code failed, its exit code is an error too, `exit 0` at the end prevents this. Profiles are not loaded.
+
 ### Results of commands
 
 Some commands return a result. `result:` saves it in a variable:
@@ -223,6 +262,7 @@ innosetup "setup.iss"
 | Command | Result |
 |---|---|
 | `batch`, `batch-file` | Output of the commands, also their error messages. The command lines themselves are not part of it, and they are not in the log either if `result:` is used. |
+| `program`, `python`, `powershell` and the commands for files | Output of the program without its error messages |
 | `innosetup` | Path of the setup. Options for quiet mode like `/Q` are ignored if `result:` is used, because the compiler would not print the path. |
 | `unzip` | All files of the archive with their path after extracting, as a list for `for each` |
 
@@ -369,4 +409,4 @@ The short names are in a text file next to the plugin, for example `bin/zip_Plug
 
 ## Tests
 
-`source/test/scriptformat/scriptformattest.dpr` checks the syntax. With a list of scripts it converts all of them, reads them back and compares the parameters in the file and in the plugins. `source/test/errorhandling/run.ps1 -Convert` runs the tests of the error handling in the new format. `source/test/commandline/run.ps1` checks inputs, results and passwords, `source/test/emailplugin/run.ps1` the password of the e-mail plugin.
+`source/test/scriptformat/scriptformattest.dpr` checks the syntax. With a list of scripts it converts all of them, reads them back and compares the parameters in the file and in the plugins. `source/test/errorhandling/run.ps1 -Convert` runs the tests of the error handling in the new format. `source/test/commandline/run.ps1` checks inputs, results and passwords, `source/test/external/run.ps1` the commands for other programs, `source/test/emailplugin/run.ps1` the password of the e-mail plugin.

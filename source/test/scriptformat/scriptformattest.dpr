@@ -277,6 +277,22 @@ begin
     'InputName1=A|InputName2=B|InputValue1=x\y|InputValue2=%C%|' +
     'ResultCount=1|ResultName1=R|ResultVariable1=S']);
 
+  // other programs
+  TestRead('program "a\b.exe"'#10'arguments: ["x y" "%C%"]',
+    ['command.program|Filename=a\b.exe|ArgumentCount=2|Argument1=x y|' +
+    'Argument2=%C%|InputCount=0|ResultCount=0']);
+  TestRead('python """'#10'  if a:'#10'    b'#10'  """',
+    ['command.python|CodeLineCount=2|CodeLine1=if a:|CodeLine2=  b|Version=|' +
+    'InputCount=0|ResultCount=0']);
+  TestRead('python-file "a.py" version: "3.10"',
+    ['command.pythonfile|Filename=C:\scripts\test\a.py|Version=3.10|' +
+    'InputCount=0|ResultCount=0']);
+  TestRead('powershell "1"', ['command.powershell|CodeLineCount=1|' +
+    'CodeLine1=1|Version=5|InputCount=0|ResultCount=0']);
+  TestRead('powershell-file "a.ps1" version: 7 results: ["R" -> "S"]',
+    ['command.powershellfile|Filename=C:\scripts\test\a.ps1|Version=7|' +
+    'InputCount=0|ResultCount=1|ResultName1=R|ResultVariable1=S']);
+
   // inputs and results
   TestRead('input A', ['command.input|Varname=A|HasDefault=0|Value=|' +
     'DataType=text|Description=|ValueCount=0']);
@@ -413,6 +429,15 @@ begin
     'InputName1=A|InputValue1=C:\scripts\test\"x"|ResultCount=0|end',
     'run "a.ms"'#10'  inputs: ['#10 +
     '    "A" -> "C:\scripts\test\""x"""'#10'  ]'#10);
+  TestWrite('begin command.python|CodeLineCount=3|CodeLine1=if a:|' +
+    'CodeLine2=    b("""x""")|CodeLine3=|Version=|InputCount=1|InputName1=A|' +
+    'InputValue1=|ResultCount=0|end',
+    'python """"'#10'  if a:'#10'      b("""x""")'#10#10'  """"'#10 +
+    '  inputs: ['#10'    "A" -> ""'#10'  ]'#10);
+  TestWrite('begin command.powershell|CodeLineCount=1|CodeLine1=1|Version=7|' +
+    'InputCount=0|ResultCount=0|end|begin command.program|Filename=a|' +
+    'ArgumentCount=0|InputCount=0|ResultCount=0|end',
+    'powershell """'#10'  1'#10'  """'#10'  version: 7'#10#10'program "a"'#10);
   TestWrite('begin command.input|Varname=A|HasDefault=1|Value=|DataType=text|' +
     'Description=|ValueCount=0|end|begin command.input|Varname=B|HasDefault=1|' +
     'Value=%A%|DataType=number|Description=|ValueCount=0|end|' +

@@ -22,15 +22,14 @@ type
   TNamePair = TPair<string, string>;
   TNamePairs = TArray<TNamePair>;
 
-  TRunCommand = class(TErrorBlock)
+  // Command with inputs and results. Its other parameters are the first ones
+  TPairsCommand = class(TErrorBlock)
   private
-    FFilename: string;
     FInputs: TNamePairs;
     FResults: TNamePairs;
   protected
-    function EditItem: WordBool; override; safecall;
-    procedure SetFilename(const Filename: WideString); override; safecall;
-    function Get_Caption: WideString; override; safecall;
+    function GetFirstCount: Integer; virtual; abstract;
+    function GetFirstName(AIndex: Integer): string; virtual; abstract;
     function Get_PreviewText: WideString; override; safecall;
     function Get_ParamValues(const ParamName: WideString): WideString;
       override; safecall;
@@ -39,11 +38,27 @@ type
     function Get_ParamNames(Index: Integer): WideString; override; safecall;
     function Get_ParamCount: Integer; override; safecall;
   public
-    property Filename: string read FFilename write FFilename;
     // name of the input -> value
     property Inputs: TNamePairs read FInputs write FInputs;
     // name of the result -> variable of the caller
     property Results: TNamePairs read FResults write FResults;
+  end;
+
+  TRunCommand = class(TPairsCommand)
+  private
+    FFilename: string;
+  protected
+    function GetFirstCount: Integer; override;
+    function GetFirstName(AIndex: Integer): string; override;
+    function EditItem: WordBool; override; safecall;
+    procedure SetFilename(const Filename: WideString); override; safecall;
+    function Get_Caption: WideString; override; safecall;
+    function Get_ParamValues(const ParamName: WideString): WideString;
+      override; safecall;
+    procedure Set_ParamValues(const ParamName: WideString;
+      const Value: WideString); override; safecall;
+  public
+    property Filename: string read FFilename write FFilename;
   end;
 
   // Hides all variables except the ones of the system. Restore brings them
@@ -171,24 +186,9 @@ begin
   end;
 end;
 
-{ TRunCommand }
+{ TPairsCommand }
 
-function TRunCommand.EditItem: WordBool;
-begin
-  Result := DlgEditRun(Self);
-end;
-
-procedure TRunCommand.SetFilename(const Filename: WideString);
-begin
-  FFilename := Filename;
-end;
-
-function TRunCommand.Get_Caption: WideString;
-begin
-  Result := stdRUNCaption + ' - <' + FFilename + '>';
-end;
-
-function TRunCommand.Get_PreviewText: WideString;
+function TPairsCommand.Get_PreviewText: WideString;
 var
   P: TNamePair;
   S: string;
@@ -212,12 +212,11 @@ begin
     Result := -1;
 end;
 
-function TRunCommand.Get_ParamValues(const ParamName: WideString): WideString;
+function TPairsCommand.Get_ParamValues(const ParamName: WideString)
+  : WideString;
 begin
   Result := '';
-  if SameText(ParamName, stdcFilename) then
-    Result := FFilename
-  else if SameText(ParamName, stdcInputCount) then
+  if SameText(ParamName, stdcInputCount) then
     Result := IntToStr(Length(FInputs))
   else if SameText(ParamName, stdcResultCount) then
     Result := IntToStr(Length(FResults))
@@ -232,11 +231,9 @@ begin
       FResults)].Value;
 end;
 
-procedure TRunCommand.Set_ParamValues(const ParamName, Value: WideString);
+procedure TPairsCommand.Set_ParamValues(const ParamName, Value: WideString);
 begin
-  if SameText(ParamName, stdcFilename) then
-    FFilename := Value
-  else if SameText(ParamName, stdcInputCount) then
+  if SameText(ParamName, stdcInputCount) then
     SetLength(FInputs, Abs(StrToIntDef(Value, 0)))
   else if SameText(ParamName, stdcResultCount) then
     SetLength(FResults, Abs(StrToIntDef(Value, 0)))
@@ -252,16 +249,17 @@ begin
 end;
 
 // The same order as in the description of the command in msScriptFormat
-function TRunCommand.Get_ParamNames(Index: Integer): WideString;
+function TPairsCommand.Get_ParamNames(Index: Integer): WideString;
 var
   Count: Integer;
 begin
+  if Index < GetFirstCount then
+    Exit(GetFirstName(Index));
+  Dec(Index, GetFirstCount);
   Count := Length(FInputs);
   if Index = 0 then
-    Exit(stdcFilename);
-  if Index = 1 then
     Exit(stdcInputCount);
-  Dec(Index, 2);
+  Dec(Index);
   if Index < Count then
     Exit(stdcInputName + IntToStr(Index + 1));
   Dec(Index, Count);
@@ -277,9 +275,52 @@ begin
   Result := stdcResultVariable + IntToStr(Index - Count + 1);
 end;
 
-function TRunCommand.Get_ParamCount: Integer;
+function TPairsCommand.Get_ParamCount: Integer;
 begin
-  Result := 3 + 2 * Length(FInputs) + 2 * Length(FResults);
+  Result := GetFirstCount + 2 + 2 * Length(FInputs) + 2 * Length(FResults);
+end;
+
+{ TRunCommand }
+
+function TRunCommand.EditItem: WordBool;
+begin
+  Result := DlgEditRun(Self);
+end;
+
+procedure TRunCommand.SetFilename(const Filename: WideString);
+begin
+  FFilename := Filename;
+end;
+
+function TRunCommand.Get_Caption: WideString;
+begin
+  Result := stdRUNCaption + ' - <' + FFilename + '>';
+end;
+
+function TRunCommand.GetFirstCount: Integer;
+begin
+  Result := 1;
+end;
+
+function TRunCommand.GetFirstName(AIndex: Integer): string;
+begin
+  Result := stdcFilename;
+end;
+
+function TRunCommand.Get_ParamValues(const ParamName: WideString): WideString;
+begin
+  if SameText(ParamName, stdcFilename) then
+    Result := FFilename
+  else
+    Result := inherited Get_ParamValues(ParamName);
+end;
+
+procedure TRunCommand.Set_ParamValues(const ParamName, Value: WideString);
+begin
+  if SameText(ParamName, stdcFilename) then
+    FFilename := Value
+  else
+    inherited Set_ParamValues(ParamName, Value);
 end;
 
 { TVariableScope }

@@ -84,13 +84,14 @@ Tried out on Windows 11 with Python 3.13, PowerShell 5.1 and 7.7:
 | Make Studio reads the output of programs in the old DOS character set. UTF-8 output shows wrong umlauts | Own start for these commands, which reads UTF-8. Python gets `PYTHONUTF8=1` |
 | PowerShell 5.1 reads a file without a byte order mark as ANSI, umlauts in the code are wrong | A short start script reads the file as UTF-8 |
 | In PowerShell a failed command, for example `Get-Item` of a missing file, ends with exit code 0 | The start script sets `$ErrorActionPreference = "Stop"` and passes on the exit code of the last program |
+| `Set-Content` and `Out-File` of PowerShell 5.1 write ANSI or UTF-16 | The file with the results is read in all usual character sets |
 | If Make Studio was started from PowerShell 7, PowerShell 5.1 inherits its module path and does not find its own commands | The variable `PSModulePath` is removed for PowerShell 5.1 |
 
 An environment variable with one million characters arrived completely in Python, so long lists are possible.
 
 ### Which Python and which PowerShell
 
-- `powershell` is Windows PowerShell 5.1. Every Windows has it, so a script behaves the same on every computer. `version: 7` uses PowerShell 7, and is an error if it is not installed.
+- `powershell` is Windows PowerShell 5.1, with 64 bit although Make Studio is a 32-bit program. Every Windows has it, so a script behaves the same on every computer. `version: 7` uses PowerShell 7, and is an error if it is not installed.
 - `python` is found with the launcher `py`, then in the `PATH`. The placeholder of Windows which only opens the Microsoft Store is skipped. `version: "3.10"` is the oldest possible version.
 - If the folder of the script contains `.venv`, its Python is used.
 - Make Studio does not install Python or packages. The error message says what is missing.
@@ -211,7 +212,7 @@ Existing plugins with a DLL stay as they are.
 ## Steps
 
 1. Done: load C# plugins for the .NET Framework 4, example and test
-2. `program`, `python` and `powershell` with inputs, results and dialogs
+2. Done: `program`, `python` and `powershell` with inputs, results and dialogs. How they work is described in [script-format.md](../script-format.md#other-programs)
 3. JSON in variables
 4. Plugin folders, `description`, `use`, commands in the editor, `ms /plugin new`, `check` and `list`, templates for DLLs
 5. The plugins `signing`, `http` and `github`, included in the setup
@@ -228,11 +229,6 @@ Every step has its own tests and documentation.
 | Java, Kotlin, Rust, Swift? | As external plugins | Every program which reads environment variables and writes JSON is possible |
 | Own dialogs in external plugins? | No, the dialog is created | Who needs an own dialog writes a DLL |
 | Tables as result? | JSON as type of a variable, access with `%NAME.value%` | Existing plugins still see a text |
-
-Suggestions which were not discussed in detail yet:
-
-| Question | Suggestion | Reason |
-|---|---|---|
 | How does code get its values? | Only with `inputs:`, not with `%NAME%` in the code | A value can never become code |
 | Which PowerShell? | 5.1, version 7 only if the script says so | Same behaviour on every computer |
 | Python packages? | Not installed by Make Studio, but `.venv` is used | An installation in the background changes the computer and needs the internet |

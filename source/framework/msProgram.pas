@@ -922,7 +922,7 @@ uses
   FileCtrl,
 {$ENDIF DELPHI5}
   msEditIf, msEditFor, msEditWhile, msEditInclude,
-  msEditComment, msScriptFormat,
+  msEditComment, msScriptFormat, msProcess,
   System.UITypes, System.StrUtils;
 
 resourcestring
@@ -3277,6 +3277,7 @@ var
   I: Integer;
 begin
   FCanceled := Value;
+  SetProcessCanceled(Value);
 
   // Set all Commandtypes for Canceled = Value;
   for I := 0 to CommandTypes.Count - 1 do

@@ -95,6 +95,9 @@ uses
   msDescribe in 'msDescribe.pas',
   msRun in 'msRun.pas',
   msEditRun in 'msEditRun.pas' {FormEditRun},
+  msProcess in 'msProcess.pas',
+  msExternal in 'msExternal.pas',
+  msEditExternal in 'msEditExternal.pas' {FormEditExternal},
   msEditInput in 'msEditInput.pas' {FormEditInput},
   msAskInputs in 'msAskInputs.pas' {FormAskInputs},
   msEditRaise in 'msEditRaise.pas' {FormEditRaise};

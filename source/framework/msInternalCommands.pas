@@ -192,7 +192,7 @@ uses
   {$ENDIF DELPHI6_UP}
   ComServ, msResources, msGlobals, msUtils,
   msEditSetVariable, msEditSaveLog, msErrorHandling, msForEach,
-  msInputs;
+  msInputs, msExternal;
 
 
 var
@@ -201,11 +201,16 @@ var
   FInputCallback: TErrorBlockCallback;
   FResultCallback: TErrorBlockCallback;
   FSecretCallback: TErrorBlockCallback;
+  FExternalCallbacks: array [0 .. 4] of TErrorBlockCallback;
   FSaveLogCallback: TSaveLogCallback;
 
 
 procedure ReleaseInternalCommands;
+var
+  I: Integer;
 begin
+  for I := 0 to High(FExternalCallbacks) do
+    FreeAndNil(FExternalCallbacks[I]);
   FSetVariableCallback.Free;
   FSetListCallback.Free;
   FInputCallback.Free;
@@ -213,6 +218,63 @@ begin
   FSecretCallback.Free;
   FSaveLogCallback.Free;
 
+end;
+
+// Small picture with a short text
+procedure DrawTextBitmap(ABitmap: Graphics.TBitmap; const AText: string;
+  AColor: TColor);
+var
+  Size: TSize;
+begin
+  ABitmap.Assign(nil);
+  ABitmap.PixelFormat := pf24bit;
+  ABitmap.SetSize(16, 16);
+  with ABitmap.Canvas do
+  begin
+    // the color of the corner is transparent
+    Brush.Color := clFuchsia;
+    FillRect(Rect(0, 0, 16, 16));
+    Brush.Color := AColor;
+    FillRect(Rect(0, 2, 16, 14));
+    Font.Name := 'Tahoma';
+    Font.Height := -9;
+    Font.Style := [fsBold];
+    Font.Color := clWhite;
+    Size := TextExtent(AText);
+    TextOut((16 - Size.cx) div 2, (16 - Size.cy) div 2, AText);
+  end;
+end;
+
+procedure AddExternalCommands;
+const
+  Classes: array [0 .. 4] of TExternalCommandClass = (TProgramCommand,
+    TPythonCommand, TPythonFileCommand, TPowerShellCommand,
+    TPowerShellFileCommand);
+  Identifiers: array [0 .. 4] of string = (IDPROGRAM, IDPYTHON, IDPYTHONFILE,
+    IDPOWERSHELL, IDPOWERSHELLFILE);
+  Extensions: array [0 .. 4] of string = ('', '', '.py', '', '.ps1');
+  Texts: array [TExternalLanguage] of string = ('>_', 'Py', 'PS');
+  Colors: array [TExternalLanguage] of TColor = ($505050, $A06030, $703010);
+var
+  bmp: Graphics.TBitmap;
+  I: Integer;
+  Name: string;
+begin
+  bmp := Graphics.TBitmap.Create;
+  try
+    for I := 0 to High(Classes) do
+    begin
+      Name := Classes[I].DefaultCaption;
+      FExternalCallbacks[I] := TErrorBlockCallback.CreateFor(Classes[I],
+        Identifiers[I], Name);
+      DrawTextBitmap(bmp, Texts[Classes[I].Language],
+        Colors[Classes[I].Language]);
+      CommandTypes.Add(Name, '', stSystemCategory, bmp, Extensions[I], -1,
+        ICommandCallback(FExternalCallbacks[I]));
+    end;
+  finally
+    bmp.Free;
+  end;
 end;
 
 procedure AddInternalCommands;
@@ -249,6 +311,7 @@ begin
   finally
     bmp.Free;
   end;
+  AddExternalCommands;
 end;
 
 { TSetVariableCallback }

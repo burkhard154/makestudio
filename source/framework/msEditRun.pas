@@ -39,6 +39,15 @@ type
 
 function DlgEditRun(M: TRunCommand): Boolean;
 
+// Inputs and results as text, one per line. AKind is part of the error message
+function PairsToText(const APairs: TNamePairs): string;
+function TextToPairs(ALines: TStrings; const AKind: string): TNamePairs;
+function HasLineBreak(const APairs: TNamePairs): Boolean;
+
+resourcestring
+  stdEditRunValue = 'value';
+  stdEditRunVariable = 'variable';
+
 implementation
 
 {$R *.dfm}
@@ -50,8 +59,6 @@ uses
 resourcestring
   stdEditRunNoFile = 'Enter the name of the script.';
   stdEditRunLine = 'Expected: NAME=%s instead of "%s"';
-  stdEditRunValue = 'value';
-  stdEditRunVariable = 'variable';
   stdEditRunNotFound = 'The script "%s" does not exist.';
   stdEditRunNothing = 'The script does not describe any other inputs or results.';
   stdEditRunInput = 'Input %s';

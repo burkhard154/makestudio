@@ -261,6 +261,31 @@ const
     '[run]'#10'type=command.run'#10'main=Filename, path'#10 +
     'inputs=InputCount/InputName#/InputValue#, text-pairs'#10 +
     'results=ResultCount/ResultName#/ResultVariable#, text-pairs'#10 +
+    '[program]'#10'type=command.program'#10'main=Filename, text'#10 +
+    'arguments=ArgumentCount/Argument#, texts'#10 +
+    'inputs=InputCount/InputName#/InputValue#, text-pairs'#10 +
+    'results=ResultCount/ResultName#/ResultVariable#, text-pairs'#10 +
+    'result=Output of the program'#10 +
+    '[python]'#10'type=command.python'#10'main=CodeLineCount/CodeLine#, lines'#10 +
+    'version=Version, text, default='#10 +
+    'inputs=InputCount/InputName#/InputValue#, text-pairs'#10 +
+    'results=ResultCount/ResultName#/ResultVariable#, text-pairs'#10 +
+    'result=Output of the program'#10 +
+    '[python-file]'#10'type=command.pythonfile'#10'main=Filename, path'#10 +
+    'version=Version, text, default='#10 +
+    'inputs=InputCount/InputName#/InputValue#, text-pairs'#10 +
+    'results=ResultCount/ResultName#/ResultVariable#, text-pairs'#10 +
+    'result=Output of the program'#10 +
+    '[powershell]'#10'type=command.powershell'#10'main=CodeLineCount/CodeLine#, lines'#10 +
+    'version=Version, int, default=5'#10 +
+    'inputs=InputCount/InputName#/InputValue#, text-pairs'#10 +
+    'results=ResultCount/ResultName#/ResultVariable#, text-pairs'#10 +
+    'result=Output of the program'#10 +
+    '[powershell-file]'#10'type=command.powershellfile'#10'main=Filename, path'#10 +
+    'version=Version, int, default=5'#10 +
+    'inputs=InputCount/InputName#/InputValue#, text-pairs'#10 +
+    'results=ResultCount/ResultName#/ResultVariable#, text-pairs'#10 +
+    'result=Output of the program'#10 +
     '[save-log]'#10'type=jvcsmak.savelog'#10'main=Filename, path'#10 +
     '[set]'#10'type=jvcsmak.setvariable'#10'fixed=Operation=0'#10 +
     'hidden=Varname, text'#10 + SetValues + SetFormats +

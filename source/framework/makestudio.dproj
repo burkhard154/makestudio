@@ -221,6 +221,11 @@
         <DCCReference Include="msEditRun.pas">
             <Form>FormEditRun</Form>
         </DCCReference>
+        <DCCReference Include="msProcess.pas"/>
+        <DCCReference Include="msExternal.pas"/>
+        <DCCReference Include="msEditExternal.pas">
+            <Form>FormEditExternal</Form>
+        </DCCReference>
         <DCCReference Include="msEditInput.pas">
             <Form>FormEditInput</Form>
         </DCCReference>

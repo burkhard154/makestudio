@@ -52,6 +52,25 @@
 <p>Store the password once for every user: with <b>Store...</b> in this dialog, in the menu <b>Extra / Passwords...</b> or on the <a href="command_line.htm#secret">command line</a>. If a password is missing when you start the program in the editor, Make Studio asks for it and stores it. <code>ms.exe</code> does not ask, the program is then not started.</p>
 <p>Passwords are replaced by <code>***</code> in the logbook, in error messages and in the list of variables. They are also not written to the temporary file of <b>Internal Batch command list</b>.</p>
 <p>This does not protect against a malicious program: everything that runs as the user can read the entries of the user.</p>
+<h2><a name="external"></a>Program, Python, PowerShell</h2>
+<p>Run another program or a few lines of Python or PowerShell. <b>Python</b> and <b>PowerShell</b> contain the code, <b>Python file</b> and <b>PowerShell file</b> the name of a file. The current folder is the folder of the program.</p>
+<table>
+<tr><th>Setting</th><th>Meaning</th></tr>
+<tr><td>File</td><td>A program without a folder is searched next to the script and in the <code>PATH</code>. Batch files need <b>External Batch file</b>.</td></tr>
+<tr><td>Arguments</td><td>One per line, quotes are not necessary. Variables are replaced.</td></tr>
+<tr><td>Inputs</td><td>One per line: <code>NAME=value</code>. The program reads them from environment variables, for example <code>MS_NAME</code>. Variables are only replaced in these values, not in the code. This is also the way to pass a password.</td></tr>
+<tr><td>Results</td><td>One per line: <code>NAME=variable</code>. The program writes them as a JSON object to the file in the environment variable <code>MS_RESULTS</code>. If one is missing, the command fails.</td></tr>
+<tr><td>Version</td><td>Python: the oldest possible version. PowerShell: 5.1 is part of Windows, 7 has to be installed.</td></tr>
+</table>
+<p>Python:</p>
+<pre>import json, os
+name = os.environ["MS_NAME"]
+with open(os.environ["MS_RESULTS"], "w") as f:
+    json.dump({"LENGTH": len(name)}, f)</pre>
+<p>PowerShell:</p>
+<pre>@{ LENGTH = $env:MS_NAME.Length } | ConvertTo-Json | Set-Content $env:MS_RESULTS</pre>
+<p>Every exit code except 0 is an error, the message is the last line of the error output. In PowerShell a failed command ends the code. <a href="#saveresult">Save result</a> saves the output.</p>
+<p>If the folder of the script contains a virtual environment <code>.venv</code>, Python uses it. Make Studio does not install Python or packages.</p>
 <h2><a name="saveresult"></a>Save the result of a command</h2>
 <p><b>Save result...</b> in the context menu of the program saves the result of a single command in a variable, for example the output of a batch command, the path of a setup or the files of an extracted archive. The line is marked with the name of the variable. The menu item is grey if the command has no result.</p>
 <p>The variable is only set if the command was successful.</p>
