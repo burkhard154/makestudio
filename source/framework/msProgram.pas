@@ -3293,7 +3293,7 @@ begin
           VarValue) = vrLessThan);
       bcNotEqual:
         Result := VarCompareValue(VarhandlerRef.GetVar(Varname), VarValue)
-          = vrNotEqual;
+          <> vrEqual;
       bcContains:
         Result := Pos(VarValue, VarhandlerRef.GetVar(Varname)) > 0;
       bcNotContains:
@@ -4007,7 +4007,7 @@ begin
           VarValue) = vrLessThan);
       bcNotEqual:
         Result := VarCompareValue(VarhandlerRef.GetVar(Varname), VarValue)
-          = vrNotEqual;
+          <> vrEqual;
       bcContains:
         Result := Pos(VarValue, VarhandlerRef.GetVar(Varname)) > 0;
       bcNotContains:
