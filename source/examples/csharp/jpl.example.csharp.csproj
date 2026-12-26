@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <!-- Make Studio loads the .NET Framework, not .NET 5 or later -->
+    <TargetFramework>net48</TargetFramework>
+    <PlatformTarget>x86</PlatformTarget>
+    <UseWindowsForms>true</UseWindowsForms>
+    <!-- JPL.<two or more names>.dll, the namespace must be the same -->
+    <AssemblyName>jpl.example.csharp</AssemblyName>
+    <RootNamespace>jpl.example.csharp</RootNamespace>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+  </PropertyGroup>
+</Project>

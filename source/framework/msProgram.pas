@@ -1218,13 +1218,13 @@ begin
   M.CompatibilityIndex := CompatibilityIndex;
   M.Callback := Callback as ICommandCallback;
 
-  // Add the bitmap
-  if (ModuleBitmap <> nil) then
-  begin
-    M.Bitmap := Graphics.TBitmap.Create;
-    M.Bitmap.Assign(ModuleBitmap);
-    M.Bitmap.PixelFormat := pf8bit;
-  end;
+  // Add the bitmap. Without one an empty bitmap is used, it is transparent
+  M.Bitmap := Graphics.TBitmap.Create;
+  if ModuleBitmap <> nil then
+    M.Bitmap.Assign(ModuleBitmap)
+  else
+    M.Bitmap.SetSize(ImageWidth, ImageHeight);
+  M.Bitmap.PixelFormat := pf8bit;
 end;
 
 function TCommandTypes.GetCommandTypeItem(Value: Integer): TCommandTypeItem;

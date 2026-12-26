@@ -25,6 +25,7 @@ Unit history:                                                                   
 
 2006/06/02  BSchranz  - Added
 2006/06/07  USchuster - D5 fix
+2026/12/26  BSchranz  - .NET Framework 4.x, before that only 2.0 to 3.5
 
 -----------------------------------------------------------------------------*)
 //Globals and global funtions
@@ -154,13 +155,56 @@ begin
   end;
 end;
 
+type
+  // Only the methods in front of the needed ones are declared, see metahost.h
+  ICLRRuntimeInfo = interface(IUnknown)
+    ['{BD39D1D2-BA2F-486A-89B0-B4B0CB466891}']
+    function GetVersionString(Buffer: PWideChar; var Size: DWORD): HRESULT; stdcall;
+    function GetRuntimeDirectory(Buffer: PWideChar; var Size: DWORD): HRESULT; stdcall;
+    function IsLoaded(Process: THandle; out Loaded: BOOL): HRESULT; stdcall;
+    function LoadErrorString(ID: UINT; Buffer: PWideChar; var Size: DWORD;
+      Locale: Longint): HRESULT; stdcall;
+    function LoadLibrary(Name: PWideChar; out Module: HMODULE): HRESULT; stdcall;
+    function GetProcAddress(Name: PAnsiChar; out Proc: Pointer): HRESULT; stdcall;
+    function GetInterface(const ClassID: TCLSID; const IID: TIID;
+      out Intf): HRESULT; stdcall;
+  end;
+
+  ICLRMetaHost = interface(IUnknown)
+    ['{D332DB9E-B9B3-4125-8207-A14884F53216}']
+    function GetRuntime(Version: PWideChar; const IID: TIID;
+      out Runtime): HRESULT; stdcall;
+  end;
+
+const
+  CLASS_CLRMetaHost: TCLSID = '{9280188D-0E8E-4867-B30C-7FA83884E8DE}';
+  DotNet4Version = 'v4.0.30319'; // the same for all versions 4.x
+
+// The runtime 4 also executes plugins which were built for 2.0 to 3.5.
+// CorBindToRuntimeEx does not know it, so it is only used if 4 is missing
+function CreateDotNet4Host(out Host: ICorRuntimeHost): Boolean;
+var
+  CreateInstance: function (const ClassID: TCLSID; const IID: TIID;
+    out Intf): HRESULT; stdcall;
+  MetaHost: ICLRMetaHost;
+  Info: ICLRRuntimeInfo;
+begin
+  @CreateInstance := GetProcAddress(libMscoree, 'CLRCreateInstance');
+  Result := Assigned(@CreateInstance) and
+    Succeeded(CreateInstance(CLASS_CLRMetaHost, ICLRMetaHost, MetaHost)) and
+    Succeeded(MetaHost.GetRuntime(DotNet4Version, ICLRRuntimeInfo, Info)) and
+    Succeeded(Info.GetInterface(CLASS_CorRuntimeHost, ICorRuntimeHost, Host));
+end;
+
 procedure StartDotNetFramework;
 begin
   if Assigned(CorRuntimeHost) then Exit;
 
   DotNetSetFPU;
   try
-    if Assigned(@CorBindToRuntimeEx) then
+    if CreateDotNet4Host(CorRuntimeHost) then
+      // done
+    else if Assigned(@CorBindToRuntimeEx) then
       DotNetCheck(CorBindToRuntimeEx(DotNetVersion, DotNetBuildFlavor, DotNetStartupFlags,
         CLASS_CorRuntimeHost, ICorRuntimeHost, IUnknown(CorRuntimeHost)))
     else
