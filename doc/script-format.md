@@ -254,9 +254,11 @@ ms /secret list
 ms /secret delete signing
 ```
 
+The editor shows the same list in *Extra / Passwords...*. A stored password is never shown.
+
 - `set` asks for the password without showing it. It can also read the first line of a pipe. The password is never a parameter, because other programs can see the command line.
 - `secret` is at the beginning of the script, together with `input` and `result`. Without `from`, the name is the same as the variable. `user:` is optional, the variable is empty if no user name is stored.
-- All passwords are read before the first command. If one is missing, the script is not started.
+- All passwords are read before the first command. If one is missing, the script is not started. The editor asks for it and stores it, also for scripts which are started by `include` or `run`. `ms.exe` and the editor with `/r` never ask.
 - In Windows the entry is called `MakeStudio/signing`. Scripts cannot read other entries.
 - Build servers can use environment variables instead, they have priority: `MAKESTUDIO_SECRET_SIGNING` and `MAKESTUDIO_USER_SIGNING`. The name is in capital letters, all characters except A-Z and 0-9 become `_`.
 - `include` and `run`: every script describes its own passwords.
@@ -367,4 +369,4 @@ The short names are in a text file next to the plugin, for example `bin/zip_Plug
 
 ## Tests
 
-`source/test/scriptformat/scriptformattest.dpr` checks the syntax. With a list of scripts it converts all of them, reads them back and compares the parameters in the file and in the plugins. `source/test/errorhandling/run.ps1 -Convert` runs the tests of the error handling in the new format.
+`source/test/scriptformat/scriptformattest.dpr` checks the syntax. With a list of scripts it converts all of them, reads them back and compares the parameters in the file and in the plugins. `source/test/errorhandling/run.ps1 -Convert` runs the tests of the error handling in the new format. `source/test/commandline/run.ps1` checks inputs, results and passwords, `source/test/emailplugin/run.ps1` the password of the e-mail plugin.

@@ -4082,6 +4082,12 @@ object FormMain: TFormMain
       Caption = 'Scheduled Tasks...'
       OnExecute = acEditScheduleExecute
     end
+    object acPasswords: TAction
+      Category = 'Extra'
+      Caption = 'Passwords...'
+      Hint = 'Shows the stored passwords'
+      OnExecute = acPasswordsExecute
+    end
     object acCommandList: TAction
       Category = 'View'
       Caption = 'Commands'
@@ -4331,6 +4337,9 @@ object FormMain: TFormMain
       end
       object Logbuchordnerffnen1: TMenuItem
         Action = acOpenLogbookFolder
+      end
+      object Passwords1: TMenuItem
+        Action = acPasswords
       end
       object N8: TMenuItem
         Caption = '-'

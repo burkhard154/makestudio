@@ -1,6 +1,6 @@
 # Passwords
 
-Status: December 2026, decided. Step 2 of the [direction for version 5](ideas.md). Part 1 of the [steps](#steps) is implemented, see [script-format.md](../script-format.md#passwords).
+Status: December 2026, decided. Step 2 of the [direction for version 5](ideas.md). All [steps](#steps) are implemented, see [script-format.md](../script-format.md#passwords).
 
 ## Why
 
@@ -81,15 +81,15 @@ Plugins without a DLL (step 3) will get passwords in the same way.
 
 ## Existing passwords
 
-The e-mail plugin stores the password of the mail server unencrypted in the registry. It moves to the Credential Manager: at the first start it is taken over and deleted from the registry. JVCS also stores passwords in scripts, but this plugin will be removed.
+The e-mail plugin stored the password of the mail server unencrypted in the registry. Now it is in the Credential Manager with the name `email-plugin`: at the first start it is taken over and deleted from the registry. JVCS also stores passwords in scripts, but this plugin will be removed.
 
 ## Steps
 
 1. Done: `secret`, `ms /secret`, replacing in the output, environment variables for `batch`
-2. *Extra / Passwords...* and the question before the start in the editor
-3. E-mail plugin
+2. Done: *Extra / Passwords...* and the question before the start in the editor
+3. Done: e-mail plugin
 
-Every step gets its own tests, documentation and pull request. Tests use their own entries and delete them at the end.
+Every step has its own tests and documentation. Tests use their own entries and delete them at the end.
 
 ## Decisions
 

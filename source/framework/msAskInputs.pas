@@ -4,7 +4,8 @@ Copyright (c) 2026 Burkhard Schranz
 Released under the MIT License, see LICENSE.
 
 Dialog which asks for the inputs of a program before the start. It is created
-from their descriptions and shows the values of the last run.
+from their descriptions and shows the values of the last run. Passwords which are
+not stored are asked for too.
 -----------------------------------------------------------------------------*)
 
 unit msAskInputs;
@@ -41,6 +42,8 @@ type
 
 // Sets InputValues of the program. False: the program must not be started
 function AskInputs(AProgram: TProgram): Boolean;
+// False: the user does not want to store a missing password
+function AskMissingSecrets(AProgram: TProgram): Boolean;
 // A new program does not get the values of the previous one
 procedure ForgetUnsavedInputs;
 
@@ -50,7 +53,7 @@ implementation
 
 uses
   System.StrUtils, System.Math, System.Win.Registry, Winapi.Windows, msUtils,
-  msVarHandler, msGlobals, msScriptFormat;
+  msVarHandler, msGlobals, msScriptFormat, msSecrets, msStoreSecret;
 
 resourcestring
   stdSelectFolder = 'Select folder';
@@ -230,6 +233,33 @@ begin
     Form.Free;
     Values.Free;
   end;
+end;
+
+function AskMissingSecrets(AProgram: TProgram): Boolean;
+var
+  Secrets: TArray<TInputDescription>;
+  D: TInputDescription;
+  Secret: TSecret;
+begin
+  Result := True;
+  Secrets := nil;
+  try
+    for D in AProgram.GetInputs do
+      if D.IsSecret and not ReadSecret(D.StoredName, Secret) then
+        Secrets := Secrets + [D];
+  except
+    on Exception do
+      Exit; // Execute reports the error
+  end;
+  if Secrets = nil then
+    Exit;
+  if not AProgram.CheckSyntax then
+    Exit(False);
+  for D in Secrets do
+    // the same password can be used twice
+    if not IsSecretStored(D.StoredName) and
+      not DlgMissingSecret(D, AProgram.Filename) then
+      Exit(False);
 end;
 
 { TFormAskInputs }

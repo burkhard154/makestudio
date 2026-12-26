@@ -28,10 +28,12 @@ type
     lbDescription: TLabel;
     edDescription: TEdit;
     lbStore: TLabel;
+    btStore: TButton;
     btOk: TButton;
     btCancel: TButton;
     procedure btOkClick(Sender: TObject);
     procedure NameChange(Sender: TObject);
+    procedure btStoreClick(Sender: TObject);
   private
     function GetDescription: TInputDescription;
   end;
@@ -42,10 +44,18 @@ implementation
 
 {$R *.dfm}
 
+uses
+  msSecrets, msStoreSecret;
+
 resourcestring
-  stdEditSecretStore =
-    'The password itself is not part of the program. Store it once for ' +
-    'every user in the command prompt:'#13#10#13#10'ms /secret set %s';
+  stdEditSecretNone = 'The password itself is not part of the program. ' +
+    'Every user stores it once.';
+  stdEditSecretMissing =
+    'The password "%s" is not stored yet. It is not part of the program, ' +
+    'every user stores it once.';
+  stdEditSecretStored =
+    'The password "%s" is stored for your user. It is not part of the ' +
+    'program, every user stores it once.';
 
 function DlgEditSecret(M: TSecretCommand): Boolean;
 var
@@ -89,11 +99,32 @@ var
   Name: string;
 begin
   Name := GetDescription.StoredName;
+  btStore.Enabled := Name <> '';
   if Name = '' then
-    Name := '<name>'
-  else if Name.Contains(' ') then
-    Name := '"' + Name + '"';
-  lbStore.Caption := Format(stdEditSecretStore, [Name]);
+    lbStore.Caption := stdEditSecretNone
+  else if IsSecretStored(Name) then
+    lbStore.Caption := Format(stdEditSecretStored, [Name])
+  else
+    lbStore.Caption := Format(stdEditSecretMissing, [Name]);
+end;
+
+procedure TFormEditSecret.btStoreClick(Sender: TObject);
+var
+  Name: string;
+begin
+  Name := GetDescription.StoredName;
+  try
+    CheckSecretName(Name);
+    if HasSecretEntry(Name) then
+      DlgChangeSecret(Name)
+    else if DlgAddSecret(Name) and
+      not SameText(Name, GetDescription.StoredName) then
+      edSecretName.Text := Name; // changed in the dialog
+  except
+    on E: Exception do
+      MessageDlg(E.Message, mtInformation, [mbOK], 0);
+  end;
+  NameChange(nil);
 end;
 
 procedure TFormEditSecret.btOkClick(Sender: TObject);

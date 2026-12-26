@@ -130,6 +130,8 @@ type
     Haltepunktumschalten1: TMenuItem;
     StatusBar: TJvStatusBar;
     acEditSchedule: TAction;
+    acPasswords: TAction;
+    Passwords1: TMenuItem;
     mnTasks: TMenuItem;
     GelpanteTasks1: TMenuItem;
     AuftragslistealsVorgangplanen1: TMenuItem;
@@ -260,6 +262,7 @@ type
     procedure acSyntaxCheckExecute(Sender: TObject);
     procedure acToggleBreakpointExecute(Sender: TObject);
     procedure acEditScheduleExecute(Sender: TObject);
+    procedure acPasswordsExecute(Sender: TObject);
     procedure acCommentExecute(Sender: TObject);
     procedure acReplaceExecute(Sender: TObject);
     procedure acReplaceScriptDirWithVariableExecute(Sender: TObject);
@@ -322,7 +325,8 @@ uses
   msInfo, msGlobals, msResources,
   msUtils, msVarListInspect,
   msfrmLogbook, msfrmCommands, msfrmRunListListbox, Contnrs,
-  msFrmSelectCommandTypeByExt, msScriptFormat, msAskInputs, System.Math;
+  msFrmSelectCommandTypeByExt, msScriptFormat, msAskInputs, msStoreSecret,
+  msSecretList, System.Math;
 
 const
   // stored settings
@@ -568,17 +572,22 @@ begin
   ShowDockForm(FormLogbook);
 end;
 
-// Asks for the inputs and starts the program
+// Asks for the inputs and missing passwords and starts the program
 procedure TFormMain.StartProgram(AStartIndex: Integer; AHalt: Boolean);
 begin
   if not AskInputs(Programhandler) then
     Exit;
   Programhandler.ReplaceInputVars := True;
   try
+    if not AskMissingSecrets(Programhandler) then
+      Exit;
+    // for programs which are started by this one
+    OnSecretMissing := DlgMissingSecret;
     if AHalt then
       Programhandler.HaltOnNextCommand := True;
     Programhandler.Execute(AStartIndex);
   finally
+    OnSecretMissing := nil;
     // other starts must not use these values
     Programhandler.InputValues.Clear;
     Programhandler.ReplaceInputVars := False;
@@ -902,6 +911,11 @@ end;
 procedure TFormMain.acEditScheduleExecute(Sender: TObject);
 begin
   DlgEditTasks(ms);
+end;
+
+procedure TFormMain.acPasswordsExecute(Sender: TObject);
+begin
+  DlgSecretList;
 end;
 
 procedure TFormMain.acCommandListExecute(Sender: TObject);
