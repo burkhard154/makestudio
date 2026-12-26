@@ -1,18 +1,49 @@
-# Draft: plugins without a DLL
+# Plugins
 
-Status: December 2026, draft. Step 3 of the [direction for version 5](ideas.md). The [questions](#questions) at the end are open.
+Status: December 2026. Step 3 of the [direction for version 5](ideas.md). The concept is decided, see the [decisions](#decisions) at the end.
 
-## Why
+## Two kinds of plugins
 
-A new command needs a Delphi DLL today: a project, a dialog, a type library and a build for every change. Most new commands only call another program or a web service. A few lines of Python or PowerShell are enough for this, and AI tools write them well.
+| | Plugin as DLL | External plugin |
+|---|---|---|
+| Runs | inside Make Studio | as its own program |
+| Languages | Delphi, C#, C++ | every language |
+| Is found | file name in the program folder, then a fixed function or class | folder with scripts |
+| Can | everything: own dialogs, menu items, access to variables and program | commands with inputs and results. The dialog is created from the description |
+| After a crash | Make Studio can crash too | only the command fails |
 
-## Idea
+**One question decides: does the plugin have to change Make Studio itself**, with an own window, a menu item or access while a program runs? If not, it is an external plugin. This is the normal case.
 
-**A plugin is a folder with scripts, and every script in it is a command.** Step 1 and 2 already contain what a command needs: described inputs and results, a dialog created from them, own variables, passwords, errors with file and line. A plugin gives such a script a short name.
+Existing plugins stay as they are. Both kinds return their results as variables, so the next command does not see where a value comes from:
 
-Only two things are missing: commands which run Python and PowerShell, and a folder in which Make Studio finds the scripts.
+```
+innosetup "setup.iss"
+  result: SETUPFILE
+signing.sign "%SETUPFILE%"
+  result: THUMBPRINT
+message "Signed: %THUMBPRINT%"
+```
 
-## Python and PowerShell in a script
+## Plugins as DLL
+
+| Language | Support |
+|---|---|
+| Delphi | template in the wizard, documentation, automatic test |
+| C# | the same |
+| C++, also Qt | documented interface and an example, which is built and loaded before every release |
+
+- **C#** works with the .NET Framework 4, which is part of Windows. Before version 5 only plugins for 2.0 to 3.5 could be loaded. The example is in `source/examples/csharp`, its test in `source/test/csharpplugin`. DLLs for .NET 5 and later cannot be loaded, programs can be external plugins.
+- **32 bit:** Make Studio is a 32-bit program, so are the DLLs.
+- **Stable interface:** existing methods are never changed. New ones get a new interface, like `IJApplication5`.
+- The templates of the wizard have to be renewed. The one for C# contains syntax errors and refers to a type library with an old name.
+
+## External plugins
+
+**The plugin is a folder, and every script in it is a command.** Step 1 and 2 already contain what a command needs: described inputs and results, a dialog created from them, own variables, passwords, errors with file and line. A plugin gives such a script a short name.
+
+Missing are commands which run programs in a defined way, and a folder in which Make Studio finds the scripts.
+
+## Programs in a script
 
 ```
 python """
@@ -27,12 +58,19 @@ powershell-file "tools\sign.ps1"
   results: ["THUMBPRINT" -> "CERTIFICATE"]
 ```
 
-`python` and `powershell` contain the code, `python-file` and `powershell-file` the path of a file, like `batch` and `batch-file`.
+`python` and `powershell` contain the code, `python-file` and `powershell-file` the path of a file, like `batch` and `batch-file`. `program` starts any other program with the same rules, for example one in Rust, Kotlin, Swift, Go, C++ or .NET, or Java with `java -jar`:
+
+```
+program "tools\check.exe"
+  arguments: ["--strict"]
+  inputs: ["FILE" -> "%SETUPFILE%"]
+  results: ["STATE" -> "STATE"]
+```
 
 - **Inputs** are environment variables with `MS_` in front of the name. Without the prefix an input called `PATH` would break the program.
 - **`%NAME%` is not replaced in the code.** It would be a character with another meaning in Python, and a value with a quote could become code. Values are only passed with `inputs:`.
 - **Passwords** are passed the same way: `inputs: ["PASSWORD" -> "%SIGN_PASSWORD%"]`. They are never written to a file.
-- **Results** are written to the file named in `MS_RESULTS`, as a JSON object. `results:` saves them in variables like in `run`. A listed result which is missing is an error.
+- **Results** are written to the file named in `MS_RESULTS`, as a JSON object. `results:` saves them in variables like in `run`. A listed result which is missing is an error. Large data stays in a file, and only its path is a result.
 - **`result: NAME`** saves the output, like in `batch`.
 - **Errors:** every exit code except 0 is an error. The message is the last text of the error output.
 - **Current folder** is the folder of the script.
@@ -56,6 +94,26 @@ An environment variable with one million characters arrived completely in Python
 - `python` is found with the launcher `py`, then in the `PATH`. The placeholder of Windows which only opens the Microsoft Store is skipped. `version: "3.10"` is the oldest possible version.
 - If the folder of the script contains `.venv`, its Python is used.
 - Make Studio does not install Python or packages. The error message says what is missing.
+
+## Lists, tables and JSON
+
+A result can be a text, a number, a bool, a list of texts, or any other JSON value. A list of texts becomes a list with one entry per line, like today. Everything else is saved as **JSON**, a new type of a variable. Existing plugins see it as text.
+
+```
+github.release "v5.0"
+  result: RELEASE
+message "%RELEASE.url%"
+
+for each ROW in MEASUREMENTS
+  message "%ROW.name%: %ROW.max%"
+end
+```
+
+- `%RELEASE.url%` reads a value, `%RELEASE.files.0.name%` the first entry of a list.
+- Dots are already possible in names. If there is a variable with exactly this name, it is used.
+- A name which does not exist in the JSON value is an error, because it is usually a typing error.
+- `for each` goes through the entries of a JSON list.
+- There are no commands to filter or calculate. This is done in Python, otherwise the script format becomes a programming language.
 
 ## A plugin
 
@@ -114,15 +172,29 @@ signing.sign "%SETUPFILE%"
 
 An unknown command says which plugin is missing: *Plugin "signing" is not installed*.
 
-## Install later
+## Help for developers
 
-A plugin is installed by copying its folder. `ms /plugin list` shows all plugins with their folder and commands. Installing from a file or from GitHub, updates and version numbers follow later, when there are enough plugins for it.
+- `ms /plugin new signing` creates a folder with a working example and a test, for Python or PowerShell.
+- `ms /plugin check signing` checks descriptions, names and files.
+- `ms /plugin list` shows all plugins with their folder and commands.
+- A short guide which is complete enough for an AI tool to write a plugin with it.
+- For DLLs: the wizard with renewed templates for Delphi and C#.
+
+## Marketplace
+
+The core stays open source. Plugins can be installed later, step by step:
+
+1. Copy the folder.
+2. `ms /plugin install signing` installs from a public catalog, which is a Git repository. Every entry has a version and a checksum.
+3. A website, when there are enough plugins.
+
+Only checked entries are in the catalog, and the source is visible, because a plugin can do everything the user can do. DLLs are only accepted from the project itself at first. Before plugins are sold, the licenses have to be clarified: the core contains files under MIT and MPL 1.1.
 
 ## Safety
 
 - A plugin can do everything the user can do, like a DLL or a batch command today. `use` does not change this, because the script itself could contain the same code.
 - It gets only its inputs, its own passwords and no other variables of the script.
-- Make Studio never downloads a plugin on its own.
+- Make Studio never downloads a plugin without a command of the user.
 
 ## First plugins
 
@@ -138,17 +210,29 @@ Existing plugins with a DLL stay as they are.
 
 ## Steps
 
-1. `python`, `python-file`, `powershell` and `powershell-file` with inputs, results and dialogs
-2. Plugin folders, `description`, `use`, commands in the editor, `ms /plugin list`
-3. The plugins `signing`, `http` and `github`, included in the setup
+1. Done: load C# plugins for the .NET Framework 4, example and test
+2. `program`, `python` and `powershell` with inputs, results and dialogs
+3. JSON in variables
+4. Plugin folders, `description`, `use`, commands in the editor, `ms /plugin new`, `check` and `list`, templates for DLLs
+5. The plugins `signing`, `http` and `github`, included in the setup
+6. Catalog and `ms /plugin install`
 
 Every step has its own tests and documentation.
 
-## Questions
+## Decisions
+
+| Question | Decision | Reason |
+|---|---|---|
+| DLL or external? | Both. A DLL only if Make Studio itself has to be changed | External plugins are easier to write, and possible in every language |
+| Languages for DLLs? | Delphi and C#, an example for C++. Lazarus is not supported any more | Only Delphi would exclude most developers |
+| Java, Kotlin, Rust, Swift? | As external plugins | Every program which reads environment variables and writes JSON is possible |
+| Own dialogs in external plugins? | No, the dialog is created | Who needs an own dialog writes a DLL |
+| Tables as result? | JSON as type of a variable, access with `%NAME.value%` | Existing plugins still see a text |
+
+Suggestions which were not discussed in detail yet:
 
 | Question | Suggestion | Reason |
 |---|---|---|
-| What is a plugin? | A folder, every `.ms` file in it is a command | No second description format, and the dialog, checks and passwords already exist |
 | How does code get its values? | Only with `inputs:`, not with `%NAME%` in the code | A value can never become code |
 | Which PowerShell? | 5.1, version 7 only if the script says so | Same behaviour on every computer |
 | Python packages? | Not installed by Make Studio, but `.venv` is used | An installation in the background changes the computer and needs the internet |

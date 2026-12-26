@@ -24,7 +24,7 @@ Already available: [readable script format](script-format.md), text view in the 
 
 1. **Inputs, results and lists** for scripts and commands. Draft: [inputs-results.md](inputs-results.md)
 2. **Passwords** in the Windows Credential Manager, before AI tools read scripts. See [passwords.md](passwords.md)
-3. **Plugins without a DLL**, in Python or PowerShell. First examples: code signing, Git and GitHub, HTTP. Draft: [plugins.md](plugins.md)
+3. **Plugins without a DLL**, in Python or PowerShell. First examples: code signing, Git and GitHub, HTTP. See [plugins.md](plugins.md)
 4. **MCP server** for AI tools: first read and check, run only after approval
 5. **Only new items**, schedule, message after an error
 6. **AI as a command** in a script
