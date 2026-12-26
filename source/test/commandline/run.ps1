@@ -17,6 +17,8 @@ if ($LASTEXITCODE) { throw 'The password cannot be stored' }
 $env:MAKESTUDIO_SECRET_MAKESTUDIO_TEST_ENV = $variablePassword
 $env:MAKESTUDIO_USER_MAKESTUDIO_TEST_ENV = 'server'
 $env:SECRETTEST = $work
+# every line is shorter than the shortest one which is normally hidden
+$env:MAKESTUDIO_SECRET_MAKESTUDIO_TEST_LINES = "abc`nxyz"
 # no password in the output, neither as it is nor in another character set
 function Hidden { "$($out.Contains('G%TEMP%') -or $out.Contains($variablePassword)) $(([regex]::Matches($out, '(?<!\*)\*\*\*(?!\*)')).Count)" }
 
@@ -86,6 +88,8 @@ $tests = @(
   @('secret missing', 'secretmissing.ms', '', 1, { "$($r.error.message)|$($r.error.line)|$($out -like '*started*')" }, 'Missing password: makestudio-test-missing, B. Store it with "ms /secret set <name>"|3|False'),
   @('secret as input', 'secret.ms', 'PW=x', 1, { $r.error.message }, 'Unknown input "PW". Possible inputs: MODE'),
   @('secret environment', 'secretenv.ms', '', 0, { "$($r.results.TEXT) $(Hidden)" }, 'server False 2'),
+  @('secret lines', 'secretlines.ms', '', 1, { "$($r.error.message) $($out -match 'abc|xyz')" }, 'The result "TEXT" contains a password False'),
+  @('secret lines in batch', 'secretlines.ms', 'MODE=batch', 0, { "$($out.Contains('rem lines %PW%')) $($out -match 'abc|xyz')" }, 'True False'),
   @('describe secrets', '/describe', 'secretmissing.ms', 0, { $j = $out | ConvertFrom-Json; ($j.secrets | ForEach-Object { "$($_.name):$($_.from):$($_.stored)" }) -join ' ' }, 'A:makestudio-test-missing:False B:B:False C:makestudio-test:True'),
   @('describe secret user', '/describe', 'secret.ms', 0, { $j = $out | ConvertFrom-Json; "$($j.inputs.Count) $($j.results.Count) $($j.secrets[0].user) $((Hidden))" }, '1 1 ACCOUNT False 0'),
   @('check secret', '/check', 'secretmissing.ms', 0, { $out -like '*No errors*' }, $true),
@@ -139,7 +143,7 @@ for ($n = 0; $n -lt $tests.Count; $n += 8) {
   }
 }
 Remove-Item $work -Recurse
-Remove-Item Env:MAKESTUDIO_SECRET_MAKESTUDIO_TEST_ENV, Env:MAKESTUDIO_USER_MAKESTUDIO_TEST_ENV, Env:SECRETTEST
+Remove-Item Env:MAKESTUDIO_SECRET_MAKESTUDIO_TEST_ENV, Env:MAKESTUDIO_USER_MAKESTUDIO_TEST_ENV, Env:SECRETTEST, Env:MAKESTUDIO_SECRET_MAKESTUDIO_TEST_LINES
 
 # The commands for passwords
 function Check($name, $value, $expected) {

@@ -272,6 +272,7 @@ What it does not protect against:
 - Command lines: while a program runs, other programs can see its parameters.
 - Files which other commands write, for example the compiler options of `delphi.compile` in `dcc32.cfg`.
 - Very short passwords are also replaced where they are part of another word. For fewer than four characters there is a warning.
+- Passwords with several lines: lines with fewer than four characters are not replaced on their own if there are longer ones.
 
 ### For other programs
 

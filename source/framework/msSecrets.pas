@@ -253,11 +253,17 @@ procedure HideSecret(const APassword: string);
 var
   Lines: TArray<string>;
   Line: string;
+  HasLongLine: Boolean;
 begin
-  // the output of programs is processed line by line
+  Add(APassword);
+  // The output of programs is processed line by line. Short lines are left out,
+  // for example a bracket, but only if the others are enough to recognize it
   Lines := APassword.Split([#13, #10], TStringSplitOptions.ExcludeEmpty);
+  HasLongLine := False;
   for Line in Lines do
-    if (Length(Lines) = 1) or (Length(Line) >= MinSecretLength) then
+    HasLongLine := HasLongLine or (Length(Line) >= MinSecretLength);
+  for Line in Lines do
+    if not HasLongLine or (Length(Line) >= MinSecretLength) then
     begin
       Add(Line);
       AddOutput(Line, GetOEMCP);
