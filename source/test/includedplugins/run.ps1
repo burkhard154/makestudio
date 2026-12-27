@@ -117,6 +117,7 @@ try {
       @('token header', 'token.ms', "URL=$url/echo MODE=header", 0, { . $echo; "$s $($j.body)" }, 'test-password a "quoted" text'),
       @('token none', 'token.ms', "URL=$url/echo MODE=none", 0, { . $echo; "<$s>" }, '<>'),
       @('download', 'http\download.ms', "URL=$url/file `"FILE=$work\new [1].bin`" SHA256=$($checksum.ToUpper())", 0, { "$($r.results.SIZE) $($r.results.CHECKSUM -eq (Get-FileHash -LiteralPath "$work\new [1].bin").Hash)" }, '1024000 True'),
+      @('download without checksum', 'http\download.ms', "URL=$url/file `"FILE=$work\plain.bin`"", 0, { $r.results.SIZE }, '1024000'),
       @('download checksum', 'http\download.ms', "URL=$url/file `"FILE=$work\kept.bin`" SHA256=00", 1, $message, 'The checksum is*'),
       @('download 404', 'http\download.ms', "URL=$url/missing `"FILE=$work\kept2.bin`"", 1, $message, '*404*'),
       @('download short', 'http\download.ms', "URL=$url/short `"FILE=$work\kept2.bin`"", 1, $message, '*Answer*'),

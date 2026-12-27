@@ -11,7 +11,7 @@ if ($signature.Status -ne 'Valid') {
 
 $certificate = $signature.SignerCertificate
 $name = $certificate.GetNameInfo('SimpleName', $false)
-$expected = $env:MS_SIGNER.Trim()
+$expected = ([string]$env:MS_SIGNER).Trim()
 if ($expected -and $expected -ne $name -and
   ($expected -replace '[\s:]', '') -ne $certificate.Thumbprint) {
   throw "The file is signed by `"$name`" ($($certificate.Thumbprint)), expected was `"$expected`""

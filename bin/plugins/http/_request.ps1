@@ -7,7 +7,7 @@ $timeout = 1000 * [int]$env:MS_TIMEOUT
 if ($timeout -le 0) { throw 'The timeout must be greater than 0' }
 
 $address = $null
-if (-not [Uri]::TryCreate($env:MS_URL.Trim(), 'Absolute', [ref]$address) -or
+if (-not [Uri]::TryCreate(([string]$env:MS_URL).Trim(), 'Absolute', [ref]$address) -or
   $address.Scheme -notin 'http', 'https') {
   throw "This is not an address with http:// or https://: $env:MS_URL"
 }
@@ -135,7 +135,7 @@ try {
     $size = $output.Length
     $output.Close()
     $checksum = (Get-FileHash -LiteralPath $part -Algorithm SHA256).Hash.ToLower()
-    $wanted = $env:MS_SHA256.Trim()
+    $wanted = ([string]$env:MS_SHA256).Trim()
     if ($wanted -and $wanted -ne $checksum) {
       throw "The checksum is $checksum, expected was $wanted. The file was not saved"
     }
