@@ -252,7 +252,7 @@ signing.sign "%SETUPFILE%"
 - Missing plugins and passwords, unknown names and wrong values are noticed before the script starts. A value with a variable is checked when the command runs. Passwords of commands in blocks, for example in `if`, are also only checked then.
 - `description` says what a script does. It is shown by `ms /describe`, and in the dialog if the script is a command of a plugin.
 
-`ms /plugin new <folder>` creates a plugin, `ms /plugin check <folder>` checks it, `ms /plugin list` shows the installed ones. How to write one is described in [plugins.md](plugins.md).
+`ms /plugin new <folder>` creates a plugin, `ms /plugin check <folder>` checks it, `ms /plugin list` shows the installed ones. `ms /plugin search`, `install`, `update` and `remove` use the [catalog](plugins.md#the-catalog), in the editor it is *Extra / Plugins*. How to write one is described in [plugins.md](plugins.md).
 
 ### Other programs
 
@@ -458,4 +458,4 @@ The short names are in a text file next to the plugin, for example `bin/zip_Plug
 
 ## Tests
 
-`source/test/scriptformat/scriptformattest.dpr` checks the syntax. With a list of scripts it converts all of them, reads them back and compares the parameters in the file and in the plugins. `source/test/errorhandling/run.ps1 -Convert` runs the tests of the error handling in the new format. `source/test/commandline/run.ps1` checks inputs, results and passwords, `source/test/external/run.ps1` the commands for other programs, `source/test/pluginfolders/run.ps1` plugins without a DLL, `source/test/includedplugins/run.ps1` the included ones, `source/test/emailplugin/run.ps1` the password of the e-mail plugin.
+`source/test/scriptformat/scriptformattest.dpr` checks the syntax. With a list of scripts it converts all of them, reads them back and compares the parameters in the file and in the plugins. `source/test/errorhandling/run.ps1 -Convert` runs the tests of the error handling in the new format. `source/test/commandline/run.ps1` checks inputs, results and passwords, `source/test/external/run.ps1` the commands for other programs, `source/test/pluginfolders/run.ps1` plugins without a DLL, `source/test/includedplugins/run.ps1` the included ones, `source/test/plugininstall/run.ps1` the catalog and the installation, `source/test/emailplugin/run.ps1` the password of the e-mail plugin.

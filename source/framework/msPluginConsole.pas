@@ -17,7 +17,8 @@ implementation
 
 uses
   System.SysUtils, System.StrUtils, JclAnsiStrings, makestudio_TLB, msGlobals, msProgram,
-  msUtils, msInputs, msScriptFormat, msPluginFolders, msDescribe;
+  msUtils, msInputs, msScriptFormat, msPluginFolders, msDescribe,
+  msPluginCatalog, msPluginInstall;
 
 resourcestring
   stdPluginCreated = 'The plugin "%s" was created in %s';
@@ -34,7 +35,23 @@ resourcestring
   stdPluginNoFile = '%s(%d): The file "%s" does not exist';
   stdPluginParameters = 'Usage:' + sLineBreak +
     'ms /plugin new <folder> [/python | /powershell]' + sLineBreak +
-    'ms /plugin check <folder | name>' + sLineBreak + 'ms /plugin list';
+    'ms /plugin check <folder | name>' + sLineBreak + 'ms /plugin list' +
+    sLineBreak + 'ms /plugin search [<text>]' + sLineBreak +
+    'ms /plugin install <name> [/force]' + sLineBreak +
+    'ms /plugin update [<name>] [/force]' + sLineBreak +
+    'ms /plugin remove <name> [/force]' + sLineBreak +
+    'ms /plugin catalog [<address> | <folder> | default]';
+  stdPluginNotFound = 'The catalog does not contain a plugin "%s"';
+  stdPluginNoMatch = 'No plugin matches';
+  stdPluginInstalled = 'The plugin "%s" %s was installed in %s';
+  stdPluginRemoved = 'The plugin "%s" was removed';
+  stdPluginIsInstalled = 'The plugin "%s" %s is already installed';
+  stdPluginUpToDate = 'All plugins are up to date';
+  stdPluginStateInstalled = 'installed';
+  stdPluginStateIncluded = 'included';
+  stdPluginStateUpdate = '%s installed';
+  stdPluginNeeds = 'Needs: %s';
+  stdPluginForce = 'Add /force to do it anyway. The changes will be lost';
 
 // Files of a new plugin. The names of the command and of the plugin are
 // inserted with Format, except into the code
@@ -229,8 +246,117 @@ begin
   end;
 end;
 
+{ Catalog }
+
+procedure SearchPlugins(const AText: string);
+var
+  Entry: TCatalogEntry;
+  Plugin: TInstalledPlugin;
+  State: string;
+  Count: Integer;
+begin
+  Count := 0;
+  for Entry in LoadCatalog(GetCatalogAddress).Entries do
+  begin
+    if not Entry.Matches(AText) then
+      Continue;
+    Inc(Count);
+    State := '';
+    if FindInstalledPlugin(Entry.Name, Plugin) then
+      if Plugin.Origin = poIncluded then
+        State := ' (' + stdPluginStateIncluded + ')'
+      else if IsUpdate(Plugin, Entry) then
+        State := ' (' + Format(stdPluginStateUpdate, [Plugin.Version]) + ')'
+      else
+        State := ' (' + stdPluginStateInstalled + ')';
+    Print(Entry.Name + ' ' + Entry.Version + State);
+    if Entry.Description <> '' then
+      Print('  ' + Entry.Description);
+    if Entry.Needs <> '' then
+      Print('  ' + Format(stdPluginNeeds, [Entry.Needs]));
+  end;
+  if Count = 0 then
+    Print(stdPluginNoMatch);
+end;
+
+procedure InstallEntry(const ACatalog: TCatalog; const AEntry: TCatalogEntry;
+  AForce: Boolean);
+begin
+  InstallPlugin(ACatalog, AEntry, LoadPackage(ACatalog, AEntry), AForce);
+  Print(Format(stdPluginInstalled, [AEntry.Name, AEntry.Version,
+    UserPluginsFolder + '\' + AEntry.Name]));
+end;
+
+// AMustExist: "update" with a name
+procedure InstallByName(const AName: string; AForce, AMustExist: Boolean);
+var
+  Catalog: TCatalog;
+  Entry: TCatalogEntry;
+  Plugin: TInstalledPlugin;
+begin
+  if not FindInstalledPlugin(AName, Plugin) then
+  begin
+    if AMustExist then
+      raise EPluginError.CreateFmt(stdInstallUnknown, [AName]);
+  end
+  else
+    CheckOrigin(Plugin); // an error even without the catalog
+  Catalog := LoadCatalog(GetCatalogAddress);
+  if not Catalog.Find(AName, Entry) then
+    raise Exception.CreateFmt(stdPluginNotFound, [AName]);
+  // /force also repairs changed files
+  if (Plugin.Name <> '') and not IsUpdate(Plugin, Entry) and not AForce then
+    Print(Format(stdPluginIsInstalled, [Plugin.Name, Plugin.Version]))
+  else
+    InstallEntry(Catalog, Entry, AForce);
+end;
+
+// An error does not prevent the update of the others
+function UpdatePlugins(AForce: Boolean): Boolean;
+var
+  Catalog: TCatalog;
+  Entry: TCatalogEntry;
+  Plugin: TInstalledPlugin;
+  Count: Integer;
+begin
+  Result := True;
+  Count := 0;
+  Catalog := LoadCatalog(GetCatalogAddress);
+  for Plugin in ListInstalledPlugins do
+    if Catalog.Find(Plugin.Name, Entry) and IsUpdate(Plugin, Entry) then
+    begin
+      Inc(Count);
+      try
+        InstallEntry(Catalog, Entry, AForce);
+      except
+        on E: Exception do
+        begin
+          Print(E.Message);
+          if E is EPluginChanged then
+            Print(stdPluginForce);
+          Result := False;
+        end;
+      end;
+    end;
+  if Count = 0 then
+    Print(stdPluginUpToDate);
+end;
+
+procedure SetCatalog(const AAddress: string);
+begin
+  if SameText(AAddress, 'default') then
+    SetCatalogAddress('')
+  else
+  begin
+    // an address which cannot be read is not saved
+    LoadCatalog(AAddress);
+    SetCatalogAddress(AAddress);
+  end;
+end;
+
 procedure ListPlugins;
 var
+  Installed: TInstalledPlugin;
   Plugin: TPluginFolder;
   Command: TCommandDescription;
   S: string;
@@ -243,7 +369,12 @@ begin
   end;
   for Plugin in GetInstalledPlugins do
   begin
-    Print(Plugin.Name + ' (' + Plugin.Folder + ')');
+    S := Plugin.Name;
+    for Installed in ListInstalledPlugins do
+      if SameText(Installed.Folder, Plugin.Folder) and
+        (Installed.Version <> '') then
+        S := S + ' ' + Installed.Version;
+    Print(S + ' (' + Plugin.Folder + ')');
     for Command in Plugin.Commands do
     begin
       S := TPluginDescription(Command).Text;
@@ -256,11 +387,27 @@ begin
     Print(S);
 end;
 
+function ShowParameters: Integer;
+begin
+  Print(stdPluginParameters);
+  Result := 1;
+end;
+
 function RunPluginCommand: Integer;
 var
-  Command: string;
+  Command, Name: string;
+  Count: Integer;
+  IsForced: Boolean;
 begin
   Result := 0;
+  // search, install, update, remove, catalog: one text, and /force at the end
+  Count := ParamCount;
+  IsForced := (Count > 2) and SameText(ParamStr(Count), '/force');
+  if IsForced then
+    Dec(Count);
+  Name := '';
+  if Count = 3 then
+    Name := ParamStr(3);
   Command := ParamStr(2);
   if SameText(Command, 'new') and not ParamStr(3).StartsWith('/') and
     ((ParamCount = 3) or (ParamCount = 4) and MatchText(ParamStr(4),
@@ -270,11 +417,39 @@ begin
     Result := Ord(not CheckPlugin(ParamStr(3)))
   else if SameText(Command, 'list') and (ParamCount = 2) then
     ListPlugins
+  else if SameText(Command, 'search') and (Count <= 3) and not IsForced then
+    SearchPlugins(Name)
+  else if (Count > 3) or Name.StartsWith('/') then
+    Result := ShowParameters
   else
-  begin
-    Print(stdPluginParameters);
-    Result := 1;
-  end;
+    try
+      if SameText(Command, 'install') and (Name <> '') then
+        InstallByName(Name, IsForced, False)
+      else if SameText(Command, 'update') and (Name <> '') then
+        InstallByName(Name, IsForced, True)
+      else if SameText(Command, 'update') then
+        Result := Ord(not UpdatePlugins(IsForced))
+      else if SameText(Command, 'remove') and (Name <> '') then
+      begin
+        RemovePlugin(Name, IsForced);
+        Print(Format(stdPluginRemoved, [Name]));
+      end
+      else if SameText(Command, 'catalog') and not IsForced then
+      begin
+        if Name <> '' then
+          SetCatalog(Name);
+        Print(GetCatalogAddress);
+      end
+      else
+        Result := ShowParameters;
+    except
+      on E: EPluginChanged do
+      begin
+        Print(E.Message);
+        Print(stdPluginForce);
+        Result := 1;
+      end;
+    end;
 end;
 
 end.

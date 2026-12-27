@@ -294,6 +294,11 @@ begin
       Writeln('ms /plugin new <folder> [/python]    create a plugin');
       Writeln('ms /plugin check <folder | name>');
       Writeln('ms /plugin list');
+      Writeln('ms /plugin search [<text>]    plugins of the catalog');
+      Writeln('ms /plugin install <name>');
+      Writeln('ms /plugin update [<name>]');
+      Writeln('ms /plugin remove <name>');
+      Writeln('ms /plugin catalog [<address> | <folder> | default]');
       Writeln('Exit code: 0 = successful, 1 = error');
       ExitCode := 1;
     end;

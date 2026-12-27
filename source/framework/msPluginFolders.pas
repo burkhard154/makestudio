@@ -30,9 +30,13 @@ type
 function LoadPluginFolder(const AFolder: string): TPluginFolder;
 // Plugins in the program folder and in the folder of the user
 function GetInstalledPlugins: TArray<TPluginFolder>;
+// After an installation. Plugins of open programs stay valid
+procedure ReloadInstalledPlugins;
 // Incorrect scripts and names which are used twice
 function GetInstalledErrors: TArray<string>;
 
+// Name of a folder or a script. The dot separates both
+function IsPluginName(const AName: string): Boolean;
 // Raises an exception if the name of a folder is not possible
 procedure CheckPluginName(const AName: string);
 function ProgramPluginsFolder: string;
@@ -194,7 +198,6 @@ begin
   P.Kind := pkTextPairs;
 end;
 
-// Name of a folder or a script. The dot separates both
 function IsPluginName(const AName: string): Boolean;
 begin
   Result := IsName(AName) and not AName.Contains('.');
@@ -381,6 +384,13 @@ begin
     ReadInstalled(UserPluginsFolder);
   end;
   Result := Installed;
+end;
+
+procedure ReloadInstalledPlugins;
+begin
+  IsInstalledRead := False;
+  Installed := nil;
+  InstalledErrors := nil;
 end;
 
 function GetInstalledErrors: TArray<string>;

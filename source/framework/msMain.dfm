@@ -4088,6 +4088,12 @@ object FormMain: TFormMain
       Hint = 'Shows the stored passwords'
       OnExecute = acPasswordsExecute
     end
+    object acPlugins: TAction
+      Category = 'Extra'
+      Caption = 'Plugins...'
+      Hint = 'Installs, updates and removes plugins'
+      OnExecute = acPluginsExecute
+    end
     object acCommandList: TAction
       Category = 'View'
       Caption = 'Commands'
@@ -4340,6 +4346,9 @@ object FormMain: TFormMain
       end
       object Passwords1: TMenuItem
         Action = acPasswords
+      end
+      object Plugins1: TMenuItem
+        Action = acPlugins
       end
       object N8: TMenuItem
         Caption = '-'

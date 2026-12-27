@@ -210,6 +210,11 @@
         <DCCReference Include="msDescribe.pas"/>
         <DCCReference Include="msRun.pas"/>
         <DCCReference Include="msPluginFolders.pas"/>
+        <DCCReference Include="msPluginCatalog.pas"/>
+        <DCCReference Include="msPluginInstall.pas"/>
+        <DCCReference Include="msPluginList.pas">
+            <Form>FormPluginList</Form>
+        </DCCReference>
         <DCCReference Include="msPluginCommand.pas"/>
         <DCCReference Include="msEditHead.pas">
             <Form>FormEditHead</Form>

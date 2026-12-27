@@ -143,7 +143,7 @@ Other programs work the same way with [`program`](script-format.md#other-program
 - `use` is at the beginning of the script. The path starts at the folder of the script, variables are not possible.
 - If a plugin is installed and named with `use`, the one of `use` is taken.
 - If the name exists in both installed folders, the included one is taken and the log contains a message.
-- Installed plugins are read at the start of Make Studio. An incorrect one is reported in the log.
+- Installed plugins are read at the start of Make Studio and after changes in *Extra / Plugins*. An incorrect one is reported in the log.
 
 ## Rules for good plugins
 
@@ -153,6 +153,27 @@ Other programs work the same way with [`program`](script-format.md#other-program
 - Do not ask questions and do not show windows, the script can run on a build server.
 - Return paths and numbers as `result`, not only as text in the log.
 - A plugin can do everything the user can do. Say in the README if it uses the internet or changes files.
+
+## The catalog
+
+*Extra / Plugins* in the editor shows the installed plugins and the ones in the catalog, and installs, updates and removes them. The command line does the same:
+
+```
+ms /plugin search csv
+ms /plugin install csv
+ms /plugin update
+ms /plugin remove csv
+```
+
+- `update` without a name updates all plugins from the catalog.
+- If files of an installed plugin were changed or added, `update` and `remove` stop. The editor asks, on the command line `/force` overwrites them. A virtual environment (`.venv`) is kept.
+- Included plugins and copied folders are never changed.
+- A package is only installed if its SHA-256 checksum is the one of the catalog and the plugin has no errors. If something fails, the old version stays.
+- If a script is opened in the editor and a plugin is missing, the editor offers to search for it.
+
+The public catalog is the repository [makestudio-plugins](https://github.com/burkhard154/makestudio-plugins). It is not public before the release of version 5. How to submit a plugin is described there.
+
+A company can have its own catalog. It needs a `catalog.json` and the packages, on an `https` address or in a folder; `build.py` of the repository creates both. `ms /plugin catalog <address or folder>` or *Catalog...* in the dialog selects it, `ms /plugin catalog default` sets it back. The environment variable `MAKESTUDIO_CATALOG` has priority, for example on a build server.
 
 ## Included plugins
 

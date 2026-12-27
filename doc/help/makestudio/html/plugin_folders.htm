@@ -28,6 +28,15 @@ ms.exe /plugin check signing</pre>
 <tr><td><code>%APPDATA%\MakeStudio\plugins</code></td><td>Copy the folder into it and start Make Studio again. The commands are available in all programs.</td></tr>
 <tr><td>Any other folder</td><td>Add the command <a href="commands.htm#use">Use plugin</a> at the beginning of the program.</td></tr>
 </table>
+<h2><a name="catalog"></a>Install from the catalog</h2>
+<p><b>Extra / Plugins...</b> shows the installed plugins and the ones you can install. Select one and click <b>Install</b>. Its commands are available at once. The same is possible on the <a href="command_line.htm#plugin">command line</a>, for example <code>ms.exe /plugin install csv</code>.</p>
+<ul>
+<li>If you open a program and one of its plugins is missing, Make Studio offers to search for it.</li>
+<li><b>Update</b> replaces a plugin by the version of the catalog. If you have changed its files, Make Studio asks first. On the command line you need <code>/force</code>.</li>
+<li>Included plugins and folders you have copied yourself are never changed.</li>
+<li><b>Catalog...</b> selects another catalog, for example the one of your company. This can be an <code>https</code> address or a folder.</li>
+<li>Every package is compared with its checksum in the catalog before it is installed.</li>
+</ul>
 <p>If a plugin is missing or incorrect, the program is not started. Incorrect installed plugins are reported in the logbook at the start of Make Studio.</p>
 <h2><a name="included"></a>Included plugins</h2>
 <table>

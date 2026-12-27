@@ -132,6 +132,8 @@ type
     acEditSchedule: TAction;
     acPasswords: TAction;
     Passwords1: TMenuItem;
+    acPlugins: TAction;
+    Plugins1: TMenuItem;
     mnTasks: TMenuItem;
     GelpanteTasks1: TMenuItem;
     AuftragslistealsVorgangplanen1: TMenuItem;
@@ -263,6 +265,7 @@ type
     procedure acToggleBreakpointExecute(Sender: TObject);
     procedure acEditScheduleExecute(Sender: TObject);
     procedure acPasswordsExecute(Sender: TObject);
+    procedure acPluginsExecute(Sender: TObject);
     procedure acCommentExecute(Sender: TObject);
     procedure acReplaceExecute(Sender: TObject);
     procedure acReplaceScriptDirWithVariableExecute(Sender: TObject);
@@ -332,7 +335,7 @@ uses
   msUtils, msVarListInspect,
   msfrmLogbook, msfrmCommands, msfrmRunListListbox, Contnrs,
   msFrmSelectCommandTypeByExt, msScriptFormat, msAskInputs, msStoreSecret,
-  msSecretList, System.Math;
+  msSecretList, msPluginList, System.Math;
 
 const
   // stored settings
@@ -499,6 +502,17 @@ end;
 function TFormMain.LoadProgram(const AFilename: string): Boolean;
 begin
   Result := Programhandler.LoadFromFile(AFilename);
+  // a script can need several plugins
+  while not Result and (Programhandler.MissingPlugin <> '') do
+  begin
+    if (MessageDlg(AFilename + sLineBreak + sLineBreak +
+      Programhandler.LoadError + sLineBreak + sLineBreak + stdSearchPlugin,
+      mtError, [mbYes, mbNo], 0) <> mrYes) or
+      not DlgPluginList(Programhandler.MissingPlugin) then
+      Exit;
+    UpdatePlugins;
+    Result := Programhandler.LoadFromFile(AFilename);
+  end;
   if not Result then
     MessageDlg(AFilename + sLineBreak + sLineBreak + Programhandler.LoadError,
       mtError, [mbOK], 0);
@@ -557,19 +571,15 @@ begin
   // command line
   if ParamCount > 0 then
   begin
-    if Programhandler.LoadFromFile(ParamStr(1)) then
-    begin
-      if FindCmdLineSwitch('r', ['-', '/'], True) then
-      begin
-        Programhandler.Execute;
-        if FindCmdLineSwitch('e', ['-', '/'], True) then
-          Forms.Application.Terminate;
-      end;
-    end
     // no dialog if the program was started without a user
-    else if not FindCmdLineSwitch('r', ['-', '/'], True) then
-      MessageDlg(ParamStr(1) + sLineBreak + sLineBreak +
-        Programhandler.LoadError, mtError, [mbOK], 0);
+    if not FindCmdLineSwitch('r', ['-', '/'], True) then
+      LoadProgram(ParamStr(1))
+    else if Programhandler.LoadFromFile(ParamStr(1)) then
+    begin
+      Programhandler.Execute;
+      if FindCmdLineSwitch('e', ['-', '/'], True) then
+        Forms.Application.Terminate;
+    end;
   end;
 end;
 
@@ -925,6 +935,18 @@ begin
   DlgSecretList;
 end;
 
+procedure TFormMain.acPluginsExecute(Sender: TObject);
+begin
+  if DlgPluginList then
+  begin
+    UpdatePlugins;
+    Programhandler.CreateUnknownCommands;
+    // the description of a command can have changed
+    Programhandler.Refresh;
+    UpdateCaption;
+  end;
+end;
+
 procedure TFormMain.acCommandListExecute(Sender: TObject);
 begin
   ShowDockForm(FormCommands);
@@ -1212,6 +1234,7 @@ end;
 procedure TFormMain.UpdateActionList;
 begin
   acStop.Enabled := Programhandler.ActiveProgram.IsRun;
+  acPlugins.Enabled := not Programhandler.IsRun;
   acRun.Enabled := Programhandler.ActiveProgram.ActiveProgram.IsPaused or not Programhandler.ActiveProgram.IsRun;
   acDebugNext.Enabled := Programhandler.ActiveProgram.IsPaused or not Programhandler.ActiveProgram.IsRun;
   acDebugCurrent.Enabled := not Programhandler.ActiveProgram.IsRun;

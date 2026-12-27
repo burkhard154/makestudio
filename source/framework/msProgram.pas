@@ -695,6 +695,7 @@ type
     FIsCalled: Boolean;
 
     FLoadError: string;
+    FMissingPlugin: string;
     FLastError: TProgramError;
     FInputValues: TStringList;
     FSecretNames: TStringList;
@@ -758,6 +759,8 @@ type
     function LoadFromStrings(sl: TStrings; Insert: Boolean; InsertAt: Integer)
       : Boolean; overload;
     function LoadFromStrings(sl: TStrings): Boolean; overload;
+    // After a plugin was installed: creates the commands which were unknown
+    procedure CreateUnknownCommands;
     function SaveToStrings(sl: TStrings; OnlySelected: Boolean)
       : Boolean; overload;
     function SaveToStrings(sl: TStrings): Boolean; overload;
@@ -793,6 +796,8 @@ type
 
     property Filename: string read FFilename write FFilename;
     property LoadError: string read FLoadError; // of the last LoadFromFile
+    // Name of the plugin if this is the reason
+    property MissingPlugin: string read FMissingPlugin;
     // why LoadFromFile, CheckSyntax or Execute returned False
     property LastError: TProgramError read FLastError;
     // checked inputs and results
@@ -941,6 +946,7 @@ resourcestring
   stdErrNoResult = 'Command "%s" did not return a result';
   stdErrorIgnored = 'The error is ignored';
   stdErrorHandled = 'Continue with "%s" in line %d';
+  stdSearchPlugin = 'Do you want to search for it in the catalog?';
   stdSyntaxOK = 'Syntax check successful';
   stdErrIncludeStackOverflow =
     'Too many recourse INCLUDE calls - Program aborded!';
@@ -2414,6 +2420,7 @@ var
 begin
   Result := False;
   FLoadError := '';
+  FMissingPlugin := '';
   FLastError.Clear;
   Clear;
   // if loading fails, saving must not overwrite the file opened before
@@ -2440,6 +2447,8 @@ begin
       On E: Exception do
       begin
         FLoadError := E.Message;
+        if E is EMissingPlugin then
+          FMissingPlugin := EMissingPlugin(E).PluginName;
         FLastError.Code := DefaultErrorCode;
         FLastError.Message := E.Message;
         FLastError.Filename := ExpandFileName(AFilename);
@@ -2545,6 +2554,60 @@ begin
     DoRefresh;
     Result := True;
   finally
+    sl.Free;
+  end;
+end;
+
+procedure TProgram.CreateUnknownCommands;
+var
+  sl: TStringList;
+  Script: TScriptProgram;
+  Lines: TArray<Integer>;
+  Text: string;
+  I, Index: Integer;
+  IsFound, WasModified: Boolean;
+  Used: TArray<TPluginFolder>;
+begin
+  IsFound := False;
+  Used := GetUsedPlugins;
+  for I := 0 to Count - 1 do
+    IsFound := IsFound or (Items[I] is TCommand) and
+      (TCommand(Items[I]).FUnknownLines <> nil) and
+      (FindPluginCommand(Used, Items[I].Identifier) <> nil);
+  if not IsFound then
+    Exit;
+
+  sl := TStringList.Create;
+  Script := TScriptProgram.Create;
+  try
+    // the names of the parameters are only known with the plugin
+    if IsScriptFilename(FFilename) then
+      try
+        Text := GetScriptText(FFilename, Lines);
+        Script.ReadScript(Text, ExtractFileDir(FFilename));
+        Script.WriteOld(sl);
+      except
+        on E: EScriptError do
+        begin
+          // the program stays as it is
+          DoLogbookMessage(E.Message);
+          Exit;
+        end;
+      end
+    else
+      SaveToStrings(sl);
+
+    WasModified := Modified;
+    Index := 0;
+    if Selected <> nil then
+      Index := IndexOf(Selected);
+    LoadFromStrings(sl);
+    if (Index >= 0) and (Index < Count) then
+      Selected := Items[Index];
+    Modified := WasModified;
+    DoRefresh;
+  finally
+    Script.Free;
     sl.Free;
   end;
 end;

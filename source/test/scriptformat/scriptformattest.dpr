@@ -21,8 +21,8 @@ program scriptformattest;
 {$R ..\..\framework\makestudio.tlb}
 
 uses
-  System.SysUtils, System.Classes, System.StrUtils, System.IOUtils,
-  makestudio_TLB, msProgram, msGlobals, msUtils, msScriptFormat, msForEach;
+  Winapi.Windows, System.SysUtils, System.Classes, System.StrUtils, System.IOUtils,
+  makestudio_TLB, msPluginFolders, msProgram, msGlobals, msUtils, msScriptFormat, msForEach;
 
 const
   Head = 'makestudio 5'#10;
@@ -655,6 +655,60 @@ begin
   end;
 end;
 
+// The plugin is installed while a script which uses it is open
+procedure TestInstallLater(const AFolder, AText, AExpected: string);
+var
+  Data, Plugin, Filename, Text: string;
+begin
+  Data := GetEnvironmentVariable('APPDATA');
+  Plugin := TPath.Combine(AFolder, 'scriptformat-appdata');
+  Filename := TPath.Combine(AFolder, 'scriptformat-later.ms');
+  SetEnvironmentVariable('APPDATA', PChar(Plugin));
+  try
+    ReloadInstalledPlugins;
+    TFile.WriteAllText(Filename, AText);
+    if not Programhandler.LoadFromFile(Filename) then
+      Fail(AText, 'cannot be loaded without the plugin');
+    ForceDirectories(Plugin + '\MakeStudio\plugins\later');
+    TFile.WriteAllText(Plugin + '\MakeStudio\plugins\later\run.ms',
+      Head + 'input MY_FILE'#10'  type: file'#10'input COUNT = 1'#10 +
+      'input ON = false'#10'input TEXT = ""'#10'result DONE');
+    ReloadInstalledPlugins;
+    CommandTypes.ShowPlugins(Programhandler.GetUsedPlugins);
+    Programhandler.CreateUnknownCommands;
+    if Programhandler.Modified then
+      Fail(AText, 'is modified');
+    if AExpected = '' then
+      Exit; // stays unknown
+    if not Programhandler.SaveToFile(Filename) then
+      Fail(AText, 'cannot be saved');
+    Text := TFile.ReadAllText(Filename).Replace(#13#10, #10);
+    if Text <> Head + #10 + AExpected then
+      Fail(AText, sLineBreak + Text);
+  finally
+    Programhandler.Clear;
+    if DirectoryExists(Plugin) then
+      TDirectory.Delete(Plugin, True);
+    DeleteFile(Filename);
+    SetEnvironmentVariable('APPDATA', PChar(Data));
+    ReloadInstalledPlugins;
+    CommandTypes.ShowPlugins(nil);
+  end;
+end;
+
+procedure InstallTests(const AFolder: string);
+begin
+  TestInstallLater(AFolder, Head + 'result T'#10'later.run'#10 +
+    '  count: 5'#10'  on: true'#10 +
+    '  text: "x y"'#10'  result: T'#10,
+    'result T'#10'later.run'#10'  count: 5'#10'  on: true'#10 +
+    '  text: "x y"'#10'  result: T'#10);
+  TestInstallLater(AFolder, Head + 'off later.run'#10 +
+    '  on-error: continue'#10, 'off later.run'#10'  on-error: continue'#10);
+  // not possible with this plugin
+  TestInstallLater(AFolder, Head + 'later.run'#10'  other: 1'#10, '');
+end;
+
 procedure ConvertAll(const AList, AFolder: string);
 var
   Files: TStringList;
@@ -666,6 +720,7 @@ begin
   InitGlobals(mkCommandLine);
   InitializeApplication;
   EditorTests(AFolder);
+  InstallTests(AFolder);
   Files := TStringList.Create;
   Commands := 0;
   Short := 0;

@@ -216,7 +216,7 @@ Existing plugins with a DLL stay as they are.
 3. Done: JSON in variables, see [script-format.md](../script-format.md#json)
 4. Done: plugin folders, `description`, `use`, commands in the editor, `ms /plugin new`, `check` and `list`, see [plugins.md](../plugins.md). New templates for DLLs in Delphi and C#, example in C++
 5. Done: the plugins `signing`, `http` and `github`, included in the setup, see [plugins.md](../plugins.md#included-plugins)
-6. Catalog and `ms /plugin install`
+6. Done: catalog, `ms /plugin install` and *Extra / Plugins* in the editor, see [plugins.md](../plugins.md#the-catalog)
 
 Every step has its own tests and documentation.
 

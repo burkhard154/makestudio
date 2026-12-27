@@ -42,7 +42,12 @@ if errorlevel 1 echo Build failed</pre>
 <tr><th>Call</th><th>Function</th></tr>
 <tr><td><code>ms.exe /plugin new textfile</code></td><td>Creates the folder with a working example in PowerShell. Add <code>/python</code> for Python.</td></tr>
 <tr><td><code>ms.exe /plugin check textfile</code></td><td>Checks the descriptions, scripts and files of a folder or an installed plugin</td></tr>
-<tr><td><code>ms.exe /plugin list</code></td><td>Shows the installed plugins and their commands</td></tr>
+<tr><td><code>ms.exe /plugin list</code></td><td>Shows the installed plugins, their versions and their commands</td></tr>
+<tr><td><code>ms.exe /plugin search csv</code></td><td>Shows the plugins of the <a href="plugin_folders.htm#catalog">catalog</a>. Without a text it shows all of them.</td></tr>
+<tr><td><code>ms.exe /plugin install csv</code></td><td>Installs a plugin from the catalog</td></tr>
+<tr><td><code>ms.exe /plugin update</code></td><td>Updates all plugins from the catalog, or only one with <code>/plugin update csv</code></td></tr>
+<tr><td><code>ms.exe /plugin remove csv</code></td><td>Removes a plugin from the catalog</td></tr>
+<tr><td><code>ms.exe /plugin catalog</code></td><td>Shows the address of the catalog. An address or a folder behind it is used from now on, <code>default</code> sets it back.</td></tr>
 </table>
 <h2>Readable scripts</h2>
 <p>Programs can also be saved in a readable text format (<code>*.ms</code>). It is easier to edit and to compare. Select the file type in <b>Save as</b>, or convert a file:</p>

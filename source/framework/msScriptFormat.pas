@@ -36,6 +36,12 @@ type
     property Line: Integer read FLine; // starting with 1
   end;
 
+  // A command needs a plugin which is not installed
+  EMissingPlugin = class(EScriptError)
+  public
+    PluginName: string;
+  end;
+
   TScriptParam = record
     Name: string;
     Value: string;
@@ -239,7 +245,8 @@ resourcestring
     'The command "%s" contains line breaks, the old format does not support them';
   stdScriptErrDescription = '%s, line %d: %s';
   stdScriptErrExists = 'The file "%s" already exists';
-  stdScriptErrNoPlugin = 'Plugin "%s" is not installed (command "%s")';
+  stdScriptErrNoPlugin = 'Plugin "%s" is not installed (command "%s"). ' +
+    'Available ones: Extra / Plugins or "ms /plugin search"';
   stdScriptErrNoPluginCommand = 'The plugin "%s" has no command "%s"';
   stdScriptErrUseVariable = 'Variables are not possible here: %s';
 
@@ -412,6 +419,7 @@ type
     FHeadOnly: Boolean;
     FIsFinished: Boolean; // the head is complete
     procedure Error(const AMessage: string);
+    procedure MissingPlugin(const AName: string);
     function Rest: string;
     procedure SkipSpaces;
     function AtEnd: Boolean;
@@ -1735,7 +1743,9 @@ begin
   Result := True;
 end;
 
-function WriteOriginal(ACommand: TScriptCommand): string;
+// APlugin: only if the parameters have the names of a script
+function WriteOriginal(ACommand: TScriptCommand;
+  APlugin: TCommandDescription = nil): string;
 const
   Settings: array [0 .. 2] of string = ('caption', 'on-error', 'result');
 
@@ -1753,17 +1763,28 @@ var
 begin
   Result := NameText(ACommand.Identifier);
   for P in ACommand.Params do
-    Result := Result + #10'  ' + NameText(P.Name) + ': ' +
-      IndentLines(RenderText(P.Value));
+  begin
+    Result := Result + #10'  ' + NameText(P.Name) + ': ';
+    // without the plugin nobody knew that these were no texts
+    if (APlugin <> nil) and (APlugin.IndexOf(P.Name) >= 0) and
+      (IsName(P.Value) or IsInteger(P.Value)) and
+      (APlugin.Params[APlugin.IndexOf(P.Name)].Kind in [pkBool, pkInt, pkName,
+      pkSimple]) then
+      Result := Result + P.Value
+    else
+      Result := Result + IndentLines(RenderText(P.Value));
+  end;
   Result := Result + WriteSettings(nil, ACommand);
 end;
 
 function WriteCommand(AProgram: TScriptProgram; ACommand: TScriptCommand;
   const ABaseDir: string): string;
+var
+  Prefix, Reason: string;
 
   // Read the text again and compare the result
-  function Check(ADescription: TCommandDescription;
-    const AText: string): Boolean;
+  function Check(ADescription: TCommandDescription; const AText: string;
+    AOnlyRead: Boolean = False): Boolean;
   var
     Test: TScriptProgram;
   begin
@@ -1775,20 +1796,45 @@ function WriteCommand(AProgram: TScriptProgram; ACommand: TScriptCommand;
       try
         Test.ReadText(AProgram.Used, False, Format('%s %d'#10'%s', [Header,
           ScriptFormatVersion, AText]), ABaseDir);
-        Result := (Test.Count = 1) and SameCommand(ADescription, ACommand,
-          Test[0]);
+        Result := (Test.Count = 1) and (AOnlyRead or
+          SameCommand(ADescription, ACommand, Test[0]));
       except
-        on EScriptError do
+        on E: EScriptError do
+        begin
           Result := False;
+          Reason := E.Detail;
+        end;
       end;
     finally
       Test.Free;
     end;
   end;
 
+  // The script was read before the plugin was installed, so the parameters
+  // still have the names of the script
+  function ReadLater(out AText: string): Boolean;
+  var
+    Plugin: TCommandDescription;
+    P: TScriptParam;
+  begin
+    // it does not have the prefix either
+    Plugin := FindPluginCommand(AProgram.Used, ACommand.Identifier);
+    Result := Plugin <> nil;
+    if Result then
+      for P in ACommand.Params do
+        Result := Result and (Plugin.IndexOfOriginal(P.Name) < 0);
+    if Result then
+    begin
+      AText := Prefix + WriteOriginal(ACommand, Plugin);
+      Result := Check(nil, AText, True);
+      // not correct for the plugin, for example a result it does not have
+      if not Result then
+        raise EScriptError.CreateLine(ACommand.Line, Reason);
+    end;
+  end;
+
 var
   Description: TCommandDescription;
-  Prefix: string;
 begin
   Prefix := IfThen(ACommand.Disabled, 'off ', '');
   ACommand.WrittenShort := True;
@@ -1802,7 +1848,7 @@ begin
 
   ACommand.WrittenShort := False;
   Result := Prefix + WriteOriginal(ACommand);
-  if not Check(nil, Result) then
+  if not Check(nil, Result) and not ReadLater(Result) then
   begin
     // the plugin is not installed or has changed
     if IsPluginCommand(ACommand.Identifier) and
@@ -1884,6 +1930,18 @@ begin
   FProgram := AProgram;
   if ABaseDir <> '' then
     FBaseDir := ExpandFileName(ABaseDir);
+end;
+
+procedure TScriptReader.MissingPlugin(const AName: string);
+var
+  E: EMissingPlugin;
+begin
+  if FindPluginFolder(FProgram.Used, AName) <> nil then
+    Error(MissingPluginText(FProgram.Used, AName));
+  E := EMissingPlugin.CreateLine(FLine + 1, MissingPluginText(FProgram.Used,
+    AName));
+  E.PluginName := AName.Split(['.'])[0];
+  raise E;
 end;
 
 procedure TScriptReader.Error(const AMessage: string);
@@ -2655,7 +2713,7 @@ begin
       FCurrent.Identifier := Name;
       // only commands with a description have a main value
       if not IsQuoted and Name.Contains('.') and HasMainValue then
-        Error(MissingPluginText(FProgram.Used, Name));
+        MissingPlugin(Name);
     end
     else if MatchText(Description.Identifier, [IdIf, IdWhile]) then
       ReadCondition
