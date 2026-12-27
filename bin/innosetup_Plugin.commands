@@ -7,3 +7,9 @@ result=path of the setup
 main=ProjectFile, path
 output=OutputFile, path
 options=Options, text
+help=Creates a setup from an Inno Setup script. Inno Setup 6 or 7 must be installed
+help.main=Inno Setup script (*.iss)
+help.output=Setup file to create. Without it, the script decides
+help.options=Additional options of the compiler, for example /DVERSION=1.0
+example=innosetup "setup.iss"
+example=  result: SETUPFILE

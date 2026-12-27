@@ -5,27 +5,45 @@
 type=Delphi32.SetDelphiVersion
 caption=Set Delphi Version|Set Delphi32 Version|Delphi32 Version setzten
 main=Delphiversion, enum(5=0|6=1|7=2|2005=3|2006=4|2007=5|2009=6|2010=7|XE=8|XE2=9|XE3=10|XE4=11|XE5=12|XE6=13|XE7=14|XE8=15|10=16|10.1=17|10.2=18|10.3=19|10.4=20|11=21|12=22|13=23)
+help=Selects the Delphi version for the following Delphi commands
+help.main=Version, for example 12 or 13
+example=delphi.version 13
 
 [delphi.check-version]
 type=delphi32.CheckVersion
 caption=Check Delphi Version|Check Delphi32 Version
 main=Version, enum(5=0|6=1|7=2|2005=3|2006=4|2007=5|2009=6|2010=7|XE=8|XE2=9|XE3=10|XE4=11|XE5=12|XE6=13|XE7=14|XE8=15|10=16|10.1=17|10.2=18|10.3=19|10.4=20|11=21|12=22|13=23)
 variable=Variable, text, default=DelphiVersion
+help=Writes True or False to a variable: is this Delphi version installed?
+help.main=Version
+help.variable=Name of the variable
+example=delphi.check-version 13
+example=  variable: "HAS_D13"
 
 [delphi.platform]
 type=delphi.SelectDelphiPlatform
 caption=Select Delphi Platform
 main=Platform, enum(osx32=0|win32=1|win64=2|ios-device=3|ios-simulator=4|android32=5|osx64=6|ios-device32=7|ios-device64=8|android64=9)
+help=Selects the target platform for the following Delphi commands
+help.main=Platform
+example=delphi.platform win64
 
 [delphi.namespaces]
 type=delphi32.EditNamespaces
 caption=Preset Delphi Namespaces
 main=Namespaces, text
+help=Sets the unit scope names for older source code, so that the compiler finds Forms as Vcl.Forms
+help.main=Names, separated by semicolons
+example=delphi.namespaces "Vcl;System;Winapi"
 
 [delphi.resource]
 type=delphi32.brcc32
 main=RCFile, path
 options=Options, text
+help=Compiles a resource script to a .res file
+help.main=Resource script (*.rc)
+help.options=Additional options of the resource compiler
+example=delphi.resource "icons.rc"
 
 [delphi.compile]
 type=Delphi32.Module
@@ -35,6 +53,15 @@ switches=CompilerSwitch, text
 output=OutputDir, path
 search-path=SearchPathCount/SearchPath#, paths, default=@package-folder
 all-platforms=AllPlattforms, bool(False|True), default=False
+help=Compiles a Delphi project or package with the selected version and platform
+help.main=Project (*.dpr) or package (*.dpk)
+help.switches=Additional options of the compiler, for example -B to build all units
+help.output=Folder for the result
+help.search-path=Folders for the Delphi search path. Without it, the folder of a package (.dpk) is used. [ ] = none
+help.all-platforms=true: for all platforms, not only the selected one
+example=delphi.compile "source\app.dpr"
+example=  switches: "-B"
+example=  output: "bin"
 
 [delphi.install]
 type=Delphi32.Module
@@ -44,6 +71,13 @@ switches=CompilerSwitch, text
 output=OutputDir, path
 search-path=SearchPathCount/SearchPath#, paths, default=@package-folder
 all-platforms=AllPlattforms, bool(False|True), default=False
+help=Compiles a package and installs it in the Delphi IDE. Delphi must be closed
+help.main=Package (*.dpk)
+help.switches=Additional options of the compiler
+help.output=Folder for the result
+help.search-path=Folders for the Delphi search path. Without it, the folder of a package (.dpk) is used. [ ] = none
+help.all-platforms=true: for all platforms, not only the selected one
+example=delphi.install "packages\my.dpk"
 
 [delphi.uninstall]
 type=Delphi32.Module
@@ -53,6 +87,11 @@ hidden=CompilerSwitch, text
 hidden=OutputDir, text
 search-path=SearchPathCount/SearchPath#, paths, default=@package-folder
 all-platforms=AllPlattforms, bool(False|True), default=False
+help=Removes a package from the Delphi IDE. Delphi must be closed
+help.main=Package (*.dpk)
+help.search-path=Folders for the Delphi search path. Without it, the folder of a package (.dpk) is used. [ ] = none
+help.all-platforms=true: for all platforms, not only the selected one
+example=delphi.uninstall "packages\my.dpk"
 
 [delphi.install-expert]
 type=Delphi32.Module
@@ -62,6 +101,13 @@ switches=CompilerSwitch, text
 output=OutputDir, path
 search-path=SearchPathCount/SearchPath#, paths, default=@package-folder
 all-platforms=AllPlattforms, bool(False|True), default=False
+help=Compiles a DLL and installs it as an expert in the Delphi IDE. Delphi must be closed
+help.main=Project of the DLL (*.dpr)
+help.switches=Additional options of the compiler
+help.output=Folder for the result
+help.search-path=Folders for the Delphi search path. Without it, the folder of a package (.dpk) is used. [ ] = none
+help.all-platforms=true: for all platforms, not only the selected one
+example=delphi.install-expert "expert.dpr"
 
 [delphi.searchpath]
 type=Delphi32.Module
@@ -71,6 +117,10 @@ hidden=CompilerSwitch, text
 hidden=OutputDir, text
 main=SearchPathCount/SearchPath#, paths
 all-platforms=AllPlattforms, bool(False|True), default=False
+help=Adds folders to the search path of Delphi. Delphi must be closed
+help.main=List of folders
+help.all-platforms=true: for all platforms, not only the selected one
+example=delphi.searchpath ["source" "source\units"]
 
 [delphi.remove-searchpath]
 type=Delphi32.Module
@@ -80,6 +130,10 @@ hidden=CompilerSwitch, text
 hidden=OutputDir, text
 main=SearchPathCount/SearchPath#, paths
 all-platforms=AllPlattforms, bool(False|True), default=False
+help=Removes folders from the search path of Delphi. Delphi must be closed
+help.main=List of folders
+help.all-platforms=true: for all platforms, not only the selected one
+example=delphi.remove-searchpath ["source"]
 
 [delphi.remove-searchpath-tree]
 type=Delphi32.Module
@@ -89,6 +143,10 @@ hidden=CompilerSwitch, text
 hidden=OutputDir, text
 main=SearchPathCount/SearchPath#, paths
 all-platforms=AllPlattforms, bool(False|True), default=False
+help=Removes folders and all their subfolders from the search path of Delphi. Delphi must be closed
+help.main=List of folders
+help.all-platforms=true: for all platforms, not only the selected one
+example=delphi.remove-searchpath-tree ["source"]
 
 [delphi.reset-searchpath]
 type=Delphi32.Module
@@ -98,6 +156,10 @@ hidden=CompilerSwitch, text
 hidden=OutputDir, text
 search-path=SearchPathCount/SearchPath#, paths
 all-platforms=AllPlattforms, bool(False|True), default=False
+help=Restores the original search path of Delphi. All added folders are lost. Delphi must be closed
+help.search-path=Not needed
+help.all-platforms=true: for all platforms, not only the selected one
+example=delphi.reset-searchpath
 
 [delphi.remove-user-packages]
 type=Delphi32.Module
@@ -107,6 +169,10 @@ hidden=CompilerSwitch, text
 hidden=OutputDir, text
 search-path=SearchPathCount/SearchPath#, paths
 all-platforms=AllPlattforms, bool(False|True), default=False
+help=Removes all packages from the Delphi IDE which do not belong to Delphi itself. Delphi must be closed
+help.search-path=Not needed
+help.all-platforms=true: for all platforms, not only the selected one
+example=delphi.remove-user-packages
 
 [delphi.delete-bpl]
 type=Delphi32.Module
@@ -116,6 +182,11 @@ hidden=CompilerSwitch, text
 hidden=OutputDir, text
 search-path=SearchPathCount/SearchPath#, paths, default=@package-folder
 all-platforms=AllPlattforms, bool(False|True), default=False
+help=Removes a package from the Delphi IDE and deletes its BPL file. Delphi must be closed
+help.main=Package (*.dpk)
+help.search-path=Folders for the Delphi search path. Without it, the folder of a package (.dpk) is used. [ ] = none
+help.all-platforms=true: for all platforms, not only the selected one
+example=delphi.delete-bpl "packages\my.dpk"
 
 [delphi.delete-dcp]
 type=Delphi32.Module
@@ -125,6 +196,11 @@ hidden=CompilerSwitch, text
 hidden=OutputDir, text
 search-path=SearchPathCount/SearchPath#, paths, default=@package-folder
 all-platforms=AllPlattforms, bool(False|True), default=False
+help=Deletes the DCP file of a package
+help.main=Package (*.dpk)
+help.search-path=Folders for the Delphi search path. Without it, the folder of a package (.dpk) is used. [ ] = none
+help.all-platforms=true: for all platforms, not only the selected one
+example=delphi.delete-dcp "packages\my.dpk"
 
 [delphi.register-com-dll]
 type=Delphi32.Module
@@ -134,6 +210,11 @@ hidden=CompilerSwitch, text
 hidden=OutputDir, text
 search-path=SearchPathCount/SearchPath#, paths, default=@package-folder
 all-platforms=AllPlattforms, bool(False|True), default=False
+help=Registers a COM server which is a DLL
+help.main=File or project of the server
+help.search-path=Folders for the Delphi search path. Without it, the folder of a package (.dpk) is used. [ ] = none
+help.all-platforms=true: for all platforms, not only the selected one
+example=delphi.register-com-dll "server.dpr"
 
 [delphi.unregister-com-dll]
 type=Delphi32.Module
@@ -143,6 +224,11 @@ hidden=CompilerSwitch, text
 hidden=OutputDir, text
 search-path=SearchPathCount/SearchPath#, paths, default=@package-folder
 all-platforms=AllPlattforms, bool(False|True), default=False
+help=Removes the registration of a COM server which is a DLL
+help.main=File or project of the server
+help.search-path=Folders for the Delphi search path. Without it, the folder of a package (.dpk) is used. [ ] = none
+help.all-platforms=true: for all platforms, not only the selected one
+example=delphi.unregister-com-dll "server.dpr"
 
 [delphi.register-com-exe]
 type=Delphi32.Module
@@ -152,6 +238,11 @@ hidden=CompilerSwitch, text
 hidden=OutputDir, text
 search-path=SearchPathCount/SearchPath#, paths, default=@package-folder
 all-platforms=AllPlattforms, bool(False|True), default=False
+help=Registers a COM server which is a program
+help.main=File or project of the server
+help.search-path=Folders for the Delphi search path. Without it, the folder of a package (.dpk) is used. [ ] = none
+help.all-platforms=true: for all platforms, not only the selected one
+example=delphi.register-com-exe "server.dpr"
 
 [delphi.unregister-com-exe]
 type=Delphi32.Module
@@ -161,6 +252,11 @@ hidden=CompilerSwitch, text
 hidden=OutputDir, text
 search-path=SearchPathCount/SearchPath#, paths, default=@package-folder
 all-platforms=AllPlattforms, bool(False|True), default=False
+help=Removes the registration of a COM server which is a program
+help.main=File or project of the server
+help.search-path=Folders for the Delphi search path. Without it, the folder of a package (.dpk) is used. [ ] = none
+help.all-platforms=true: for all platforms, not only the selected one
+example=delphi.unregister-com-exe "server.dpr"
 
 [delphi.run-batch]
 type=Delphi32.Module
@@ -170,3 +266,8 @@ hidden=CompilerSwitch, text
 hidden=OutputDir, text
 search-path=SearchPathCount/SearchPath#, paths, default=@package-folder
 all-platforms=AllPlattforms, bool(False|True), default=False
+help=Runs a batch file. Only for old scripts, use batch-file
+help.main=Batch file (*.bat)
+help.search-path=Not needed
+help.all-platforms=Not needed
+example=delphi.run-batch "prepare.bat"

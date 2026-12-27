@@ -387,6 +387,8 @@ After a successful run, `results` contains the described results and `error` is 
 
 `/describe` writes the inputs, the results and the names of the passwords as JSON to the output, without running the script and without loading plugins. `/check` loads the script and reports syntax errors and unknown commands as `file(line): message`. Scripts which are started with `include` or `run` are not checked. The exit code is 1 if there is an error.
 
+`ms /mcp` is a server for AI tools, see [mcp-server.md](mcp-server.md).
+
 ## Commands of the plugins
 
 | Command | Main value | Parameters |
@@ -449,7 +451,7 @@ my.command
 
 ## Descriptions for plugins with a DLL
 
-The short names are in a text file next to the plugin, for example `bin/zip_Plugin.commands` for `zip_Plugin.jpl`. All files `*.commands` in the program folder are loaded. A line `result=...` describes what the command returns, without it `result:` is not possible. The syntax is explained in `source/framework/msScriptFormat.pas` at `TCommandDescriptions.LoadFromStrings`.
+The short names are in a text file next to the plugin, for example `bin/zip_Plugin.commands` for `zip_Plugin.jpl`. All files `*.commands` in the program folder are loaded. A line `result=...` describes what the command returns, without it `result:` is not possible. `help=` explains the command, `help.main=` its main value, `help.name=` the parameter `name`, and `example=` is a line of an example. AI tools read them over the [server for AI tools](mcp-server.md). The syntax is explained in `source/framework/msScriptFormat.pas` at `TCommandDescriptions.LoadFromStrings`.
 
 ## Limits
 
@@ -458,4 +460,4 @@ The short names are in a text file next to the plugin, for example `bin/zip_Plug
 
 ## Tests
 
-`source/test/scriptformat/scriptformattest.dpr` checks the syntax. With a list of scripts it converts all of them, reads them back and compares the parameters in the file and in the plugins. `source/test/errorhandling/run.ps1 -Convert` runs the tests of the error handling in the new format. `source/test/commandline/run.ps1` checks inputs, results and passwords, `source/test/external/run.ps1` the commands for other programs, `source/test/pluginfolders/run.ps1` plugins without a DLL, `source/test/includedplugins/run.ps1` the included ones, `source/test/plugininstall/run.ps1` the catalog and the installation, `source/test/emailplugin/run.ps1` the password of the e-mail plugin.
+`source/test/scriptformat/scriptformattest.dpr` checks the syntax. With a list of scripts it converts all of them, reads them back and compares the parameters in the file and in the plugins. `source/test/errorhandling/run.ps1 -Convert` runs the tests of the error handling in the new format. `source/test/commandline/run.ps1` checks inputs, results and passwords, `source/test/external/run.ps1` the commands for other programs, `source/test/pluginfolders/run.ps1` plugins without a DLL, `source/test/includedplugins/run.ps1` the included ones, `source/test/plugininstall/run.ps1` the catalog and the installation, `source/test/emailplugin/run.ps1` the password of the e-mail plugin, `source/test/mcp/run.ps1` the [server for AI tools](mcp-server.md).

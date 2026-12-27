@@ -8,6 +8,15 @@ result=output of the commands
 check-exit-code=CheckExitCode, bool(0|1), old=0, default=1
 replace-vars=ReplaceVars, bool(0|1), old=0, default=1
 main=BatchLineCount/BatchLine#, lines
+help=Runs commands of the Windows command prompt. The current folder is not the folder of the script, use %SCRIPTDIR%
+help.main=Commands, one per line
+help.check-exit-code=false: an exit code other than 0 is not an error
+help.replace-vars=false: %NAME% is not replaced by variables of the script
+example=batch """
+example=  cd /d "%SCRIPTDIR%"
+example=  git describe --tags
+example=  """
+example=  result: TAG
 
 ; The file must be the last parameter, the plugin takes every name for the file
 [batch-file]
@@ -15,13 +24,23 @@ type=jvcsutils.batchmodule
 result=output of the commands
 check-exit-code=CheckExitCode, bool(0|1), old=0, default=1
 main=BatchFile, path
+help=Runs a batch file
+help.main=Batch file (*.bat, *.cmd)
+help.check-exit-code=false: an exit code other than 0 is not an error
+example=batch-file "build.bat"
 
 [copy]
 type=jvcsutils.CopyFilesModule
 caption=Copying files
 main=FileCount/Source#/Target#, path-pairs
+help=Copies files, also with wildcards. Existing files are overwritten
+help.main=List of "source" -> "target"
+example=copy ["bin\app.exe" -> "setup\app.exe"]
 
 [mkdir]
 type=utils.mkdir
 caption=Create directories|Verzeichnisse erstellen
 main=DirectoryCount/Directory#, paths
+help=Creates folders, including the ones above
+help.main=List of folders
+example=mkdir ["output\logs"]

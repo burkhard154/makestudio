@@ -51,7 +51,7 @@ program jmak;
 {$IFDEF VCL}
 fdsa
 {$ENDIF}
-  uses SysUtils, Classes, msProgram, msGlobals, msUtils, msResources, msScriptFormat, msDescribe, msSecrets, msSecretConsole, msPluginConsole, DateUtils, JclAnsiStrings, makestudio_TLB;
+  uses SysUtils, Classes, msProgram, msGlobals, msUtils, msResources, msScriptFormat, msDescribe, msSecrets, msSecretConsole, msPluginConsole, msMcpTools, msMcpServer, DateUtils, JclAnsiStrings, makestudio_TLB;
 
 var
   stGlobalLog: TStringList;
@@ -203,8 +203,34 @@ begin
   end;
 end;
 
+function FolderParams: TArray<string>;
+var
+  i: Integer;
+begin
+  Result := nil;
+  for i := 2 to ParamCount do
+    Result := Result + [ParamStr(i)];
+end;
+
 begin
   try
+    // Git Bash changes /mcp to a path. Only the protocol may be written
+    if SameText(ParamStr(1), '/mcp') or SameText(ParamStr(1), '-mcp') then
+    begin
+      ExitCode := RunMcpServer(FolderParams);
+      Exit;
+    end;
+
+    // started by the server for every call
+    if SameText(ParamStr(1), '/mcp-worker') and (ParamCount = 3) then
+    begin
+      _AddLog := NoLog;
+      _AddLogStrings := NoLogStrings;
+      ProgramAddLog := NoLog;
+      RunMcpWorker(ParamStr(2), ParamStr(3));
+      Exit;
+    end;
+
     if SameText(ParamStr(1), '/describe') and (ParamCount = 2) then
     begin
       // only JSON, so other programs can read the output
@@ -299,6 +325,7 @@ begin
       Writeln('ms /plugin update [<name>]');
       Writeln('ms /plugin remove <name>');
       Writeln('ms /plugin catalog [<address> | <folder> | default]');
+      Writeln('ms /mcp [<folder> ...]    server for AI tools');
       Writeln('Exit code: 0 = successful, 1 = error');
       ExitCode := 1;
     end;

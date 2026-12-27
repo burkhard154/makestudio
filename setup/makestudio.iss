@@ -72,6 +72,7 @@ Name: quicklaunchicon; Description: {cm:CreateQuickLaunchIcon}; GroupDescription
 Source: "..\bin\makestudio.exe"; DestDir: "{app}"; Flags: ignoreversion overwritereadonly; Components: GUI
 Source: "..\bin\makestudio.dll"; DestDir: "{app}"; Flags: ignoreversion overwritereadonly; Components: GUI
 Source: "..\bin\ms.exe"; DestDir: "{app}"; Flags: ignoreversion overwritereadonly; Components: GUI
+Source: "..\bin\ai-guide.md"; DestDir: "{app}"; Flags: ignoreversion overwritereadonly; Components: GUI
 Source: "..\bin\makestudio.kwd"; DestDir: "{app}"; Flags: ignoreversion overwritereadonly; Components: GUI
 Source: "..\bin\jvcs_Plugin.jpl"; DestDir: "{app}"; Flags: ignoreversion overwritereadonly; Components: PLGJVCS
 Source: "..\bin\delphi32_Plugin.jpl"; DestDir: "{app}"; Flags: ignoreversion overwritereadonly; Components: PLGDELPHI32

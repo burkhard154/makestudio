@@ -2429,7 +2429,7 @@ begin
   sl := TStringList.Create;
   try
     try
-      sl.LoadFromFile(AFilename);
+      LoadScriptLines(sl, AFilename);
       IsScript := IsScriptFilename(AFilename) or IsScriptText(sl);
       if IsScript then
         TranslateScript(AFilename, sl);

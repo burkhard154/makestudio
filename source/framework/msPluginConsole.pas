@@ -174,27 +174,13 @@ end;
 // Files which are started by the script
 function CheckFiles(const AFilename: string): Boolean;
 var
-  Script: TScriptProgram;
-  Command: TScriptCommand;
-  Path: string;
+  M: TMissingFile;
 begin
   Result := True;
-  Script := TScriptProgram.Create;
-  try
-    LoadScriptFile(Script, AFilename);
-    for Command in Script do
-      if not Command.Disabled and MatchText(Command.Identifier,
-        ['command.pythonfile', 'command.powershellfile', 'command.run',
-        'block.include', 'jvcsutils.batchmodule']) and
-        (Command.FindParam('Filename', Path) or
-        Command.FindParam('BatchFile', Path)) and not Path.Contains('%') and
-        not FileExists(Path) then
-      begin
-        Print(Format(stdPluginNoFile, [AFilename, Command.Line, Path]));
-        Result := False;
-      end;
-  finally
-    Script.Free;
+  for M in FindMissingFiles(AFilename) do
+  begin
+    Print(Format(stdPluginNoFile, [AFilename, M.Line, M.Filename]));
+    Result := False;
   end;
 end;
 

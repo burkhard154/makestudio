@@ -8,3 +8,10 @@ main=Text, text
 buttons=Buttons, text, default=[mbOK]
 symbol=Style, enum(none=0|information=1|question=2|warning=3|error=4), default=0
 variable=ReturnValue, text
+help=Shows a message and waits for the user. Not for scripts which run unattended or are started by an AI tool
+help.main=Text
+help.buttons=Buttons in square brackets, for example [mbYes,mbNo]
+help.symbol=Symbol next to the text
+help.variable=Variable for the selected button
+example=message "Finished"
+example=  symbol: information

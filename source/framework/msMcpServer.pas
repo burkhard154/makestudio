@@ -1,0 +1,636 @@
+(*-----------------------------------------------------------------------------
+Make Studio - https://github.com/burkhard154/makestudio
+Copyright (c) 2026 Burkhard Schranz
+Released under the MIT License, see LICENSE.
+
+MCP server for AI tools over the standard input and output, see
+doc/mcp-server.md. Supports the protocol of July 2026, where every request
+stands alone, and the older ones, which begin with "initialize".
+-----------------------------------------------------------------------------*)
+
+unit msMcpServer;
+
+interface
+
+// Scripts can only be used in these folders. Ends with the standard input
+function RunMcpServer(const AFolders: TArray<string>): Integer;
+
+implementation
+
+uses
+  System.SysUtils, System.Classes, System.JSON, System.IOUtils, System.StrUtils,
+  System.Generics.Collections, System.SyncObjs, Winapi.Windows, msMcpTools;
+
+const
+  ModernVersion = '2026-07-28';
+  // the first one is offered if the client asks for an unknown version
+  OldVersions: array [0 .. 3] of string = ('2025-11-25', '2025-06-18',
+    '2025-03-26', '2024-11-05');
+
+  MetaVersion = 'io.modelcontextprotocol/protocolVersion';
+  MetaCapabilities = 'io.modelcontextprotocol/clientCapabilities';
+  MetaServer = 'io.modelcontextprotocol/serverInfo';
+
+  ErrParse = -32700;
+  ErrRequest = -32600;
+  ErrMethod = -32601;
+  ErrParams = -32602;
+  ErrVersion = -32022;
+
+  MaxLineSize = 16 * 1024 * 1024;
+  MaxCalls = 4;
+  CallTimeout = 60000;
+
+  Instructions = 'Make Studio runs scripts (*.ms) which automate sequences: ' +
+    'build, sign, copy, process data, start programs. To write a script, read ' +
+    'the guide, look for commands with find_commands and describe_command, ' +
+    'save the file yourself and check it with check_script. Scripts are not ' +
+    'started by this server.';
+
+resourcestring
+  stdMcpNoFolder = 'The folder "%s" does not exist';
+  stdMcpTimeout = 'The call took longer than %d seconds and was stopped';
+  stdMcpCrash = 'The call ended without an answer (exit code %d)';
+
+type
+  EProtocolError = class(Exception)
+  public
+    Code: Integer;
+    Data: TJSONObject;
+    constructor Create(ACode: Integer; const AMessage: string);
+  end;
+
+  TMcpServer = class;
+
+  TCallThread = class(TThread)
+  private
+    FServer: TMcpServer;
+    FId: TJSONValue;
+    FIsModern: Boolean;
+    FTool: string;
+    FRequest: string;
+    FCanceled: TEvent;
+    function RunWorker(const ARequestFile, AAnswerFile: string): string;
+  protected
+    procedure Execute; override;
+  public
+    constructor Create(AServer: TMcpServer; AId: TJSONValue;
+      AIsModern: Boolean; const ATool, ARequest: string);
+    destructor Destroy; override;
+  end;
+
+  TMcpServer = class
+  private
+    FFolders: TArray<string>;
+    FIsInitialized: Boolean; // by an older client
+    FLock: TCriticalSection;
+    FCalls: TObjectList<TCallThread>;
+    FSlots: TSemaphore;
+    procedure Send(AMessage: TJSONObject);
+    procedure SendResult(AId: TJSONValue; AResult: TJSONObject;
+      AIsModern: Boolean);
+    procedure SendError(AId: TJSONValue; ACode: Integer;
+      const AMessage: string; AData: TJSONObject = nil);
+    function CheckVersion(AParams: TJSONObject): Boolean;
+    function ToolList(AIsModern: Boolean): TJSONObject;
+    function Initialize(AParams: TJSONObject): TJSONObject;
+    function Discover: TJSONObject;
+    procedure StartCall(AId: TJSONValue; AParams: TJSONObject;
+      AIsModern: Boolean);
+    procedure Cancel(AParams: TJSONObject);
+    procedure RemoveFinished;
+    procedure Request(AMessage: TJSONObject);
+    procedure Line(const ABytes: TBytes);
+  public
+    constructor Create(const AFolders: TArray<string>);
+    destructor Destroy; override;
+    procedure Run;
+  end;
+
+function ServerInfo: TJSONObject;
+var
+  Major, Minor, Build: Cardinal;
+  Version: string;
+begin
+  Version := '5.0';
+  if GetProductVersion(ParamStr(0), Major, Minor, Build) then
+    Version := Format('%d.%d.%d', [Major, Minor, Build]);
+  Result := TJSONObject.Create;
+  Result.AddPair('name', 'makestudio');
+  Result.AddPair('title', 'Make Studio');
+  Result.AddPair('version', Version);
+end;
+
+function Capabilities: TJSONObject;
+begin
+  Result := TJSONObject.Create;
+  Result.AddPair('tools', TJSONObject.Create);
+end;
+
+{ EProtocolError }
+
+constructor EProtocolError.Create(ACode: Integer; const AMessage: string);
+begin
+  inherited Create(AMessage);
+  Code := ACode;
+end;
+
+{ TCallThread }
+
+constructor TCallThread.Create(AServer: TMcpServer; AId: TJSONValue;
+  AIsModern: Boolean; const ATool, ARequest: string);
+begin
+  FServer := AServer;
+  FId := AId.Clone as TJSONValue;
+  FIsModern := AIsModern;
+  FTool := ATool;
+  FRequest := ARequest;
+  FCanceled := TEvent.Create(nil, True, False, '');
+  inherited Create(False);
+end;
+
+destructor TCallThread.Destroy;
+begin
+  FCanceled.SetEvent;
+  inherited; // waits for the end
+  FCanceled.Free;
+  FId.Free;
+end;
+
+// Empty = successful
+function TCallThread.RunWorker(const ARequestFile, AAnswerFile: string)
+  : string;
+var
+  Security: TSecurityAttributes;
+  Startup: TStartupInfo;
+  Process: TProcessInformation;
+  Limits: TJobObjectExtendedLimitInformation;
+  CommandLine: string;
+  Null, Job: THandle;
+  Handles: array [0 .. 1] of THandle;
+  ExitCode, Wait: DWORD;
+begin
+  Result := '';
+  Security := Default (TSecurityAttributes);
+  Security.nLength := SizeOf(Security);
+  Security.bInheritHandle := True;
+  // the answer is a file, so nobody can disturb the protocol
+  Null := CreateFile('NUL', GENERIC_READ or GENERIC_WRITE, FILE_SHARE_READ or
+    FILE_SHARE_WRITE, @Security, OPEN_EXISTING, 0, 0);
+  Job := CreateJobObject(PSecurityAttributes(nil), nil);
+  try
+    Limits := Default (TJobObjectExtendedLimitInformation);
+    Limits.BasicLimitInformation.LimitFlags :=
+      JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE;
+    SetInformationJobObject(Job, JobObjectExtendedLimitInformation, @Limits,
+      SizeOf(Limits));
+    Startup := Default (TStartupInfo);
+    Startup.cb := SizeOf(Startup);
+    Startup.dwFlags := STARTF_USESTDHANDLES;
+    Startup.hStdInput := Null;
+    Startup.hStdOutput := Null;
+    Startup.hStdError := Null;
+    CommandLine := Format('"%s" /mcp-worker "%s" "%s"', [ParamStr(0),
+      ARequestFile, AAnswerFile]);
+    UniqueString(CommandLine);
+    if not CreateProcess(PChar(ParamStr(0)), PChar(CommandLine), nil, nil,
+      True, CREATE_NO_WINDOW or CREATE_SUSPENDED, nil,
+      PChar(FServer.FFolders[0]), Startup, Process) then
+      Exit(SysErrorMessage(GetLastError));
+    try
+      AssignProcessToJobObject(Job, Process.hProcess);
+      ResumeThread(Process.hThread);
+      Handles[0] := Process.hProcess;
+      Handles[1] := FCanceled.Handle;
+      Wait := WaitForMultipleObjects(2, @Handles, False, CallTimeout);
+      if Wait <> WAIT_OBJECT_0 then
+      begin
+        TerminateJobObject(Job, 1);
+        WaitForSingleObject(Process.hProcess, 5000);
+        Exit(Format(stdMcpTimeout, [CallTimeout div 1000]));
+      end;
+      GetExitCodeProcess(Process.hProcess, ExitCode);
+      if not FileExists(AAnswerFile) then
+        Result := Format(stdMcpCrash, [ExitCode]);
+    finally
+      CloseHandle(Process.hThread);
+      CloseHandle(Process.hProcess);
+    end;
+  finally
+    CloseHandle(Job);
+    CloseHandle(Null);
+  end;
+end;
+
+procedure TCallThread.Execute;
+var
+  Name, Error: string;
+  Answer, Result, Block: TJSONObject;
+  Content: TJSONArray;
+  IsFailed: Boolean;
+begin
+  FServer.FSlots.Acquire;
+  Answer := nil;
+  Name := TPath.Combine(TPath.GetTempPath, 'makestudio-mcp-' +
+    TGUID.NewGuid.ToString.Trim(['{', '}']));
+  try
+    try
+      if FCanceled.WaitFor(0) = wrSignaled then
+        Exit;
+      TFile.WriteAllBytes(Name + '.in', TEncoding.UTF8.GetBytes(FRequest));
+      Error := RunWorker(Name + '.in', Name + '.out');
+      if Error = '' then
+        Answer := TJSONObject.ParseJSONValue(TFile.ReadAllText(Name + '.out',
+          TEncoding.UTF8)) as TJSONObject;
+    except
+      on E: Exception do
+        Error := E.Message;
+    end;
+    // nobody waits for the answer
+    if FCanceled.WaitFor(0) = wrSignaled then
+      Exit;
+
+    IsFailed := (Answer = nil) or Answer.GetValue<Boolean>('failed');
+    if Answer <> nil then
+      Error := Answer.GetValue<string>('text');
+    Result := TJSONObject.Create;
+    Content := TJSONArray.Create;
+    Result.AddPair('content', Content);
+    Block := TJSONObject.Create;
+    Content.AddElement(Block);
+    Block.AddPair('type', 'text');
+    Block.AddPair('text', Error);
+    if (Answer <> nil) and (Answer.Values['structured'] <> nil) then
+      Result.AddPair('structuredContent',
+        Answer.Values['structured'].Clone as TJSONValue);
+    Result.AddPair('isError', TJSONBool.Create(IsFailed));
+    FServer.SendResult(FId, Result, FIsModern);
+  finally
+    Answer.Free;
+    System.SysUtils.DeleteFile(Name + '.in');
+    System.SysUtils.DeleteFile(Name + '.out');
+    FServer.FSlots.Release;
+  end;
+end;
+
+{ TMcpServer }
+
+constructor TMcpServer.Create(const AFolders: TArray<string>);
+begin
+  inherited Create;
+  FFolders := AFolders;
+  FLock := TCriticalSection.Create;
+  FCalls := TObjectList<TCallThread>.Create;
+  FSlots := TSemaphore.Create(nil, MaxCalls, MaxCalls, '');
+end;
+
+destructor TMcpServer.Destroy;
+var
+  Call: TCallThread;
+begin
+  // all at once, not one after the other
+  for Call in FCalls do
+    Call.FCanceled.SetEvent;
+  FCalls.Free;
+  FSlots.Free;
+  FLock.Free;
+  inherited;
+end;
+
+procedure TMcpServer.Send(AMessage: TJSONObject);
+var
+  Bytes: TBytes;
+  Count: DWORD;
+  Position: Integer;
+begin
+  // ToJSON only writes ASCII characters and no line breaks
+  Bytes := TEncoding.UTF8.GetBytes(AMessage.ToJSON + #10);
+  FLock.Enter;
+  try
+    Position := 0;
+    while Position < Length(Bytes) do
+    begin
+      if not WriteFile(GetStdHandle(STD_OUTPUT_HANDLE), Bytes[Position],
+        Length(Bytes) - Position, Count, nil) then
+        Exit; // the client has ended
+      Inc(Position, Count);
+    end;
+  finally
+    FLock.Leave;
+  end;
+end;
+
+procedure TMcpServer.SendResult(AId: TJSONValue; AResult: TJSONObject;
+  AIsModern: Boolean);
+var
+  Answer, Meta: TJSONObject;
+begin
+  if AIsModern then
+  begin
+    AResult.AddPair('resultType', 'complete');
+    Meta := TJSONObject.Create;
+    AResult.AddPair('_meta', Meta);
+    Meta.AddPair(MetaServer, ServerInfo);
+  end;
+  Answer := TJSONObject.Create;
+  try
+    Answer.AddPair('jsonrpc', '2.0');
+    Answer.AddPair('id', AId.Clone as TJSONValue);
+    Answer.AddPair('result', AResult);
+    Send(Answer);
+  finally
+    Answer.Free;
+  end;
+end;
+
+procedure TMcpServer.SendError(AId: TJSONValue; ACode: Integer;
+  const AMessage: string; AData: TJSONObject);
+var
+  Answer, Error: TJSONObject;
+begin
+  Answer := TJSONObject.Create;
+  try
+    Answer.AddPair('jsonrpc', '2.0');
+    if AId <> nil then
+      Answer.AddPair('id', AId.Clone as TJSONValue)
+    else
+      Answer.AddPair('id', TJSONNull.Create);
+    Error := TJSONObject.Create;
+    Answer.AddPair('error', Error);
+    Error.AddPair('code', TJSONNumber.Create(ACode));
+    Error.AddPair('message', AMessage);
+    if AData <> nil then
+      Error.AddPair('data', AData);
+    Send(Answer);
+  finally
+    Answer.Free;
+  end;
+end;
+
+// True: protocol without "initialize"
+function TMcpServer.CheckVersion(AParams: TJSONObject): Boolean;
+var
+  Meta: TJSONObject;
+  Version: TJSONValue;
+  E: EProtocolError;
+  List: TJSONArray;
+begin
+  Meta := nil;
+  if (AParams <> nil) and (AParams.Values['_meta'] is TJSONObject) then
+    Meta := TJSONObject(AParams.Values['_meta']);
+  Version := nil;
+  if Meta <> nil then
+    Version := Meta.Values[MetaVersion];
+  if Version = nil then
+  begin
+    if FIsInitialized then
+      Exit(False);
+    raise EProtocolError.Create(ErrParams, 'Missing in _meta: ' + MetaVersion);
+  end;
+  if Version.Value <> ModernVersion then
+  begin
+    E := EProtocolError.Create(ErrVersion, 'Unsupported protocol version');
+    E.Data := TJSONObject.Create;
+    List := TJSONArray.Create;
+    List.Add(ModernVersion);
+    E.Data.AddPair('supported', List);
+    E.Data.AddPair('requested', Version.Value);
+    raise E;
+  end;
+  if not(Meta.Values[MetaCapabilities] is TJSONObject) then
+    raise EProtocolError.Create(ErrParams, 'Missing in _meta: ' +
+      MetaCapabilities);
+  Result := True;
+end;
+
+function TMcpServer.ToolList(AIsModern: Boolean): TJSONObject;
+begin
+  Result := TJSONObject.Create;
+  Result.AddPair('tools', McpToolList);
+  if AIsModern then
+  begin
+    Result.AddPair('ttlMs', TJSONNumber.Create(3600000));
+    Result.AddPair('cacheScope', 'public');
+  end;
+end;
+
+function TMcpServer.Discover: TJSONObject;
+var
+  List: TJSONArray;
+begin
+  Result := TJSONObject.Create;
+  List := TJSONArray.Create;
+  Result.AddPair('supportedVersions', List);
+  List.Add(ModernVersion);
+  Result.AddPair('capabilities', Capabilities);
+  Result.AddPair('instructions', Instructions);
+  Result.AddPair('ttlMs', TJSONNumber.Create(3600000));
+  Result.AddPair('cacheScope', 'public');
+end;
+
+function TMcpServer.Initialize(AParams: TJSONObject): TJSONObject;
+var
+  Version: string;
+begin
+  Version := '';
+  if AParams <> nil then
+    AParams.TryGetValue<string>('protocolVersion', Version);
+  if not MatchStr(Version, OldVersions) then
+    Version := OldVersions[0];
+  FIsInitialized := True;
+  Result := TJSONObject.Create;
+  Result.AddPair('protocolVersion', Version);
+  Result.AddPair('capabilities', Capabilities);
+  Result.AddPair('serverInfo', ServerInfo);
+  Result.AddPair('instructions', Instructions);
+end;
+
+procedure TMcpServer.StartCall(AId: TJSONValue; AParams: TJSONObject;
+  AIsModern: Boolean);
+var
+  Tool, Folder: string;
+  Call: TJSONObject;
+  Folders: TJSONArray;
+begin
+  if (AParams = nil) or not AParams.TryGetValue<string>('name', Tool) or
+    not IsMcpTool(Tool) then
+    raise EProtocolError.Create(ErrParams, 'Unknown tool: ' + Tool);
+  if (AParams.Values['arguments'] <> nil) and
+    not(AParams.Values['arguments'] is TJSONObject) then
+    raise EProtocolError.Create(ErrParams, 'arguments must be an object');
+
+  Call := TJSONObject.Create;
+  try
+    Call.AddPair('tool', Tool);
+    if AParams.Values['arguments'] <> nil then
+      Call.AddPair('arguments', AParams.Values['arguments'].Clone
+        as TJSONValue)
+    else
+      Call.AddPair('arguments', TJSONObject.Create);
+    Folders := TJSONArray.Create;
+    Call.AddPair('folders', Folders);
+    for Folder in FFolders do
+      Folders.Add(Folder);
+    FCalls.Add(TCallThread.Create(Self, AId, AIsModern, Tool, Call.ToJSON));
+  finally
+    Call.Free;
+  end;
+end;
+
+procedure TMcpServer.Cancel(AParams: TJSONObject);
+var
+  Call: TCallThread;
+  Id: TJSONValue;
+begin
+  if AParams = nil then
+    Exit;
+  Id := AParams.Values['requestId'];
+  if Id <> nil then
+    for Call in FCalls do
+      if Call.FId.ToJSON = Id.ToJSON then
+        Call.FCanceled.SetEvent;
+end;
+
+procedure TMcpServer.RemoveFinished;
+var
+  I: Integer;
+begin
+  for I := FCalls.Count - 1 downto 0 do
+    if FCalls[I].Finished then
+      FCalls.Delete(I);
+end;
+
+procedure TMcpServer.Request(AMessage: TJSONObject);
+var
+  Method: string;
+  Id: TJSONValue;
+  Params: TJSONObject;
+  IsModern: Boolean;
+begin
+  Id := AMessage.Values['id'];
+  Params := nil;
+  if AMessage.Values['params'] is TJSONObject then
+    Params := TJSONObject(AMessage.Values['params']);
+  try
+    if not(AMessage.Values['method'] is TJSONString) then
+    begin
+      // an answer: this server does not ask anything
+      if (AMessage.Values['result'] <> nil) or
+        (AMessage.Values['error'] <> nil) then
+        Exit;
+      raise EProtocolError.Create(ErrRequest, 'Invalid request');
+    end;
+    Method := AMessage.Values['method'].Value;
+    if Id = nil then
+    begin
+      if Method = 'notifications/cancelled' then
+        Cancel(Params);
+      Exit;
+    end;
+    if not(Id is TJSONString) then
+      raise EProtocolError.Create(ErrRequest, 'Invalid id');
+
+    if Method = 'initialize' then
+      SendResult(Id, Initialize(Params), False)
+    else if Method = 'ping' then
+      SendResult(Id, TJSONObject.Create, False)
+    else
+    begin
+      IsModern := CheckVersion(Params);
+      if (Method = 'server/discover') and IsModern then
+        SendResult(Id, Discover, True)
+      else if Method = 'tools/list' then
+        SendResult(Id, ToolList(IsModern), IsModern)
+      else if Method = 'tools/call' then
+        StartCall(Id, Params, IsModern)
+      else
+        raise EProtocolError.Create(ErrMethod, 'Method not found: ' + Method);
+    end;
+  except
+    on E: EProtocolError do
+      SendError(Id, E.Code, E.Message, E.Data);
+  end;
+end;
+
+procedure TMcpServer.Line(const ABytes: TBytes);
+var
+  Value: TJSONValue;
+begin
+  RemoveFinished;
+  Value := nil;
+  try
+    try
+      if Trim(TEncoding.UTF8.GetString(ABytes)) = '' then
+        Exit;
+      Value := TJSONObject.ParseJSONValue(TEncoding.UTF8.GetString(ABytes));
+    except
+      on E: Exception do
+        Value := nil;
+    end;
+    if Value = nil then
+      SendError(nil, ErrParse, 'Parse error')
+    else if not(Value is TJSONObject) then
+      SendError(nil, ErrRequest, 'Invalid request')
+    else
+      Request(TJSONObject(Value));
+  finally
+    Value.Free;
+  end;
+end;
+
+procedure TMcpServer.Run;
+var
+  Buffer, Rest: TBytes;
+  Count: DWORD;
+  I, Start: Integer;
+begin
+  Rest := nil;
+  SetLength(Buffer, 65536);
+  while ReadFile(GetStdHandle(STD_INPUT_HANDLE), Buffer[0], Length(Buffer),
+    Count, nil) and (Count > 0) do
+  begin
+    Start := 0;
+    for I := 0 to Integer(Count) - 1 do
+      if Buffer[I] = 10 then
+      begin
+        Line(Rest + Copy(Buffer, Start, I - Start));
+        Rest := nil;
+        Start := I + 1;
+      end;
+    Rest := Rest + Copy(Buffer, Start, Integer(Count) - Start);
+    if Length(Rest) > MaxLineSize then
+      Exit;
+  end;
+end;
+
+function RunMcpServer(const AFolders: TArray<string>): Integer;
+var
+  Server: TMcpServer;
+  Folders: TArray<string>;
+  Folder: string;
+begin
+  Folders := nil;
+  for Folder in AFolders do
+  begin
+    if not DirectoryExists(Folder) then
+    begin
+      Writeln(ErrOutput, Format(stdMcpNoFolder, [Folder]));
+      Exit(1);
+    end;
+    Folders := Folders + [ExpandFileName(Folder)];
+  end;
+  if Folders = nil then
+    Folders := [GetCurrentDir];
+  // otherwise a program which still runs would keep the connection open
+  SetHandleInformation(GetStdHandle(STD_INPUT_HANDLE), HANDLE_FLAG_INHERIT, 0);
+  SetHandleInformation(GetStdHandle(STD_OUTPUT_HANDLE), HANDLE_FLAG_INHERIT, 0);
+  Server := TMcpServer.Create(Folders);
+  try
+    Server.Run;
+  finally
+    Server.Free;
+  end;
+  Result := 0;
+end;
+
+end.

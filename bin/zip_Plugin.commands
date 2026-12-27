@@ -11,6 +11,15 @@ verbose=Verbose, bool(False|True), default=True
 trace=Trace, bool(False|True), default=False
 update=Update, bool(False|True), default=False
 to=Count/Param#, paths
+help=Extracts a ZIP file to a folder
+help.main=ZIP file
+help.verbose=false: fewer messages in the log
+help.trace=true: messages to find errors
+help.update=Not needed
+help.to=Target folder, only the first entry is used
+example=unzip "data.zip"
+example=  to: ["output"]
+example=  result: FILES
 
 ; The first entry of the list is the folder
 [zip.folder]
@@ -21,6 +30,14 @@ verbose=Verbose, bool(False|True), default=True
 trace=Trace, bool(False|True), default=False
 update=Update, bool(False|True), default=False
 folder=Count/Param#, paths
+help=Creates a ZIP file from a complete folder
+help.main=ZIP file to write
+help.verbose=false: fewer messages in the log
+help.trace=true: messages to find errors
+help.update=true: adds to an existing ZIP file, false: replaces it
+help.folder=Folder, only the first entry is used
+example=zip.folder "output.zip"
+example=  folder: ["output"]
 
 ; Files without subdirectories
 [zip.files]
@@ -31,6 +48,14 @@ verbose=Verbose, bool(False|True), default=True
 trace=Trace, bool(False|True), default=False
 update=Update, bool(False|True), default=False
 files=Count/Param#, paths
+help=Creates a ZIP file from files. Wildcards do not search in subfolders
+help.main=ZIP file to write
+help.verbose=false: fewer messages in the log
+help.trace=true: messages to find errors
+help.update=true: adds to an existing ZIP file, false: replaces it
+help.files=Files, also with wildcards, or a variable with a list
+example=zip.files "source.zip"
+example=  files: ["source\*.pas" "source\*.dfm"]
 
 ; Files including subdirectories
 [zip.tree]
@@ -41,3 +66,11 @@ verbose=Verbose, bool(False|True), default=True
 trace=Trace, bool(False|True), default=False
 update=Update, bool(False|True), default=False
 files=Count/Param#, paths
+help=Creates a ZIP file from files, including those in subfolders
+help.main=ZIP file to write
+help.verbose=false: fewer messages in the log
+help.trace=true: messages to find errors
+help.update=true: adds to an existing ZIP file, false: replaces it
+help.files=Files with wildcards. The subfolders are kept in the ZIP file
+example=zip.tree "source.zip"
+example=  files: ["source\*.pas"]

@@ -4,3 +4,10 @@
 [pascal]
 type=Script.PScript
 main=LineCount/Line#, lines
+help=Runs a script in Pascal. VarGet and VarSet read and write variables. For new code, python or powershell is usually the better choice
+help.main=Complete program
+example=pascal """
+example=  begin
+example=    VarSet('NAME', 'text');
+example=  end.
+example=  """

@@ -1,6 +1,6 @@
 # MCP server
 
-Status: December 2026. Draft for step 4 of the [direction for version 5](ideas.md). Nothing is built yet. The [open questions](#open-questions) contain proposals.
+Status: December 2026. Decided. Step 4 of the [direction for version 5](ideas.md). The first of the three [steps](#steps) is implemented, see [Server for AI tools](../mcp-server.md).
 
 ## What it is for
 
@@ -96,19 +96,19 @@ This is the most useful part for companies: AI uses tested sequences instead of 
 - **Two versions of the protocol.** The version of July 2026 (`2026-07-28`) has no handshake any more, every request stands alone. Older programs still need it. A test with Claude Code 2.1.358 showed that it asks for the new version first and then uses `2025-11-25`. So the server supports both. The answers are nearly the same.
 - **Without a library.** Only a few messages are needed, as one line of JSON each. The Delphi units for JSON are already in use.
 - **Stopping:** the script is asked to stop, so that `finally` is executed. After a few seconds the process and everything it has started are ended. If the AI tool itself is closed, there may be no time for this.
-- **Descriptions of the commands** are the largest gap. The `*.commands` files contain names and types but almost no explanations, and some plugins have no such file. They need a `description` for commands and parameters. The editor and the help can use it too.
+- **Descriptions of the commands** are the largest gap. The `*.commands` files contain names and types but almost no explanations, and some plugins have no such file. They get explanations for commands and parameters. The editor and the help can use them too.
 
 ## Steps
 
-1. Reading and checking: protocol, `find_commands`, `describe_command`, `guide`, `read_script`, `describe_script`, `check_script`, descriptions of the commands. Nothing can be changed or started yet
+1. Done: reading and checking: protocol, `find_commands`, `describe_command`, `guide`, `read_script`, `describe_script`, `check_script`, descriptions of the commands. Nothing can be changed or started yet
 2. Running: window for the approval, `run_script`, `get_run`, `stop_run`, list in *Extra / AI access...*
 3. Scripts as tools
 
 Every step has its own tests and documentation. The tests talk to the server like an AI tool, in both versions of the protocol. At the end of a step it is tried with Claude Code and Codex.
 
-## Open questions
+## Decisions
 
-| Question | Proposal | Reason |
+| Question | Decision | Reason |
 |---|---|---|
 | Who approves a run? | Make Studio in its own window, in addition to the AI tool | Permanent permission in the AI tool would allow every script |
 | How long is it valid? | Once, or until the script or its parts change | Asking every time leads to clicking without reading |

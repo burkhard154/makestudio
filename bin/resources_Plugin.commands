@@ -9,6 +9,12 @@ main=Filename, path
 part=IncreaseType, enum(major=0|minor=1|release=2|build=3), default=3
 key=FileVersionKey, text, default=FileVersion
 hidden=NewVersionValue, text, default=0.0.0.0
+help=Increases the version number in a resource script
+help.main=Resource script (*.rc)
+help.part=Part of the version number
+help.key=Name of the entry with the version
+example=version.increase "app_ver.rc"
+example=  part: minor
 
 [version.set]
 type=resources.EditVersion
@@ -18,3 +24,9 @@ main=Filename, path
 version=NewVersionValue, text, default=0.0.0.0
 key=FileVersionKey, text, default=FileVersion
 hidden=IncreaseType, int, default=3
+help=Writes a version number into a resource script
+help.main=Resource script (*.rc)
+help.version=Version with four numbers
+help.key=Name of the entry with the version
+example=version.set "app_ver.rc"
+example=  version: "1.2.0.0"

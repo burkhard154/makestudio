@@ -21,17 +21,30 @@ function DescribeScript(const AFilename: string): string;
 // Result of the last run, AError is used if the program was not started at all
 function DescribeRun(AProgram: TProgram; ASuccess: Boolean;
   const AError: string = ''): string;
+// The same for a program which was only checked, with files which are missing
+function DescribeCheck(AProgram: TProgram; const AFilename: string;
+  ASuccess: Boolean): string;
 // "file(line): message" for the last error of the program
 function DescribeError(AProgram: TProgram): string;
+
+type
+  TMissingFile = record
+    Line: Integer;
+    Filename: string;
+  end;
+
+// Files which are started by the script and do not exist
+function FindMissingFiles(const AFilename: string): TArray<TMissingFile>;
 
 implementation
 
 uses
-  System.JSON, System.Variants, msErrorHandling, msScriptFormat, msSecrets,
+  System.JSON, System.Variants, System.StrUtils, msErrorHandling, msScriptFormat, msSecrets,
   msGlobals, msJson;
 
 resourcestring
   stdRunCanceled = 'The program was canceled';
+  stdFileMissing = 'The file "%s" does not exist';
 
 // Only ASCII characters, so the code page of the reader does not matter
 function JsonText(AObject: TJSONObject): string;
@@ -210,7 +223,7 @@ var
 begin
   ACommand := '';
   ALine := AError.FileLine;
-  if (ALine > 0) or (AError.Line <= 0) or not FileExists(AError.Filename) then
+  if (ALine > 0) or (AError.Line <= 0) or not ScriptExists(AError.Filename) then
     Exit;
   Script := TScriptProgram.Create;
   try
@@ -228,6 +241,78 @@ begin
     end;
   finally
     Script.Free;
+  end;
+end;
+
+function FindMissingFiles(const AFilename: string): TArray<TMissingFile>;
+var
+  Script: TScriptProgram;
+  Command: TScriptCommand;
+  Path: string;
+  M: TMissingFile;
+begin
+  Result := nil;
+  Script := TScriptProgram.Create;
+  try
+    LoadScriptFile(Script, AFilename);
+    for Command in Script do
+      if not Command.Disabled and MatchText(Command.Identifier,
+        ['command.pythonfile', 'command.powershellfile', 'command.run',
+        'block.include', 'jvcsutils.batchmodule']) and
+        (Command.FindParam('Filename', Path) or
+        Command.FindParam('BatchFile', Path)) and not Path.Contains('%') and
+        not FileExists(Path) then
+      begin
+        M.Line := Command.Line;
+        M.Filename := Path;
+        Result := Result + [M];
+      end;
+  finally
+    Script.Free;
+  end;
+end;
+
+function DescribeCheck(AProgram: TProgram; const AFilename: string;
+  ASuccess: Boolean): string;
+var
+  Root, Item: TJSONObject;
+  Warnings: TJSONArray;
+  M: TMissingFile;
+  Line: Integer;
+  Command: string;
+begin
+  Root := TJSONObject.Create;
+  try
+    Root.AddPair('ok', TJSONBool.Create(ASuccess));
+    Root.AddPair('file', AFilename);
+    if ASuccess then
+    begin
+      Warnings := TJSONArray.Create;
+      Root.AddPair('warnings', Warnings);
+      for M in FindMissingFiles(AFilename) do
+      begin
+        Item := TJSONObject.Create;
+        Warnings.AddElement(Item);
+        Item.AddPair('line', TJSONNumber.Create(M.Line));
+        Item.AddPair('message', Format(stdFileMissing, [M.Filename]));
+      end;
+    end
+    else
+    begin
+      FindPosition(AProgram.LastError, Line, Command);
+      Item := TJSONObject.Create;
+      Root.AddPair('error', Item);
+      if Line > 0 then
+        Item.AddPair('line', TJSONNumber.Create(Line));
+      if Command <> '' then
+        Item.AddPair('command', Command);
+      Item.AddPair('message', AProgram.LastError.Message);
+      if AProgram.MissingPlugin <> '' then
+        Item.AddPair('missing_plugin', AProgram.MissingPlugin);
+    end;
+    Result := JsonText(Root);
+  finally
+    Root.Free;
   end;
 end;
 

@@ -84,6 +84,7 @@ uses
   msCommandResult in 'msCommandResult.pas',
   msErrorHandling in 'msErrorHandling.pas',
   msScriptFormat in 'msScriptFormat.pas',
+  msCommandHelp in 'msCommandHelp.pas',
   msScriptView in 'msScriptView.pas',
   msForEach in 'msForEach.pas',
   msEditForEach in 'msEditForEach.pas' {FormEditForEach},

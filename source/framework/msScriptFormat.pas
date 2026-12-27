@@ -109,6 +109,7 @@ type
     HasOld: Boolean;
     Old: string; // value if it is missing in an old script
     Names, Values: TArray<string>; // pkBool: values for false, true / pkEnum
+    Help: string;
     function IsList: Boolean;
     function IsPairs: Boolean;
   end;
@@ -118,6 +119,8 @@ type
     Name: string;
     Identifier: string;
     ResultText: string; // what the command returns, empty: nothing
+    Help: string; // what the command does
+    Example: string; // lines of a script
     AutoCaption: Boolean; // the command creates its caption itself
     Captions: TArray<string>; // default caption, followed by former ones
     Fixed: TList<TScriptParam>;
@@ -132,7 +135,9 @@ type
 
   TCommandDescriptions = class(TObjectList<TCommandDescription>)
   public
-    procedure LoadFromStrings(ALines: TStrings; const ASource: string);
+    // AOnlyHelp: explanations of commands which exist already
+    procedure LoadFromStrings(ALines: TStrings; const ASource: string;
+      AOnlyHelp: Boolean = False);
     procedure LoadFromFolder(const AFolder: string);
     function Find(const AName: string): TCommandDescription;
   end;
@@ -199,6 +204,10 @@ procedure LoadScriptFile(AProgram: TScriptProgram; const AFilename: string;
 // Only the new format, see TScriptProgram.ReadHead
 procedure LoadScriptHead(AProgram: TScriptProgram; const AFilename: string);
 procedure SaveScriptText(const AText, AFilename: string);
+// A text in the new format which is not saved is used instead of the file
+procedure SetUnsavedScript(const AFilename, AText: string);
+function ScriptExists(const AFilename: string): Boolean;
+procedure LoadScriptLines(ALines: TStrings; const AFilename: string);
 // Raises an exception if the lines cannot be saved in the old format
 procedure CheckOldFormat(ALines: TStrings);
 // The extension of the target decides about the format
@@ -255,7 +264,7 @@ resourcestring
 implementation
 
 uses
-  System.StrUtils, System.Math;
+  System.StrUtils, System.Math, msCommandHelp;
 
 const
   OldVersionLine = '{796D9287-1850-46A8-9C28-24E627FBC446} Version=3';
@@ -737,8 +746,14 @@ end;
 //
 // A parameter is: Name, kind[, old=value][, default=value]
 // The name of lists is: Counter/Item#[/Target#]
+//
+// Behind the parameters, for people and AI tools:
+// help=what the command does
+// help.main=main value
+// help.name=parameter
+// example=line of a script, can be repeated
 procedure TCommandDescriptions.LoadFromStrings(ALines: TStrings;
-  const ASource: string);
+  const ASource: string; AOnlyHelp: Boolean);
 var
   I: Integer;
   Command: TCommandDescription;
@@ -830,6 +845,19 @@ var
       Fail(Format(stdScriptErrUnexpected, [AText]));
   end;
 
+  procedure AddHelp(AName: string; const AText: string);
+  var
+    Index: Integer;
+  begin
+    if AName = 'main' then
+      Index := Command.MainIndex
+    else
+      Index := Command.IndexOf(AName);
+    if Index < 0 then
+      Fail(Format(stdScriptErrParam, [AName, Command.Name]));
+    Command.Params[Index].Help := AText;
+  end;
+
 var
   S, Key: string;
   F: TScriptParam;
@@ -843,6 +871,11 @@ begin
     if S.StartsWith('[') then
     begin
       Key := Trim(S).Trim(['[', ']']);
+      if AOnlyHelp then
+      begin
+        Command := Find(Key);
+        Continue;
+      end;
       if Find(Key) <> nil then
         Fail(Format(stdScriptErrTwice, [Key]));
       Command := TCommandDescription.Create;
@@ -852,6 +885,14 @@ begin
     end;
     if (Command = nil) or (Pos('=', S) = 0) then
       Fail(Format(stdScriptErrUnexpected, [S]));
+    if S.StartsWith('example=') then
+    begin
+      // the indentation is kept
+      if Command.Example <> '' then
+        Command.Example := Command.Example + #10;
+      Command.Example := Command.Example + Copy(S, 9);
+      Continue;
+    end;
     Key := Cut(S, '=');
     if (Key = 'type') and (Command.Identifier = '') then
       Command.Identifier := Trim(S)
@@ -862,6 +903,10 @@ begin
     end
     else if Key = 'result' then
       Command.ResultText := S
+    else if Key = 'help' then
+      Command.Help := S
+    else if Key.StartsWith('help.') then
+      AddHelp(Copy(Key, 6), S)
     else if Key = 'fixed' then
     begin
       F.Name := Cut(S, '=');
@@ -918,6 +963,8 @@ begin
       try
         Lines.Text := BuiltInDescriptions;
         New.LoadFromStrings(Lines, 'internal');
+        Lines.Text := BuiltInHelp;
+        New.LoadFromStrings(Lines, 'internal help', True);
         New.LoadFromFolder(ExtractFilePath(ParamStr(0)));
       except
         New.Free;
@@ -2792,6 +2839,34 @@ begin
   Result := (ALines.Count > 0) and StartsText(Header + ' ', ALines[0]);
 end;
 
+var
+  UnsavedFilename, UnsavedText: string;
+
+procedure SetUnsavedScript(const AFilename, AText: string);
+begin
+  UnsavedFilename := ExpandFileName(AFilename);
+  UnsavedText := AText;
+end;
+
+function IsUnsaved(const AFilename: string): Boolean;
+begin
+  Result := (UnsavedFilename <> '') and
+    SameText(ExpandFileName(AFilename), UnsavedFilename);
+end;
+
+function ScriptExists(const AFilename: string): Boolean;
+begin
+  Result := IsUnsaved(AFilename) or FileExists(AFilename);
+end;
+
+procedure LoadScriptLines(ALines: TStrings; const AFilename: string);
+begin
+  if IsUnsaved(AFilename) then
+    ALines.Text := UnsavedText
+  else
+    ALines.LoadFromFile(AFilename);
+end;
+
 function LoadUTF8(const AFilename: string): string;
 var
   Bytes: TBytes;
@@ -2799,6 +2874,8 @@ var
   Encoding: TEncoding;
   First: Integer;
 begin
+  if IsUnsaved(AFilename) then
+    Exit(UnsavedText);
   Stream := TFileStream.Create(AFilename, fmOpenRead or fmShareDenyWrite);
   try
     SetLength(Bytes, Stream.Size);
@@ -2831,7 +2908,7 @@ var
 begin
   Lines := TStringList.Create;
   try
-    Lines.LoadFromFile(AFilename);
+    LoadScriptLines(Lines, AFilename);
     if IsScriptFilename(AFilename) or IsScriptText(Lines) then
       AProgram.ReadText(AUsed, False, LoadUTF8(AFilename),
         ExtractFileDir(ExpandFileName(AFilename)))
