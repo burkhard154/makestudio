@@ -1,5 +1,7 @@
 # Write a plugin
 
+[Included plugins](#included-plugins) are at the end of this page.
+
 A plugin without a DLL is a folder with scripts. Every script (`*.ms`) is a command, and Make Studio creates the dialog, the checks and the documentation from its first lines. The work can be done by Make Studio commands, Python, PowerShell or any other program.
 
 You only need a [DLL](#plugins-with-a-dll) if Make Studio itself has to be changed, for example for an own dialog or a menu item.
@@ -66,10 +68,10 @@ The first part describes the command:
 | `description "..."` | What the command does. It is shown in the dialog and by `ms /plugin list` |
 | `input NAME` | A value which must be given |
 | `input NAME = value` | A value with a default |
-| `secret NAME from "name"` | A password from the Windows Credential Manager |
+| `secret NAME from "name"` | A password from the Windows Credential Manager. With `optional: true` the command also works without it |
 | `result NAME` | A variable which the script must set |
 
-`type:` of an input is `text`, `number` (whole number), `bool`, `file` or `folder`. `values: ["a" "b"]` lists the possible values. All details are in [script-format.md](script-format.md#inputs-and-results).
+`type:` of an input is `text`, `number` (whole number), `bool`, `file`, `folder` or `lines` (a text for which the dialog has several lines, for example a list). `values: ["a" "b"]` lists the possible values. All details are in [script-format.md](script-format.md#inputs-and-results).
 
 After it, all commands are possible, also the ones of other plugins. `use ".."` and `use "."` work too.
 
@@ -81,6 +83,7 @@ After it, all commands are possible, also the ones of other plugins. `use ".."` 
 | The first `input` | The main value behind the name: `signing.sign "setup.exe"` |
 | Other inputs, `TIMESTAMP_URL` | Lower case, `-` instead of `_`: `timestamp-url: "http://..."` |
 | `secret PASSWORD from "signing"` | `password: "customer"` uses another stored password. Without it, `signing` is used |
+| `secret TOKEN` with `optional: true` | `token: "customer"`. Without it, no password is used, `TOKEN` is empty. Use this if the password is sent somewhere the caller decides |
 | The first `result` | `result: VARIABLE` |
 | All results | `results: ["NAME" -> "VARIABLE"]` |
 
@@ -150,6 +153,31 @@ Other programs work the same way with [`program`](script-format.md#other-program
 - Do not ask questions and do not show windows, the script can run on a build server.
 - Return paths and numbers as `result`, not only as text in the log.
 - A plugin can do everything the user can do. Say in the README if it uses the internet or changes files.
+
+## Included plugins
+
+They are installed by the setup in the folder `plugins` and need no `use`. They are also examples: every command is one short script and one PowerShell file.
+
+| Plugin | Commands | Needs |
+|---|---|---|
+| [signing](../bin/plugins/signing/README.md) | `signing.sign`, `signing.verify` | Windows SDK to sign |
+| [http](../bin/plugins/http/README.md) | `http.get`, `http.post`, `http.download` | nothing |
+| [github](../bin/plugins/github/README.md) | `github.release`, `github.upload` | GitHub command line `gh` |
+
+Build a setup, sign and publish it:
+
+```
+makestudio 5
+
+innosetup "setup.iss"
+  result: SETUPFILE
+signing.sign "%SETUPFILE%"
+  certificate: "My Company"
+github.release "v5.0"
+  repo: "owner/name"
+  files: "%SETUPFILE%"
+  draft: true
+```
 
 ## Plugins with a DLL
 

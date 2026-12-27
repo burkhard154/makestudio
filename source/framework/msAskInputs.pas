@@ -174,6 +174,14 @@ begin
     SameText(AText, AInput.Default));
 end;
 
+// A field with one line would lose the others
+procedure ShowAllLines(var AInput: TInputDescription; const AText: string);
+begin
+  if AInput.IsInput and (AInput.DataType = itText) and (AInput.Values = nil) and
+    AText.Contains(#10) then
+    AInput.DataType := itLines;
+end;
+
 function AskInputs(AProgram: TProgram): Boolean;
 var
   Form: TFormAskInputs;
@@ -206,8 +214,13 @@ begin
     Form.FDir := '';
     if AProgram.Filename <> '' then
       Form.FDir := ExtractFileDir(AProgram.Filename);
-    Form.CreateFields(Inputs);
     LoadLastInputs(AProgram.Filename, Values);
+    for I := 0 to High(Inputs) do
+    begin
+      ShowAllLines(Inputs[I], Inputs[I].Default);
+      ShowAllLines(Inputs[I], Values.Values[Inputs[I].Name]);
+    end;
+    Form.CreateFields(Inputs);
     for Field in Form.FFields do
     begin
       I := Values.IndexOfName(Field.Input.Name);
@@ -261,7 +274,14 @@ begin
   Fields := nil;
   for D in APlugin.Items do
     if D.IsInput then
-      Fields := Fields + [D];
+    begin
+      Field := D;
+      ShowAllLines(Field, D.Default);
+      for P in ACommand.Values do
+        if SameText(P.Key, ParamOriginal(D)) then
+          ShowAllLines(Field, P.Value);
+      Fields := Fields + [Field];
+    end;
   for D in APlugin.Items do
     if D.IsSecret then
     begin
@@ -344,7 +364,8 @@ begin
   Secrets := nil;
   try
     for D in AProgram.GetInputs do
-      if D.IsSecret and not ReadSecret(D.StoredName, Secret) then
+      if D.IsSecret and not D.Optional and
+        not ReadSecret(D.StoredName, Secret) then
         Secrets := Secrets + [D];
   except
     on Exception do
@@ -410,6 +431,7 @@ var
     Combo: TComboBox;
     CheckBox: TCheckBox;
     Button: TButton;
+    Memo: TMemo;
     S: string;
   begin
     if IsCheckBox(AInput) then
@@ -436,6 +458,16 @@ var
         Combo.Items.Add(itFalse);
       end;
       Exit(Combo);
+    end;
+
+    if AInput.DataType = itLines then
+    begin
+      Memo := TMemo.Create(Self);
+      Memo.Parent := sbInputs;
+      Memo.WordWrap := False;
+      Memo.ScrollBars := ssBoth;
+      Memo.SetBounds(ALeft, ATop, AWidth, ScaleValue(81));
+      Exit(Memo);
     end;
 
     Result := TEdit.Create(Self);
@@ -563,8 +595,8 @@ begin
     Result := TComboBox(AField.Control).Text
   else
   begin
-    Result := TEdit(AField.Control).Text;
-    if AField.Input.DataType <> itText then
+    Result := TCustomEdit(AField.Control).Text;
+    if not MatchStr(AField.Input.DataType, [itText, itLines]) then
       Result := Trim(Result);
   end;
 end;
@@ -585,7 +617,7 @@ begin
       Combo.ItemIndex := Combo.Items.Add(AText);
   end
   else
-    TEdit(AField.Control).Text := AText;
+    TCustomEdit(AField.Control).Text := AText;
 end;
 
 procedure TFormAskInputs.SelectPathClick(Sender: TObject);

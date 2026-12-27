@@ -367,13 +367,14 @@ const
     '[input]'#10'type=command.input'#10'hidden=Varname, text'#10 +
     'hidden=HasDefault, bool(0|1), default=0'#10'hidden=Value, text'#10 +
     'type=DataType, enum(text=text|number=number|bool=bool|file=file|' +
-    'folder=folder), default=text'#10'description=Description, text'#10 +
+    'folder=folder|lines=lines), default=text'#10'description=Description, text'#10 +
     'values=ValueCount/Value#, texts'#10 +
     '[result]'#10'type=command.result'#10'hidden=Varname, text'#10 +
     'description=Description, text'#10 +
     '[secret]'#10'type=command.secret'#10'hidden=Varname, text'#10 +
     'hidden=SecretName, text'#10'user=UserVariable, name'#10 +
     'description=Description, text'#10 +
+    'optional=Optional, bool(0|1), default=0'#10 +
     '[increment]'#10'type=jvcsmak.setvariable'#10'fixed=Operation=1'#10 +
     'main=Varname, name'#10 + SetValues + SetFormats +
     'hidden=ReplaceVars, bool(0|1), default=0'#10 +

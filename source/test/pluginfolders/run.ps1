@@ -7,7 +7,9 @@ $work = Join-Path ([IO.Path]::GetTempPath()) "makestudio-pluginfolders-$PID"
 $null = New-Item "$work\MakeStudio" -ItemType Directory
 Copy-Item "$dir\installed" "$work\MakeStudio\plugins" -Recurse
 
-# Only for the started programs: the installed plugins, a password
+# Only for the started programs: the installed plugins, a password. A stored
+# TOKEN must not be used without its name
+$env:MAKESTUDIO_SECRET_TOKEN = 'geheim3'
 $appdata = $env:APPDATA
 $env:APPDATA = $work
 $env:MAKESTUDIO_SECRET_MAKESTUDIO_TEST_ENV = 'geheim'
@@ -31,8 +33,11 @@ $tests = @(
   @('handled', 'main.ms', 'MODE=handled', 0, $text, 'from show|7'),
   @('value at the start', 'main.ms', 'MODE=value', 1, $message, '*COUNT*'),
   @('missing password', 'secret.ms', '', 1, $message, '*makestudio-test-missing*|4'),
-  @('not installed', 'notinstalled.ms', '', 1, $message, '*"http"*'),
-  @('not installed, no value', 'notinstalled2.ms', '', 1, $message, '*"http"*'),
+  @('no password', 'optional.ms', '', 0, $text, 'none'),
+  @('optional password', 'optional.ms', 'MODE=with', 0, $text, 'user1'),
+  @('missing optional password', 'optionalmissing.ms', '', 1, $message, '*makestudio-test-missing*|4'),
+  @('not installed', 'notinstalled.ms', '', 1, $message, '*"missing"*'),
+  @('not installed, no value', 'notinstalled2.ms', '', 1, $message, '*"missing"*'),
   @('no command', 'nocommand.ms', '', 1, $message, '*has no command "nothing"*'),
   @('used one wins', 'covered.ms', '', 1, $message, '*has no command "other"*'),
   @('broken', 'usebroken.ms', '', 1, $message, "*$dir\demo\broken.ms(4)*"),
@@ -113,7 +118,7 @@ try {
 }
 finally {
   $env:APPDATA = $appdata
-  Remove-Item Env:MAKESTUDIO_SECRET_MAKESTUDIO_TEST_ENV, Env:MAKESTUDIO_USER_MAKESTUDIO_TEST_ENV, Env:MAKESTUDIO_SECRET_MAKESTUDIO_TEST, Env:MAKESTUDIO_USER_MAKESTUDIO_TEST
+  Remove-Item Env:MAKESTUDIO_SECRET_TOKEN, Env:MAKESTUDIO_SECRET_MAKESTUDIO_TEST_ENV, Env:MAKESTUDIO_USER_MAKESTUDIO_TEST_ENV, Env:MAKESTUDIO_SECRET_MAKESTUDIO_TEST, Env:MAKESTUDIO_USER_MAKESTUDIO_TEST
   Remove-Item $work -Recurse
 }
 "$failed failed"

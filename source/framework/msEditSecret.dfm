@@ -3,7 +3,7 @@ object FormEditSecret: TFormEditSecret
   Top = 0
   BorderStyle = bsDialog
   Caption = 'Secret'
-  ClientHeight = 329
+  ClientHeight = 361
   ClientWidth = 465
   Color = clBtnFace
   Font.Charset = DEFAULT_CHARSET
@@ -72,7 +72,7 @@ object FormEditSecret: TFormEditSecret
   end
   object lbStore: TLabel
     Left = 16
-    Top = 212
+    Top = 244
     Width = 313
     Height = 52
     AutoSize = False
@@ -109,34 +109,43 @@ object FormEditSecret: TFormEditSecret
     Height = 21
     TabOrder = 3
   end
+  object cbOptional: TCheckBox
+    Left = 16
+    Top = 208
+    Width = 433
+    Height = 17
+    Caption = 'Op&tional, the variable is empty if the password is missing'
+    TabOrder = 4
+    OnClick = NameChange
+  end
   object btStore: TButton
     Left = 344
-    Top = 212
+    Top = 244
     Width = 105
     Height = 25
     Caption = '&Store...'
-    TabOrder = 4
+    TabOrder = 5
     OnClick = btStoreClick
   end
   object btOk: TButton
     Left = 16
-    Top = 288
+    Top = 320
     Width = 75
     Height = 25
     Caption = 'Ok'
     Default = True
     ModalResult = 1
-    TabOrder = 5
+    TabOrder = 6
     OnClick = btOkClick
   end
   object btCancel: TButton
     Left = 96
-    Top = 288
+    Top = 320
     Width = 75
     Height = 25
     Cancel = True
     Caption = 'Cancel'
     ModalResult = 2
-    TabOrder = 6
+    TabOrder = 7
   end
 end

@@ -206,7 +206,11 @@ begin
       Secret := D;
       I := FindName(FValues, ParamOriginal(D));
       if I >= 0 then
+      begin
+        // a password which is named here must exist
         Secret.SecretName := FValues[I].Value;
+        Secret.Optional := False;
+      end;
       Result := Result + [Secret];
     end;
 end;

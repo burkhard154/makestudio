@@ -103,6 +103,8 @@ $tests = @(
   @('secret run', 'secret.ms', 'MODE=run', 0, { "$($r.results.TEXT) $(Hidden) $($out -like '*echo kept*')" }, '%PW% False 2 True'),
   @('secret run missing', 'secret.ms', '"MODE=run missing"', 1, { "$($r.error.message -like 'Missing password: makestudio-test-missing, B.*')|$($r.error.line)|$($r.error.file)" }, "True|3|$dir\secretmissing.ms"),
   @('secret missing', 'secretmissing.ms', '', 1, { "$($r.error.message)|$($r.error.line)|$($out -like '*started*')" }, 'Missing password: makestudio-test-missing, B. Store it with "ms /secret set <name>"|3|False'),
+  @('secret optional', 'secretoptional.ms', '', 0, { $r.results.TEXT }, 'yes<><><>'),
+  @('describe secret optional', '/describe', 'secretoptional.ms', 0, { $j = $out | ConvertFrom-Json; ($j.secrets | ForEach-Object { "$($_.name):$($_.from):$($_.required):$($_.stored)" }) -join ' ' }, 'A:makestudio-test-missing:False:False B::False:False C:makestudio-test:False:True'),
   @('secret as input', 'secret.ms', 'PW=x', 1, { $r.error.message }, 'Unknown input "PW". Possible inputs: MODE'),
   @('secret environment', 'secretenv.ms', '', 0, { "$($r.results.TEXT) $(Hidden)" }, 'server False 2'),
   @('secret lines', 'secretlines.ms', '', 1, { "$($r.error.message) $($out -match 'abc|xyz')" }, 'The result "TEXT" contains a password False'),

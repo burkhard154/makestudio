@@ -201,7 +201,7 @@ Only checked entries are in the catalog, and the source is visible, because a pl
 
 | Plugin | Commands | Uses |
 |---|---|---|
-| `signing` | `sign`, `verify` | `signtool` from the Windows SDK |
+| `signing` | `sign`, `verify` | `signtool` from the Windows SDK, `verify` only PowerShell |
 | `github` | `release`, `upload` | GitHub command line `gh` |
 | `http` | `get`, `post`, `download` | PowerShell |
 
@@ -215,7 +215,7 @@ Existing plugins with a DLL stay as they are.
 2. Done: `program`, `python` and `powershell` with inputs, results and dialogs. How they work is described in [script-format.md](../script-format.md#other-programs)
 3. Done: JSON in variables, see [script-format.md](../script-format.md#json)
 4. Done: plugin folders, `description`, `use`, commands in the editor, `ms /plugin new`, `check` and `list`, see [plugins.md](../plugins.md). New templates for DLLs in Delphi and C#, example in C++
-5. The plugins `signing`, `http` and `github`, included in the setup
+5. Done: the plugins `signing`, `http` and `github`, included in the setup, see [plugins.md](../plugins.md#included-plugins)
 6. Catalog and `ms /plugin install`
 
 Every step has its own tests and documentation.

@@ -29,6 +29,18 @@ ms.exe /plugin check signing</pre>
 <tr><td>Any other folder</td><td>Add the command <a href="commands.htm#use">Use plugin</a> at the beginning of the program.</td></tr>
 </table>
 <p>If a plugin is missing or incorrect, the program is not started. Incorrect installed plugins are reported in the logbook at the start of Make Studio.</p>
+<h2><a name="included"></a>Included plugins</h2>
+<table>
+<tr><th>Command</th><th>What it does</th></tr>
+<tr><td><code>signing.sign</code></td><td>Signs a file with a certificate of Windows, a token or a <code>.pfx</code> file. Needs the Windows SDK.</td></tr>
+<tr><td><code>signing.verify</code></td><td>Checks the signature of a file and who signed it</td></tr>
+<tr><td><code>http.get</code></td><td>Reads the answer of a web address, for example JSON</td></tr>
+<tr><td><code>http.post</code></td><td>Sends a text or a file to a web address</td></tr>
+<tr><td><code>http.download</code></td><td>Saves a file from a web address and checks its checksum</td></tr>
+<tr><td><code>github.release</code></td><td>Creates a release on GitHub and uploads files. Needs the GitHub command line <code>gh</code>.</td></tr>
+<tr><td><code>github.upload</code></td><td>Adds a file to a release</td></tr>
+</table>
+<p>More information is in the file <code>README.md</code> in the folder of each plugin, below <code>plugins</code> in the program folder.</p>
 <p>A plugin can do everything you can do. Only use plugins from sources you trust.</p>
 </body>
 </html>

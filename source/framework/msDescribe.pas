@@ -167,8 +167,11 @@ begin
       Item.AddPair('name', D.Name);
       if D.IsSecret then
       begin
-        Item.AddPair('from', D.StoredName);
-        Item.AddPair('stored', TJSONBool.Create(IsSecretStored(D.StoredName)));
+        if D.StoredName <> '' then
+          Item.AddPair('from', D.StoredName);
+        Item.AddPair('required', TJSONBool.Create(not D.Optional));
+        Item.AddPair('stored', TJSONBool.Create((D.StoredName <> '') and
+          IsSecretStored(D.StoredName)));
         if D.UserVariable <> '' then
           Item.AddPair('user', D.UserVariable);
       end;

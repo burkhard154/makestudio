@@ -33,6 +33,7 @@ type
     procedure btOkClick(Sender: TObject);
   private
     FIsInput: Boolean;
+    FDefault: string;
     function GetDescription: TInputDescription;
   end;
 
@@ -68,6 +69,7 @@ begin
       Form.cbType.ItemIndex := IndexStr(Input.DataType, InputTypes);
       Form.cbDefault.Checked := Input.HasDefault;
       Form.edDefault.Text := Input.Default;
+      Form.FDefault := Input.Default;
       Form.mmValues.Lines.Text := EntriesToText(Input.Values);
     end
     else
@@ -119,7 +121,11 @@ begin
     Result.DataType := InputTypes[cbType.ItemIndex];
   Result.HasDefault := cbDefault.Checked;
   if Result.HasDefault then
-    Result.Default := edDefault.Text;
+    // the field cannot show several lines
+    if edDefault.Modified or not FDefault.Contains(#10) then
+      Result.Default := edDefault.Text
+    else
+      Result.Default := FDefault;
   if mmValues.Enabled then
     Result.Values := TextToEntries(mmValues.Lines.Text);
 end;

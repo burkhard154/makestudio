@@ -21,14 +21,15 @@ const
   IDSECRET = 'command.secret';
 
   // in the order of the dialog
-  InputTypes: array [0 .. 4] of string = ('text', 'number', 'bool', 'file',
-    'folder');
+  InputTypes: array [0 .. 5] of string = ('text', 'number', 'bool', 'file',
+    'folder', 'lines');
 
   itText = 'text';
   itNumber = 'number';
   itBool = 'bool';
   itFile = 'file';
   itFolder = 'folder';
+  itLines = 'lines'; // a text, the dialog has a field with several lines
 
 type
   TDescriptionKind = (dkInput, dkResult, dkSecret);
@@ -46,9 +47,11 @@ type
     // only secrets
     SecretName: string; // empty = name of the variable
     UserVariable: string; // empty = the user name is not needed
+    Optional: Boolean; // the variable is empty if the password is missing
     function IsInput: Boolean;
     function IsResult: Boolean;
     function IsSecret: Boolean;
+    // empty = optional, and only used if the caller names a password
     function StoredName: string;
     function HasVariable(const AName: string): Boolean;
   end;
@@ -117,6 +120,7 @@ type
   private
     FSecretName: string;
     FUserVariable: string;
+    FOptional: Boolean;
   protected
     function EditItem: WordBool; override; safecall;
     function Get_Caption: WideString; override; safecall;
@@ -129,6 +133,7 @@ type
   public
     property SecretName: string read FSecretName write FSecretName;
     property UserVariable: string read FUserVariable write FUserVariable;
+    property Optional: Boolean read FOptional write FOptional;
   end;
 
   // Commands "description" and "use"
@@ -197,6 +202,7 @@ resourcestring
     'Missing password: %s. Store it with "ms /secret set <name>"';
   stdErrResultSecret = 'The result "%s" contains a password';
   stdSecretValue = 'Secret "%s": password "%s"';
+  stdSecretOptional = 'Secret "%s": no password, it is optional';
   stdSecretEnvironment =
     'Secret "%s": password "%s" from the environment variable %s';
   stdSecretShort = 'The password "%s" is very short. Everything that looks ' +
@@ -216,6 +222,7 @@ const
   stdcValueCount = 'ValueCount';
   stdcSecretName = 'SecretName';
   stdcUserVariable = 'UserVariable';
+  stdcOptional = 'Optional';
 
 { TInputDescription }
 
@@ -237,7 +244,7 @@ end;
 function TInputDescription.StoredName: string;
 begin
   Result := SecretName;
-  if Result = '' then
+  if (Result = '') and not Optional then
     Result := Name;
 end;
 
@@ -271,7 +278,8 @@ begin
       raise EInputError.CreateIndex(AInput.Index, Format(stdErrInputTwice,
         [AInput.Name]));
     try
-      CheckSecretName(AInput.StoredName);
+      if AInput.StoredName <> '' then
+        CheckSecretName(AInput.StoredName);
     except
       on E: Exception do
         raise EInputError.CreateIndex(AInput.Index, E.Message);
@@ -339,6 +347,7 @@ begin
     Result.Kind := dkSecret;
     Result.SecretName := AItem.GetParam(stdcSecretName);
     Result.UserVariable := AItem.GetParam(stdcUserVariable);
+    Result.Optional := AItem.GetParam(stdcOptional) = '1';
   end;
   Result.Name := AItem.GetParam(stdcVarname);
   Result.Description := AItem.GetParam(stdcDescription);
@@ -608,6 +617,8 @@ begin
     Result := FSecretName
   else if SameText(ParamName, stdcUserVariable) then
     Result := FUserVariable
+  else if SameText(ParamName, stdcOptional) then
+    Result := IntToStr(Ord(FOptional))
   else
     Result := inherited Get_ParamValues(ParamName);
 end;
@@ -618,6 +629,8 @@ begin
     FSecretName := Value
   else if SameText(ParamName, stdcUserVariable) then
     FUserVariable := Value
+  else if SameText(ParamName, stdcOptional) then
+    FOptional := Value = '1'
   else
     inherited Set_ParamValues(ParamName, Value);
 end;
@@ -634,12 +647,14 @@ begin
       Result := stdcUserVariable;
     3:
       Result := stdcDescription;
+    4:
+      Result := stdcOptional;
   end;
 end;
 
 function TSecretCommand.Get_ParamCount: Integer;
 begin
-  Result := 4;
+  Result := 5;
 end;
 
 end.

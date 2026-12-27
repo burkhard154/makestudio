@@ -27,6 +27,7 @@ type
     lbUserHint: TLabel;
     lbDescription: TLabel;
     edDescription: TEdit;
+    cbOptional: TCheckBox;
     lbStore: TLabel;
     btStore: TButton;
     btOk: TButton;
@@ -48,6 +49,8 @@ uses
   msSecrets, msStoreSecret;
 
 resourcestring
+  stdEditSecretHint = 'Empty: name of the variable';
+  stdEditSecretHintOptional = 'Empty: only if the caller names one';
   stdEditSecretNone = 'The password itself is not part of the program. ' +
     'Every user stores it once.';
   stdEditSecretMissing =
@@ -68,6 +71,7 @@ begin
     Form.edSecretName.Text := M.SecretName;
     Form.edUser.Text := M.UserVariable;
     Form.edDescription.Text := M.Description;
+    Form.cbOptional.Checked := M.Optional;
     Form.NameChange(nil);
 
     Result := Form.ShowModal = mrOk;
@@ -79,6 +83,7 @@ begin
     M.SecretName := D.SecretName;
     M.UserVariable := D.UserVariable;
     M.Description := D.Description;
+    M.Optional := D.Optional;
   finally
     Form.Free;
   end;
@@ -92,6 +97,7 @@ begin
   Result.SecretName := Trim(edSecretName.Text);
   Result.UserVariable := Trim(edUser.Text);
   Result.Description := Trim(edDescription.Text);
+  Result.Optional := cbOptional.Checked;
 end;
 
 procedure TFormEditSecret.NameChange(Sender: TObject);
@@ -100,6 +106,10 @@ var
 begin
   Name := GetDescription.StoredName;
   btStore.Enabled := Name <> '';
+  if cbOptional.Checked then
+    lbSecretHint.Caption := stdEditSecretHintOptional
+  else
+    lbSecretHint.Caption := stdEditSecretHint;
   if Name = '' then
     lbStore.Caption := stdEditSecretNone
   else if IsSecretStored(Name) then

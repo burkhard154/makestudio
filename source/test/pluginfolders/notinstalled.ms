@@ -1,3 +1,3 @@
 makestudio 5
 
-http.get "https://example.com"
+missing.get "https://example.com"

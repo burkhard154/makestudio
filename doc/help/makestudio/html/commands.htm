@@ -33,7 +33,7 @@
 <p>Describes a variable that is given at the start, for example on the <a href="command_line.htm">command line</a>. Inputs must be at the beginning of the program, only comments, <b>Description</b> and <b>Use plugin</b> may be in front of them.</p>
 <table>
 <tr><th>Setting</th><th>Meaning</th></tr>
-<tr><td>Type</td><td>Text, whole number, true or false, file or folder. Relative paths start at the folder of the program, on the command line at the current folder.</td></tr>
+<tr><td>Type</td><td>Text, whole number, true or false, file, folder, or text with several lines. Relative paths start at the folder of the program, on the command line at the current folder.</td></tr>
 <tr><td>Default value</td><td>Is used if no value is given. Without it, the program cannot be started without the value.</td></tr>
 <tr><td>Possible values</td><td>One per line. Other values are an error.</td></tr>
 </table>
@@ -48,6 +48,7 @@
 <tr><td>Name of the variable</td><td>Use it like every other variable, for example <code>%SIGN_PASSWORD%</code></td></tr>
 <tr><td>Name of the stored password</td><td>Empty: the same as the variable</td></tr>
 <tr><td>Variable for the user name</td><td>Contains the user name if one is stored. Can be empty.</td></tr>
+<tr><td>Optional</td><td>The program also starts without the password, the variable is empty then. If the name of the stored password is empty too, a password is only used if the caller names one, see <a href="plugin_folders.htm">Plugins without a DLL</a>.</td></tr>
 </table>
 <p>Store the password once for every user: with <b>Store...</b> in this dialog, in the menu <b>Extra / Passwords...</b> or on the <a href="command_line.htm#secret">command line</a>. If a password is missing when you start the program in the editor, Make Studio asks for it and stores it. <code>ms.exe</code> does not ask, the program is then not started.</p>
 <p>Passwords are replaced by <code>***</code> in the logbook, in error messages and in the list of variables. They are also not written to the temporary file of <b>Internal Batch command list</b>.</p>

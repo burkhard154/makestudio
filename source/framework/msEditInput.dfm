@@ -81,7 +81,8 @@ object FormEditInput: TFormEditInput
       'Whole number'
       'true or false'
       'File'
-      'Folder')
+      'Folder'
+      'Text with several lines')
   end
   object cbDefault: TCheckBox
     Left = 240

@@ -2622,8 +2622,10 @@ end;
 function ReadProgramSecret(const ADescription: TInputDescription;
   const AFilename: string; AAsk: Boolean; out ASecret: TSecret): Boolean;
 begin
+  if ADescription.StoredName = '' then
+    Exit(False);
   Result := ReadSecret(ADescription.StoredName, ASecret);
-  if not Result and AAsk and Assigned(OnSecretMissing) and
+  if not Result and AAsk and not ADescription.Optional and Assigned(OnSecretMissing) and
     OnSecretMissing(ADescription, AFilename) then
     Result := ReadSecret(ADescription.StoredName, ASecret);
 end;
@@ -2648,6 +2650,15 @@ begin
       Error.IsDefault := True;
       raise Error;
     end;
+  end;
+  if not Result and ADescription.Optional then
+  begin
+    // no value of the last run
+    VarhandlerRef.SetVarEx(ADescription.Name, '');
+    if ADescription.UserVariable <> '' then
+      VarhandlerRef.SetVarEx(ADescription.UserVariable, '');
+    DoLogbookMessage(Format(stdSecretOptional, [ADescription.Name]));
+    Exit(True);
   end;
   if not Result then
     Exit;
@@ -2696,7 +2707,7 @@ begin
     then
       Continue;
     for D in Command.GetSecrets(GetPlugin(Items[I].Identifier)) do
-      if not ReadProgramSecret(D, FFilename, True, Secret) then
+      if not ReadProgramSecret(D, FFilename, True, Secret) and not D.Optional then
       begin
         Error := EInputError.CreateIndex(I, Format(stdErrSecretMissing,
           [D.StoredName]));
@@ -2722,7 +2733,10 @@ begin
   for I := 0 to High(Inputs) do
     if Inputs[I].IsSecret and (FSecretNames.IndexOfName(Inputs[I].Name) >= 0)
     then
+    begin
       Inputs[I].SecretName := FSecretNames.Values[Inputs[I].Name];
+      Inputs[I].Optional := False;
+    end;
 
   Names := '';
   for D in Inputs do

@@ -71,3 +71,4 @@ modules/
 **/bin/*
 !/bin/makestudio.kwd
 !/bin/*.commands
+!/bin/plugins/

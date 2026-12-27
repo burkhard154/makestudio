@@ -59,6 +59,9 @@ Name: PLGPSCRIPT; Description: Pascal Script Plugin; Types: FULL CUSTOM
 Name: PLGWIZARD; Description: Code Wizard for own Plugins; Types: FULL CUSTOM
 Name: PLGEMAIL; Description: Email Plugin; Types: FULL CUSTOM
 Name: PLGMSBUILD; Description: .Net MSBuild Plugin; Types: FULL CUSTOM
+Name: PLGSIGNING; Description: Signing Plugin (signtool); Types: FULL CUSTOM
+Name: PLGHTTP; Description: HTTP Plugin (web servers, downloads); Types: FULL CUSTOM
+Name: PLGGITHUB; Description: GitHub Plugin (releases); Types: FULL CUSTOM
 
 [Tasks]
 Name: associatems; Description: Open readable scripts (*.ms) with Make Studio; Flags: unchecked
@@ -94,6 +97,9 @@ Source: "..\bin\pscript_Plugin.commands"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\bin\codewizard.jpl"; DestDir: "{app}"; Flags: ignoreversion overwritereadonly; Components: PLGWIZARD
 Source: "..\bin\email_plugin.jpl"; DestDir: "{app}"; Flags: ignoreversion overwritereadonly; Components: PLGEMAIL
 Source: "..\bin\msbuild_plugin.jpl"; DestDir: "{app}"; Flags: ignoreversion overwritereadonly; Components: PLGMSBUILD
+Source: "..\bin\plugins\signing\*"; DestDir: "{app}\plugins\signing"; Flags: ignoreversion overwritereadonly; Components: PLGSIGNING
+Source: "..\bin\plugins\http\*"; DestDir: "{app}\plugins\http"; Flags: ignoreversion overwritereadonly; Components: PLGHTTP
+Source: "..\bin\plugins\github\*"; DestDir: "{app}\plugins\github"; Flags: ignoreversion overwritereadonly; Components: PLGGITHUB
 Source: "..\source\framework\makestudio_TLB.pas"; DestDir: "{app}\Source\Lib"; Flags: ignoreversion overwritereadonly; Components: PLGTEMPLATE
 Source: "..\source\framework\msPluginErrors.pas"; DestDir: "{app}\Source\Lib"; Flags: ignoreversion overwritereadonly; Components: PLGTEMPLATE
 

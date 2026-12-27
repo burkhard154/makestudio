@@ -197,7 +197,7 @@ result SETUPFILE
 
 - They are at the beginning of the script, only comments, `description` and `use` may be in front of them.
 - `input NAME` must be given, `input NAME = value` has a default value. Variables in the default value are replaced, inputs above it can be used too.
-- `type:` is `text`, `number` (whole number), `bool` (`true` or `false`), `file` or `folder`. Without it, the type follows from the default value: `5` is a number, `true` is a bool, all others are text.
+- `type:` is `text`, `number` (whole number), `bool` (`true` or `false`), `file`, `folder` or `lines`, which is a text with several lines in the dialog. Without it, the type follows from the default value: `5` is a number, `true` is a bool, all others are text.
 - `values:` lists the possible values. Upper and lower case do not matter, the variable gets the spelling of the list.
 - Relative paths of `file` and `folder` start at the folder of the script for default values, and at the current folder on the command line. It is not checked if they exist.
 - `result NAME`: the script must set this variable. Otherwise the run ends with an error.
@@ -346,6 +346,7 @@ The editor shows the same list in *Extra / Passwords...*. A stored password is n
 
 - `set` asks for the password without showing it. It can also read the first line of a pipe. The password is never a parameter, because other programs can see the command line.
 - `secret` is at the beginning of the script, together with `input` and `result`. Without `from`, the name is the same as the variable. `user:` is optional, the variable is empty if no user name is stored.
+- With `optional: true` the script also starts if the password is not stored, and the variable is empty. Without `from`, an optional password is only used if a script which calls this one as the command of a plugin names it.
 - All passwords are read before the first command. If one is missing, the script is not started. The editor asks for it and stores it, also for scripts which are started by `include` or `run`. `ms.exe` and the editor with `/r` never ask.
 - In Windows the entry is called `MakeStudio/signing`. Scripts cannot read other entries.
 - Build servers can use environment variables instead, they have priority: `MAKESTUDIO_SECRET_SIGNING` and `MAKESTUDIO_USER_SIGNING`. The name is in capital letters, all characters except A-Z and 0-9 become `_`.
@@ -457,4 +458,4 @@ The short names are in a text file next to the plugin, for example `bin/zip_Plug
 
 ## Tests
 
-`source/test/scriptformat/scriptformattest.dpr` checks the syntax. With a list of scripts it converts all of them, reads them back and compares the parameters in the file and in the plugins. `source/test/errorhandling/run.ps1 -Convert` runs the tests of the error handling in the new format. `source/test/commandline/run.ps1` checks inputs, results and passwords, `source/test/external/run.ps1` the commands for other programs, `source/test/pluginfolders/run.ps1` plugins without a DLL, `source/test/emailplugin/run.ps1` the password of the e-mail plugin.
+`source/test/scriptformat/scriptformattest.dpr` checks the syntax. With a list of scripts it converts all of them, reads them back and compares the parameters in the file and in the plugins. `source/test/errorhandling/run.ps1 -Convert` runs the tests of the error handling in the new format. `source/test/commandline/run.ps1` checks inputs, results and passwords, `source/test/external/run.ps1` the commands for other programs, `source/test/pluginfolders/run.ps1` plugins without a DLL, `source/test/includedplugins/run.ps1` the included ones, `source/test/emailplugin/run.ps1` the password of the e-mail plugin.

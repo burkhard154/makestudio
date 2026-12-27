@@ -256,13 +256,19 @@ begin
   TestRead('set N = count( L )', ['command.setlist|Append=0|Varname=N|' +
     'Source=0|Value=L|Subfolders=0|EntryCount=0']);
 
+  // input with several lines
+  TestRead('input A = ""'#10'  type: lines', ['command.input|Varname=A|' +
+    'HasDefault=1|Value=|DataType=lines|Description=|ValueCount=0']);
+
   // secret
   TestRead('secret A', ['command.secret|Varname=A|SecretName=|UserVariable=|' +
-    'Description=']);
+    'Description=|Optional=0']);
   TestRead('Secret A from "b c" user: D'#10'description: "x"',
-    ['command.secret|Varname=A|SecretName=b c|UserVariable=D|Description=x']);
+    ['command.secret|Varname=A|SecretName=b c|UserVariable=D|Description=x|Optional=0']);
   TestRead('secret A user: D', ['command.secret|Varname=A|SecretName=|' +
-    'UserVariable=D|Description=']);
+    'UserVariable=D|Description=|Optional=0']);
+  TestRead('secret A optional: true', ['command.secret|Varname=A|' +
+    'SecretName=|UserVariable=|Description=|Optional=1']);
 
   // result of a command
   TestRead('batch "x"'#10'result: TAG', ['jvcsutils.batchinternal|SaveResult=TAG|' +
@@ -376,6 +382,7 @@ begin
   TestError('secret A from b', 2, 'quotes');
   TestError('secret A from', 2, 'quotes');
   TestError('secret A user: "b c"', 2, 'name');
+  TestError('secret A optional: yes', 2, 'expected');
   TestError('for each F', 2, '"in"');
   TestError('for each F = 1 to 3', 2, '"in"');
   TestError('for each in FILES', 2, '"in"');
@@ -422,9 +429,9 @@ begin
   TestWrite('begin my.command|SaveResult=B|Result=a|end',
     'my.command'#10'  "Result": "a"'#10'  result: B'#10);
   TestWrite('begin command.secret|Varname=A|SecretName=b|UserVariable=C|' +
-    'Description=|end|begin command.secret|Varname=B|SecretName=|' +
-    'UserVariable=|Description=x|end',
-    'secret A from "b"'#10'  user: C'#10#10'secret B'#10'  description: "x"'#10);
+    'Description=|Optional=1|end|begin command.secret|Varname=B|SecretName=|' +
+    'UserVariable=|Description=x|Optional=0|end',
+    'secret A from "b"'#10'  user: C'#10'  optional: true'#10#10'secret B'#10'  description: "x"'#10);
   TestWrite('begin command.run|Filename=C:\scripts\test\a.ms|InputCount=1|' +
     'InputName1=A|InputValue1=C:\scripts\test\"x"|ResultCount=0|end',
     'run "a.ms"'#10'  inputs: ['#10 +
