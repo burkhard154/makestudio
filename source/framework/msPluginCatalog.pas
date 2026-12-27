@@ -35,6 +35,7 @@ type
 
   TCatalog = record
     Address: string;
+    Location: string; // where it was found, the server can forward
     Entries: TArray<TCatalogEntry>;
     function Find(const AName: string; out AEntry: TCatalogEntry): Boolean;
   end;
@@ -96,7 +97,8 @@ type
     procedure ReceiveData(const Sender: TObject; AContentLength,
       AReadCount: Int64; var AAbort: Boolean);
   public
-    function Load(AAddress: string; AMaxSize: Int64): TBytes;
+    // AAddress: the last one if the server forwards
+    function Load(var AAddress: string; AMaxSize: Int64): TBytes;
   end;
 
 { Version }
@@ -234,7 +236,7 @@ begin
   end;
 end;
 
-function TDownload.Load(AAddress: string; AMaxSize: Int64): TBytes;
+function TDownload.Load(var AAddress: string; AMaxSize: Int64): TBytes;
 var
   Client: THTTPClient;
   Response: IHTTPResponse;
@@ -288,7 +290,7 @@ begin
   end;
 end;
 
-function LoadFile(const AAddress: string; AMaxSize: Int64): TBytes;
+function LoadFile(var AAddress: string; AMaxSize: Int64): TBytes;
 var
   Download: TDownload;
 begin
@@ -432,8 +434,9 @@ begin
   Result.Address := AAddress;
   if not IsWebAddress(AAddress) and DirectoryExists(AAddress) then
     Result.Address := IncludeTrailingPathDelimiter(AAddress) + CatalogFile;
+  Result.Location := Result.Address;
   try
-    Result.Entries := ReadCatalog(LoadFile(Result.Address, MaxCatalogSize));
+    Result.Entries := ReadCatalog(LoadFile(Result.Location, MaxCatalogSize));
   except
     on E: Exception do
       raise ECatalogError.CreateFmt(stdCatalogRead,
@@ -447,13 +450,13 @@ var
   Base: string;
 begin
   try
-    if IsWebAddress(ACatalog.Address) then
+    if IsWebAddress(ACatalog.Location) then
     begin
-      Base := ACatalog.Address.Split(['?', '#'])[0];
+      Base := ACatalog.Location.Split(['?', '#'])[0];
       Base := Copy(Base, 1, Base.LastIndexOf('/') + 1) + AEntry.Package;
     end
     else
-      Base := ExtractFilePath(ACatalog.Address) +
+      Base := ExtractFilePath(ACatalog.Location) +
         AEntry.Package.Replace('/', '\');
     Result := LoadFile(Base, MaxPackageSize);
     if not SameText(HashOf(Result), AEntry.Sha256) then

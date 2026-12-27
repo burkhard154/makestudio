@@ -469,6 +469,38 @@ begin
     DeleteTree(Old);
 end;
 
+// Loading the folder only reads the beginning of the scripts
+procedure CheckScripts(APlugin: TPluginFolder; const AFolder: string);
+var
+  Script: TScriptProgram;
+  Filename: string;
+begin
+  Script := TScriptProgram.Create;
+  try
+    for Filename in TDirectory.GetFiles(AFolder, '*.ms') do
+      try
+        try
+          LoadScriptFile(Script, Filename);
+        except
+          // An older version of the plugin can be installed, which does not
+          // have all commands. Not always, the script can also use the folder
+          on E: EMissingPlugin do
+            raise;
+          on E: EScriptError do
+            LoadScriptFile(Script, Filename, [APlugin]);
+        end;
+      except
+        on E: EMissingPlugin do
+          ; // can be installed later
+        on E: EScriptError do
+          raise EPluginError.Create(ExtractFileName(Filename) + ': ' +
+            E.Message);
+      end;
+  finally
+    Script.Free;
+  end;
+end;
+
 procedure InstallPlugin(const ACatalog: TCatalog; const AEntry: TCatalogEntry;
   const APackage: TBytes; AForce: Boolean);
 var
@@ -506,6 +538,7 @@ begin
       Plugin := LoadPluginFolder(Folder);
       if Plugin.Errors.Count > 0 then
         raise EPluginError.Create(Plugin.Errors.ValueFromIndex[0]);
+      CheckScripts(Plugin, Folder);
     except
       on E: Exception do
         raise EPluginError.CreateFmt(stdInstallScript,

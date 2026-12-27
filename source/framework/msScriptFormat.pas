@@ -193,7 +193,9 @@ function CommandResultText(AProgram: TScriptProgram; ACommand: TScriptCommand;
   out AIsKnown: Boolean): string;
 
 // Loads both formats
-procedure LoadScriptFile(AProgram: TScriptProgram; const AFilename: string);
+// AUsed: only for the new format, as if the script would use them
+procedure LoadScriptFile(AProgram: TScriptProgram; const AFilename: string;
+  const AUsed: TArray<TPluginFolder> = nil);
 // Only the new format, see TScriptProgram.ReadHead
 procedure LoadScriptHead(AProgram: TScriptProgram; const AFilename: string);
 procedure SaveScriptText(const AText, AFilename: string);
@@ -2822,7 +2824,8 @@ begin
   end;
 end;
 
-procedure LoadScriptFile(AProgram: TScriptProgram; const AFilename: string);
+procedure LoadScriptFile(AProgram: TScriptProgram; const AFilename: string;
+  const AUsed: TArray<TPluginFolder>);
 var
   Lines: TStringList;
 begin
@@ -2830,7 +2833,7 @@ begin
   try
     Lines.LoadFromFile(AFilename);
     if IsScriptFilename(AFilename) or IsScriptText(Lines) then
-      AProgram.ReadScript(LoadUTF8(AFilename),
+      AProgram.ReadText(AUsed, False, LoadUTF8(AFilename),
         ExtractFileDir(ExpandFileName(AFilename)))
     else
       AProgram.ReadOld(Lines);

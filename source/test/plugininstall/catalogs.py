@@ -63,11 +63,16 @@ bad = {
     "record": ("other", "1.0", [("run.ms", HELLO % b"x"), ("installed.json", b"{}")]),
     "empty": ("other", "1.0", [("readme.txt", b"x")]),
     "broken": ("other", "1.0", [("run.ms", b'makestudio 5\n\ninput A = 1\n  type: planet\n')]),
+    "body": ("other", "1.0", [("run.ms", HELLO % b"x" + b'\nset A = "x\n')]),
     "used": ("zip", "1.0", [("run.ms", HELLO % b"x")]),
     "included": ("http", "1.0", [("run.ms", HELLO % b"x")]),
 }
 for name, plugin in bad.items():
     catalog(name, plugin)
+catalog("body2", ("greet", "2.0", [("hello.ms", HELLO % b"three" + b'\nset A = "x\n')]))
+# commands of the same plugin and of one which is installed later
+catalog("refers", ("greet", "2.0", [("hello.ms", b'makestudio 5\n\ngreet.second "x"\n'), ("again.ms", b'makestudio 5\n\nuse "."\ngreet.second "x"\n'),
+        ("second.ms", b'makestudio 5\n\ninput A\n'), ("later.ms", b'makestudio 5\n\nnotthere.run "x"\n')]))
 catalog("newer", other, format=2)
 catalog("double", other, other)
 # the second update works although the first one does not

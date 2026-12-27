@@ -86,17 +86,21 @@ try {
     badhash = '*checksum is wrong*'; badname = '*incorrect (name)*'; badpackage = '*incorrect (package)*'; badaddress = '*incorrect (package)*'
     badversion = '*incorrect (version)*'; slip = '*"../../evil.txt" is not possible*'; slip2 = '*evil.txt" is not possible*'; absolute = '*"C:/evil.txt" is not possible*'
     stream = '*"a.txt:evil" is not possible*'; device = '*"nul.txt" is not possible*'; twice = '*"RUN.ms" is not possible*'; record = '*"installed.json" is not possible*'
-    empty = '*does not contain a script*'; broken = '*run.ms(*planet*'; newer = '*newer version of Make Studio*'; double = '*in it twice*'; nojson = '*not a catalog*'
+    empty = '*does not contain a script*'; broken = '*run.ms(*planet*'; body = '*run.ms*Line*quote is missing*'; newer = '*newer version of Make Studio*'; double = '*in it twice*'; nojson = '*not a catalog*'
     missing = '*cannot be read*'
   }
   foreach ($name in $bad.Keys) { Plugin "$c\$name" install other; Check "bad catalog: $name" 1 $bad[$name] (-not (Test-Path "$plugins\other") -and (Get-Rest) -eq 0) }
   Plugin "$c\used" install zip; Check 'name of an included DLL plugin' 1 '*already used*' (-not (Test-Path "$plugins\zip"))
+  Plugin "$c\one" install greet
+  Plugin "$c\body2" update greet; Check 'an incorrect script does not replace the old version' 1 '*quote is missing*' ((Test-Path "$plugins\greet\sub\old.txt") -and (Get-Rest) -eq 0)
+  Plugin "$c\refers" update greet; Check 'commands of the same and of a missing plugin' 0 '*greet*2.0*' (Test-Path "$plugins\greet\later.ms")
   Test 'nothing outside of the folder' (-not (Get-ChildItem $work -Recurse -Filter 'evil*'))
 
   # web server
   Use-User web
   Plugin "$url/one/catalog.json" install greet; Check 'web server' 0 '*was installed*'
   Plugin "$url/moved/catalog.json" search; Check 'forwarded' 0 '*greet 1.9*'
+  Plugin "$url/moved/catalog.json" install other; Check 'forwarded: package' 0 '*was installed*'
   Plugin "$url/missing/catalog.json" search; Check 'web: missing' 1 '*404*'
   Plugin "$url/insecure/catalog.json" search; Check 'web: forwarded without encryption' 1 '*must begin with https*'
   Plugin "$url/file/catalog.json" search; Check 'web: forwarded to a file' 1 '*cannot be read*' ($out -notlike '*fonts*')
