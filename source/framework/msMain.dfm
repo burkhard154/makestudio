@@ -4094,6 +4094,12 @@ object FormMain: TFormMain
       Hint = 'Installs, updates and removes plugins'
       OnExecute = acPluginsExecute
     end
+    object acAIAccess: TAction
+      Category = 'Extra'
+      Caption = 'AI access...'
+      Hint = 'Shows the scripts which AI tools can always run'
+      OnExecute = acAIAccessExecute
+    end
     object acCommandList: TAction
       Category = 'View'
       Caption = 'Commands'
@@ -4349,6 +4355,9 @@ object FormMain: TFormMain
       end
       object Plugins1: TMenuItem
         Action = acPlugins
+      end
+      object AIAccess1: TMenuItem
+        Action = acAIAccess
       end
       object N8: TMenuItem
         Caption = '-'

@@ -45,13 +45,14 @@ program jmak;
 
 {$APPTYPE CONSOLE}
 {$DEFINE CONSOLE}
+{$R 'msmanifest.res' 'msmanifest.rc'}
 {$R makestudio.tlb}
 {$I jedi.inc}
 {$I jvcl.inc}
 {$IFDEF VCL}
 fdsa
 {$ENDIF}
-  uses SysUtils, Classes, msProgram, msGlobals, msUtils, msResources, msScriptFormat, msDescribe, msSecrets, msSecretConsole, msPluginConsole, msMcpTools, msMcpServer, DateUtils, JclAnsiStrings, makestudio_TLB;
+  uses SysUtils, Classes, msProgram, msGlobals, msUtils, msResources, msScriptFormat, msDescribe, msSecrets, msSecretConsole, msPluginConsole, msMcpTools, msMcpServer, msMcpRun, DateUtils, JclAnsiStrings, makestudio_TLB;
 
 var
   stGlobalLog: TStringList;
@@ -228,6 +229,12 @@ begin
       _AddLogStrings := NoLogStrings;
       ProgramAddLog := NoLog;
       RunMcpWorker(ParamStr(2), ParamStr(3));
+      Exit;
+    end;
+
+    if SameText(ParamStr(1), '/mcp-run') and (ParamCount = 2) then
+    begin
+      RunMcpScript(ParamStr(2));
       Exit;
     end;
 

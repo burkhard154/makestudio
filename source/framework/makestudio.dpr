@@ -93,6 +93,8 @@ uses
   msEditSecret in 'msEditSecret.pas' {FormEditSecret},
   msStoreSecret in 'msStoreSecret.pas' {FormStoreSecret},
   msSecretList in 'msSecretList.pas' {FormSecretList},
+  msApproval in 'msApproval.pas',
+  msApprovalList in 'msApprovalList.pas' {FormApprovalList},
   msDescribe in 'msDescribe.pas',
   msRun in 'msRun.pas',
   msPluginFolders in 'msPluginFolders.pas',

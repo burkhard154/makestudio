@@ -19,7 +19,8 @@ implementation
 
 uses
   System.SysUtils, System.Classes, System.JSON, System.IOUtils, System.StrUtils,
-  System.Generics.Collections, System.SyncObjs, Winapi.Windows, msMcpTools;
+  System.Generics.Collections, System.SyncObjs, Winapi.Windows, msMcpTools,
+  msMcpRuns, msAtoms;
 
 const
   ModernVersion = '2026-07-28';
@@ -40,16 +41,23 @@ const
   MaxLineSize = 16 * 1024 * 1024;
   MaxCalls = 4;
   CallTimeout = 60000;
+  // Codex stops waiting after 60 seconds
+  MaxWait = 45;
 
   Instructions = 'Make Studio runs scripts (*.ms) which automate sequences: ' +
     'build, sign, copy, process data, start programs. To write a script, read ' +
     'the guide, look for commands with find_commands and describe_command, ' +
-    'save the file yourself and check it with check_script. Scripts are not ' +
-    'started by this server.';
+    'save the file yourself and check it with check_script. run_script starts ' +
+    'a script after the user has allowed it in a window of Make Studio.';
 
 resourcestring
   stdMcpNoFolder = 'The folder "%s" does not exist';
   stdMcpTimeout = 'The call took longer than %d seconds and was stopped';
+  stdMcpNoRun = 'There is no run %d';
+  stdMcpRunActive = 'Run %d has not ended yet, only one is possible at the ' +
+    'same time. Use get_run or stop_run';
+  stdMcpInput = 'The input "%s" must be a text, a number, true, false or a ' +
+    'list of these';
   stdMcpCrash = 'The call ended without an answer (exit code %d)';
 
 type
@@ -70,6 +78,7 @@ type
     FTool: string;
     FRequest: string;
     FCanceled: TEvent;
+    function RunTool: TJSONObject;
     function RunWorker(const ARequestFile, AAnswerFile: string): string;
   protected
     procedure Execute; override;
@@ -86,6 +95,11 @@ type
     FLock: TCriticalSection;
     FCalls: TObjectList<TCallThread>;
     FSlots: TSemaphore;
+    FRuns: TObjectList<TMcpRun>;
+    FRunLock: TCriticalSection;
+    FEnding: TEvent; // the AI tool has closed the connection
+    function StartRun(AArguments: TJSONObject): TMcpRun;
+    function FindRun(AArguments: TJSONObject): TMcpRun;
     procedure Send(AMessage: TJSONObject);
     procedure SendResult(AId: TJSONValue; AResult: TJSONObject;
       AIsModern: Boolean);
@@ -213,6 +227,9 @@ begin
       if not FileExists(AAnswerFile) then
         Result := Format(stdMcpCrash, [ExitCode]);
     finally
+      // it ends without its finalization, see RunMcpWorker
+      if WaitForSingleObject(Process.hProcess, 0) = WAIT_OBJECT_0 then
+        DeleteAtoms(Process.dwProcessId, Process.dwThreadId);
       CloseHandle(Process.hThread);
       CloseHandle(Process.hProcess);
     end;
@@ -222,14 +239,60 @@ begin
   end;
 end;
 
+function TCallThread.RunTool: TJSONObject;
+var
+  Request, Arguments: TJSONObject;
+  Run: TMcpRun;
+  Seconds, LogFrom: Integer;
+begin
+  Request := TJSONObject.ParseJSONValue(FRequest) as TJSONObject;
+  try
+    Arguments := Request.GetValue<TJSONObject>('arguments');
+    CheckMcpArguments(FTool, Arguments);
+    Seconds := MaxWait;
+    LogFrom := 0;
+    if FTool = 'run_script' then
+    begin
+      Run := FServer.StartRun(Arguments);
+      Run.Wait(MaxWait * 1000, FCanceled);
+      // the user has stopped the AI tool
+      if FCanceled.WaitFor(0) = wrSignaled then
+        Run.Stop(FServer.FEnding);
+    end
+    else
+    begin
+      Run := FServer.FindRun(Arguments);
+      if FTool = 'stop_run' then
+        Run.Stop(FServer.FEnding)
+      else
+      begin
+        if Arguments.TryGetValue<Integer>('wait', Seconds) then
+          if Seconds < 0 then
+            Seconds := 0
+          else if Seconds > MaxWait then
+            Seconds := MaxWait;
+        Arguments.TryGetValue<Integer>('log_from', LogFrom);
+        Run.Wait(Seconds * 1000, FCanceled);
+      end;
+    end;
+    Result := Run.Describe(LogFrom);
+  finally
+    Request.Free;
+  end;
+end;
+
 procedure TCallThread.Execute;
 var
+  IsWorker: Boolean;
   Name, Error: string;
-  Answer, Result, Block: TJSONObject;
+  Answer, Result, Block, Run: TJSONObject;
   Content: TJSONArray;
   IsFailed: Boolean;
 begin
-  FServer.FSlots.Acquire;
+  // a run can take longer, the other tools must not wait for it
+  IsWorker := not IsMcpRunTool(FTool);
+  if IsWorker then
+    FServer.FSlots.Acquire;
   Answer := nil;
   Name := TPath.Combine(TPath.GetTempPath, 'makestudio-mcp-' +
     TGUID.NewGuid.ToString.Trim(['{', '}']));
@@ -237,11 +300,22 @@ begin
     try
       if FCanceled.WaitFor(0) = wrSignaled then
         Exit;
-      TFile.WriteAllBytes(Name + '.in', TEncoding.UTF8.GetBytes(FRequest));
-      Error := RunWorker(Name + '.in', Name + '.out');
-      if Error = '' then
-        Answer := TJSONObject.ParseJSONValue(TFile.ReadAllText(Name + '.out',
-          TEncoding.UTF8)) as TJSONObject;
+      if IsWorker then
+      begin
+        TFile.WriteAllBytes(Name + '.in', TEncoding.UTF8.GetBytes(FRequest));
+        Error := RunWorker(Name + '.in', Name + '.out');
+        if Error = '' then
+          Answer := TJSONObject.ParseJSONValue(TFile.ReadAllText(Name + '.out',
+            TEncoding.UTF8)) as TJSONObject;
+      end
+      else
+      begin
+        Run := RunTool;
+        Answer := TJSONObject.Create;
+        Answer.AddPair('failed', TJSONBool.Create(False));
+        Answer.AddPair('text', Run.ToJSON);
+        Answer.AddPair('structured', Run);
+      end;
     except
       on E: Exception do
         Error := E.Message;
@@ -267,9 +341,12 @@ begin
     FServer.SendResult(FId, Result, FIsModern);
   finally
     Answer.Free;
-    System.SysUtils.DeleteFile(Name + '.in');
-    System.SysUtils.DeleteFile(Name + '.out');
-    FServer.FSlots.Release;
+    if IsWorker then
+    begin
+      System.SysUtils.DeleteFile(Name + '.in');
+      System.SysUtils.DeleteFile(Name + '.out');
+      FServer.FSlots.Release;
+    end;
   end;
 end;
 
@@ -282,19 +359,90 @@ begin
   FLock := TCriticalSection.Create;
   FCalls := TObjectList<TCallThread>.Create;
   FSlots := TSemaphore.Create(nil, MaxCalls, MaxCalls, '');
+  FRuns := TObjectList<TMcpRun>.Create;
+  FRunLock := TCriticalSection.Create;
+  FEnding := TEvent.Create(nil, True, False, '');
 end;
 
 destructor TMcpServer.Destroy;
 var
   Call: TCallThread;
 begin
+  FEnding.SetEvent;
   // all at once, not one after the other
   for Call in FCalls do
     Call.FCanceled.SetEvent;
   FCalls.Free;
+  FRuns.Free; // ends a script which still runs
+  FRunLock.Free;
+  FEnding.Free;
   FSlots.Free;
   FLock.Free;
   inherited;
+end;
+
+function TMcpServer.StartRun(AArguments: TJSONObject): TMcpRun;
+
+  function InputText(const AName: string; AValue: TJSONValue): string;
+  var
+    I: Integer;
+  begin
+    if AValue is TJSONArray then
+    begin
+      // an empty entry is a line, too
+      Result := '';
+      for I := 0 to TJSONArray(AValue).Count - 1 do
+        Result := Result + IfThen(I > 0, #13#10) +
+          InputText(AName, TJSONArray(AValue).Items[I]);
+    end
+    else if (AValue is TJSONString) or (AValue is TJSONBool) then
+      Result := AValue.Value
+    else
+      raise Exception.CreateFmt(stdMcpInput, [AName]);
+  end;
+
+var
+  Path: string;
+  Inputs: TJSONObject;
+  Pair: TJSONPair;
+  Run: TMcpRun;
+begin
+  Path := GetMcpPath(AArguments.GetValue<string>('path'), FFolders, True);
+  Inputs := TJSONObject.Create;
+  try
+    if AArguments.Values['inputs'] <> nil then
+      for Pair in TJSONObject(AArguments.Values['inputs']) do
+        Inputs.AddPair(Pair.JsonString.Value,
+          InputText(Pair.JsonString.Value, Pair.JsonValue));
+    FRunLock.Enter;
+    try
+      for Run in FRuns do
+        if Run.IsRunning then
+          raise Exception.CreateFmt(stdMcpRunActive, [Run.Number]);
+      Result := TMcpRun.Create(FRuns.Count + 1, Path, ExtractFileDir(Path),
+        Inputs);
+      FRuns.Add(Result);
+    finally
+      FRunLock.Leave;
+    end;
+  finally
+    Inputs.Free;
+  end;
+end;
+
+function TMcpServer.FindRun(AArguments: TJSONObject): TMcpRun;
+var
+  Number: Integer;
+begin
+  Number := AArguments.GetValue<Integer>('run');
+  FRunLock.Enter;
+  try
+    if (Number < 1) or (Number > FRuns.Count) then
+      raise Exception.CreateFmt(stdMcpNoRun, [Number]);
+    Result := FRuns[Number - 1];
+  finally
+    FRunLock.Leave;
+  end;
 end;
 
 procedure TMcpServer.Send(AMessage: TJSONObject);

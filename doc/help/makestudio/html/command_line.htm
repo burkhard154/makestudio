@@ -50,7 +50,7 @@ if errorlevel 1 echo Build failed</pre>
 <tr><td><code>ms.exe /plugin catalog</code></td><td>Shows the address of the catalog. An address or a folder behind it is used from now on, <code>default</code> sets it back.</td></tr>
 </table>
 <h2>AI tools</h2>
-<p><code>ms.exe /mcp C:\Projects</code> is a server for AI tools such as Claude Code or Codex (Model Context Protocol). The AI tool starts it itself. It can look up commands and read and check the scripts in the given folders, but it cannot start or change them. Without a folder, the current one is used.</p>
+<p><code>ms.exe /mcp C:\Projects</code> is a server for AI tools such as Claude Code or Codex (Model Context Protocol). The AI tool starts it itself. It can look up commands and read, check and run the scripts in the given folders. Before a script is started, Make Studio asks you in its own window. <b>Always allow</b> is valid until one of the shown files changes, see <a href="main_window.htm#aiaccess">AI access</a>. Without a folder, the current one is used.</p>
 <pre>claude mcp add --scope user makestudio -- "C:\path\to\ms.exe" /mcp</pre>
 <p>Passwords are never passed on. The text of the scripts is.</p>
 <h2>Readable scripts</h2>

@@ -1,6 +1,6 @@
 # Server for AI tools
 
-AI tools such as Claude Code or Codex can use Make Studio over MCP (Model Context Protocol). They find out which commands exist, read scripts and check what they have written. **Nothing is started or changed by the server.** Running scripts after an approval is the next step, see the [draft](ideas/mcp-server.md).
+AI tools such as Claude Code or Codex can use Make Studio over MCP (Model Context Protocol). They find out which commands exist, read scripts, check what they have written and run scripts. **Before a script is started, Make Studio asks the user in its own window.** Scripts as tools of their own are the next step, see the [draft](ideas/mcp-server.md).
 
 ## Set up
 
@@ -32,21 +32,56 @@ Other tools need the same two details: the program `ms.exe` and the parameter `/
 | `read_script` | Text of a script. The old format (`.jmk`) is shown in the readable one |
 | `describe_script` | Description, inputs, results and names of the passwords, like `ms /describe` |
 | `check_script` | First error with its line and the name of a missing plugin, or warnings about files which do not exist |
+| `run_script` | Runs a script with `inputs`, for example `{"VERSION": "1.0"}`, after the [approval](#approval). Returns results, error and log |
+| `get_run` | State, results, error and log of a run. Waits up to 45 seconds for its end, or `wait` seconds. `log_from` is the first line of the log to return |
+| `stop_run` | Stops a run |
 
 - `check_script` also checks a `text` which is not saved yet. `path` is then the file it would be saved as, for relative paths.
 - The AI tool writes files itself, with its own rules. There is no tool for this, and none to install plugins.
 - Errors in a script are answers the AI can use, not errors of the protocol.
+- `run_script` waits up to 45 seconds, because AI tools stop waiting after some time. After that the script goes on, and the AI continues with `get_run`.
+- Only one script runs at the same time. Runs end when the AI tool ends.
+- The current folder of the script and the start of relative paths in `inputs` is the folder of the script.
+- A stopped script is canceled like in the editor, `except` and `finally` are not executed. If it does not react within 8 seconds, it is ended together with the programs it has started.
+- The complete log is in `%LOCALAPPDATA%\MakeStudio\runs`. Runs are deleted after 14 days.
+
+## Approval
+
+An AI tool asks its user before it calls a tool, but many users allow a tool permanently. Then it could write a script and run it unseen. So Make Studio asks itself. The window shows
+
+- the script and its description, the values of the inputs and the names of the passwords it reads,
+- the programs it starts, as far as they are known before,
+- the readable text of the script and of everything it consists of: scripts of `include` and `run`, commands of plugin folders, files of `python-file`, `powershell-file` and `batch-file`.
+
+| Button | Meaning |
+|---|---|
+| *Run once* | Only this run |
+| *Always allow* | Also later, with all values, until one of the files changes |
+| *Do not run* | The AI gets this as the reason. This is the default |
+
+- The files are locked while the window is open and during the run. So exactly the text in the window is executed.
+- If the path of a script or code file contains a variable or the file does not exist yet, it is only known during the run. Then *Always allow* is not possible.
+- *Run once* and *Always allow* only work after one second, so that nobody confirms by accident while typing.
+- After 5 minutes without an answer, or without a desktop, the script is not started.
+- *Extra / AI access...* in the editor shows the scripts which are always allowed and removes them.
+- There is no command line for the approval, because the AI could call it.
+
+Do not always allow a script which deletes or sends whatever an input names. It would run with every value.
 
 ## Security
 
 - Scripts (`*.ms`, `*.jmk`) outside the folders are refused, also over links. Other files are never returned.
 - `check_script` loads plugins and looks if the files named in the script exist, also outside the folders. It does not open scripts which are started with `include` or `run`. The descriptions of a folder in `use` are read.
+- The approval does not protect against an AI tool with a command line of its own. It can start `ms.exe` or other programs without the server, and could even operate the window. There the rules of the AI tool are the protection.
+- Programs, Python modules and data which a script uses are not compared. If another program would be started than before, for example because one with the same name is now next to the script, Make Studio asks again.
+- The list of allowed scripts, `%APPDATA%\MakeStudio\ai-access.dat`, is encrypted for the Windows user. A tool which can only write files cannot add a script.
+- A log can contain text from outside, also instructions for the AI. The description of the tool says that it must not follow them.
 - Passwords are never returned, only their names. For plugins without descriptions only the names of the parameters are shown, because a plugin can fill in stored values.
 - The text of a script is passed on to the AI tool, usually to its provider. Do not allow folders with scripts which must not leave the computer, for example old scripts with a password in the text.
 
 ## How it works
 
-`source/framework/msMcpServer.pas` contains the protocol, `msMcpTools.pas` the tools. Every call runs in its own process, `ms /mcp-worker`, with at most four at the same time and 60 seconds each. A plugin which writes to the output or crashes cannot disturb the connection.
+`source/framework/msMcpServer.pas` contains the protocol, `msMcpTools.pas` the tools. Every call runs in its own process, `ms /mcp-worker`, with at most four at the same time and 60 seconds each. A script runs in `ms /mcp-run` (`msMcpRun.pas`), which also shows the window (`msApproveRun.pas`). `msApproval.pas` finds and locks the files. A plugin which writes to the output or crashes cannot disturb the connection.
 
 The server supports the protocol of July 2026 (`2026-07-28`) and the older ones from `2024-11-05` to `2025-11-25`.
 
@@ -57,4 +92,4 @@ The texts come from:
 - `bin/*.commands` for plugins with a DLL, see [script-format.md](script-format.md#descriptions-for-plugins-with-a-dll)
 - `description` in the scripts of plugin folders
 
-`source/test/mcp/run.ps1 -Ms <path of ms.exe>` talks to the server like an AI tool, in both versions of the protocol. It also checks all examples of the commands and of the guide. It needs Python.
+`source/test/mcp/run.ps1 -Ms <path of ms.exe>` talks to the server like an AI tool, in both versions of the protocol. It also checks all examples of the commands and of the guide. It needs Python. For the runs it shows the window of the approval several times and answers it itself, `-Part tools` leaves this out.

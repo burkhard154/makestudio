@@ -205,6 +205,11 @@
         <DCCReference Include="msStoreSecret.pas">
             <Form>FormStoreSecret</Form>
         </DCCReference>
+        <DCCReference Include="msApproval.pas"/>
+        <DCCReference Include="msApprovalList.pas">
+            <Form>FormApprovalList</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
         <DCCReference Include="msSecretList.pas">
             <Form>FormSecretList</Form>
         </DCCReference>

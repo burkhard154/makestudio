@@ -959,10 +959,10 @@ implementation
 {$R program.res}
 
 uses
-{$IFDEF DELPHI5}
+  {$IFDEF DELPHI5}
   FileCtrl,
 {$ENDIF DELPHI5}
-  msEditIf, msEditFor, msEditWhile, msEditInclude,
+  msApproval, msEditIf, msEditFor, msEditWhile, msEditInclude,
   msEditComment, msProcess, msAskInputs,
   System.UITypes, System.StrUtils;
 
@@ -2311,9 +2311,10 @@ end;
 
 destructor TProgram.Destroy;
 begin
+  // first: the plugins are already closed, the editor must not fill its menus
+  ClearNotifications;
   Clear;
 
-  ClearNotifications;
   FNotificationList.Free;
   FInputValues.Free;
   FSecretNames.Free;
@@ -2429,6 +2430,7 @@ begin
   sl := TStringList.Create;
   try
     try
+      CheckApprovedFile(AFilename);
       LoadScriptLines(sl, AFilename);
       IsScript := IsScriptFilename(AFilename) or IsScriptText(sl);
       if IsScript then

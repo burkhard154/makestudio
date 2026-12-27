@@ -35,7 +35,7 @@ How to proceed:
 1. Look for commands with find_commands and read describe_command for each one you use. Do not guess names or parameters.
 2. Prefer a suitable command to python, powershell or batch.
 3. Write the file yourself and check it with check_script until there is no error.
-4. A person starts the script: `ms.exe script.ms VERSION=1.0`, or in the editor.
+4. Run it with run_script if the user wants that. Make Studio asks the user in its own window. A person can also start it with `ms.exe script.ms VERSION=1.0` or in the editor.
 
 Other topics: {topics}
 

@@ -126,7 +126,7 @@ implementation
 uses
   System.StrUtils, System.IOUtils, System.JSON, System.Variants,
   System.Generics.Collections, Winapi.Windows, msGlobals, msProgram, msInputs,
-  msScriptFormat, msCommandResult, msEditExternal;
+  msScriptFormat, msCommandResult, msEditExternal, msApproval;
 
 const
   stdcFilename = 'Filename';
@@ -288,8 +288,12 @@ begin
   HasVenv := FileExists(Filename);
   // is not kept, the script or the user can create or replace it at any time
   if HasVenv then
+  begin
+    // before it is asked for its version
+    CheckApprovedFile(Filename);
     // its packages are needed, so another Python is no replacement
     Test(Filename, [])
+  end
   else
   begin
     if FoundPythons.TryGetValue(AMinimum, Result) and FileExists(Result.Filename)
@@ -454,6 +458,7 @@ begin
       if not FileExists(Name) then
         raise Exception.CreateFmt(stdErrExternalFile, [Name]);
       Name := ExpandFileName(Name);
+      CheckApprovedFile(Name);
     end;
   end;
 
@@ -490,6 +495,7 @@ begin
     Result := FindProgram(Name, ADir);
     if Result = '' then
       raise Exception.CreateFmt(stdErrExternalProgram, [Name]);
+    CheckApprovedFile(Result);
     for S in FLines do
       AArguments := AArguments + [VarhandlerRef.ReplaceVarsInString(S)];
   end;

@@ -1,6 +1,6 @@
 # MCP server
 
-Status: December 2026. Decided. Step 4 of the [direction for version 5](ideas.md). The first of the three [steps](#steps) is implemented, see [Server for AI tools](../mcp-server.md).
+Status: December 2026. Decided. Step 4 of the [direction for version 5](ideas.md). The first two of the three [steps](#steps) are implemented, see [Server for AI tools](../mcp-server.md).
 
 ## What it is for
 
@@ -63,7 +63,7 @@ So Make Studio asks in its own window before the start:
 - the readable text of the script,
 - *Run once*, *Always allow this script* and *Do not run*. The default is *Do not run*.
 
-*Always* is valid until something changes. Make Studio stores a checksum of the script and of everything it includes: scripts of `include` and `run`, plugins, and the files of `python-file` and `powershell-file`. If the path of such a file contains a variable, it is not known before the start, and only *Run once* is possible. The checksums are compared again when the files are loaded, so nothing can be exchanged in between. Approved scripts are listed in *Extra / AI access...* and can be removed there.
+*Always* is valid until something changes. Make Studio stores a checksum of the script and of everything it includes: scripts of `include` and `run`, plugins, and the files of `python-file` and `powershell-file`. If the path of such a file contains a variable, it is not known before the start, and only *Run once* is possible. The files are locked from the approval to the end of the run, so nothing can be exchanged in between. Approved scripts are listed in *Extra / AI access...* and can be removed there.
 
 If nobody answers within a few minutes, or if there is no desktop, the script is not started and the AI gets this as the reason. There is no command line for the approval, because the AI could call it.
 
@@ -95,13 +95,13 @@ This is the most useful part for companies: AI uses tested sequences instead of 
 - **A small server, and one process per call.** `ms /mcp` only speaks the protocol. For checking and running it starts another `ms.exe`. Plugins write to the standard output or can crash, and both would destroy the connection. An update of a plugin is also effective at once.
 - **Two versions of the protocol.** The version of July 2026 (`2026-07-28`) has no handshake any more, every request stands alone. Older programs still need it. A test with Claude Code 2.1.358 showed that it asks for the new version first and then uses `2025-11-25`. So the server supports both. The answers are nearly the same.
 - **Without a library.** Only a few messages are needed, as one line of JSON each. The Delphi units for JSON are already in use.
-- **Stopping:** the script is asked to stop, so that `finally` is executed. After a few seconds the process and everything it has started are ended. If the AI tool itself is closed, there may be no time for this.
+- **Stopping:** the script is canceled like in the editor, without `except` and `finally`. If it does not react, after a few seconds the process and everything it has started are ended. If the AI tool itself is closed, there may be no time for this.
 - **Descriptions of the commands** are the largest gap. The `*.commands` files contain names and types but almost no explanations, and some plugins have no such file. They get explanations for commands and parameters. The editor and the help can use them too.
 
 ## Steps
 
-1. Done: reading and checking: protocol, `find_commands`, `describe_command`, `guide`, `read_script`, `describe_script`, `check_script`, descriptions of the commands. Nothing can be changed or started yet
-2. Running: window for the approval, `run_script`, `get_run`, `stop_run`, list in *Extra / AI access...*
+1. Done: reading and checking: protocol, `find_commands`, `describe_command`, `guide`, `read_script`, `describe_script`, `check_script`, descriptions of the commands
+2. Done: running: window for the approval, `run_script`, `get_run`, `stop_run`, list in *Extra / AI access...*
 3. Scripts as tools
 
 Every step has its own tests and documentation. The tests talk to the server like an AI tool, in both versions of the protocol. At the end of a step it is tried with Claude Code and Codex.

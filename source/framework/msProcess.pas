@@ -43,6 +43,8 @@ function IsProcessCanceled: Boolean;
 // Finds a program in ADir, then in the folders of PATH. A name with a folder is
 // relative to ADir. Empty if it does not exist
 function FindProgram(const AName, ADir: string): string;
+// The place in ADir where FindProgram looks first
+function GetProgramFilename(const AName, ADir: string): string;
 // All programs with this name in the folders of PATH
 function FindInPath(const AName: string): TArray<string>;
 // For a 32-bit program, Windows would redirect the folder System32
@@ -113,6 +115,22 @@ begin
     end;
 end;
 
+function AddProgramExt(const AName: string): string;
+begin
+  Result := AName;
+  if not SameText(ExtractFileExt(Result), '.exe') and
+    not SameText(ExtractFileExt(Result), '.com') then
+    Result := Result + '.exe';
+end;
+
+function GetProgramFilename(const AName, ADir: string): string;
+begin
+  Result := AddProgramExt(AName);
+  if not TPath.IsPathRooted(Result) then
+    Result := IncludeTrailingPathDelimiter(ADir) + Result;
+  Result := GetSystemFilename(ExpandFileName(Result));
+end;
+
 function FindProgram(const AName, ADir: string): string;
 var
   Name: string;
@@ -121,19 +139,11 @@ begin
   Result := '';
   if AName = '' then
     Exit;
-  Name := AName;
-  if not SameText(ExtractFileExt(Name), '.exe') and
-    not SameText(ExtractFileExt(Name), '.com') then
-    Name := Name + '.exe';
-
-  if TPath.IsPathRooted(Name) then
-    Result := ExpandFileName(Name)
-  else
-    Result := ExpandFileName(IncludeTrailingPathDelimiter(ADir) + Name);
-  Result := GetSystemFilename(Result);
+  Result := GetProgramFilename(AName, ADir);
   if FileExists(Result) then
     Exit;
   Result := '';
+  Name := AddProgramExt(AName);
   if ExtractFilePath(Name) = '' then
   begin
     Found := FindInPath(Name);
