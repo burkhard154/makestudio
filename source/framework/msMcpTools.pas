@@ -684,7 +684,8 @@ begin
       if Call.Structured <> nil then
         Answer.AddPair('structured', Call.Structured);
       SaveScriptText(Answer.ToJSON, AAnswerFile);
-      FinalizeApplication;
+      // without unloading: a plugin could wait or show a message there
+      TerminateProcess(GetCurrentProcess, 0);
     finally
       FreeGlobals;
     end;
