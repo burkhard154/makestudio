@@ -189,7 +189,17 @@ The core stays open source. Plugins can be installed later, step by step:
 2. `ms /plugin install signing` installs from a public catalog, which is a Git repository. Every entry has a version and a checksum.
 3. A website, when there are enough plugins.
 
-Only checked entries are in the catalog, and the source is visible, because a plugin can do everything the user can do. DLLs are only accepted from the project itself at first. Before plugins are sold, the licenses have to be clarified: the core contains files under MIT and MPL 1.1.
+Only checked entries are in the catalog, and the source is visible, because a plugin can do everything the user can do. Compiled files are rejected. Before plugins are sold, the licenses have to be clarified: the core contains files under MIT and MPL 1.1.
+
+### Idea: compiled plugins in the catalog
+
+Not decided and not started. The catalog only contains scripts now, plugins as DLL come with the setup or are copied by hand. For a marketplace they would be useful:
+
+- First only plugins of the project itself. Plugins of others only if the project builds them from the visible source and signs them.
+- Make Studio checks the signature in addition to the checksum, and the dialog marks the plugin as compiled.
+- A loaded DLL is locked. A new version is stored next to it and exchanged at the next start.
+- The catalog names the version of the interface and 64 bit, so that a plugin which does not fit is not offered.
+- The catalog of a company can contain compiled files, there the company decides.
 
 ## Safety
 

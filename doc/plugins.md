@@ -173,7 +173,7 @@ ms /plugin remove csv
 
 The public catalog is the repository [makestudio-plugins](https://github.com/burkhard154/makestudio-plugins). It is not public before the release of version 5. How to submit a plugin is described there.
 
-A company can have its own catalog. It needs a `catalog.json` and the packages, on an `https` address or in a folder; `build.py` of the repository creates both. `ms /plugin catalog <address or folder>` or *Catalog...* in the dialog selects it, `ms /plugin catalog default` sets it back. The environment variable `MAKESTUDIO_CATALOG` has priority, for example on a build server.
+A company can have its own catalog. It needs a `catalog.json` and the packages, on an `https` address or in a folder; `build.py` of the repository creates both. The public catalog only accepts visible source, no programs and DLLs; for your own one there is `build.py --allow-binaries`. `ms /plugin catalog <address or folder>` or *Catalog...* in the dialog selects it, `ms /plugin catalog default` sets it back. The environment variable `MAKESTUDIO_CATALOG` has priority, for example on a build server.
 
 ## Included plugins
 
