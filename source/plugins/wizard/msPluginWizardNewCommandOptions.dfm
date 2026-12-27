@@ -2,8 +2,8 @@ object msPluginWizardNewCommandForm: TmsPluginWizardNewCommandForm
   Left = 192
   Top = 107
   BorderStyle = bsDialog
-  Caption = 'MakeStudio New Command Wizard'
-  ClientHeight = 398
+  Caption = 'New Command'
+  ClientHeight = 359
   ClientWidth = 497
   Color = clBtnFace
   Font.Charset = DEFAULT_CHARSET
@@ -20,7 +20,7 @@ object msPluginWizardNewCommandForm: TmsPluginWizardNewCommandForm
     Left = 0
     Top = 0
     Width = 497
-    Height = 127
+    Height = 88
     Margins.Left = 4
     Margins.Top = 4
     Margins.Right = 4
@@ -33,7 +33,7 @@ object msPluginWizardNewCommandForm: TmsPluginWizardNewCommandForm
       Left = 4
       Top = 4
       Width = 489
-      Height = 119
+      Height = 80
       Margins.Left = 4
       Margins.Top = 4
       Margins.Right = 4
@@ -43,7 +43,7 @@ object msPluginWizardNewCommandForm: TmsPluginWizardNewCommandForm
       TabOrder = 0
       object Label1: TLabel
         Left = 20
-        Top = 73
+        Top = 34
         Width = 53
         Height = 16
         Margins.Left = 4
@@ -52,21 +52,9 @@ object msPluginWizardNewCommandForm: TmsPluginWizardNewCommandForm
         Margins.Bottom = 4
         Caption = 'Plugin ID'
       end
-      object cbAddMPLHeader: TCheckBox
-        Left = 20
-        Top = 30
-        Width = 257
-        Height = 20
-        Margins.Left = 4
-        Margins.Top = 4
-        Margins.Right = 4
-        Margins.Bottom = 4
-        Caption = 'Add MPL Header to source'
-        TabOrder = 0
-      end
       object edFilesPrefix: TEdit
         Left = 138
-        Top = 69
+        Top = 30
         Width = 306
         Height = 24
         Margins.Left = 4
@@ -80,7 +68,7 @@ object msPluginWizardNewCommandForm: TmsPluginWizardNewCommandForm
   end
   object Panel4: TPanel
     Left = 0
-    Top = 127
+    Top = 88
     Width = 497
     Height = 218
     Margins.Left = 4
@@ -123,7 +111,7 @@ object msPluginWizardNewCommandForm: TmsPluginWizardNewCommandForm
         Margins.Top = 4
         Margins.Right = 4
         Margins.Bottom = 4
-        Caption = 'Klassenpostfix:'
+        Caption = 'Class postfix:'
       end
       object lbCommandTypeName: TLabel
         Left = 226
@@ -145,7 +133,7 @@ object msPluginWizardNewCommandForm: TmsPluginWizardNewCommandForm
         Margins.Top = 4
         Margins.Right = 4
         Margins.Bottom = 4
-        Caption = 'Kommandoklasse'
+        Caption = 'Command class'
       end
       object Label8: TLabel
         Left = 138
@@ -189,27 +177,7 @@ object msPluginWizardNewCommandForm: TmsPluginWizardNewCommandForm
         Margins.Top = 4
         Margins.Right = 4
         Margins.Bottom = 4
-        Caption = 'KommandoCallback'
-      end
-      object lbCSharpNY2: TLabel
-        Left = 266
-        Top = 113
-        Width = 77
-        Height = 16
-        Margins.Left = 4
-        Margins.Top = 4
-        Margins.Right = 4
-        Margins.Bottom = 4
-        Caption = 'Sorry not yet!'
-        Color = clInfoBk
-        Font.Charset = DEFAULT_CHARSET
-        Font.Color = clInfoText
-        Font.Height = -13
-        Font.Name = 'MS Sans Serif'
-        Font.Style = []
-        ParentColor = False
-        ParentFont = False
-        Visible = False
+        Caption = 'Command callback'
       end
       object imgCommando: TImage
         Left = 138
@@ -268,7 +236,7 @@ object msPluginWizardNewCommandForm: TmsPluginWizardNewCommandForm
         Margins.Top = 4
         Margins.Right = 4
         Margins.Bottom = 4
-        Caption = 'Command bitmap'
+        Caption = 'Image (16x16)'
       end
       object edCommandName: TEdit
         Left = 138
@@ -280,7 +248,7 @@ object msPluginWizardNewCommandForm: TmsPluginWizardNewCommandForm
         Margins.Right = 4
         Margins.Bottom = 4
         TabOrder = 0
-        Text = 'Testmodule'
+        Text = 'Testcommand'
         OnChange = edCommandNameChange
       end
       object btnLoadCommandoImage: TButton
@@ -305,7 +273,7 @@ object msPluginWizardNewCommandForm: TmsPluginWizardNewCommandForm
         Margins.Top = 4
         Margins.Right = 4
         Margins.Bottom = 4
-        Caption = 'Add sample property'
+        Caption = 'Add a sample setting'
         TabOrder = 2
       end
       object cbSamplePaintCode: TCheckBox
@@ -317,14 +285,14 @@ object msPluginWizardNewCommandForm: TmsPluginWizardNewCommandForm
         Margins.Top = 4
         Margins.Right = 4
         Margins.Bottom = 4
-        Caption = 'Add sample source code for owner draw behavior'
+        Caption = 'Draw the command in the plugin'
         TabOrder = 3
       end
     end
   end
   object Cancel: TButton
     Left = 113
-    Top = 357
+    Top = 318
     Width = 90
     Height = 31
     Margins.Left = 4
@@ -338,7 +306,7 @@ object msPluginWizardNewCommandForm: TmsPluginWizardNewCommandForm
   end
   object OK: TButton
     Left = 15
-    Top = 357
+    Top = 318
     Width = 90
     Height = 31
     Margins.Left = 4

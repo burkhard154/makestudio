@@ -39,26 +39,7 @@ object Form3: TForm3
       Category = 'C#'
       Caption = 'New Command in C#'
       ImageIndex = 2
-    end
-    object acNewQTPlugin: TAction
-      Category = 'QT'
-      Caption = 'New Plugin in QT'
-      ImageIndex = 1
-    end
-    object acNewQTCommand: TAction
-      Category = 'QT'
-      Caption = 'New Command in QT'
-      ImageIndex = 1
-    end
-    object acNewScriptPlugin: TAction
-      Category = 'Script'
-      Caption = 'acNewScriptPlugin'
-      Enabled = False
-    end
-    object acNewScriptCommand: TAction
-      Category = 'Script'
-      Caption = 'acNewScriptCommand'
-      Enabled = False
+      OnExecute = acNewCSCommandExecute
     end
   end
   object ImageList1: TImageList
@@ -210,6 +191,14 @@ object Form3: TForm3
     StatusText = 'Select a Directory to save the created source code.'
     Left = 48
     Top = 80
+  end
+  object SaveCSharpCommand: TSaveDialog
+    DefaultExt = 'cs'
+    Filter = 'C# (*.cs)|*.cs'
+    Options = [ofOverwritePrompt, ofPathMustExist, ofEnableSizing]
+    Title = 'Save Command File'
+    Left = 208
+    Top = 88
   end
   object SaveDelphiModule: TSaveDialog
     DefaultExt = 'pas'

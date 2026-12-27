@@ -37,7 +37,8 @@ interface
 uses
   Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms,
   Dialogs, ActnList, ImgList, makestudio_TLB, wizard_vars, ActiveX, AxCtrls,
-  JvBaseDlg, JvBrowseFolder, JclShell, System.Actions, System.ImageList;
+  JvBaseDlg, JvBrowseFolder, JclShell, System.Actions, System.ImageList,
+  msPluginWizardCommon;
 
 type
   TForm3 = class(TForm, IActionCallback)
@@ -47,17 +48,15 @@ type
     acNewDelphiCommand: TAction;
     acNewCSPlugin: TAction;
     acNewCSCommand: TAction;
-    acNewQTPlugin: TAction;
-    acNewQTCommand: TAction;
-    acNewScriptPlugin: TAction;
-    acNewScriptCommand: TAction;
     BrowseFolder: TJvBrowseForFolderDialog;
     SaveDelphiModule: TSaveDialog;
+    SaveCSharpCommand: TSaveDialog;
     procedure acNewDelphiPluginExecute(Sender: TObject);
     procedure acNewDelphiCommandExecute(Sender: TObject);
     procedure acNewCSPluginExecute(Sender: TObject);
+    procedure acNewCSCommandExecute(Sender: TObject);
   private
-    function TemplateFolder: String;
+    procedure NewPlugin(AKind: TMakeStudioPluginWizardKind);
   public
     procedure Execute(const Action: WideString); safecall;
     procedure RegisterActions;
@@ -72,8 +71,7 @@ implementation
 
 {$R *.dfm}
 
-uses msPluginWizardOptions, msPluginWizardNewCommandOptions, wizard_parser,
-  msPluginWizardCommon;
+uses msPluginWizardOptions, msPluginWizardNewCommandOptions, wizard_generate;
 
 resourcestring
   StrProjectFileAlready = 'Project file already exists. Overwrite?';
@@ -92,243 +90,118 @@ begin
   end;
 end;
 
-procedure TForm3.acNewCSPluginExecute(Sender: TObject);
+// The images are not part of the source code
+procedure SaveImage(ABitmap: TBitmap; const AFolder, AFilename: string);
+begin
+  if not ABitmap.Empty then
+    ABitmap.SaveToFile(IncludeTrailingPathDelimiter(AFolder) + AFilename);
+end;
+
+procedure AskOpenFolder(const AFolder: string);
+begin
+  if MessageDlg(Format(StrSourceCodeCreated, [AFolder]), mtConfirmation,
+    mbYesNo, 0) = mrYes then
+    OpenFolder(AFolder);
+end;
+
+procedure TForm3.NewPlugin(AKind: TMakeStudioPluginWizardKind);
 var
   ParameterList: TStringList;
   BmpCommand, BmpAction: TBitmap;
-  FilesPrefix, TargetFolder: String;
-
-  procedure CreateTarget(aIdent, aFilename: String);
-  begin
-    ParameterList.Values['MODULEIDENT'] := ChangeFileExt(FilesPrefix + aFilename, '');
-    CreateTemplateSourceFromRessource(AIdent, TargetFolder + FilesPrefix +
-      aFilename, ParameterList);
-  end;
-
-  function GetUsesStr(aFilename: String; FormName: String): String;
-  begin
-    if FormName <> '' then
-      Result := Format('%s in ''%s'' {%s}', [ChangeFileExt(FilesPrefix + aFilename, ''),
-        FilesPrefix + aFilename, FormName])
-    else
-      Result := Format('%s in ''%s''', [ChangeFileExt(FilesPrefix + aFilename, ''),
-        FilesPrefix + aFilename]);
-  end;
-
+  ProjectFile, Folder: string;
 begin
+  ParameterList := TStringList.Create;
+  BmpCommand := TBitmap.Create;
+  BmpAction := TBitmap.Create;
   try
-    ParameterList := TStringList.Create;
-    BmpCommand := TBitmap.Create;
-    BmpAction := TBitmap.Create;
-    try
-      if GetPluginOptions(wkCSharp, ParameterList, BmpCommand, BmpAction) then
-        if BrowseFolder.Execute then
-        begin
-          ParameterList.Values['BLOCKEXTERNALWIZARD'] := '1';
-          TargetFolder := IncludeTrailingPathDelimiter(BrowseFolder.Directory);
-          FilesPrefix := ParameterList.Values[FilesPrefixParameterName];
+    if not GetPluginOptions(AKind, ParameterList, BmpCommand, BmpAction) or
+      not BrowseFolder.Execute then
+      Exit;
+    Folder := BrowseFolder.Directory;
+    if AKind = wkCSharp then
+      ProjectFile := CSharpProjectFile(Folder, ParameterList)
+    else
+      ProjectFile := DelphiProjectFile(Folder, ParameterList);
+    if FileExists(ProjectFile) and (MessageDlg(StrProjectFileAlready,
+      mtConfirmation, mbYesNo, 0) <> mrYes) then
+      Exit;
 
-          if FileExists(TargetFolder + FilesPrefix + sPluginDpr) then
-            if MessageDlg(StrProjectFileAlready, mtConfirmation, mbYesNo, 0) <> mrYes then
-              exit;
+    if AKind = wkCSharp then
+      CreateCSharpPlugin(Folder, ParameterList)
+    else
+      CreateDelphiPlugin(Folder, ParameterList);
+    SaveImage(BmpCommand, Folder, 'command.bmp');
+    if ParameterList.Values['BLOCKMENUACTION'] <> '0' then
+      SaveImage(BmpAction, Folder, 'action.bmp');
+    AskOpenFolder(Folder);
+  finally
+    ParameterList.Free;
+    BmpCommand.Free;
+    BmpAction.Free;
+  end;
+end;
 
-          ParameterList.Values['EDITUNIT'] := ParameterList.Values['PLUGINIDENTIFIER']+'Edit';
-          if ParameterList.Values['BLOCKMENUACTION'] <> '0' then
-          begin
-            CreateTarget(sRESID_CS_ACTIONS, sActionsCs);
-            CreateTarget(sRESID_RESX_ACTIONS, sActionsResx);
-            CreateTarget(sRESID_CS_ACTIONTEST, sActionTestCs);
-            CreateTarget(sRESID_RESX_ACTIONTEST, sActionTestResx);
-            ParameterList.Values['USEACTIONS'] := GetUsesStr(sActionsPas, 'FormActions');
-            ParameterList.Values['USEACTIONTEST'] := GetUsesStr(sActionTestPas, 'FormActionTest');
-            ParameterList.Values['BLOCKEXTERNALMENUACTION'] := '1';
-          end;
-          CreateTarget(sRESID_CS_EDIT, sEditCs);
-          CreateTarget(sRESID_RESX_EDIT, sEditResx);
-          CreateTarget(sRESID_CS_COMMAND, sModuleCs);
-//          CreateTarget(sVarsPas);
+procedure TForm3.acNewCSPluginExecute(Sender: TObject);
+begin
+  NewPlugin(wkCSharp);
+end;
 
-          ParameterList.Values['USEVARS'] := GetUsesStr(sVarsPas, '');
-          ParameterList.Values['USEEDIT'] := GetUsesStr(sEditPas, 'FormEditParams');
-          ParameterList.Values['USEMODULE'] := GetUsesStr(sModulePas, '');
+procedure TForm3.acNewDelphiPluginExecute(Sender: TObject);
+begin
+  NewPlugin(wkDelphiWin32VCL);
+end;
 
-          CreateTarget(sRESID_CSPRPOJ_PUGIN, sPluginCsproj);
-          CreateTarget(sRESID_CS_PUGIN, sPluginCs);
-
-          BmpAction.SaveToFile(TargetFolder + StringReplace(ParameterList.Values['MENUACTIONPATH'],
-            '\', '', [rfReplaceAll]) + '.bmp');
-          BmpCommand.SaveToFile(TargetFolder + StringReplace(ParameterList.Values['COMMANDNAME'],
-            '\', '', [rfReplaceAll]) + '.bmp');
-
-          if MessageDlg(Format(StrSourceCodeCreated, [TargetFolder]), mtConfirmation, mbYesNo, 0)
-            = mrYes then
-            OpenFolder(TargetFolder);
-        end;
-    finally
-      ParameterList.Free;
-      BmpCommand.Free;
-      BmpAction.Free;
-    end;
-  except
-    on E: Exception do
-      MessageDlg(E.Message, mtError, [mbOk], 0);
+procedure TForm3.acNewCSCommandExecute(Sender: TObject);
+var
+  ParameterList: TStringList;
+  BmpCommand: TBitmap;
+begin
+  ParameterList := TStringList.Create;
+  BmpCommand := TBitmap.Create;
+  try
+    if not GetNewCommandOptions(wkCSharp, ParameterList, BmpCommand) then
+      Exit;
+    SaveCSharpCommand.FileName := ParameterList.Values['COMMANDIDENTIFIER'];
+    if not SaveCSharpCommand.Execute then
+      Exit;
+    CreateCSharpCommand(SaveCSharpCommand.FileName, ParameterList);
+    AskOpenFolder(ExtractFilePath(SaveCSharpCommand.FileName));
+  finally
+    ParameterList.Free;
+    BmpCommand.Free;
   end;
 end;
 
 procedure TForm3.acNewDelphiCommandExecute(Sender: TObject);
 var
   ParameterList: TStringList;
-  BmpCommand, BmpAction: TBitmap;
-  TargetModuleFilename, TargetEditFilename, TargetTlbFilename: String;
-
-  procedure CreateTarget(aIdent, aTarget: String);
-  begin
-    ParameterList.Values['MODULEIDENT'] := ChangeFileExt(ExtractFileName(aTarget), '');
-    CreateTemplateSourceFromRessource(AIdent, aTarget, ParameterList);
-  end;
-
-  function GetUsesStr(aFilename: String; FormName: String): String;
-  begin
-    if FormName <> '' then
-      Result := Format('%s in ''%s'' {%s}', [ChangeFileExt(ExtractFileName(aFilename), ''),
-        ExtractFileName(aFilename), FormName])
-    else
-      Result := Format('%s in ''%s''', [ChangeFileExt(ExtractFileName(aFilename), ''),
-        ExtractFileName(aFilename)]);
-  end;
-
+  BmpCommand: TBitmap;
+  ModuleFile: string;
 begin
+  ParameterList := TStringList.Create;
+  BmpCommand := TBitmap.Create;
   try
-    ParameterList := TStringList.Create;
-    BmpCommand := TBitmap.Create;
-    try
-      if GetNewCommandOptions(wkDelphiWin32VCL, ParameterList, BmpCommand) then
-      begin
+    if not GetNewCommandOptions(wkDelphiWin32VCL, ParameterList, BmpCommand)
+    then
+      Exit;
+    SaveDelphiModule.FileName := ParameterList.Values['COMMANDIDENTIFIER'];
+    SaveDelphiModule.Title := 'Save Command File';
+    if not SaveDelphiModule.Execute then
+      Exit;
+    ModuleFile := SaveDelphiModule.FileName;
+    SaveDelphiModule.FileName := 'Edit' +
+      ParameterList.Values['COMMANDIDENTIFIER'];
+    SaveDelphiModule.Title := 'Save Edit Command File';
+    if not SaveDelphiModule.Execute then
+      Exit;
 
-        // Get Modulefilename
-        SaveDelphiModule.Filename := ParameterList.Values['COMMANDIDENTIFIER'];
-        SaveDelphiModule.Title := 'Save Command File';
-        if SaveDelphiModule.Execute then
-          TargetModuleFilename := SaveDelphiModule.Filename
-        else
-          exit;
-
-        // Edit Filename
-        SaveDelphiModule.Filename := 'Edit' + ParameterList.Values['COMMANDIDENTIFIER'];
-        SaveDelphiModule.Title := 'Save Edit Command File';
-        if SaveDelphiModule.Execute then
-          TargetEditFilename := SaveDelphiModule.Filename
-        else
-          exit;
-
-        ParameterList.Values['EDITUNIT'] := ChangeFileExt( ExtractFileName(TargetEditFilename), '');
-        CreateTarget(sRESID_PAS_EDIT, TargetEditFilename);
-        CreateTarget(sRESID_DFM_EDIT, ChangeFileExt(TargetEditFilename, '.dfm'));
-        CreateTarget(sRESID_PAS_MODULE, TargetModuleFilename);
-
-        BmpCommand.SaveToFile(IncludeTrailingPathDelimiter(ExtractFilePath(TargetModuleFilename)) +
-          StringReplace(ParameterList.Values['COMMANDNAME'], '\', '', [rfReplaceAll]) + '.bmp');
-
-        if MessageDlg(Format(StrSourceCodeCreated, [ExtractFilePath(TargetModuleFilename)]),
-          mtConfirmation, mbYesNo, 0) = mrYes then
-          OpenFolder(ExtractFilePath(TargetModuleFilename));
-      end;
-    finally
-      ParameterList.Free;
-      BmpCommand.Free;
-    end;
-  except
-    on E: Exception do
-      MessageDlg(E.Message, mtError, [mbOk], 0);
-  end;
-end;
-
-procedure TForm3.acNewDelphiPluginExecute(Sender: TObject);
-var
-  ParameterList: TStringList;
-  BmpCommand, BmpAction: TBitmap;
-  FilesPrefix, TargetFolder: String;
-
-  procedure CreateTarget(aIdent, aFilename: String);
-  begin
-    ParameterList.Values['MODULEIDENT'] := ChangeFileExt(FilesPrefix + aFilename, '');
-    CreateTemplateSourceFromRessource(AIdent, TargetFolder + FilesPrefix +
-      aFilename, ParameterList);
-  end;
-
-  procedure CreateTargetDirect(aIdent, aFilename: String);
-  begin
-    ParameterList.Values['MODULEIDENT'] := ChangeFileExt(FilesPrefix + aFilename, '');
-    CreateTemplateSourceFromRessource(AIdent, TargetFolder + aFilename, ParameterList);
-  end;
-
-  function GetUsesStr(aFilename: String; FormName: String): String;
-  begin
-    if FormName <> '' then
-      Result := Format('%s in ''%s'' {%s}', [ChangeFileExt(FilesPrefix + aFilename, ''),
-        FilesPrefix + aFilename, FormName])
-    else
-      Result := Format('%s in ''%s''', [ChangeFileExt(FilesPrefix + aFilename, ''),
-        FilesPrefix + aFilename]);
-  end;
-
-begin
-  try
-    ParameterList := TStringList.Create;
-    BmpCommand := TBitmap.Create;
-    BmpAction := TBitmap.Create;
-    try
-      if GetPluginOptions(wkDelphiWin32VCL, ParameterList, BmpCommand, BmpAction) then
-        if BrowseFolder.Execute then
-        begin
-          ParameterList.Values['BLOCKEXTERNALWIZARD'] := '1';
-          TargetFolder := IncludeTrailingPathDelimiter(BrowseFolder.Directory);
-          FilesPrefix := ParameterList.Values[FilesPrefixParameterName];
-
-          if FileExists(TargetFolder + FilesPrefix + sPluginDpr) then
-            if MessageDlg(StrProjectFileAlready, mtConfirmation, mbYesNo, 0) <> mrYes then
-              exit;
-
-          ParameterList.Values['EDITUNIT'] := ParameterList.Values['PLUGINIDENTIFIER']+'Edit';
-          if ParameterList.Values['BLOCKMENUACTION'] <> '0' then
-          begin
-            CreateTarget(sRESID_PAS_ACTIONS, sActionsPas);
-            CreateTarget(sRESID_DFM_ACTIONS, sActionsDfm);
-            CreateTarget(sRESID_PAS_ACTIONTEST, sActionTestPas);
-            CreateTarget(sRESID_DFM_ACTIONTEST, sActionTestDfm);
-            ParameterList.Values['USEACTIONS'] := GetUsesStr(sActionsPas, 'FormActions');
-            ParameterList.Values['USEACTIONTEST'] := GetUsesStr(sActionTestPas, 'FormActionTest');
-            ParameterList.Values['BLOCKEXTERNALMENUACTION'] := '1';
-          end;
-          CreateTarget(sRESID_PAS_EDIT,sEditPas);
-          CreateTarget(sRESID_DFM_EDIT,sEditDfm);
-          CreateTarget(sRESID_PAS_MODULE,sModulePas);
-          CreateTarget(sRESID_PAS_VARS,sVarsPas);
-          CreateTargetDirect(sRESID_PAS_TLB, sTlbPas);
-
-          ParameterList.Values['USEVARS'] := GetUsesStr(sVarsPas, '');
-          ParameterList.Values['USEEDIT'] := GetUsesStr(sEditPas, 'FormEditParams');
-          ParameterList.Values['USEMODULE'] := GetUsesStr(sModulePas, '');
-
-          CreateTarget(sRESID_DPR_PLUGIN,sPluginDpr);
-
-          BmpAction.SaveToFile(TargetFolder + StringReplace(ParameterList.Values['MENUACTIONPATH'],
-            '\', '', [rfReplaceAll]) + '.bmp');
-          BmpCommand.SaveToFile(TargetFolder + StringReplace(ParameterList.Values['COMMANDNAME'],
-            '\', '', [rfReplaceAll]) + '.bmp');
-
-          if MessageDlg(Format(StrSourceCodeCreated, [TargetFolder]), mtConfirmation, mbYesNo, 0)
-            = mrYes then
-            OpenFolder(TargetFolder);
-        end;
-    finally
-      ParameterList.Free;
-      BmpCommand.Free;
-      BmpAction.Free;
-    end;
-  except
-    on E: Exception do
-      MessageDlg(E.Message, mtError, [mbOk], 0);
+    CreateDelphiCommand(ModuleFile, SaveDelphiModule.FileName, ParameterList);
+    SaveImage(BmpCommand, ExtractFilePath(ModuleFile),
+      ParameterList.Values['COMMANDIDENTIFIER'] + '.bmp');
+    AskOpenFolder(ExtractFilePath(ModuleFile));
+  finally
+    ParameterList.Free;
+    BmpCommand.Free;
   end;
 end;
 
@@ -339,7 +212,12 @@ begin
   for I := 0 to ActionList1.ActionCount - 1 do
     if CompareText(Action, ActionList1.Actions[I].Name) = 0 then
     begin
-      ActionList1.Actions[I].Execute;
+      try
+        ActionList1.Actions[I].Execute;
+      except
+        on E: Exception do
+          MessageDlg(E.Message, mtError, [mbOk], 0);
+      end;
     end;
 end;
 
@@ -364,12 +242,6 @@ begin
     end;
   end;
 //  MakeStudio.AddMenuAction('wizard_actions_break', '-', '', nil, IActionCallback(self));
-end;
-
-function TForm3.TemplateFolder: String;
-begin
-  Result := IncludeTrailingPathDelimiter
-    (IncludeTrailingPathDelimiter(ExtractFilePath(Application.ExeName)) + 'CodeTemplate');
 end;
 
 end.

@@ -10,7 +10,13 @@
 <h1>Creating plugins</h1>
 <p>For most commands you do not need a DLL, see <a href="plugin_folders.htm">Plugins without a DLL</a>. This page describes the ones with a DLL.</p>
 <p>A plugin is a 64-bit DLL with the extension <code>.jpl</code>. Plugins of version 4 have 32 bit and must be built again. Make Studio loads all plugins from its own folder at startup. Plugins can add commands and menu items.</p>
-<p>The easiest way is a wizard in the menu <b>Extra</b> (plugin <code>codewizard.jpl</code>). It creates a complete Delphi project or a new command for an existing one. Examples for other languages are in the folder <code>source/examples</code> of the repository.</p>
+<p>The easiest way is a wizard in the menu <b>Extra</b> (plugin <code>codewizard.jpl</code>). It creates a complete project in Delphi or C#, or a new command for an existing one. Build it and copy the DLL into the program folder of Make Studio.</p>
+<ul>
+<li><b>Delphi</b>: the project is made for Windows 64-bit. The result is <code>&lt;ID&gt;plugin.jpl</code>.</li>
+<li><b>C#</b>: build it with <code>dotnet build -c Release</code> or Visual Studio. The result is <code>jpl.plugin.&lt;ID&gt;.dll</code>. Make Studio loads the .NET Framework 4, not .NET 5 or later.</li>
+<li><b>C++</b>: there is no wizard, but an example in the folder <code>source/examples/cpp</code> of the repository.</li>
+</ul>
+<p>In a script the new command is called <code>&lt;ID&gt;.&lt;command&gt;</code>. If you select <b>Add a sample setting</b>, it also shows how to use variables, return a result and report an error.</p>
 <h2>Exported functions</h2>
 <table>
 <tr><th>Function</th><th>Purpose</th></tr>

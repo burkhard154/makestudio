@@ -220,7 +220,8 @@ begin
   try
     GetTemplateSourceFromRessource( AIdentifier, sl1);
     CreateTemplateSource(sl1, sl2, AParameterList);
-    sl2.SaveToFile(AResultFile);
+    // names can contain umlauts
+    sl2.SaveToFile(AResultFile, TEncoding.UTF8);
   finally
     sl1.Free;
     sl2.Free;

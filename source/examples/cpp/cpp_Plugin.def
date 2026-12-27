@@ -1,0 +1,12 @@
+LIBRARY "cpp_Plugin.jpl"
+EXPORTS
+  MakeStudioPlugin
+  GetName
+  GetAuthor
+  GetDescription
+  GetRequiredPlugins
+  RegisterPlugin
+  UnregisterPlugin
+  GetMinorVersion
+  GetMajorVersion
+  AfterAllPluginsLoaded

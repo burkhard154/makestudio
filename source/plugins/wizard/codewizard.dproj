@@ -109,6 +109,7 @@
         </DCCReference>
         <DCCReference Include="wizard_vars.pas"/>
         <DCCReference Include="wizard_parser.pas"/>
+        <DCCReference Include="wizard_generate.pas"/>
         <DCCReference Include="msPluginWizardCommon.pas"/>
         <DCCReference Include="msPluginWizardNewCommandOptions.pas">
             <Form>msPluginWizardNewCommandForm</Form>

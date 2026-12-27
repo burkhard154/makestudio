@@ -45,7 +45,6 @@ const
   // Filenames of the templates
 
   // Delphi
-  sTemplatePrefix = 'template_';
   sPluginDpr = 'plugin.dpr';
   sActionTestPas = 'actiontest.pas';
   sActionTestDfm = 'actiontest.dfm';
@@ -57,30 +56,21 @@ const
   sVarsPas = 'vars.pas';
   sTlbPas = 'makestudio_TLB.pas';
 
+  sPluginDproj = 'plugin.dproj';
+
   // C#
-  sTemplatePrefixCs = 'template_cs_';
   sPluginCsproj = 'plugin.csproj';
   sPluginCs = 'plugin.cs';
-  sActionTestCs = 'actiontest.cs';
-  sActionTestresx = 'actiontest.resx';
-  sActionsCs = 'actions.cs';
-  sActionsresx = 'actions.resx';
-  sEditCs = 'edit.cs';
-  sEditresx = 'edit.resx';
   sModuleCs = 'command.cs';
+  sInterfacesCs = 'MakeStudio.cs';
 
   // ressource ID's
-  sRESID_CS_ASSEMBLYINFO = 'CS_ASSEMBLYINFO';
-  sRESID_CS_PUGIN = 'CS_PUGIN';
-  sRESID_CSPRPOJ_PUGIN = 'CSPROJ_PUGIN';
+  sRESID_CSPROJ_PLUGIN = 'CSPROJ_PLUGIN';
+  sRESID_CS_PLUGIN = 'CS_PLUGIN';
   sRESID_CS_COMMAND = 'CS_COMMAND';
-  sRESID_CS_EDIT = 'CS_EDIT';
-  sRESID_RESX_EDIT = 'RESX_EDIT';
-  sRESID_CS_ACTIONS = 'CS_ACTIONS';
-  sRESID_RESX_ACTIONS = 'RESX_ACTIONS';
-  sRESID_CS_ACTIONTEST = 'CS_ACTIONTEST';
-  sRESID_RESX_ACTIONTEST = 'RESX_ACTIONTEST';
+  sRESID_CS_INTERFACES = 'CS_INTERFACES';
 
+  sRESID_DPROJ_PLUGIN = 'DPROJ_PLUGIN';
   sRESID_DPR_PLUGIN = 'DPR_PLUGIN';
   sRESID_PAS_ACTIONS = 'PAS_ACTIONS';
   sRESID_DFM_ACTIONS = 'DFM_ACTIONS';

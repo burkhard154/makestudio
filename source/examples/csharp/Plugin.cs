@@ -54,6 +54,7 @@ namespace jpl.example.csharp
     [ComVisible(true)]
     public class CountCommand : ICommand2
     {
+        private string caption = "Count characters";
         private string text = "";
 
         public bool ExecuteItem()
@@ -91,9 +92,10 @@ namespace jpl.example.csharp
             }
         }
 
-        public string GetCaption() { return "Count characters: " + text; }
-        public void SetCaption(string value) { }
-        public string GetPreviewText() { return ""; }
+        // Shown in the editor, "caption:" in a script changes it
+        public string GetCaption() { return caption; }
+        public void SetCaption(string value) { caption = value ?? ""; }
+        public string GetPreviewText() { return text; }
 
         public int GetParamCount() { return 1; }
         public string GetParamName(int index) { return "Text"; }

@@ -1,45 +1,10 @@
-{$IFDEF BLOCKHEADER}
-(*-----------------------------------------------------------------------------
-The contents of this file are subject to the Mozilla Public License
-Version 1.1 (the "License"); you may not use this file except in compliance
-with the License. You may obtain a copy of the License at
-http://www.mozilla.org/MPL/MPL-1.1.html
-
-Software distributed under the License is distributed on an "AS IS" basis,
-WITHOUT WARRANTY OF ANY KIND, either expressed or implied. See the License for
-the specific language governing rights and limitations under the License.
-
-The Original Code is: MakeStudioplugintemplate.dpr
-
-The Initial Developer of the original code (JEDI VCS) is:
-  Burkhard Schranz (burkhard.schranz@optimeas.de)
-
-Componentes and used code which is used in this code are explictly stated to
-be copyright of the respective author(s).
-
-Last Modified: see History
-
-Known Issues:
------------------------------------------------------------------------------
-
-Unit history:
-
-2005/01/08  BSchranz  - Plugin template created
-2005/02/15  USchuster - preparations for check in and modified for Wizard
-2011/09/25  BSchranz  - preparations for external code wizard
-2015/01/01  BSchranz  - makestudio reference fixed
-
------------------------------------------------------------------------------*)
-{$ENDIF BLOCKHEADER}
 library %MODULEIDENT%;
 
 uses
   SysUtils,
   Classes,
   ComServ,
-  Forms,
-  makestudio_TLB,
-  {$IFDEF BLOCKEXTERNALWIZARD}
+  makestudio_TLB in 'makestudio_TLB.pas',
   %USEVARS%,
   %USEMODULE%,
   %USEEDIT%,
@@ -47,15 +12,13 @@ uses
   %USEACTIONS%,
   %USEACTIONTEST%,
   {$ENDIF BLOCKMENUACTION}
-  {$ENDIF BLOCKEXTERNALWIZARD}
   ActiveX;
 
 {$E jpl}
-{$R *.res}
 
 //:Called after all plugins are loaded and registered
 //could be used for initialization purpose
-procedure AfterAllPluginsLoaded;
+procedure AfterAllPluginsLoaded; stdcall;
 begin
 end;
 
@@ -115,12 +78,16 @@ begin
       {$ENDIF BLOCKMENUACTION}
 
       //--- add modules --------------------------------------------------------
+      {$IFDEF BLOCKMENUACTION}
       GetPictureFromImageList(FormActions.ImageList1, 0, P);
+      {$ENDIF BLOCKMENUACTION}
+      {$IFNDEF BLOCKMENUACTION}
+      P := nil; //no image
+      {$ENDIF BLOCKMENUACTION}
       //Name=%COMMANDNAME%; Hint, Category
       //Extension=txt (could be more than one extension - separated by ;)
       //no compatibility - module did not exist before
       //Callback for the Moduletype
-      MakeStudio.LogMessage(Application.Exename);
       Plugin%COMMANDIDENTIFIER%Callback := TPlugin%COMMANDIDENTIFIER%Callback.Create(nil);
       MakeStudio.AddCommandType('%COMMANDNAME%', '', stCategory, P, 'txt', -1,
         ICommandCallback(Plugin%COMMANDIDENTIFIER%Callback));
@@ -131,6 +98,8 @@ begin
       //Additional Info
       MakeStudio.AddAdditionalInfo(struPluginHint);
     except
+      on E: Exception do
+        MakeStudio.LogMessage(struPluginName + ': ' + E.Message);
     end;
   end;
 end;
@@ -140,7 +109,9 @@ function UnregisterPlugin:Integer; stdcall;
 begin
   Result := 0;
   try
+    {$IFDEF BLOCKMENUACTION}
     FormActions.Free;
+    {$ENDIF BLOCKMENUACTION}
     //Remember to Destroy your Callbacks here!
     Plugin%COMMANDIDENTIFIER%Callback.Free;
   except

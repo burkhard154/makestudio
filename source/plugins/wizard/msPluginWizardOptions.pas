@@ -114,20 +114,6 @@ end;
 {$ENDIF DELPHI5}
 {$ENDIF ~D5TODO}
 
-//USc 12.03.2005 function copied code from jvcssrv25 source
-// move to JVCSFunctions.pas or JclStrings.pas?
-function DoubleSlash(S: string): string;
-var
-  I: Integer;
-begin
-  Result := '';
-  for I := 1 to Length(S) do
-    if S[I] <> '\' then
-      Result := Result + S[I]
-    else
-      Result := Result + S[I] + S[I];
-end;
-
 function GetPluginOptions(AWizardKind: TMakeStudioPluginWizardKind; AParameterList: TStrings;
   ACommandoBitmap, AActionBitmap: TBitmap): Boolean;
 var
@@ -156,10 +142,7 @@ begin
         Add(Format('PLUGINCATEGORY=%s', [edPluginCategory.Text]));
 
         Add(Format('BLOCKMENUACTION=%s', [BoolToStr(cbMenuAction.Checked)]));
-        if FWizardKind = wkCSharp then
-          Add(Format('MENUACTIONPATH=%s', [DoubleSlash(edMenuActionPath.Text)]))
-        else
-          Add(Format('MENUACTIONPATH=%s', [edMenuActionPath.Text]));
+        Add(Format('MENUACTIONPATH=%s', [edMenuActionPath.Text]));
         Add(Format('%s=%s', [TestActionCaptionParameterName, edTestActionCaption.Text]));
         Add(Format('COMMANDNAME=%s', [edCommandName.Text]));
         Add(Format('COMMANDCOMPONENTNAME=%s', [ MakeValidIdent( edCommandName.Text)]));
@@ -250,6 +233,14 @@ begin
   if FWizardKind <> AValue then
   begin
     FWizardKind := AValue;
+    // images and own drawing: only in the templates for Delphi
+    imgCommando.Visible := FWizardKind <> wkCSharp;
+    Label13.Visible := FWizardKind <> wkCSharp;
+    btnLoadCommandoImage.Visible := FWizardKind <> wkCSharp;
+    cbSamplePaintCode.Visible := FWizardKind <> wkCSharp;
+    lbimgAction.Visible := FWizardKind <> wkCSharp;
+    imgAction.Visible := FWizardKind <> wkCSharp;
+    btnLoadActionImage.Visible := FWizardKind <> wkCSharp;
     cbMenuActionClick(nil);
     edCommandNameChange(nil);
   end;

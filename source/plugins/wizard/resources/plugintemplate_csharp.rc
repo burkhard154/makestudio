@@ -1,10 +1,4 @@
-CS_ASSEMBLYINFO RCDATA template_cs_AssemblyInfo.cs
-CS_PUGIN RCDATA template_cs_Plugin.cs
-CSPROJ_PUGIN RCDATA template_cs_Plugin.csproj
+CSPROJ_PLUGIN RCDATA template_cs_Plugin.csproj
+CS_PLUGIN RCDATA template_cs_Plugin.cs
 CS_COMMAND RCDATA template_cs_command.cs
-CS_EDIT RCDATA template_cs_Edit.cs
-RESX_EDIT RCDATA template_cs_Edit.resx
-CS_ACTIONS RCDATA template_cs_Actions.cs
-RESX_ACTIONS RCDATA template_cs_Actions.resx
-CS_ACTIONTEST RCDATA template_cs_ActionTest.cs
-RESX_ACTIONTEST RCDATA template_cs_ActionTest.resx
+CS_INTERFACES RCDATA ..\..\..\examples\csharp\MakeStudio.cs

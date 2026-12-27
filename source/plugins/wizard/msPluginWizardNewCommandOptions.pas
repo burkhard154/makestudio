@@ -43,7 +43,6 @@ type
     OpenPictureDialog: TOpenPictureDialog;
     Panel2: TPanel;
     GroupBox1: TGroupBox;
-    cbAddMPLHeader: TCheckBox;
     Panel4: TPanel;
     GroupBox3: TGroupBox;
     Label6: TLabel;
@@ -54,7 +53,6 @@ type
     Label11: TLabel;
     Label12: TLabel;
     Label10: TLabel;
-    lbCSharpNY2: TLabel;
     imgCommando: TImage;
     Label13: TLabel;
     edCommandName: TEdit;
@@ -99,20 +97,6 @@ end;
 {$ENDIF DELPHI5}
 {$ENDIF ~D5TODO}
 
-//USc 12.03.2005 function copied code from jvcssrv25 source
-// move to JVCSFunctions.pas or JclStrings.pas?
-function DoubleSlash(S: string): string;
-var
-  I: Integer;
-begin
-  Result := '';
-  for I := 1 to Length(S) do
-    if S[I] <> '\' then
-      Result := Result + S[I]
-    else
-      Result := Result + S[I] + S[I];
-end;
-
 function GetNewCommandOptions(AWizardKind: TMakeStudioPluginWizardKind; AParameterList: TStrings;
   ACommandoBitmap: TBitmap): Boolean;
 var
@@ -140,7 +124,6 @@ begin
         Add(Format('SAMPLEVARNAME=%s', ['TestEntry']));
         Add(Format('SAMPLEVARVALUE=%s', ['TestValue']));
         Add(Format('BLOCKSAMPLEPAINTCODE=%s', [BoolToStr(cbSamplePaintCode.Checked)]));
-        Add(Format('BLOCKHEADER=%s', [BoolToStr(cbAddMPLHeader.Checked)]));
       end;
     end;
   finally
@@ -207,7 +190,11 @@ begin
   if FWizardKind <> AValue then
   begin
     FWizardKind := AValue;
-    lbCSharpNY2.Visible := FWizardKind = wkCSharp;
+    // images and own drawing: only in the templates for Delphi
+    imgCommando.Visible := FWizardKind <> wkCSharp;
+    Label13.Visible := FWizardKind <> wkCSharp;
+    btnLoadCommandoImage.Visible := FWizardKind <> wkCSharp;
+    cbSamplePaintCode.Visible := FWizardKind <> wkCSharp;
     edCommandNameChange(nil);
   end;
 end;

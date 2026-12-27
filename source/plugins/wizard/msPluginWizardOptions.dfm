@@ -2,7 +2,7 @@ object msPluginWizardOptionsForm: TmsPluginWizardOptionsForm
   Left = 192
   Top = 107
   BorderStyle = bsDialog
-  Caption = 'JEDI VCS Make Plugin Wizard'
+  Caption = 'New Plugin'
   ClientHeight = 543
   ClientWidth = 473
   Color = clBtnFace
@@ -337,7 +337,6 @@ object msPluginWizardOptionsForm: TmsPluginWizardOptionsForm
       Margins.Right = 4
       Margins.Bottom = 4
       TabOrder = 2
-      Text = 'Burkhard Schranz (burkhard.schranz@optimeas.de)'
     end
     object edPluginHint: TEdit
       Left = 148
@@ -349,7 +348,7 @@ object msPluginWizardOptionsForm: TmsPluginWizardOptionsForm
       Margins.Right = 4
       Margins.Bottom = 4
       TabOrder = 3
-      Text = 'Plugin for <>'
+      Text = 'What the plugin does'
     end
     object edPluginCategory: TEdit
       Left = 148
@@ -385,7 +384,7 @@ object msPluginWizardOptionsForm: TmsPluginWizardOptionsForm
       Margins.Right = 4
       Margins.Bottom = 4
       TabOrder = 6
-      Text = 'Testplugin\TestItem\'
+      Text = 'Testplugin\'
     end
     object edCommandName: TEdit
       Left = 148
@@ -422,7 +421,7 @@ object msPluginWizardOptionsForm: TmsPluginWizardOptionsForm
       Margins.Top = 4
       Margins.Right = 4
       Margins.Bottom = 4
-      Caption = 'Add Sample Variables'
+      Caption = 'Add a sample setting'
       TabOrder = 11
     end
     object cbSamplePaintCode: TCheckBox
@@ -434,7 +433,7 @@ object msPluginWizardOptionsForm: TmsPluginWizardOptionsForm
       Margins.Top = 4
       Margins.Right = 4
       Margins.Bottom = 4
-      Caption = 'Add Sample code for owner draw commands'
+      Caption = 'Draw the command in the plugin'
       TabOrder = 12
     end
     object OK: TButton

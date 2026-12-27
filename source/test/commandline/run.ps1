@@ -11,6 +11,11 @@ Copy-Item "$dir\folder.ms", "$dir\sub" $work -Recurse
 
 # Stored in Windows for the time of the tests. "%TEMP%" must not be replaced
 $password = 'G%TEMP%äß 9'
+# batch writes in the code page of the console, other programs in the same
+# console (dotnet) can change it to UTF-8
+function Written($file, $text) {
+  'oem', 'utf8' | ForEach-Object { (Get-Content "$work\$file" -Raw -Encoding $_).Trim() } | Where-Object { $_ -ceq $text } | Measure-Object | ForEach-Object { $_.Count -gt 0 }
+}
 $variablePassword = 'from-environment'
 $password | & $Ms /secret set makestudio-test /user tester | Out-Null
 if ($LASTEXITCODE) { throw 'The password cannot be stored' }
@@ -87,9 +92,9 @@ $tests = @(
   @('result none', 'result.ms', 'MODE=none', 1, { "$($r.error.message -like '*did not return a result')|$($r.error.line)" }, 'True|51'),
   @('result off', 'result.ms', 'MODE=off', 0, { $r.results.TEXT }, 'old'),
   @('result of mkdir', 'noresult.ms', '', 1, { "$($r.error.message)|$($r.error.line)" }, 'The command "mkdir" has no result|4'),
-  @('secret', 'secret.ms', '', 0, { "$($r.results.TEXT) $((Get-Content "$work\password.txt" -Raw -Encoding oem).Trim() -ceq $password) $(Hidden) $($out.Contains('password.txt" echo %PW%'))" }, 'tester True False 1 True'),
+  @('secret', 'secret.ms', '', 0, { "$($r.results.TEXT) $(Written "password.txt" $password) $(Hidden) $($out.Contains('password.txt" echo %PW%'))" }, 'tester True False 1 True'),
   @('secret echo', 'secret.ms', 'MODE=echo', 0, { Hidden }, 'False 1'),
-  @('secret derived', 'secret.ms', 'MODE=derived', 0, { "$((Get-Content "$work\derived.txt" -Raw -Encoding oem).Trim() -ceq ('"<' + $password + '>"')) $(Hidden) $($out.Contains('echo "%OTHER%">"%SECRETTEST%'))" }, 'True False 1 True'),
+  @('secret derived', 'secret.ms', 'MODE=derived', 0, { "$(Written "derived.txt" ('"<' + $password + '>"')) $(Hidden) $($out.Contains('echo "%OTHER%">"%SECRETTEST%'))" }, 'True False 1 True'),
   @('secret once', 'secret.ms', 'MODE=once', 0, { "$($r.results.TEXT)" }, 'no'),
   @('secret error', 'secret.ms', 'MODE=error', 1, { "$($r.error.message)|$($r.error.line) $((Hidden).Split(' ')[0])" }, 'bad ***|41 False'),
   @('secret handled', 'secret.ms', 'MODE=handled', 0, { $r.results.TEXT }, 'bad ***'),

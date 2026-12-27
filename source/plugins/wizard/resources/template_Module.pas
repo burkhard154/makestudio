@@ -1,47 +1,10 @@
-{$IFDEF BLOCKHEADER}
-(*------------------------------------------------------------------------------
-The contents of this file are subject to the Mozilla Public License
-Version 1.1 (the "License"); you may not use this file except in compliance
-with the License. You may obtain a copy of the License at
-http://www.mozilla.org/MPL/MPL-1.1.html
-
-Software distributed under the License is distributed on an "AS IS" basis,
-WITHOUT WARRANTY OF ANY KIND, either expressed or implied. See the License for
-the specific language governing rights and limitations under the License.
-
-The Original Code is: jvcsplugintemplate_Module.pas
-
-The Initial Developer of the original code (JEDI VCS) is:
-  Burkhard Schranz (burkhard.schranz@optimeas.de)
-
-Componentes and used code which is used in this code are explictly stated to
-be copyright of the respective author(s).
-
-Last Modified: see History
-
-Known Issues:
------------------------------------------------------------------------------
-
-Unit history:
-
-2005/01/08  BSchranz  - Plugin template created
-2005/02/15  USchuster - preparations for check in and modified for Wizard
-
-------------------------------------------------------------------------------*)
-{$ENDIF BLOCKHEADER}
 unit %MODULEIDENT%;
-
-{$I jedi.inc}
-
-{$IFDEF DELPHI6_UP}
-  {$WARN SYMBOL_PLATFORM OFF}
-{$ENDIF DELPHI6_UP}
 
 interface
 
 uses
-  ComObj, ActiveX, StdVCL, Graphics, makestudio_TLB,
-  Classes, Windows, Dialogs, Controls, SysUtils;
+  Classes, Windows, Controls, SysUtils, Variants, ActiveX, Graphics,
+  makestudio_TLB;
 
 type
   TPlugin%COMMANDIDENTIFIER% = class(TComponent, ICommand2)
@@ -79,6 +42,9 @@ type
     property Properties: IDispatch read Get_Properties;
   public
     constructor Create(AOwner: TComponent); override;
+    //without it, the messages of exceptions get lost
+    function SafeCallException(ExceptObject: TObject;
+      ExceptAddr: Pointer): HResult; override;
   end;
 
   //Callback to create an instance of the ICommand
@@ -95,17 +61,17 @@ const
   IDPlugin%COMMANDIDENTIFIER% = '%PLUGINIDENTIFIER%.%COMMANDIDENTIFIER%';
 
 {
-  Example code to register the command. 
-  To be used in the "RegisterPlugin" funktion of the project file.
+  Example code to register the command.
+  To be used in the "RegisterPlugin" function of the project file.
   
-      //--- add then command: %COMMANDNAME%
-	  // 1. Get the image from an image list
+      //--- add the command: %COMMANDNAME%
+      // 1. Get the image from an image list
       GetPictureFromImageList(FormActions.ImageList1, 0, P);
-	  
-	  // 2. Create the global command callback
+      
+      // 2. Create the global command callback
       Plugin%COMMANDIDENTIFIER%Callback := TPlugin%COMMANDIDENTIFIER%Callback.Create(nil);
 
-	  // 3. Register the command itsel
+      // 3. Register the command itself
       //Name=%COMMANDNAME%; Hint, Category
       //Extension=txt (could be more than one extension - separated by ;)
       //no compatibility - module did not exist before
@@ -116,7 +82,7 @@ const
 implementation
 
 uses
-  ComServ, %PLUGINIDENTIFIER%Vars, %EDITUNIT%;
+  ComObj, %PLUGINIDENTIFIER%Vars, %EDITUNIT%;
 
 function TPlugin%COMMANDIDENTIFIER%Callback.CreateCommand: IDispatch;
 begin
@@ -157,13 +123,30 @@ begin
   end;
 end;
 
+function TPlugin%COMMANDIDENTIFIER%.SafeCallException(ExceptObject: TObject;
+  ExceptAddr: Pointer): HResult;
+begin
+  Result := HandleSafeCallException(ExceptObject, ExceptAddr, ICommand, '', '');
+end;
+
 function TPlugin%COMMANDIDENTIFIER%.ExecuteItem: WordBool;
+{$IFDEF BLOCKSAMPLEVAR}
+var
+  Value: string;
+{$ENDIF BLOCKSAMPLEVAR}
 begin
   FCanceled := False;
-  {$IFDEF BLOCKSAMPLEVAR}
-  MakeStudio.LogMessage(FCaption + ' ' + FTestValue);
-  {$ENDIF BLOCKSAMPLEVAR}
   MakeStudio.LogMessage('Executing %COMMANDNAME%...');
+  {$IFDEF BLOCKSAMPLEVAR}
+  //variables like %NAME% in the value
+  Value := MakeStudio.Variables.ReplaceVarsInString(FTestValue);
+  //an exception is an error of the command, its message is shown to the user
+  if Value = '' then
+    raise Exception.Create('The value is empty');
+  MakeStudio.LogMessage('Value: ' + Value);
+  //"result: NAME" in a script saves it in a variable
+  (MakeStudio as IJApplication4).SetResult(Value);
+  {$ENDIF BLOCKSAMPLEVAR}
   Result := True;
 end;
 
@@ -241,8 +224,7 @@ end;
 
 procedure TPlugin%COMMANDIDENTIFIER%.SetFilename(const Filename: WideString);
 begin
-  //Setting the Filename - used by the host at drag&drop
-  //enter your code here
+  //Used if a file is dropped on the list of commands
 end;
 
 function TPlugin%COMMANDIDENTIFIER%.Get_Caption: WideString;
@@ -277,6 +259,9 @@ begin
   {$IFDEF BLOCKSAMPLEVAR}
   Result := '%SAMPLEVARNAME%';
   {$ENDIF BLOCKSAMPLEVAR}
+  {$IFNDEF BLOCKSAMPLEVAR}
+  Result := '';
+  {$ENDIF BLOCKSAMPLEVAR}
 end;
 
 function TPlugin%COMMANDIDENTIFIER%.Get_ParamCount: Integer;
@@ -290,7 +275,12 @@ end;
 
 function TPlugin%COMMANDIDENTIFIER%.Get_OwnerDraw: WordBool;
 begin
-  Result := false;
+  {$IFDEF BLOCKSAMPLEPAINTCODE}
+  Result := True;
+  {$ENDIF BLOCKSAMPLEPAINTCODE}
+  {$IFNDEF BLOCKSAMPLEPAINTCODE}
+  Result := False; //drawn by Make Studio
+  {$ENDIF BLOCKSAMPLEPAINTCODE}
 end;
 
 function TPlugin%COMMANDIDENTIFIER%.Get_PreviewText: WideString;
@@ -301,7 +291,7 @@ end;
 function TPlugin%COMMANDIDENTIFIER%.Notify(const Notification: WideString;
   Parameter: OleVariant): OleVariant;
 begin
-  Result := varEmpty;
+  Result := Unassigned;
 end;
 
 function TPlugin%COMMANDIDENTIFIER%.Get_Properties: IDispatch;
@@ -314,9 +304,6 @@ function TPlugin%COMMANDIDENTIFIER%Callback.GetIdentifier: WideString;
 begin
   Result := IDPlugin%COMMANDIDENTIFIER%;
 end;
-
-
-
 
 
 end.

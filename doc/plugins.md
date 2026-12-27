@@ -153,4 +153,10 @@ Other programs work the same way with [`program`](script-format.md#other-program
 
 ## Plugins with a DLL
 
-They can add own dialogs and menu items, and must be built for 64 bit. The interface is described in the help under *Creating plugins*. There is a wizard for Delphi in the menu *Extra*, and an example for C# in [source/examples/csharp](../source/examples/csharp/README.md).
+They can add own dialogs and menu items, and must be built for 64 bit. The interface is described in the help under *Creating plugins*. 
+
+| Language | Start with |
+|---|---|
+| Delphi | The wizard in the menu *Extra* creates a project for Delphi 12 and 13 |
+| C# (.NET Framework 4) | The same wizard, or the example in [source/examples/csharp](../source/examples/csharp/README.md) |
+| C++ | The example in [source/examples/cpp](../source/examples/cpp/README.md) |

@@ -29,13 +29,13 @@ message "Signed: %THUMBPRINT%"
 | Language | Support |
 |---|---|
 | Delphi | template in the wizard, documentation, automatic test |
-| C# | the same |
+| C# | the same, for the .NET Framework 4 |
 | C++, also Qt | documented interface and an example, which is built and loaded before every release |
 
 - **C#** works with the .NET Framework 4, which is part of Windows. Before version 5 only plugins for 2.0 to 3.5 could be loaded. The example is in `source/examples/csharp`, its test in `source/test/csharpplugin`. DLLs for .NET 5 and later cannot be loaded, programs can be external plugins.
 - **64 bit:** Version 5 is a 64-bit program, so are the DLLs. Plugins of version 4 must be built again. If a plugin for 32 bit is found, the log says so. See [64-bit.md](../64-bit.md).
 - **Stable interface:** existing methods are never changed. New ones get a new interface, like `IJApplication5`.
-- The templates of the wizard have to be renewed. The one for C# contains syntax errors and refers to a type library with an old name.
+- **Tests:** `source/test/wizard` creates plugins with the templates of the wizard for Delphi and C#, builds them and runs their commands. `source/test/cppplugin` does the same with the example in `source/examples/cpp`.
 
 ## External plugins
 
@@ -214,7 +214,7 @@ Existing plugins with a DLL stay as they are.
 1. Done: load C# plugins for the .NET Framework 4, example and test
 2. Done: `program`, `python` and `powershell` with inputs, results and dialogs. How they work is described in [script-format.md](../script-format.md#other-programs)
 3. Done: JSON in variables, see [script-format.md](../script-format.md#json)
-4. Done: plugin folders, `description`, `use`, commands in the editor, `ms /plugin new`, `check` and `list`, see [plugins.md](../plugins.md). Still missing: templates for DLLs
+4. Done: plugin folders, `description`, `use`, commands in the editor, `ms /plugin new`, `check` and `list`, see [plugins.md](../plugins.md). New templates for DLLs in Delphi and C#, example in C++
 5. The plugins `signing`, `http` and `github`, included in the setup
 6. Catalog and `ms /plugin install`
 

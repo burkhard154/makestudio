@@ -46,6 +46,7 @@ uses
   wizard_actions in 'wizard_actions.pas' {Form3},
   wizard_vars in 'wizard_vars.pas',
   wizard_parser in 'wizard_parser.pas',
+  wizard_generate in 'wizard_generate.pas',
   msPluginWizardCommon in 'msPluginWizardCommon.pas',
   msPluginWizardNewCommandOptions in 'msPluginWizardNewCommandOptions.pas' {msPluginWizardNewCommandForm},
   msPluginWizardOptions in 'msPluginWizardOptions.pas' {msPluginWizardOptionsForm};

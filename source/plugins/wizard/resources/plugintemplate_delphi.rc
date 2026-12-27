@@ -1,3 +1,4 @@
+DPROJ_PLUGIN RCDATA template_Plugin.dproj
 DPR_PLUGIN RCDATA template_Plugin.dpr
 PAS_ACTIONS RCDATA template_Actions.pas
 DFM_ACTIONS RCDATA template_Actions.dfm
