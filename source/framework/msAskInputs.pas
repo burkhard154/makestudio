@@ -5,7 +5,8 @@ Released under the MIT License, see LICENSE.
 
 Dialog which asks for the inputs of a program before the start. It is created
 from their descriptions and shows the values of the last run. Passwords which are
-not stored are asked for too.
+not stored are asked for too. The dialog of plugin commands is created the
+same way.
 -----------------------------------------------------------------------------*)
 
 unit msAskInputs;
@@ -14,12 +15,14 @@ interface
 
 uses
   System.SysUtils, System.Classes, System.Types, System.UITypes,
-  Vcl.Controls, Vcl.Forms, Vcl.StdCtrls, Vcl.ExtCtrls, Vcl.Dialogs, msInputs, msProgram;
+  Vcl.Controls, Vcl.Forms, Vcl.StdCtrls, Vcl.ExtCtrls, Vcl.Dialogs, msInputs, msProgram, msPluginCommand,
+  msPluginFolders;
 
 type
   TInputField = record
     Input: TInputDescription;
     Control: TWinControl; // edit, combo box or check box
+    Original: string; // plugin command: parameter, empty = result
   end;
 
   TFormAskInputs = class(TForm)
@@ -33,7 +36,8 @@ type
   private
     FFields: TArray<TInputField>;
     FDir: string; // start of relative paths
-    procedure CreateFields(const AInputs: TArray<TInputDescription>);
+    procedure CreateFields(const AInputs: TArray<TInputDescription>;
+      const AText: string = '');
     procedure SelectPathClick(Sender: TObject);
     procedure CheckBoxTextClick(Sender: TObject);
     function GetText(const AField: TInputField): string;
@@ -42,6 +46,9 @@ type
 
 // Sets InputValues of the program. False: the program must not be started
 function AskInputs(AProgram: TProgram): Boolean;
+// Dialog of a plugin command. ADir: start of relative paths
+function EditPluginCommand(ACommand: TPluginCommand;
+  APlugin: TPluginDescription; const ADir: string): Boolean;
 // False: the user does not want to store a missing password
 function AskMissingSecrets(AProgram: TProgram): Boolean;
 // A new program does not get the values of the previous one
@@ -53,11 +60,15 @@ implementation
 
 uses
   System.StrUtils, System.Math, System.Win.Registry, Winapi.Windows, msUtils,
-  msVarHandler, msGlobals, msScriptFormat, msSecrets, msStoreSecret;
+  msVarHandler, msGlobals, msScriptFormat, msSecrets, msStoreSecret, msRun;
 
 resourcestring
   stdSelectFolder = 'Select folder';
   stdSelectFile = 'Select file';
+  stdPluginOk = 'Ok';
+  stdPluginPassword = 'Name of the stored password';
+  stdPluginResults = 'Results: enter the names of the variables in which ' +
+    'they are saved.';
 
 const
   itTrue = 'true';
@@ -235,6 +246,94 @@ begin
   end;
 end;
 
+function EditPluginCommand(ACommand: TPluginCommand;
+  APlugin: TPluginDescription; const ADir: string): Boolean;
+var
+  Form: TFormAskInputs;
+  D, Field: TInputDescription;
+  Fields: TArray<TInputDescription>;
+  P: TNamePair;
+  Values, Results: TNamePairs;
+  I: Integer;
+  S: string;
+begin
+  // passwords and results are texts too, in the order: inputs, passwords, results
+  Fields := nil;
+  for D in APlugin.Items do
+    if D.IsInput then
+      Fields := Fields + [D];
+  for D in APlugin.Items do
+    if D.IsSecret then
+    begin
+      Field := D;
+      Field.DataType := itText;
+      Field.HasDefault := True;
+      Field.Default := D.StoredName;
+      if Field.Description = '' then
+        Field.Description := stdPluginPassword
+      else
+        Field.Description := stdPluginPassword + ': ' + D.Description;
+      Fields := Fields + [Field];
+    end;
+  for D in APlugin.Items do
+    if D.IsResult then
+    begin
+      Field := D;
+      Field.DataType := itText;
+      Field.HasDefault := True;
+      Fields := Fields + [Field];
+    end;
+
+  Form := TFormAskInputs.Create(nil);
+  try
+    Form.Caption := APlugin.Name;
+    Form.btStart.Caption := stdPluginOk;
+    Form.FDir := ADir;
+    Form.CreateFields(Fields, APlugin.Text);
+    for I := 0 to High(Form.FFields) do
+    begin
+      D := Form.FFields[I].Input;
+      if D.IsResult then
+      begin
+        for P in ACommand.Results do
+          if SameText(P.Key, D.Name) then
+            Form.SetText(Form.FFields[I], P.Value);
+        Continue;
+      end;
+      Form.FFields[I].Original := ParamOriginal(D);
+      for P in ACommand.Values do
+        if SameText(P.Key, Form.FFields[I].Original) then
+          Form.SetText(Form.FFields[I], P.Value);
+    end;
+
+    Result := Form.ShowModal = mrOk;
+    if not Result then
+      Exit;
+    // only different values, so a new default value of the plugin is used
+    Values := nil;
+    Results := nil;
+    for I := 0 to High(Form.FFields) do
+    begin
+      D := Form.FFields[I].Input;
+      S := Form.GetText(Form.FFields[I]);
+      if IsDefault(D, S) then
+        Continue;
+      if D.IsResult then
+        Results := Results + [TNamePair.Create(D.Name, S)]
+      else
+      begin
+        if MatchStr(D.DataType, [itFile, itFolder]) then
+          S := ResolvePath(S, ADir);
+        Values := Values + [TNamePair.Create(Form.FFields[I].Original, S)];
+      end;
+    end;
+    ACommand.Values := Values;
+    ACommand.Results := Results;
+  finally
+    Form.Free;
+  end;
+end;
+
 function AskMissingSecrets(AProgram: TProgram): Boolean;
 var
   Secrets: TArray<TInputDescription>;
@@ -265,7 +364,7 @@ end;
 { TFormAskInputs }
 
 procedure TFormAskInputs.CreateFields(const AInputs
-  : TArray<TInputDescription>);
+  : TArray<TInputDescription>; const AText: string);
 var
   Keys: string; // letters in use
 
@@ -282,6 +381,20 @@ var
         Exit(Copy(AName, 1, I - 1) + '&' + Copy(AName, I));
       end;
     Result := AName;
+  end;
+
+  procedure AddText(const AValue: string; var ATop: Integer);
+  var
+    Text: TLabel;
+  begin
+    Text := TLabel.Create(Self);
+    Text.Parent := sbInputs;
+    Text.ShowAccelChar := False;
+    Text.WordWrap := True;
+    Text.SetBounds(ScaleValue(16), ATop, ClientWidth - 2 * ScaleValue(16),
+      Text.Height);
+    Text.Caption := AValue;
+    ATop := ATop + Text.Height + ScaleValue(12);
   end;
 
   function IsCheckBox(const AInput: TInputDescription): Boolean;
@@ -348,7 +461,7 @@ var
   Field: TInputField;
   Lb: TLabel;
   Margin, FieldLeft, Y, H, TextLeft, MaxHeight: Integer;
-  HasDefaults: Boolean;
+  HasDefaults, HasResults: Boolean;
   Area: TRect;
   Main: TForm;
 begin
@@ -363,9 +476,17 @@ begin
 
   HasDefaults := False;
   Y := Margin;
+  if AText <> '' then
+    AddText(AText, Y);
+  HasResults := False;
   for D in AInputs do
   begin
-    HasDefaults := HasDefaults or D.HasDefault;
+    if D.IsResult and not HasResults then
+    begin
+      HasResults := True;
+      AddText(stdPluginResults, Y);
+    end;
+    HasDefaults := HasDefaults or D.HasDefault and not D.IsResult;
     Field.Input := D;
     Lb := TLabel.Create(Self);
     Lb.Parent := sbInputs;
@@ -515,7 +636,7 @@ var
 begin
   // inputs without a default value keep their text
   for Field in FFields do
-    if Field.Input.HasDefault then
+    if Field.Input.HasDefault and not Field.Input.IsResult then
       SetText(Field, Field.Input.Default);
 end;
 
@@ -530,10 +651,16 @@ begin
       if (S = '') and not Field.Input.HasDefault then
         raise EInputError.CreateIndex(Field.Input.Index,
           Format(stdErrInputMissing, [Field.Input.Name]));
-      if not IsDefault(Field.Input, S) then
-        CheckText(Field.Input, S);
+      if IsDefault(Field.Input, S) then
+        Continue;
+      if Field.Input.IsInput then
+        CheckText(Field.Input, S)
+      else if Field.Input.IsSecret then
+        CheckSecretName(S)
+      else if not IsName(S) then
+        raise EInputError.CreateIndex(-1, Format(stdErrInputName, [S]));
     except
-      on E: EInputError do
+      on E: Exception do
       begin
         ModalResult := mrNone;
         MessageDlg(E.Message, mtInformation, [mbOK], 0);

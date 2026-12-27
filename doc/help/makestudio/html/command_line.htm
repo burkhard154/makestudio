@@ -36,6 +36,14 @@ if errorlevel 1 echo Build failed</pre>
 <tr><td><code>ms.exe /secret delete signing</code></td><td>Deletes the password</td></tr>
 </table>
 <p>On a build server the environment variables <code>MAKESTUDIO_SECRET_SIGNING</code> and <code>MAKESTUDIO_USER_SIGNING</code> can be used instead. They have priority.</p>
+<h2><a name="plugin"></a>Plugins</h2>
+<p>For <a href="plugin_folders.htm">plugins without a DLL</a>:</p>
+<table>
+<tr><th>Call</th><th>Function</th></tr>
+<tr><td><code>ms.exe /plugin new textfile</code></td><td>Creates the folder with a working example in PowerShell. Add <code>/python</code> for Python.</td></tr>
+<tr><td><code>ms.exe /plugin check textfile</code></td><td>Checks the descriptions, scripts and files of a folder or an installed plugin</td></tr>
+<tr><td><code>ms.exe /plugin list</code></td><td>Shows the installed plugins and their commands</td></tr>
+</table>
 <h2>Readable scripts</h2>
 <p>Programs can also be saved in a readable text format (<code>*.ms</code>). It is easier to edit and to compare. Select the file type in <b>Save as</b>, or convert a file:</p>
 <pre>ms.exe /convert C:\Build\build.jmk C:\Build\build.ms</pre>

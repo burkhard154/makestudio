@@ -51,7 +51,7 @@ program jmak;
 {$IFDEF VCL}
 fdsa
 {$ENDIF}
-  uses SysUtils, Classes, msProgram, msGlobals, msUtils, msResources, msScriptFormat, msDescribe, msSecrets, msSecretConsole, DateUtils, JclAnsiStrings, makestudio_TLB;
+  uses SysUtils, Classes, msProgram, msGlobals, msUtils, msResources, msScriptFormat, msDescribe, msSecrets, msSecretConsole, msPluginConsole, DateUtils, JclAnsiStrings, makestudio_TLB;
 
 var
   stGlobalLog: TStringList;
@@ -226,6 +226,15 @@ begin
       Exit;
     end;
 
+    if SameText(ParamStr(1), '/plugin') then
+    begin
+      _AddLog := NoLog;
+      _AddLogStrings := NoLogStrings;
+      ProgramAddLog := NoLog;
+      ExitCode := RunPluginCommand;
+      Exit;
+    end;
+
     Writeln('JEDI VCS make util (Project JEDI (www.delphi-jedi.org))');
     Writeln;
     if SameText(ParamStr(1), '/check') and (ParamCount = 2) then
@@ -282,6 +291,9 @@ begin
       Writeln('ms /secret set <name> [/user <user name>]    store a password');
       Writeln('ms /secret delete <name>');
       Writeln('ms /secret list');
+      Writeln('ms /plugin new <folder> [/python]    create a plugin');
+      Writeln('ms /plugin check <folder | name>');
+      Writeln('ms /plugin list');
       Writeln('Exit code: 0 = successful, 1 = error');
       ExitCode := 1;
     end;

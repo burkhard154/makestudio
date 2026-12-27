@@ -10,12 +10,17 @@ unit msCommandResult;
 
 interface
 
+uses
+  msJson;
+
 // Is called before each command
 procedure ResetCommandResult(AWanted: Boolean);
 function CommandResultWanted: Boolean;
 // Called by the command itself (IJApplication4.SetResult)
-procedure SetCommandResult(const AValue: OleVariant);
-function GetCommandResult(out AValue: OleVariant): Boolean;
+procedure SetCommandResult(const AValue: OleVariant); overload;
+// Numbers with decimals are texts with a mark, see TJsonItem
+procedure SetCommandResult(const AItem: TJsonItem); overload;
+function GetCommandResult(out AItem: TJsonItem): Boolean;
 
 resourcestring
   stdErrResultType = 'The result must be a text, a number or a logical value';
@@ -27,13 +32,13 @@ uses
 
 var
   IsWanted, HasResult: Boolean;
-  CommandResult: OleVariant;
+  CommandResult: TJsonItem;
 
 procedure ResetCommandResult(AWanted: Boolean);
 begin
   IsWanted := AWanted;
   HasResult := False;
-  VarClear(Variant(CommandResult));
+  CommandResult := Default (TJsonItem);
 end;
 
 function CommandResultWanted: Boolean;
@@ -45,15 +50,22 @@ procedure SetCommandResult(const AValue: OleVariant);
 begin
   if not (VarIsStr(AValue) or VarIsNumeric(AValue)) then
     raise Exception.Create(stdErrResultType);
-  CommandResult := AValue;
+  CommandResult := Default (TJsonItem);
+  CommandResult.Value := AValue;
   HasResult := True;
 end;
 
-function GetCommandResult(out AValue: OleVariant): Boolean;
+procedure SetCommandResult(const AItem: TJsonItem);
+begin
+  SetCommandResult(AItem.Value);
+  CommandResult.IsNumber := AItem.IsNumber;
+end;
+
+function GetCommandResult(out AItem: TJsonItem): Boolean;
 begin
   Result := HasResult;
   if Result then
-    AValue := CommandResult;
+    AItem := CommandResult;
 end;
 
 end.

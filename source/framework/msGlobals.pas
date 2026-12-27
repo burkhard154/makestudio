@@ -65,7 +65,8 @@ procedure FinalizeApplication;
 implementation
 
 uses
-  msInternalCommands, msFrmRunListListbox, msutils, msErrorHandling;
+  msInternalCommands, msFrmRunListListbox, msutils, msErrorHandling,
+  msPluginFolders;
 
 procedure InitGlobals(AMakeKind: EMakeKind = mkGUI);
 begin
@@ -88,11 +89,18 @@ begin
 end;
 
 procedure InitializeApplication;
+var
+  S: string;
 begin
   //load all Plugins
   PluginHandler.LoadAllLibs;
 
   PluginHandler.AfterAllPluginsLoaded;
+
+  //Plugins without a DLL
+  CommandTypes.ShowPlugins(nil);
+  for S in GetInstalledErrors do
+    AddLog(S);
 
   //Add reasonable variables
 

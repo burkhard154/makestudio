@@ -5,7 +5,7 @@ Setup your Delphi Environment very easily - build your projects with more comfor
 ## What is MakeStudio
 
 MakeStudio is a is a tool that enables developers and build masters to create an **automated build**, **deploying software**, **compiling and installing developer components**. Its essential power is the speed of creating build processes.
-All Build commands are placed in **external plugins** which could be written in any language which creates 64-bit DLLs, or in a .NET language. The interface to **create your own plugins** is fully documented and opensource.
+All Build commands are placed in **external plugins** which could be written in any language which creates 64-bit DLLs, or in a .NET language. The interface to **create your own plugins** is fully documented and opensource. A plugin can also be a folder with scripts in Python, PowerShell or any other language, see [Write a plugin](doc/plugins.md).
 
 ## What are the differences to other Build tools
 

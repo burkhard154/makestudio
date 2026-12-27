@@ -192,7 +192,7 @@ uses
   {$ENDIF DELPHI6_UP}
   ComServ, msResources, msGlobals, msUtils,
   msEditSetVariable, msEditSaveLog, msForEach,
-  msInputs, msExternal;
+  msInputs, msExternal, msScriptFormat;
 
 
 var
@@ -201,6 +201,8 @@ var
   FInputCallback: TErrorBlockCallback;
   FResultCallback: TErrorBlockCallback;
   FSecretCallback: TErrorBlockCallback;
+  FDescriptionCallback: TErrorBlockCallback;
+  FUseCallback: TErrorBlockCallback;
   FExternalCallbacks: array [0 .. 4] of TErrorBlockCallback;
   FSaveLogCallback: TSaveLogCallback;
 
@@ -216,6 +218,8 @@ begin
   FInputCallback.Free;
   FResultCallback.Free;
   FSecretCallback.Free;
+  FDescriptionCallback.Free;
+  FUseCallback.Free;
   FSaveLogCallback.Free;
 
 end;
@@ -292,6 +296,10 @@ begin
       stdRESULTCaption);
     FSecretCallback := TErrorBlockCallback.CreateFor(TSecretCommand, IDSECRET,
       stdSECRETCaption);
+    FDescriptionCallback := TErrorBlockCallback.CreateFor(TDescriptionCommand,
+      IdDescription, stdDESCRIPTIONCaption);
+    FUseCallback := TErrorBlockCallback.CreateFor(TUseCommand, IdUse,
+      stdUSECaption);
     FSaveLogCallback := TSaveLogCallback.Create(nil);
 
     bmp.LoadFromResourceName(HInstance, UpperCase(IDSETVARIABLE));
@@ -305,6 +313,10 @@ begin
       bmp, '', -1, ICommandCallback(FResultCallback));
     CommandTypes.Add(stdSECRETCaption, '', stSystemCategory,
       bmp, '', -1, ICommandCallback(FSecretCallback));
+    CommandTypes.Add(stdDESCRIPTIONCaption, '', stSystemCategory,
+      bmp, '', -1, ICommandCallback(FDescriptionCallback));
+    CommandTypes.Add(stdUSECaption, '', stSystemCategory,
+      bmp, '', -1, ICommandCallback(FUseCallback));
     bmp.LoadFromResourceName(HInstance, UpperCase(IDSAVELOG));
     CommandTypes.Add(stdSaveLogCaption, '', stSystemCategory,
       bmp, '', -1, ICommandCallback(FSaveLogCallback));

@@ -62,8 +62,20 @@ type
     property Params: TList<TScriptParam> read FParams;
   end;
 
+  TPluginFolder = class;
+
   TScriptProgram = class(TObjectList<TScriptCommand>)
+  private
+    FUsed: TArray<TPluginFolder>;
+    procedure ReadText(const AUsed: TArray<TPluginFolder>; AHeadOnly: Boolean;
+      const AText, ABaseDir: string);
   public
+    // Adds the plugin of the command "use". Raises an exception if there is none
+    procedure UsePlugin(const AFolder: string);
+    // Only the commands which describe the script, up to the first other one
+    procedure ReadHead(const AText, ABaseDir: string);
+    // Plugins which are named in the script
+    property Used: TArray<TPluginFolder> read FUsed;
     procedure ReadOld(ALines: TStrings);
     procedure WriteOld(ALines: TStrings);
     // ABaseDir: folder of the script, start of relative paths
@@ -72,7 +84,7 @@ type
   end;
 
   TParamKind = (pkText, pkPath, pkName, pkInt, pkBool, pkEnum,
-    pkLines, pkTexts, pkPaths, pkPathPairs, pkTextPairs);
+    pkLines, pkTexts, pkPaths, pkPathPairs, pkTextPairs, pkSimple);
 
   TParamValue = record
     Text: string;
@@ -119,6 +131,45 @@ type
     function Find(const AName: string): TCommandDescription;
   end;
 
+  // A folder with scripts, each one is a command. See msPluginFolders
+  TPluginFolder = class
+  private
+    FCommands: TCommandDescriptions;
+    FErrors: TStringList;
+  public
+    Name: string;
+    Folder: string;
+    constructor Create;
+    destructor Destroy; override;
+    property Commands: TCommandDescriptions read FCommands;
+    // name of the command=message, for scripts which are not correct
+    property Errors: TStringList read FErrors;
+  end;
+
+const
+  IdUse = 'command.use';
+  IdDescription = 'command.description';
+  // is followed by the names of the folder and of the script
+  PluginPrefix = 'plugin.';
+  // default value of parameters which are left out if they are not given
+  NotGiven = #0;
+
+var
+  // Are set by msPluginFolders, this unit does not know the inputs of a script
+  OnLoadPluginFolder: function(const AFolder: string): TPluginFolder = nil;
+  OnGetInstalledPlugins: function: TArray<TPluginFolder> = nil;
+
+function IsPluginCommand(const AIdentifier: string): Boolean;
+// The plugins of the script (AUsed) have priority over the installed ones.
+// AName: with or without the prefix. nil = not found
+function FindPluginFolder(const AUsed: TArray<TPluginFolder>;
+  const AName: string): TPluginFolder;
+function FindPluginCommand(const AUsed: TArray<TPluginFolder>;
+  const AName: string): TCommandDescription;
+// Why the command was not found, empty if it does not look like a plugin
+function MissingPluginText(const AUsed: TArray<TPluginFolder>;
+  const AName: string): string;
+
 // Built-in descriptions and all *.commands files next to the program
 function ScriptDescriptions: TCommandDescriptions;
 
@@ -129,13 +180,16 @@ function ResolvePath(const S, ABaseDir: string): string;
 // Possible name of a variable
 function IsName(const S: string): Boolean;
 // Name in the readable format, or the identifier if there is none
-function ShortCommandName(ACommand: TScriptCommand): string;
+function ShortCommandName(AProgram: TScriptProgram;
+  ACommand: TScriptCommand): string;
 // What the command returns. AIsKnown = False: there is no description
-function CommandResultText(ACommand: TScriptCommand;
+function CommandResultText(AProgram: TScriptProgram; ACommand: TScriptCommand;
   out AIsKnown: Boolean): string;
 
 // Loads both formats
 procedure LoadScriptFile(AProgram: TScriptProgram; const AFilename: string);
+// Only the new format, see TScriptProgram.ReadHead
+procedure LoadScriptHead(AProgram: TScriptProgram; const AFilename: string);
 procedure SaveScriptText(const AText, AFilename: string);
 // Raises an exception if the lines cannot be saved in the old format
 procedure CheckOldFormat(ALines: TStrings);
@@ -160,6 +214,7 @@ resourcestring
   stdScriptErrNoCommand = '"%s:" does not belong to a command';
   stdScriptErrParam = 'Unknown parameter "%s" of the command "%s"';
   stdScriptErrTwice = 'The parameter "%s" is given twice';
+  stdScriptErrUsedTwice = 'The plugin "%s" is already used';
   stdScriptErrNoMain = 'The command "%s" has no main value';
   stdScriptErrNumber = 'A whole number is expected instead of "%s"';
   stdScriptErrBool = '"true" or "false" is expected instead of "%s"';
@@ -184,6 +239,9 @@ resourcestring
     'The command "%s" contains line breaks, the old format does not support them';
   stdScriptErrDescription = '%s, line %d: %s';
   stdScriptErrExists = 'The file "%s" already exists';
+  stdScriptErrNoPlugin = 'Plugin "%s" is not installed (command "%s")';
+  stdScriptErrNoPluginCommand = 'The plugin "%s" has no command "%s"';
+  stdScriptErrUseVariable = 'Variables are not possible here: %s';
 
 implementation
 
@@ -257,6 +315,8 @@ const
     '[finally]'#10'type=block.finally'#10 +
     '[raise]'#10'type=command.raise'#10'main=Message, text'#10 +
     'code=Code, int, default=1'#10 +
+    '[description]'#10'type=command.description'#10'main=Value, text'#10 +
+    '[use]'#10'type=command.use'#10'main=Filename, path'#10 +
     '[include]'#10'type=block.include'#10'main=Filename, path'#10 +
     '[run]'#10'type=command.run'#10'main=Filename, path'#10 +
     'inputs=InputCount/InputName#/InputValue#, text-pairs'#10 +
@@ -348,6 +408,8 @@ type
     FHasOnError: Boolean;
     FHasResult: Boolean;
     FImpliedType: string; // type of the default value of "input"
+    FHeadOnly: Boolean;
+    FIsFinished: Boolean; // the head is complete
     procedure Error(const AMessage: string);
     function Rest: string;
     procedure SkipSpaces;
@@ -378,6 +440,7 @@ type
     procedure ReadSet;
     procedure ReadComment(ADisabled: Boolean);
     procedure ReadParam(const AName: string; AIsQuoted: Boolean);
+    function HasMainValue: Boolean;
     procedure ReadLine;
   public
     constructor Create(AProgram: TScriptProgram; const ABaseDir: string);
@@ -386,6 +449,9 @@ type
 
 var
   FDescriptions: TCommandDescriptions;
+
+function PossibleDescriptions(AProgram: TScriptProgram;
+  ACommand: TScriptCommand): TArray<TCommandDescription>; forward;
 
 { Helper }
 
@@ -688,7 +754,7 @@ var
   const
     Kinds: array [TParamKind] of string = ('text', 'path', 'name', 'int',
       'bool', 'enum', 'lines', 'texts', 'paths', 'path-pairs',
-      'text-pairs');
+      'text-pairs', 'simple');
   var
     P: TParamDescription;
     KindName, Args, Entry, S: string;
@@ -852,6 +918,91 @@ begin
     FDescriptions := New;
   end;
   Result := FDescriptions;
+end;
+
+{ TPluginFolder }
+
+constructor TPluginFolder.Create;
+begin
+  inherited Create;
+  FCommands := TCommandDescriptions.Create;
+  FErrors := TStringList.Create;
+end;
+
+destructor TPluginFolder.Destroy;
+begin
+  FErrors.Free;
+  FCommands.Free;
+  inherited Destroy;
+end;
+
+function IsPluginCommand(const AIdentifier: string): Boolean;
+begin
+  // a folder can be called "plugin" too, then its commands have one dot
+  Result := StartsText(PluginPrefix, AIdentifier) and
+    (Pos('.', AIdentifier, Length(PluginPrefix) + 1) > 0);
+end;
+
+// Names of the folder and of the script, False if there is no dot
+function SplitPluginName(const AName: string; out AFolder, ACommand: string)
+  : Boolean;
+var
+  S: string;
+  P: Integer;
+begin
+  S := AName;
+  if IsPluginCommand(S) then
+    Delete(S, 1, Length(PluginPrefix));
+  P := Pos('.', S);
+  Result := P > 1;
+  AFolder := Copy(S, 1, P - 1);
+  ACommand := Copy(S, P + 1);
+end;
+
+function FindPluginFolder(const AUsed: TArray<TPluginFolder>;
+  const AName: string): TPluginFolder;
+var
+  Folder, Command: string;
+begin
+  if not SplitPluginName(AName, Folder, Command) then
+    Exit(nil);
+  for Result in AUsed do
+    if SameText(Result.Name, Folder) then
+      Exit;
+  if Assigned(OnGetInstalledPlugins) then
+    for Result in OnGetInstalledPlugins do
+      if SameText(Result.Name, Folder) then
+        Exit;
+  Result := nil;
+end;
+
+function FindPluginCommand(const AUsed: TArray<TPluginFolder>;
+  const AName: string): TCommandDescription;
+var
+  Plugin: TPluginFolder;
+  Folder, Command: string;
+begin
+  Result := nil;
+  Plugin := FindPluginFolder(AUsed, AName);
+  if (Plugin <> nil) and SplitPluginName(AName, Folder, Command) then
+    Result := Plugin.Commands.Find(Folder + '.' + Command);
+end;
+
+function MissingPluginText(const AUsed: TArray<TPluginFolder>;
+  const AName: string): string;
+var
+  Plugin: TPluginFolder;
+  Folder, Command: string;
+begin
+  if not SplitPluginName(AName, Folder, Command) then
+    Exit('');
+  Plugin := FindPluginFolder(AUsed, AName);
+  if Plugin = nil then
+    Result := Format(stdScriptErrNoPlugin, [Folder, Folder + '.' + Command])
+  else if Plugin.Errors.IndexOfName(Command) >= 0 then
+    Result := Plugin.Errors.Values[Command]
+  else
+    Result := Format(stdScriptErrNoPluginCommand, [Folder, Command]);
 end;
 
 { Values of a described command }
@@ -1021,6 +1172,8 @@ begin
     if I = Length(AValues) then
       Break;
     P := ADescription.Params[I];
+    if AValues[I].Text = NotGiven then
+      Continue;
     if P.IsList then
     begin
       // the counter must be first, the plugins create the entries with it
@@ -1083,10 +1236,42 @@ begin
   end;
 end;
 
+{ TScriptProgram: plugins }
+
+procedure TScriptProgram.UsePlugin(const AFolder: string);
+var
+  Plugin, Other: TPluginFolder;
+begin
+  if not Assigned(OnLoadPluginFolder) then
+    Exit;
+  if AFolder.Contains('%') then
+    raise EScriptError.CreateFmt(stdScriptErrUseVariable, [AFolder]);
+  Plugin := OnLoadPluginFolder(AFolder);
+  for Other in FUsed do
+    if SameText(Other.Name, Plugin.Name) then
+      raise EScriptError.CreateFmt(stdScriptErrUsedTwice, [Plugin.Name]);
+  FUsed := FUsed + [Plugin];
+end;
+
+// Descriptions which can fit to the command
+function PossibleDescriptions(AProgram: TScriptProgram;
+  ACommand: TScriptCommand): TArray<TCommandDescription>;
+var
+  Plugin: TCommandDescription;
+begin
+  if not IsPluginCommand(ACommand.Identifier) then
+    Exit(ScriptDescriptions.ToArray);
+  Result := nil;
+  Plugin := FindPluginCommand(AProgram.Used, ACommand.Identifier);
+  if Plugin <> nil then
+    Result := [Plugin];
+end;
+
 { TScriptProgram: old format }
 
 procedure TScriptProgram.ReadOld(ALines: TStrings);
 var
+  Folder: string;
   I, P: Integer;
   S, Key, Name: string;
   Tokens: TArray<string>;
@@ -1094,6 +1279,7 @@ var
   Names: TStringList;
 begin
   Clear;
+  FUsed := nil;
   Command := nil;
   Names := TStringList.Create;
   try
@@ -1150,6 +1336,17 @@ begin
   finally
     Names.Free;
   end;
+
+  // without the plugin its commands keep their original names
+  for Command in Self do
+    if SameText(Command.Identifier, IdUse) and not Command.Disabled and
+      Command.FindParam('Filename', Folder) then
+      try
+        UsePlugin(Folder);
+      except
+        on Exception do
+          ;
+      end;
 end;
 
 procedure TScriptProgram.WriteOld(ALines: TStrings);
@@ -1177,17 +1374,30 @@ end;
 
 { TScriptProgram: new format }
 
-procedure TScriptProgram.ReadScript(const AText, ABaseDir: string);
+procedure TScriptProgram.ReadText(const AUsed: TArray<TPluginFolder>;
+  AHeadOnly: Boolean; const AText, ABaseDir: string);
 var
   Reader: TScriptReader;
 begin
   Clear;
+  FUsed := AUsed;
   Reader := TScriptReader.Create(Self, ABaseDir);
   try
+    Reader.FHeadOnly := AHeadOnly;
     Reader.Read(AText);
   finally
     Reader.Free;
   end;
+end;
+
+procedure TScriptProgram.ReadScript(const AText, ABaseDir: string);
+begin
+  ReadText(nil, False, AText, ABaseDir);
+end;
+
+procedure TScriptProgram.ReadHead(const AText, ABaseDir: string);
+begin
+  ReadText(nil, True, AText, ABaseDir);
 end;
 
 // False if the value cannot be written in the short form
@@ -1253,6 +1463,8 @@ begin
   case P.Kind of
     pkText:
       AText := RenderText(AValue.Text);
+    pkSimple:
+      AText := RenderSimple(AValue.Text);
     pkPath:
       AText := RenderPath(AValue.Text);
     pkName:
@@ -1431,12 +1643,13 @@ begin
   end;
 end;
 
-function ShortCommandName(ACommand: TScriptCommand): string;
+function ShortCommandName(AProgram: TScriptProgram;
+  ACommand: TScriptCommand): string;
 var
   Description: TCommandDescription;
   Values: TParamValues;
 begin
-  for Description in ScriptDescriptions do
+  for Description in PossibleDescriptions(AProgram, ACommand) do
     if ExtractValues(Description, ACommand, Values) then
     begin
       if MatchStr(Description.Name, [CmdSetList, CmdNow, CmdFileVersion]) then
@@ -1446,7 +1659,7 @@ begin
   Result := ACommand.Identifier;
 end;
 
-function CommandResultText(ACommand: TScriptCommand;
+function CommandResultText(AProgram: TScriptProgram; ACommand: TScriptCommand;
   out AIsKnown: Boolean): string;
 var
   Description: TCommandDescription;
@@ -1454,7 +1667,7 @@ var
 begin
   AIsKnown := False;
   Result := '';
-  for Description in ScriptDescriptions do
+  for Description in PossibleDescriptions(AProgram, ACommand) do
     if SameText(Description.Identifier, ACommand.Identifier) then
     begin
       AIsKnown := True;
@@ -1544,7 +1757,7 @@ begin
   Result := Result + WriteSettings(nil, ACommand);
 end;
 
-function WriteCommand(ACommand: TScriptCommand;
+function WriteCommand(AProgram: TScriptProgram; ACommand: TScriptCommand;
   const ABaseDir: string): string;
 
   // Read the text again and compare the result
@@ -1553,11 +1766,14 @@ function WriteCommand(ACommand: TScriptCommand;
   var
     Test: TScriptProgram;
   begin
+    // reading would only load the folder again
+    if SameText(ACommand.Identifier, IdUse) and (ADescription <> nil) then
+      Exit(True);
     Test := TScriptProgram.Create;
     try
       try
-        Test.ReadScript(Format('%s %d'#10'%s', [Header, ScriptFormatVersion,
-          AText]), ABaseDir);
+        Test.ReadText(AProgram.Used, False, Format('%s %d'#10'%s', [Header,
+          ScriptFormatVersion, AText]), ABaseDir);
         Result := (Test.Count = 1) and SameCommand(ADescription, ACommand,
           Test[0]);
       except
@@ -1575,7 +1791,7 @@ var
 begin
   Prefix := IfThen(ACommand.Disabled, 'off ', '');
   ACommand.WrittenShort := True;
-  for Description in ScriptDescriptions do
+  for Description in PossibleDescriptions(AProgram, ACommand) do
     if WriteShort(Description, ACommand, ABaseDir, Result) then
     begin
       Result := Prefix + Result;
@@ -1586,8 +1802,15 @@ begin
   ACommand.WrittenShort := False;
   Result := Prefix + WriteOriginal(ACommand);
   if not Check(nil, Result) then
+  begin
+    // the plugin is not installed or has changed
+    if IsPluginCommand(ACommand.Identifier) and
+      (FindPluginCommand(AProgram.Used, ACommand.Identifier) = nil) then
+      raise EScriptError.CreateLine(ACommand.Line,
+        MissingPluginText(AProgram.Used, ACommand.Identifier));
     raise EScriptError.CreateLine(ACommand.Line, Format(stdScriptErrWrite,
       [ACommand.Identifier]));
+  end;
 end;
 
 function TScriptProgram.WriteScript(const ABaseDir: string): string;
@@ -1613,7 +1836,7 @@ begin
     for Command in Self do
     begin
       Id := LowerCase(Command.Identifier);
-      Text := WriteCommand(Command, BaseDir);
+      Text := WriteCommand(Self, Command, BaseDir);
       IsComment := Id = IdComment;
       Closes := MatchStr(Id, [IdElse, IdExcept, IdFinally, IdEnd]);
       Opens := MatchStr(Id, [IdIf, IdFor, IdForEach, IdWhile, IdTry, IdElse, IdExcept,
@@ -2008,6 +2231,7 @@ end;
 procedure TScriptReader.FinishCommand;
 var
   I: Integer;
+  Folder: string;
 begin
   if (FCurrent <> nil) and (FDescription <> nil) then
   begin
@@ -2018,6 +2242,15 @@ begin
       if not FIsSet[I] then
         FValues[I] := DefaultValue(FDescription, FValues, I, False);
     BuildParams(FDescription, FValues, FCurrent);
+    // the following commands can be part of this plugin
+    if SameText(FDescription.Identifier, IdUse) and not FHeadOnly and
+      not FCurrent.Disabled and FCurrent.FindParam('Filename', Folder) then
+      try
+        FProgram.UsePlugin(Folder);
+      except
+        on E: Exception do
+          raise EScriptError.CreateLine(FCurrent.Line, E.Message);
+      end;
   end;
   FCurrent := nil;
 end;
@@ -2344,6 +2577,22 @@ begin
   end;
 end;
 
+// False: the next one is a parameter or the end of the line
+function TScriptReader.HasMainValue: Boolean;
+var
+  Start: Integer;
+begin
+  if AtEnd then
+    Exit(False);
+  Start := FPos;
+  if PeekChar = '"' then
+    ReadQuoted
+  else
+    ReadBare;
+  Result := PeekChar <> ':';
+  FPos := Start;
+end;
+
 procedure TScriptReader.ReadLine;
 var
   Name: string;
@@ -2378,9 +2627,21 @@ begin
       Name := ReadWord(IsQuoted);
     end;
 
+    // "use" is needed to find the commands behind it
+    FinishCommand;
     Description := nil;
     if not IsQuoted then
       Description := ScriptDescriptions.Find(Name);
+    // disabled commands are skipped, see CollectInputs
+    if FHeadOnly and ((Description = nil) or not Disabled and
+      not MatchStr(Description.Identifier, [IdInput, IdResult, IdSecret,
+      IdDescription, IdUse])) then
+    begin
+      FIsFinished := True;
+      Exit;
+    end;
+    if not IsQuoted and (Description = nil) then
+      Description := FindPluginCommand(FProgram.Used, Name);
     // these are only values of "set"
     if (Description <> nil) and MatchStr(Description.Name,
       [CmdNow, CmdFileVersion]) then
@@ -2389,7 +2650,12 @@ begin
     StartCommand(Description);
     FCurrent.Disabled := Disabled;
     if Description = nil then
-      FCurrent.Identifier := Name
+    begin
+      FCurrent.Identifier := Name;
+      // only commands with a description have a main value
+      if not IsQuoted and Name.Contains('.') and HasMainValue then
+        Error(MissingPluginText(FProgram.Used, Name));
+    end
     else if MatchText(Description.Identifier, [IdIf, IdWhile]) then
       ReadCondition
     else if SameText(Description.Identifier, IdFor) then
@@ -2445,7 +2711,7 @@ begin
     Error(Format(stdScriptErrVersion, [Version]));
 
   Inc(FLine);
-  while FLine <= High(FLines) do
+  while (FLine <= High(FLines)) and not FIsFinished do
   begin
     ReadLine;
     Inc(FLine);
@@ -2512,6 +2778,12 @@ begin
   finally
     Lines.Free;
   end;
+end;
+
+procedure LoadScriptHead(AProgram: TScriptProgram; const AFilename: string);
+begin
+  AProgram.ReadHead(LoadUTF8(AFilename),
+    ExtractFileDir(ExpandFileName(AFilename)));
 end;
 
 procedure SaveScriptText(const AText, AFilename: string);

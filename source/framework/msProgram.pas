@@ -50,7 +50,8 @@ uses
 {$ENDIF DELPHI6_UP}
   Graphics, Clipbrd,Forms, Dialogs, Controls,
   SysUtils, Windows, msvarhandler, msCommandResult, msErrorHandling, msForEach,
-  msInputs, msRun, msSecrets,
+  msInputs, msRun, msSecrets, msScriptFormat, msPluginFolders,
+  msPluginCommand, msJson,
   msResources;
 
 {
@@ -450,6 +451,7 @@ type
     // for compatibility with older file format versions
     FFileExtensions: string;
     FCallback: ICommandCallback;
+    FIsVisible: Boolean;
 
     function GetIdentifier: string;
   public
@@ -465,6 +467,8 @@ type
       write FCompatibilityIndex;
     property FileExtensions: string read FFileExtensions write FFileExtensions;
     property Callback: ICommandCallback read FCallback write FCallback;
+    // False: command of a plugin which is not used by the current program
+    property IsVisible: Boolean read FIsVisible write FIsVisible;
   end;
 
   TCommandTypeItemList = class(TList)
@@ -492,11 +496,13 @@ type
     FEXCEPTBlockCallback: TErrorBlockCallback;
     FFINALLYBlockCallback: TErrorBlockCallback;
     FRAISECallback: TErrorBlockCallback;
+    FPluginCallbacks: TObjectList;
     FImageHeight: Integer;
     FImageWidth: Integer;
 
     function GetCommandTypeItem(Value: NativeInt): TCommandTypeItem;
     procedure AddSystemCommands;
+    function AddPluginCommand(const AIdentifier: string): TCommandTypeItem;
   public
     constructor Create; reintroduce; virtual;
     destructor Destroy; override;
@@ -505,7 +511,11 @@ type
       const DragDropFileExtensions: WideString; CompatibilityIndex: Integer;
       const Callback: IDispatch); reintroduce; overload;
     function Add: TCommandTypeItem; reintroduce; overload;
+    // Commands of plugin folders always exist, their script is only searched
+    // when it is needed
     function GetItemByID(ID: string): TCommandTypeItem;
+    // Shows the installed plugins and AUsed. True: something has changed
+    function ShowPlugins(const AUsed: TArray<TPluginFolder>): Boolean;
     function GetItemByExtension(AFileExtension: string): TCommandTypeItem;
     function GetItemCountByExtension(AFileExtension: string): Integer;
     function GetItemsByExtension(AFileExtension: string): TCommandTypeItemList;
@@ -599,6 +609,12 @@ type
     function Run: Boolean; override;
     function RunInclude(aCommand: ICommand2): Boolean; virtual;
     function RunScript: Boolean;
+    function RunPlugin: Boolean;
+    // nil: another command
+    function GetPluginCommand: TPluginCommand;
+    // Executes a script with its own variables. Returns the results
+    function CallScript(const AFilename: string; const AInputs, ASecrets,
+      AResults: TNamePairs; out AValues: TArray<TJsonItem>): Boolean;
     function ExecuteFile(const IncludeFilename: string;
       const ABeforeExecute: TProc<TProgram> = nil): Boolean;
     function GetDrawHeight(Canvas: TCanvas): Integer; override;
@@ -681,9 +697,12 @@ type
     FLoadError: string;
     FLastError: TProgramError;
     FInputValues: TStringList;
+    FSecretNames: TStringList;
     FInputDir: string;
     FReplaceInputVars: Boolean;
     procedure PrepareInputs(AStartIndex: Integer);
+    procedure CheckPluginSecrets(AStartIndex: Integer);
+    function CheckPlugins: Boolean;
 
     procedure SetCanceled(Value: Boolean);
     procedure TranslateScript(const AFilename: string; sl: TStrings);
@@ -778,6 +797,13 @@ type
     property LastError: TProgramError read FLastError;
     // checked inputs and results
     function GetInputs: TArray<TInputDescription>;
+    // Plugins of the commands "use". Missing ones are left out
+    function GetUsedPlugins: TArray<TPluginFolder>;
+    // Raises an exception if the plugin is not installed
+    function GetPlugin(const AIdentifier: string): TPluginDescription;
+    function EditPlugin(ACommand: TPluginCommand): Boolean;
+    // Name of a password in the program=stored password that is used instead
+    property SecretNames: TStringList read FSecretNames;
     // Name=value for the next start, relative paths begin at InputDir
     property InputValues: TStringList read FInputValues;
     property InputDir: string read FInputDir write FInputDir;
@@ -931,7 +957,7 @@ uses
   FileCtrl,
 {$ENDIF DELPHI5}
   msEditIf, msEditFor, msEditWhile, msEditInclude,
-  msEditComment, msScriptFormat, msProcess, msJson,
+  msEditComment, msProcess, msAskInputs,
   System.UITypes, System.StrUtils;
 
 resourcestring
@@ -1098,6 +1124,7 @@ begin
 
   FCallback := nil;
   FBitmap := nil;
+  FIsVisible := True;
 end;
 
 destructor TCommandTypeItem.Destroy;
@@ -1141,6 +1168,7 @@ begin
     IDFINALLYBlock, stdFINALLYCaption);
   FRAISECallback := TErrorBlockCallback.CreateFor(TRaiseCommand, IDRAISE,
     stdRAISECaption);
+  FPluginCallbacks := TObjectList.Create;
   AddSystemCommands;
 end;
 
@@ -1158,6 +1186,7 @@ begin
   FEXCEPTBlockCallback.Free;
   FFINALLYBlockCallback.Free;
   FRAISECallback.Free;
+  FPluginCallbacks.Free;
   inherited;
 end;
 
@@ -1259,6 +1288,53 @@ begin
       Break;
     end
   end;
+  if (Result = nil) and IsPluginCommand(ID) then
+    Result := AddPluginCommand(ID);
+end;
+
+function TCommandTypes.AddPluginCommand(const AIdentifier: string)
+  : TCommandTypeItem;
+var
+  Callback: TErrorBlockCallback;
+  bmp: Graphics.TBitmap;
+  Name: string;
+begin
+  Name := Copy(AIdentifier, Length(PluginPrefix) + 1);
+  Callback := TErrorBlockCallback.CreateFor(TPluginCommand, AIdentifier, Name);
+  FPluginCallbacks.Add(Callback);
+  bmp := Graphics.TBitmap.Create;
+  try
+    bmp.LoadFromResourceName(HInstance, UpperCase(IDINCLUDEBlock));
+    Add(Copy(Name, Pos('.', Name) + 1), '', Copy(Name, 1, Pos('.', Name) - 1),
+      bmp, '', -1, ICommandCallback(Callback));
+  finally
+    bmp.Free;
+  end;
+  Result := Items[Count - 1];
+  Result.IsVisible := False;
+end;
+
+function TCommandTypes.ShowPlugins(const AUsed: TArray<TPluginFolder>)
+  : Boolean;
+var
+  Plugin: TPluginFolder;
+  Command, Description: TCommandDescription;
+  I: Integer;
+begin
+  Result := False;
+  // items for the commands which are not used yet
+  for Plugin in AUsed + GetInstalledPlugins do
+    for Command in Plugin.Commands do
+      GetItemByID(Command.Identifier);
+  for I := 0 to Count - 1 do
+    if IsPluginCommand(Items[I].Identifier) then
+    begin
+      Description := FindPluginCommand(AUsed, Items[I].Identifier);
+      Result := Result or (Items[I].IsVisible <> (Description <> nil));
+      Items[I].IsVisible := Description <> nil;
+      if Description <> nil then
+        Items[I].Hint := TPluginDescription(Description).Text;
+    end;
 end;
 
 function TCommandTypes.GetItemByExtension(AFileExtension: string)
@@ -1650,7 +1726,9 @@ begin
   Result := False;
   if FCommand <> nil then
     Result := FCommand.EditItem;
-  if FCommand2 <> nil then
+  if GetPluginCommand <> nil then
+    Result := OwnerProgram.EditPlugin(GetPluginCommand)
+  else if FCommand2 <> nil then
     Result := FCommand2.EditItem;
   if Result then
   begin
@@ -1676,6 +1754,8 @@ begin
     end
     else if CommandItem.Identifier = IDRUN then
       Result := RunScript
+    else if GetPluginCommand <> nil then
+      Result := RunPlugin
 
     // else - every other command
     else
@@ -1988,16 +2068,77 @@ begin
   end;
 end;
 
-// Executes a script with its own variables. Exceptions are errors of this
-// command, for example a missing input
+// Exceptions are errors of this command, for example a missing input
+function TCommand.CallScript(const AFilename: string; const AInputs, ASecrets,
+  AResults: TNamePairs; out AValues: TArray<TJsonItem>): Boolean;
+var
+  Inputs: TNamePairs;
+  Scope: TVariableScope;
+  I: Integer;
+begin
+  AValues := nil;
+  // the script does not know the variables in the values
+  Inputs := Copy(AInputs);
+  for I := 0 to High(Inputs) do
+    Inputs[I].Value := VarhandlerRef.ReplaceVarsInString(Inputs[I].Value);
+
+  Scope := TVariableScope.Create(VarhandlerRef);
+  try
+    try
+      SetErrorVariables(VarhandlerRef, Default (TProgramError));
+      Result := ExecuteFile(AFilename,
+        procedure(AProgram: TProgram)
+        var
+          Descriptions: TArray<TInputDescription>;
+          Pair: TNamePair;
+        begin
+          AProgram.IsCalled := True;
+          try
+            Descriptions := AProgram.GetInputs;
+          except
+            on EInputError do
+              Exit; // Execute reports it with the position in the script
+          end;
+          CheckRunNames(AFilename, Descriptions, Inputs, AResults);
+          for Pair in Inputs do
+            AProgram.InputValues.Add(Pair.Key + '=' + Pair.Value);
+          for Pair in ASecrets do
+            AProgram.SecretNames.Add(Pair.Key + '=' + Pair.Value);
+          if FProgram.Filename <> '' then
+            AProgram.InputDir := ExtractFileDir(FProgram.Filename);
+        end);
+      if Result then
+        for I := 0 to High(AResults) do
+          AValues := AValues + [VarhandlerRef.GetItem(AResults[I].Key)];
+    finally
+      Scope.Restore;
+    end;
+  finally
+    Scope.Free;
+  end;
+  if Result then
+    DoLogbookMessage(Format(stdRunFinished, [AFilename]));
+end;
+
+procedure SaveRunResults(const AResults: TNamePairs;
+  const AValues: TArray<TJsonItem>);
+var
+  I: Integer;
+begin
+  for I := 0 to High(AResults) do
+  begin
+    VarhandlerRef.SetItem(AResults[I].Value, AValues[I]);
+    DoLogbookMessage(Format(stdRunResult, [AResults[I].Key, AResults[I].Value,
+      VarToStr(AValues[I].Value)]));
+  end;
+end;
+
 function TCommand.RunScript: Boolean;
 var
   Filename: string;
-  Inputs, Results: TNamePairs;
+  Results: TNamePairs;
   Values: TArray<TJsonItem>;
-  Scope: TVariableScope;
   GetParam: TFunc<string, string>;
-  I: Integer;
 begin
   GetParam := function(AName: string): string
     begin
@@ -2007,56 +2148,42 @@ begin
     (FCommand2.ParamValues[stdcFilename]);
   if not FileExists(Filename) then
     raise Exception.CreateFmt(stdErrRunFileNotFound, [Filename]);
-  Filename := ExpandFileName(Filename);
-
-  // the script does not know the variables in the values
-  Inputs := ReadRunPairs(GetParam, True);
-  for I := 0 to High(Inputs) do
-    Inputs[I].Value := VarhandlerRef.ReplaceVarsInString(Inputs[I].Value);
   Results := ReadRunPairs(GetParam, False);
+  Result := CallScript(ExpandFileName(Filename), ReadRunPairs(GetParam, True),
+    nil, Results, Values);
+  if Result then
+    SaveRunResults(Results, Values);
+end;
 
-  Scope := TVariableScope.Create(VarhandlerRef);
-  try
-    try
-      SetErrorVariables(VarhandlerRef, Default (TProgramError));
-      Result := ExecuteFile(Filename,
-        procedure(AProgram: TProgram)
-        var
-          Descriptions: TArray<TInputDescription>;
-          Input: TNamePair;
-        begin
-          AProgram.IsCalled := True;
-          try
-            Descriptions := AProgram.GetInputs;
-          except
-            on EInputError do
-              Exit; // Execute reports it with the position in the script
-          end;
-          CheckRunNames(Filename, Descriptions, Inputs, Results);
-          for Input in Inputs do
-            AProgram.InputValues.Add(Input.Key + '=' + Input.Value);
-          if FProgram.Filename <> '' then
-            AProgram.InputDir := ExtractFileDir(FProgram.Filename);
-        end);
-      if Result then
-        for I := 0 to High(Results) do
-          Values := Values + [VarhandlerRef.GetItem(Results[I].Key)];
-    finally
-      Scope.Restore;
-    end;
-  finally
-    Scope.Free;
-  end;
+function TCommand.GetPluginCommand: TPluginCommand;
+begin
+  Result := nil;
+  if (FCommand2 <> nil) and IsPluginCommand(FCommandItem.Identifier) then
+    Result := FCommand2 as TPluginCommand;
+end;
 
+function TCommand.RunPlugin: Boolean;
+var
+  Command: TPluginCommand;
+  Plugin: TPluginDescription;
+  Results: TNamePairs;
+  Values: TArray<TJsonItem>;
+begin
+  Command := GetPluginCommand;
+  Plugin := FProgram.GetPlugin(Identifier);
+  Command.Check(Plugin);
+  Results := Command.Results;
+  // the last one is the value for "result"
+  if (ResultVariable <> '') and (Plugin.FirstResult <> '') then
+    Results := Results + [TNamePair.Create(Plugin.FirstResult,
+      ResultVariable)];
+  Result := CallScript(Plugin.Filename, Command.GetValues(InputPrefix),
+    Command.GetValues(PasswordPrefix), Results, Values);
   if not Result then
     Exit;
-  DoLogbookMessage(Format(stdRunFinished, [Filename]));
-  for I := 0 to High(Results) do
-  begin
-    VarhandlerRef.SetItem(Results[I].Value, Values[I]);
-    DoLogbookMessage(Format(stdRunResult, [Results[I].Key, Results[I].Value,
-      VarToStr(Values[I].Value)]));
-  end;
+  SaveRunResults(Command.Results, Values);
+  if (ResultVariable <> '') and (Plugin.FirstResult <> '') then
+    SetCommandResult(Values[High(Values)]);
 end;
 
 // Loads and executes another program within this one
@@ -2155,6 +2282,7 @@ begin
   inherited Create;
   FNotificationList := TCollection.Create(TProgramNotificationItem);
   FInputValues := TStringList.Create;
+  FSecretNames := TStringList.Create;
   FFilename := '';
   FModified := False;
   FCanceled := False;
@@ -2182,6 +2310,7 @@ begin
   ClearNotifications;
   FNotificationList.Free;
   FInputValues.Free;
+  FSecretNames.Free;
 
   FBreakpointBmp.Free;
   FCommentBmp.Free;
@@ -2267,7 +2396,11 @@ begin
     for Command in Script do
       if CommandTypes.GetItemByID(Command.Identifier) = nil then
         DoLogbookMessage(Format(stdErrInLine, [Command.Line,
-          stdErrCommandNotFound + Command.Identifier]));
+          stdErrCommandNotFound + Command.Identifier]))
+      else if IsPluginCommand(Command.Identifier) and
+        (FindPluginCommand(Script.Used, Command.Identifier) = nil) then
+        DoLogbookMessage(Format(stdErrInLine, [Command.Line,
+          MissingPluginText(Script.Used, Command.Identifier)]));
     Script.WriteOld(sl);
   finally
     Script.Free;
@@ -2336,7 +2469,17 @@ function TProgram.GetResultText(ACommand: TCustomCommand;
 var
   sl: TStringList;
   Script: TScriptProgram;
+  Plugin: TCommandDescription;
 begin
+  if IsPluginCommand(ACommand.Identifier) then
+  begin
+    Plugin := FindPluginCommand(GetUsedPlugins, ACommand.Identifier);
+    AIsKnown := Plugin <> nil;
+    Result := '';
+    if AIsKnown then
+      Result := Plugin.ResultText;
+    Exit;
+  end;
   sl := TStringList.Create;
   Script := TScriptProgram.Create;
   try
@@ -2344,7 +2487,7 @@ begin
     sl.Insert(0, 'begin ' + ACommand.Identifier);
     sl.Add('end');
     Script.ReadOld(sl);
-    Result := CommandResultText(Script[0], AIsKnown);
+    Result := CommandResultText(Script, Script[0], AIsKnown);
   finally
     Script.Free;
     sl.Free;
@@ -2403,6 +2546,51 @@ begin
     Result := True;
   finally
     sl.Free;
+  end;
+end;
+
+function TProgram.GetUsedPlugins: TArray<TPluginFolder>;
+var
+  I: Integer;
+begin
+  Result := nil;
+  for I := 0 to Count - 1 do
+    if not Items[I].IsIgnored and SameText(Items[I].Identifier, IdUse) then
+      try
+        Result := Result + [LoadPluginFolder(Items[I].FCommand2.ParamValues
+          [stdcFilename])];
+      except
+        on Exception do
+          ; // CheckSyntax reports it
+      end;
+end;
+
+function TProgram.GetPlugin(const AIdentifier: string): TPluginDescription;
+var
+  Used: TArray<TPluginFolder>;
+begin
+  Used := GetUsedPlugins;
+  Result := TPluginDescription(FindPluginCommand(Used, AIdentifier));
+  if Result = nil then
+    raise Exception.Create(MissingPluginText(Used, AIdentifier));
+end;
+
+function TProgram.EditPlugin(ACommand: TPluginCommand): Boolean;
+var
+  Dir: string;
+begin
+  Dir := '';
+  if FFilename <> '' then
+    Dir := ExtractFileDir(FFilename);
+  try
+    Result := EditPluginCommand(ACommand, GetPlugin(PluginPrefix +
+      ACommand.Name), Dir);
+  except
+    on E: Exception do
+    begin
+      MessageDlg(E.Message, mtInformation, [mbOK], 0);
+      Result := False;
+    end;
   end;
 end;
 
@@ -2491,6 +2679,33 @@ begin
   SecretVariables := nil;
 end;
 
+// Passwords of plugins are missed before the start too. Commands in blocks are
+// left out, perhaps they are not executed
+procedure TProgram.CheckPluginSecrets(AStartIndex: Integer);
+var
+  I: Integer;
+  D: TInputDescription;
+  Secret: TSecret;
+  Command: TPluginCommand;
+  Error: EInputError;
+begin
+  for I := AStartIndex to Count - 1 do
+  begin
+    Command := Items[I].GetPluginCommand;
+    if (Command = nil) or Items[I].IsIgnored or (Items[I].ProgramLevel <> 0)
+    then
+      Continue;
+    for D in Command.GetSecrets(GetPlugin(Items[I].Identifier)) do
+      if not ReadProgramSecret(D, FFilename, True, Secret) then
+      begin
+        Error := EInputError.CreateIndex(I, Format(stdErrSecretMissing,
+          [D.StoredName]));
+        Error.IsDefault := True;
+        raise Error;
+      end;
+  end;
+end;
+
 // Sets the variables of the inputs. A program which is included uses the
 // variables of its caller if they exist
 procedure TProgram.PrepareInputs(AStartIndex: Integer);
@@ -2504,6 +2719,10 @@ var
   Value: Variant;
 begin
   Inputs := GetInputs;
+  for I := 0 to High(Inputs) do
+    if Inputs[I].IsSecret and (FSecretNames.IndexOfName(Inputs[I].Name) >= 0)
+    then
+      Inputs[I].SecretName := FSecretNames.Values[Inputs[I].Name];
 
   Names := '';
   for D in Inputs do
@@ -2588,6 +2807,7 @@ begin
   if Missing <> '' then
     raise EInputError.CreateIndex(FirstMissing, Format(stdErrInputMissing,
       [Missing]));
+  CheckPluginSecrets(AStartIndex);
   if MissingSecrets <> '' then
   begin
     // the caller of this program cannot do anything about it
@@ -2811,7 +3031,7 @@ var
   // Saves the result of a successful command in the variable of "result"
   function SaveResult(AItem: TCustomCommand): Boolean;
   var
-    Value: OleVariant;
+    Value: TJsonItem;
   begin
     Result := True;
     if AItem.ResultVariable = '' then
@@ -2819,7 +3039,7 @@ var
     Result := GetCommandResult(Value);
     if Result then
     begin
-      VarhandlerRef.SetVarEx(AItem.ResultVariable, Value);
+      VarhandlerRef.SetItem(AItem.ResultVariable, Value);
       DoLogbookMessage(Format(stdResultSaved, [AItem.ResultVariable]));
     end
     else
@@ -3298,6 +3518,31 @@ begin
   end;
 end;
 
+// Missing plugins, inputs and wrong values, also in old files
+function TProgram.CheckPlugins: Boolean;
+var
+  I: Integer;
+begin
+  Result := True;
+  for I := 0 to Count - 1 do
+  begin
+    if Items[I].IsIgnored then
+      Continue;
+    try
+      if SameText(Items[I].Identifier, IdUse) then
+        LoadPluginFolder(Items[I].FCommand2.ParamValues[stdcFilename])
+      else if Items[I].GetPluginCommand <> nil then
+        Items[I].GetPluginCommand.Check(GetPlugin(Items[I].Identifier));
+    except
+      on E: Exception do
+      begin
+        SyntaxError(E.Message, I);
+        Exit(False);
+      end;
+    end;
+  end;
+end;
+
 function TProgram.CheckSyntax: Boolean;
 type
   TBlock = record
@@ -3327,7 +3572,10 @@ begin
       if not Items[I].IsIgnored and
         (CommandTypes.GetItemByID(Items[I].Identifier) = nil) then
       begin
-        SyntaxError(stdErrCommandNotFound + Items[I].Identifier, I);
+        if Items[I].Identifier.Contains('.') then
+          SyntaxError(MissingPluginText(nil, Items[I].Identifier), I)
+        else
+          SyntaxError(stdErrCommandNotFound + Items[I].Identifier, I);
         Exit(False);
       end;
 
@@ -3340,6 +3588,8 @@ begin
       Exit(False);
     end;
   end;
+  if not CheckPlugins then
+    Exit(False);
 
   Result := Items[Count - 1].ProgramLevel = 0;
 

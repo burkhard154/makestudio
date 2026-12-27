@@ -60,7 +60,9 @@ type
     procedure lvModulesCustomDrawItem(Sender: TCustomTreeView; Node: TTreeNode;
       State: TCustomDrawState; var DefaultDraw: Boolean);
   private
+    FImageCount: Integer; // without the commands
   public
+    // Called again if other commands are visible
     procedure FillCommandList;
   end;
 
@@ -166,30 +168,51 @@ procedure TFormCommands.FillCommandList;
     end;
   end;
 
-var i:Integer;
-    it:TTreeNode;
-begin
-  for i:=0 to CommandTypes.Count-1 do begin
+  procedure AddCommands;
+  var
+    i: Integer;
+    it: TTreeNode;
+  begin
+    for i:=0 to CommandTypes.Count-1 do begin
+      if not CommandTypes.Items[i].IsVisible then
+        Continue;
 
-    it := lvModules.Items.AddChild(
-      AddTreeCategory( nil, CommandTypes.Items[i].Category),
-       CommandTypes.Items[i].Name);
+      it := lvModules.Items.AddChild(
+        AddTreeCategory( nil, CommandTypes.Items[i].Category),
+         CommandTypes.Items[i].Name);
 
-    if not CommandTypes.Items[i].Bitmap.Empty then
-    begin
-      if (CommandTypes.Items[i].Bitmap.Width = ImageList1.Width) and
-         (CommandTypes.Items[i].Bitmap.Height = ImageList1.Height) then
+      if not CommandTypes.Items[i].Bitmap.Empty then
       begin
-        ImageList1.AddMasked(CommandTypes.Items[i].Bitmap,
-              CommandTypes.Items[i].Bitmap.TransparentColor);
+        if (CommandTypes.Items[i].Bitmap.Width = ImageList1.Width) and
+           (CommandTypes.Items[i].Bitmap.Height = ImageList1.Height) then
+        begin
+          ImageList1.AddMasked(CommandTypes.Items[i].Bitmap,
+                CommandTypes.Items[i].Bitmap.TransparentColor);
+        end;
       end;
-    end;
 
-    it.ImageIndex := ImageList1.Count-1;
-    it.SelectedIndex := ImageList1.Count-1;
-    it.StateIndex := ImageList1.Count-1;
-    it.Data := Pointer(i);
+      it.ImageIndex := ImageList1.Count-1;
+      it.SelectedIndex := ImageList1.Count-1;
+      it.StateIndex := ImageList1.Count-1;
+      it.Data := Pointer(i);
+    end;
   end;
+
+begin
+  lvModules.Items.BeginUpdate;
+  try
+    lvModules.Items.Clear;
+    // the first ones belong to the categories
+    if FImageCount = 0 then
+      FImageCount := ImageList1.Count;
+    while ImageList1.Count > FImageCount do
+      ImageList1.Delete(ImageList1.Count - 1);
+    AddCommands;
+    lvModules.FullExpand;
+  finally
+    lvModules.Items.EndUpdate;
+  end;
+  lvModules.TopItem := lvModules.Items.GetFirstNode;
 end;
 
 procedure TFormCommands.FormShow(Sender: TObject);

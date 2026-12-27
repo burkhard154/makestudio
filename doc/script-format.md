@@ -195,7 +195,7 @@ result SETUPFILE
   description: "Complete path of the setup"
 ```
 
-- They are at the beginning of the script, only comments may be in front of them.
+- They are at the beginning of the script, only comments, `description` and `use` may be in front of them.
 - `input NAME` must be given, `input NAME = value` has a default value. Variables in the default value are replaced, inputs above it can be used too.
 - `type:` is `text`, `number` (whole number), `bool` (`true` or `false`), `file` or `folder`. Without it, the type follows from the default value: `5` is a number, `true` is a bool, all others are text.
 - `values:` lists the possible values. Upper and lower case do not matter, the variable gets the spelling of the list.
@@ -229,6 +229,30 @@ run "sign.ms"
 - A missing input, an unknown name or a wrong value is an error of the command `run`, and the script is not started. An error in the script is passed on with its own file and line, like with `include`.
 - Only variables are separate. Settings of a plugin, for example the selected Delphi version, and the current folder remain changed.
 - In the editor the command is called *Run script*. It can also be saved in the old format, but versions before 5 do not know it.
+
+### Plugins
+
+A folder with scripts is a plugin, and every script in it is a command:
+
+```
+description "Builds and signs the setup"
+use "tools\signing"
+input VERSION
+
+signing.sign "%SETUPFILE%"
+  timestamp-url: "http://timestamp.example.com"
+  password: "customer-certificate"
+  result: THUMBPRINT
+```
+
+- `use` makes the commands of the folder available. It is at the beginning of the script, and variables are not possible in the path. Plugins in `%APPDATA%\MakeStudio\plugins` do not need it.
+- `signing.sign` executes `sign.ms` in this folder, with the same rules as `run`. The first input is the main value, the others are parameters in lower case with `-` instead of `_`.
+- A password is the name of a stored password.
+- `result:` saves the first result, `results: ["NAME" -> "VARIABLE"]` several.
+- Missing plugins and passwords, unknown names and wrong values are noticed before the script starts. A value with a variable is checked when the command runs. Passwords of commands in blocks, for example in `if`, are also only checked then.
+- `description` says what a script does. It is shown by `ms /describe`, and in the dialog if the script is a command of a plugin.
+
+`ms /plugin new <folder>` creates a plugin, `ms /plugin check <folder>` checks it, `ms /plugin list` shows the installed ones. How to write one is described in [plugins.md](plugins.md).
 
 ### Other programs
 
@@ -422,7 +446,7 @@ my.command
   Mode: "3"
 ```
 
-## Descriptions for plugins
+## Descriptions for plugins with a DLL
 
 The short names are in a text file next to the plugin, for example `bin/zip_Plugin.commands` for `zip_Plugin.jpl`. All files `*.commands` in the program folder are loaded. A line `result=...` describes what the command returns, without it `result:` is not possible. The syntax is explained in `source/framework/msScriptFormat.pas` at `TCommandDescriptions.LoadFromStrings`.
 
@@ -433,4 +457,4 @@ The short names are in a text file next to the plugin, for example `bin/zip_Plug
 
 ## Tests
 
-`source/test/scriptformat/scriptformattest.dpr` checks the syntax. With a list of scripts it converts all of them, reads them back and compares the parameters in the file and in the plugins. `source/test/errorhandling/run.ps1 -Convert` runs the tests of the error handling in the new format. `source/test/commandline/run.ps1` checks inputs, results and passwords, `source/test/external/run.ps1` the commands for other programs, `source/test/emailplugin/run.ps1` the password of the e-mail plugin.
+`source/test/scriptformat/scriptformattest.dpr` checks the syntax. With a list of scripts it converts all of them, reads them back and compares the parameters in the file and in the plugins. `source/test/errorhandling/run.ps1 -Convert` runs the tests of the error handling in the new format. `source/test/commandline/run.ps1` checks inputs, results and passwords, `source/test/external/run.ps1` the commands for other programs, `source/test/pluginfolders/run.ps1` plugins without a DLL, `source/test/emailplugin/run.ps1` the password of the e-mail plugin.

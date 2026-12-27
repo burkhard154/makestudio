@@ -156,7 +156,7 @@ signing.sign "%SETUPFILE%"
 - `password:` is the name of another stored password. It is a fixed text, so a missing password is still noticed before the start.
 - The first `result` is the result for `result:`. `results:` returns several.
 - It is executed like `run`, with its own variables. All rules for inputs, errors and passwords stay the same.
-- The first lines are read when Make Studio starts, nothing is executed. An incorrect plugin is reported in the log and does not prevent the start.
+- The first lines are read when Make Studio starts, or with `use` when the script is opened. Nothing is executed. An incorrect plugin is reported in the log and does not prevent the start.
 - In the editor the command is in the list like every other one, with the folder as category. The dialog is created from the inputs and shows the `description`.
 - A command can also consist only of Make Studio commands, without Python or PowerShell.
 - To test it, start the script itself: `ms sign.ms FILE=setup.exe`.
@@ -214,7 +214,7 @@ Existing plugins with a DLL stay as they are.
 1. Done: load C# plugins for the .NET Framework 4, example and test
 2. Done: `program`, `python` and `powershell` with inputs, results and dialogs. How they work is described in [script-format.md](../script-format.md#other-programs)
 3. Done: JSON in variables, see [script-format.md](../script-format.md#json)
-4. Plugin folders, `description`, `use`, commands in the editor, `ms /plugin new`, `check` and `list`, templates for DLLs
+4. Done: plugin folders, `description`, `use`, commands in the editor, `ms /plugin new`, `check` and `list`, see [plugins.md](../plugins.md). Still missing: templates for DLLs
 5. The plugins `signing`, `http` and `github`, included in the setup
 6. Catalog and `ms /plugin install`
 

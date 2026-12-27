@@ -30,7 +30,7 @@
 </table>
 <p>With <b>Add to the current entries</b> the list is extended. Empty entries are left out, spaces at the beginning and end of an entry are removed.</p>
 <h2><a name="input"></a>Input</h2>
-<p>Describes a variable that is given at the start, for example on the <a href="command_line.htm">command line</a>. Inputs must be at the beginning of the program, only comments may be in front of them.</p>
+<p>Describes a variable that is given at the start, for example on the <a href="command_line.htm">command line</a>. Inputs must be at the beginning of the program, only comments, <b>Description</b> and <b>Use plugin</b> may be in front of them.</p>
 <table>
 <tr><th>Setting</th><th>Meaning</th></tr>
 <tr><td>Type</td><td>Text, whole number, true or false, file or folder. Relative paths start at the folder of the program, on the command line at the current folder.</td></tr>
@@ -52,6 +52,11 @@
 <p>Store the password once for every user: with <b>Store...</b> in this dialog, in the menu <b>Extra / Passwords...</b> or on the <a href="command_line.htm#secret">command line</a>. If a password is missing when you start the program in the editor, Make Studio asks for it and stores it. <code>ms.exe</code> does not ask, the program is then not started.</p>
 <p>Passwords are replaced by <code>***</code> in the logbook, in error messages and in the list of variables. They are also not written to the temporary file of <b>Internal Batch command list</b>.</p>
 <p>This does not protect against a malicious program: everything that runs as the user can read the entries of the user.</p>
+<h2><a name="description"></a>Description</h2>
+<p>Says what the program does. If the program is a command of a plugin, the text is shown in its dialog.</p>
+<h2><a name="use"></a>Use plugin</h2>
+<p>Makes the commands of a <a href="plugin_folders.htm">plugin without a DLL</a> available. Select its folder. The commands are then in the list of commands, with the name of the folder as category. The command must be at the beginning of the program.</p>
+<p>The dialog of such a command shows its inputs. For a password, enter the name of the stored password. For a result, enter the name of the variable in which it is saved.</p>
 <h2><a name="external"></a>Program, Python, PowerShell</h2>
 <p>Run another program or a few lines of Python or PowerShell. <b>Python</b> and <b>PowerShell</b> contain the code, <b>Python file</b> and <b>PowerShell file</b> the name of a file. The current folder is the folder of the program.</p>
 <table>

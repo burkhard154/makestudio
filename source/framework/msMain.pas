@@ -268,6 +268,7 @@ type
     procedure acReplaceScriptDirWithVariableExecute(Sender: TObject);
     procedure ReplaceDialogReplace(Sender: TObject);
   private
+    FFilledCommands: Integer; // number of commands in the menus
     FScriptView: TScriptView;
     FScriptSplitter: TSplitter;
     procedure CreateScriptView;
@@ -285,6 +286,7 @@ type
     procedure ReleaseMainformPanel;
 
     procedure FillMenus;
+    procedure UpdatePlugins;
 
     procedure OnBeforeStartProgram; stdcall;
     procedure OnAfterStopProgram; stdcall;
@@ -313,6 +315,10 @@ type
 
 var
   FormMain: TFormMain;
+
+// Shows only the visible commands in AMenu, Tag of the actions is their index.
+// Returns False if there are none
+function UpdateCommandMenu(AMenu: TMenuItem): Boolean;
 
 implementation
 
@@ -725,6 +731,7 @@ begin
   Caption := stCaption + ' [' + Programhandler.Filename + ']';
   if Programhandler.Modified then
     Caption := Caption + '*';
+  UpdatePlugins;
   UpdateActionList;
 end;
 
@@ -962,6 +969,24 @@ begin
   Refresh;
 end;
 
+function UpdateCommandMenu(AMenu: TMenuItem): Boolean;
+var
+  I: Integer;
+  Item: TMenuItem;
+begin
+  Result := False;
+  for I := 0 to AMenu.Count - 1 do
+  begin
+    Item := AMenu[I];
+    if Item.Count > 0 then
+      Item.Visible := UpdateCommandMenu(Item)
+    else if Item.Action <> nil then
+      TAction(Item.Action).Visible :=
+        CommandTypes[Item.Action.Tag].IsVisible;
+    Result := Result or Item.Visible;
+  end;
+end;
+
 procedure TFormMain.FillMenus;
 
   function AddMenuCategory(mn: TMenuItem; ACategory: string): TMenuItem;
@@ -1014,10 +1039,9 @@ var
   ac: TAction;
   mn: TMenuItem;
   I: Integer;
-  bmp: TBitmap;
 begin
-  bmp := TBitmap.Create;
-  for I := 0 to CommandTypes.Count - 1 do
+  // called again if there are new commands
+  for I := FFilledCommands to CommandTypes.Count - 1 do
   begin
     if not CommandTypes.Items[I].Bitmap.Empty then
     begin
@@ -1052,7 +1076,22 @@ begin
       mn.Action := ac;
       AddMenuCategory(PopupContext.Items, CommandTypes.Items[I].Category).Add(mn); }
   end;
+  FFilledCommands := CommandTypes.Count;
+  UpdateCommandMenu(mnCommands);
+  UpdateCommandMenu(PopupNew.Items);
+end;
 
+// Shows the commands of the plugins which are used by the program
+procedure TFormMain.UpdatePlugins;
+begin
+  if Programhandler.ActiveProgram.IsRun or
+    not CommandTypes.ShowPlugins(Programhandler.GetUsedPlugins) then
+    Exit;
+  FillMenus;
+  if FormCommands <> nil then
+    FormCommands.FillCommandList;
+  if FormRunlistLisbox <> nil then
+    FormRunlistLisbox.FillMenu;
 end;
 
 procedure TFormMain.OnProgramPaused;

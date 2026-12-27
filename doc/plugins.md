@@ -1,0 +1,156 @@
+# Write a plugin
+
+A plugin without a DLL is a folder with scripts. Every script (`*.ms`) is a command, and Make Studio creates the dialog, the checks and the documentation from its first lines. The work can be done by Make Studio commands, Python, PowerShell or any other program.
+
+You only need a [DLL](#plugins-with-a-dll) if Make Studio itself has to be changed, for example for an own dialog or a menu item.
+
+## In five minutes
+
+```
+ms /plugin new textfile
+ms textfile\test\test.ms
+ms /plugin check textfile
+```
+
+`new` creates a working example with PowerShell, `ms /plugin new textfile /python` one with Python:
+
+```
+textfile\
+  count-lines.ms      the command textfile.count-lines
+  count-lines.ps1     does the work
+  README.md
+  test\
+    test.ms           uses the command and checks the result
+    lines.txt
+```
+
+A script uses it like every other command:
+
+```
+makestudio 5
+
+use "textfile"
+
+textfile.count-lines "readme.txt"
+  skip-empty: true
+  result: LINES
+message "%LINES%"
+```
+
+## The script of a command
+
+```
+makestudio 5
+
+description "Counts the lines of a text file"
+input FILE
+  description: "Text file"
+  type: file
+input SKIP_EMPTY = false
+  description: "Do not count empty lines"
+result LINES
+  description: "Number of lines"
+
+powershell-file "count-lines.ps1"
+  inputs: [
+    "FILE" -> "%FILE%"
+    "SKIP_EMPTY" -> "%SKIP_EMPTY%"
+  ]
+  results: ["LINES" -> "LINES"]
+```
+
+The first part describes the command:
+
+| Line | Meaning |
+|---|---|
+| `description "..."` | What the command does. It is shown in the dialog and by `ms /plugin list` |
+| `input NAME` | A value which must be given |
+| `input NAME = value` | A value with a default |
+| `secret NAME from "name"` | A password from the Windows Credential Manager |
+| `result NAME` | A variable which the script must set |
+
+`type:` of an input is `text`, `number` (whole number), `bool`, `file` or `folder`. `values: ["a" "b"]` lists the possible values. All details are in [script-format.md](script-format.md#inputs-and-results).
+
+After it, all commands are possible, also the ones of other plugins. `use ".."` and `use "."` work too.
+
+### How it is called
+
+| In the plugin | In the script which uses it |
+|---|---|
+| Folder `signing`, file `sign.ms` | `signing.sign` |
+| The first `input` | The main value behind the name: `signing.sign "setup.exe"` |
+| Other inputs, `TIMESTAMP_URL` | Lower case, `-` instead of `_`: `timestamp-url: "http://..."` |
+| `secret PASSWORD from "signing"` | `password: "customer"` uses another stored password. Without it, `signing` is used |
+| The first `result` | `result: VARIABLE` |
+| All results | `results: ["NAME" -> "VARIABLE"]` |
+
+- Names of folders and files consist of letters, digits, `-` and `_`. The name of a folder must not be the first part of another command, for example `zip`.
+- `RESULT`, `RESULTS`, `CAPTION` and `ON_ERROR` are not possible as names of inputs and passwords, except for the first input.
+- A script whose name begins with `_` is not a command, for example one that is only used with `run`. Scripts in subfolders are not commands either.
+
+## What the script can rely on
+
+- It has its own variables and does not see the ones of the caller, only its inputs, its passwords and the variables of the system. Use [`run`](script-format.md#run-another-script) as a comparison, the rules are the same.
+- Inputs are checked before it starts. A `file` or `folder` is a complete path, but it is not checked if it exists.
+- The current folder of Python, PowerShell and other programs is the folder of the plugin.
+- If it ends with an error, the command has failed. The message is shown to the user, so say what is wrong: `raise "The file is not signed"`.
+
+## Python and PowerShell
+
+Inputs are environment variables with `MS_` in front of the name. Results are written as one JSON object to the file in `MS_RESULTS`.
+
+```python
+import json
+import os
+
+path = os.environ["MS_FILE"]
+with open(os.environ["MS_RESULTS"], "w", encoding="utf-8") as file:
+    json.dump({"SIZE": os.path.getsize(path)}, file)
+```
+
+```powershell
+$file = Get-Item $env:MS_FILE
+@{ SIZE = $file.Length } | ConvertTo-Json | Set-Content $env:MS_RESULTS
+```
+
+- All inputs are texts. A bool is `True` or `False`, PowerShell compares without upper and lower case, in Python use `.lower() == "true"`.
+- Every input which the code needs must be in `inputs:`, also passwords.
+- A result can be a text, a number, a list or an object. A list of texts can be used with `for each`, objects with `%NAME.value%`.
+- Every exit code except 0 is an error, the message is the last line of the error output. In Python: `sys.exit("The file is empty")`.
+- PowerShell is version 5.1, except with `version: 7`.
+- If the folder of the plugin contains `.venv`, Python uses it. Make Studio does not install packages, write in the README what is needed.
+
+Other programs work the same way with [`program`](script-format.md#other-programs).
+
+## Test and check
+
+- `ms sign.ms FILE=setup.exe` starts the script of a command directly.
+- `ms /plugin check <folder>` checks the descriptions, the syntax of all scripts and if the used files exist. The exit code is 1 if there is an error. Missing descriptions are only warnings.
+- `ms /describe sign.ms` shows inputs, results and passwords as JSON.
+- Write a script in `test` which uses the command with `use ".."` and ends with `raise` if the result is wrong. `ms` returns the exit code 1 then, so a build server can run it.
+
+## Where plugins are
+
+| Folder | For |
+|---|---|
+| Any folder with `use "tools\signing"` | Plugins of a project, in Git together with the script |
+| `%APPDATA%\MakeStudio\plugins` | Plugins of the user, no `use` is needed |
+| `plugins` in the program folder | Included with Make Studio |
+
+- `use` is at the beginning of the script. The path starts at the folder of the script, variables are not possible.
+- If a plugin is installed and named with `use`, the one of `use` is taken.
+- If the name exists in both installed folders, the included one is taken and the log contains a message.
+- Installed plugins are read at the start of Make Studio. An incorrect one is reported in the log.
+
+## Rules for good plugins
+
+- One command does one thing. Name it like a verb: `sign`, `upload`.
+- Give inputs a default value if there is a usual one.
+- Use `secret` for passwords, never `input`. Do not pass them in `arguments:`, other programs could see them there.
+- Do not ask questions and do not show windows, the script can run on a build server.
+- Return paths and numbers as `result`, not only as text in the log.
+- A plugin can do everything the user can do. Say in the README if it uses the internet or changes files.
+
+## Plugins with a DLL
+
+They can add own dialogs and menu items, and must be built for 64 bit. The interface is described in the help under *Creating plugins*. There is a wizard for Delphi in the menu *Extra*, and an example for C# in [source/examples/csharp](../source/examples/csharp/README.md).

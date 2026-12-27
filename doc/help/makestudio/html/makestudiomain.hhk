@@ -63,6 +63,10 @@
 <param name="Local" value="running.htm">
 </OBJECT>
 <LI><OBJECT type="text/sitemap">
+<param name="Name" value="Description">
+<param name="Local" value="commands.htm#description">
+</OBJECT>
+<LI><OBJECT type="text/sitemap">
 <param name="Name" value="DLL">
 <param name="Local" value="plugins.htm">
 </OBJECT>
@@ -237,6 +241,10 @@
 <LI><OBJECT type="text/sitemap">
 <param name="Name" value="Plugins">
 <param name="Local" value="plugins.htm">
+</OBJECT>
+<LI><OBJECT type="text/sitemap">
+<param name="Name" value="Plugins without a DLL">
+<param name="Local" value="plugin_folders.htm">
 </OBJECT>
 <LI><OBJECT type="text/sitemap">
 <param name="Name" value="PowerShell">

@@ -88,6 +88,7 @@ type
     procedure ModuleListBoxDrawItem(Control: TWinControl; Index: Integer;
       Rect: TRect; State: TOwnerDrawState);
   private
+    FFilledCommands: Integer; // number of commands in the menu
     fExecBitmap: TBitmap;
     fExecPosition: Integer;
   protected
@@ -112,9 +113,10 @@ type
     //for future purpose - not used yet
     procedure OnNotify(const Notification: Integer; const Param: OLEVariant); stdcall;
 
-    procedure FillMenu;
     procedure AddModule(Sender: TObject);
   public
+    // Called again if other commands are visible
+    procedure FillMenu;
   end;
 
 var
@@ -355,7 +357,7 @@ var
   mn: TMenuItem;
   I: Integer;
 begin
-  for I := 0 to CommandTypes.Count-1 do
+  for I := FFilledCommands to CommandTypes.Count-1 do
   begin
     //Add the bitmap to the imagelist of the actionlist
     if not CommandTypes.Items[I].Bitmap.Empty then
@@ -382,6 +384,8 @@ begin
     mn.Action := ac;
     AddMenuCategory(mnAdd, CommandTypes.Items[I].Category).Add(mn);
   end;
+  FFilledCommands := CommandTypes.Count;
+  UpdateCommandMenu(mnAdd);
 end;
 
 procedure TFormRunlistLisbox.AddModule(Sender: TObject);

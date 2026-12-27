@@ -131,6 +131,36 @@ type
     property UserVariable: string read FUserVariable write FUserVariable;
   end;
 
+  // Commands "description" and "use"
+  THeadCommand = class(TErrorBlock)
+  private
+    FValue: string;
+  protected
+    function EditItem: WordBool; override; safecall;
+    function Get_Caption: WideString; override; safecall;
+    function Get_ParamValues(const ParamName: WideString): WideString;
+      override; safecall;
+    procedure Set_ParamValues(const ParamName: WideString;
+      const Value: WideString); override; safecall;
+    function Get_ParamNames(Index: Integer): WideString; override; safecall;
+    function Get_ParamCount: Integer; override; safecall;
+    function GetParamName: string; virtual; abstract;
+  public
+    property Value: string read FValue write FValue;
+  end;
+
+  TDescriptionCommand = class(THeadCommand)
+  protected
+    function GetParamName: string; override;
+  end;
+
+  // Folder of a plugin
+  TUseCommand = class(THeadCommand)
+  protected
+    procedure SetFilename(const Filename: WideString); override; safecall;
+    function GetParamName: string; override;
+  end;
+
 // Returns the inputs, results and secrets of a program and checks them
 function CollectInputs(const AItems: TArray<TProgramItem>)
   : TArray<TInputDescription>;
@@ -144,10 +174,14 @@ resourcestring
   stdINPUTCaption = 'Input';
   stdRESULTCaption = 'Result';
   stdSECRETCaption = 'Secret';
+  stdDESCRIPTIONCaption = 'Description';
+  stdUSECaption = 'Use plugin';
   stdErrInputName = '"%s" is not a possible name of a variable';
   stdErrInputTwice = 'The input, result or secret "%s" is described twice';
   stdErrInputPosition =
     'Inputs, results and secrets must be at the beginning of the program';
+  stdErrHeadPosition =
+    '"description" and "use" must be at the beginning of the program';
   stdErrInputMissing = 'Missing input: %s';
   stdErrInputUnknown = 'Unknown input "%s". Possible inputs: %s';
   stdErrInputUnknownNone =
@@ -171,7 +205,7 @@ resourcestring
 implementation
 
 uses
-  System.StrUtils, msScriptFormat, msSecrets, msEditInput, msEditSecret;
+  System.StrUtils, msScriptFormat, msSecrets, msEditInput, msEditSecret, msEditHead;
 
 const
   stdcVarname = 'Varname';
@@ -332,6 +366,12 @@ begin
     if AItems[I].Disabled or SameText(AItems[I].Identifier, 'command.comment')
     then
       Continue;
+    if MatchText(AItems[I].Identifier, [IdDescription, IdUse]) then
+    begin
+      if IsStarted then
+        raise EInputError.CreateIndex(I, stdErrHeadPosition);
+      Continue;
+    end;
     if not MatchText(AItems[I].Identifier, [IDINPUT, IDRESULT,
       IDSECRET]) then
     begin
@@ -491,6 +531,60 @@ end;
 function TInputCommand.Get_ParamCount: Integer;
 begin
   Result := 6 + Length(FValues);
+end;
+
+{ THeadCommand }
+
+function THeadCommand.EditItem: WordBool;
+begin
+  Result := DlgEditHead(Self);
+end;
+
+function THeadCommand.Get_Caption: WideString;
+begin
+  if Self is TUseCommand then
+    Result := stdUSECaption + ' - <' + FValue + '>'
+  else
+    Result := stdDESCRIPTIONCaption + ' - ' +
+      FValue.Replace(#13, '').Replace(#10, ' ');
+end;
+
+function THeadCommand.Get_ParamValues(const ParamName: WideString): WideString;
+begin
+  Result := '';
+  if SameText(ParamName, GetParamName) then
+    Result := FValue;
+end;
+
+procedure THeadCommand.Set_ParamValues(const ParamName, Value: WideString);
+begin
+  if SameText(ParamName, GetParamName) then
+    FValue := Value;
+end;
+
+function THeadCommand.Get_ParamNames(Index: Integer): WideString;
+begin
+  Result := GetParamName;
+end;
+
+function THeadCommand.Get_ParamCount: Integer;
+begin
+  Result := 1;
+end;
+
+function TDescriptionCommand.GetParamName: string;
+begin
+  Result := stdcValue;
+end;
+
+function TUseCommand.GetParamName: string;
+begin
+  Result := 'Filename';
+end;
+
+procedure TUseCommand.SetFilename(const Filename: WideString);
+begin
+  FValue := Filename;
 end;
 
 { TSecretCommand }

@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=windows-1252">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<title>Plugins without a DLL</title>
+<link rel="stylesheet" type="text/css" href="style.css">
+</head>
+<body>
+<h1>Plugins without a DLL</h1>
+<p>A folder with programs in the readable format (<code>*.ms</code>) is a plugin. Every program is a command: <code>sign.ms</code> in the folder <code>signing</code> is the command <code>signing.sign</code>. The dialog is created from its inputs, passwords and results.</p>
+<h2>Create one</h2>
+<pre>ms.exe /plugin new signing
+ms.exe signing\test\test.ms
+ms.exe /plugin check signing</pre>
+<p>The first line creates the folder with a working example, which you can change. The complete guide is <code>doc/plugins.md</code> in the repository of Make Studio.</p>
+<table>
+<tr><th>In the program of the plugin</th><th>Meaning</th></tr>
+<tr><td><a href="commands.htm#description">Description</a></td><td>Text in the dialog of the command</td></tr>
+<tr><td><a href="commands.htm#input">Input</a></td><td>A setting of the command. The first one is the main value.</td></tr>
+<tr><td><a href="commands.htm#secret">Secret</a></td><td>A password. Another stored password can be selected in the dialog.</td></tr>
+<tr><td><a href="commands.htm#result">Result</a></td><td>A result. The first one is used by <a href="commands.htm#saveresult">Save result</a>.</td></tr>
+</table>
+<p>The program has its own variables, like with <a href="program_control.htm#run">Run script</a>. A program whose name begins with <code>_</code> is not a command.</p>
+<h2>Use one</h2>
+<table>
+<tr><th>Folder of the plugin</th><th>What to do</th></tr>
+<tr><td><code>%APPDATA%\MakeStudio\plugins</code></td><td>Copy the folder into it and start Make Studio again. The commands are available in all programs.</td></tr>
+<tr><td>Any other folder</td><td>Add the command <a href="commands.htm#use">Use plugin</a> at the beginning of the program.</td></tr>
+</table>
+<p>If a plugin is missing or incorrect, the program is not started. Incorrect installed plugins are reported in the logbook at the start of Make Studio.</p>
+<p>A plugin can do everything you can do. Only use plugins from sources you trust.</p>
+</body>
+</html>

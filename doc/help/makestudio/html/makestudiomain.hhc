@@ -40,6 +40,10 @@
 </OBJECT>
 <UL>
 <LI><OBJECT type="text/sitemap">
+<param name="Name" value="Plugins without a DLL">
+<param name="Local" value="plugin_folders.htm">
+</OBJECT>
+<LI><OBJECT type="text/sitemap">
 <param name="Name" value="Interfaces">
 <param name="Local" value="plugin_interfaces.htm">
 </OBJECT>

@@ -77,6 +77,25 @@ begin
     Result := JsonValue(AItem.Value);
 end;
 
+// Text of the command "description"
+function ReadText(const AFilename: string): string;
+var
+  Script: TScriptProgram;
+  Command: TScriptCommand;
+begin
+  Result := '';
+  Script := TScriptProgram.Create;
+  try
+    LoadScriptFile(Script, AFilename);
+    for Command in Script do
+      if SameText(Command.Identifier, IdDescription) and
+        not Command.Disabled and (Result = '') then
+        Command.FindParam('Value', Result);
+  finally
+    Script.Free;
+  end;
+end;
+
 function FileItems(AScript: TScriptProgram): TArray<TProgramItem>;
 
   function GetItem(ACommand: TScriptCommand): TProgramItem;
@@ -124,9 +143,12 @@ var
   S: string;
 begin
   Descriptions := ReadInputs(AFilename);
+  S := ReadText(AFilename);
   Root := TJSONObject.Create;
   try
     Root.AddPair('file', ExpandFileName(AFilename));
+    if S <> '' then
+      Root.AddPair('description', S);
     Inputs := TJSONArray.Create;
     Root.AddPair('inputs', Inputs);
     Results := TJSONArray.Create;
@@ -194,7 +216,8 @@ begin
       if AError.Line <= Script.Count then
       begin
         ALine := Script[AError.Line - 1].Line;
-        ACommand := ShortCommandName(Script[AError.Line - 1]);
+        ACommand := ShortCommandName(Script,
+          Script[AError.Line - 1]);
       end;
     except
       on Exception do
