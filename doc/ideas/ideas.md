@@ -27,7 +27,7 @@ Already available: [readable script format](script-format.md), text view in the 
 3. **Plugins without a DLL**, in Python or PowerShell. First examples: code signing, Git and GitHub, HTTP. See [plugins.md](plugins.md)
 4. **MCP server** for AI tools: first read and check, run only after approval. Implemented, see [mcp-server.md](mcp-server.md)
 5. **Only new items**, schedule, message after an error. Draft: [unattended.md](unattended.md)
-6. **AI as a command** in a script
+6. **AI as a command** in a script. Draft: [ai-commands.md](ai-commands.md)
 
 Before the release also: **several languages**, see [languages.md](languages.md).
 
