@@ -29,6 +29,8 @@ Already available: [readable script format](script-format.md), text view in the 
 5. **Only new items**, schedule, message after an error
 6. **AI as a command** in a script
 
+Before the release also: **several languages**, see [languages.md](languages.md).
+
 Two sequences are the test for the general core. Both should work without a new DLL:
 
 - Build a setup, sign and publish it
