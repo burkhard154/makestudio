@@ -1,6 +1,6 @@
 # MCP server
 
-Status: December 2026. Decided. Step 4 of the [direction for version 5](ideas.md). The first two of the three [steps](#steps) are implemented, see [Server for AI tools](../mcp-server.md).
+Status: December 2026. Decided. Step 4 of the [direction for version 5](ideas.md). All three [steps](#steps) are implemented, see [Server for AI tools](../mcp-server.md).
 
 ## What it is for
 
@@ -82,7 +82,7 @@ If nobody answers within a few minutes, or if there is no desktop, the script is
 
 ## Scripts as tools
 
-Later step. A script which is always allowed can also be offered as a tool with its own name. The user selects it in *Extra / AI access...*.
+A script which is always allowed can also be offered as a tool with its own name. The user selects it in *Extra / AI access...*.
 
 - The name and the description come from the script, the parameters from its inputs: `number`, `bool` and `values:` become the matching types, passwords are not visible.
 - The AI then does not need to know Make Studio at all. It calls `build_setup` with `VERSION`.
@@ -102,7 +102,7 @@ This is the most useful part for companies: AI uses tested sequences instead of 
 
 1. Done: reading and checking: protocol, `find_commands`, `describe_command`, `guide`, `read_script`, `describe_script`, `check_script`, descriptions of the commands
 2. Done: running: window for the approval, `run_script`, `get_run`, `stop_run`, list in *Extra / AI access...*
-3. Scripts as tools
+3. Done: scripts as tools
 
 Every step has its own tests and documentation. The tests talk to the server like an AI tool, in both versions of the protocol. At the end of a step it is tried with Claude Code and Codex.
 

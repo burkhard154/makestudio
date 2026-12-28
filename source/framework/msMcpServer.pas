@@ -19,8 +19,8 @@ implementation
 
 uses
   System.SysUtils, System.Classes, System.JSON, System.IOUtils, System.StrUtils,
-  System.Generics.Collections, System.SyncObjs, Winapi.Windows, msMcpTools,
-  msMcpRuns, msAtoms;
+  System.Generics.Collections, System.SyncObjs, Winapi.Windows, msApproval,
+  msMcpTools, msMcpRuns, msAtoms;
 
 const
   ModernVersion = '2026-07-28';
@@ -31,6 +31,7 @@ const
   MetaVersion = 'io.modelcontextprotocol/protocolVersion';
   MetaCapabilities = 'io.modelcontextprotocol/clientCapabilities';
   MetaServer = 'io.modelcontextprotocol/serverInfo';
+  MetaSubscription = 'io.modelcontextprotocol/subscriptionId';
 
   ErrParse = -32700;
   ErrRequest = -32600;
@@ -48,7 +49,8 @@ const
     'build, sign, copy, process data, start programs. To write a script, read ' +
     'the guide, look for commands with find_commands and describe_command, ' +
     'save the file yourself and check it with check_script. run_script starts ' +
-    'a script after the user has allowed it in a window of Make Studio.';
+    'a script after the user has allowed it in a window of Make Studio. ' +
+    'Further tools are scripts the user has prepared, prefer them if one fits.';
 
 resourcestring
   stdMcpNoFolder = 'The folder "%s" does not exist';
@@ -79,6 +81,7 @@ type
     FRequest: string;
     FCanceled: TEvent;
     function RunTool: TJSONObject;
+    function GetToolList(AAnswer: TJSONObject): TJSONObject;
     function RunWorker(const ARequestFile, AAnswerFile: string): string;
   protected
     procedure Execute; override;
@@ -88,9 +91,29 @@ type
     destructor Destroy; override;
   end;
 
+  // Subscription of a newer client
+  TListener = class
+  public
+    Id: TJSONValue;
+    IsTools: Boolean; // otherwise nothing which this server could tell
+    destructor Destroy; override;
+  end;
+
+  // Tells the AI tool when the user has changed the scripts it can use
+  TWatchThread = class(TThread)
+  private
+    FServer: TMcpServer;
+  protected
+    procedure Execute; override;
+  public
+    constructor Create(AServer: TMcpServer);
+  end;
+
   TMcpServer = class
   private
     FFolders: TArray<string>;
+    FListeners: TObjectList<TListener>;
+    FWatch: TWatchThread;
     FIsInitialized: Boolean; // by an older client
     FLock: TCriticalSection;
     FCalls: TObjectList<TCallThread>;
@@ -111,7 +134,15 @@ type
     function Discover: TJSONObject;
     procedure StartCall(AId: TJSONValue; AParams: TJSONObject;
       AIsModern: Boolean);
+    // frees AArguments
+    procedure AddCall(AId: TJSONValue; AIsModern: Boolean; const ATool: string;
+      AArguments: TJSONObject);
     procedure Cancel(AParams: TJSONObject);
+    procedure Listen(AId: TJSONValue; AParams: TJSONObject);
+    procedure SendNotification(const AMethod: string; ASubscription: TJSONValue;
+      AParams: TJSONObject = nil);
+    procedure SendToolsChanged;
+    procedure EndListeners;
     procedure RemoveFinished;
     procedure Request(AMessage: TJSONObject);
     procedure Line(const ABytes: TBytes);
@@ -136,9 +167,14 @@ begin
 end;
 
 function Capabilities: TJSONObject;
+var
+  Tools: TJSONObject;
 begin
   Result := TJSONObject.Create;
-  Result.AddPair('tools', TJSONObject.Create);
+  Tools := TJSONObject.Create;
+  Result.AddPair('tools', Tools);
+  // the user can offer scripts as tools at any time
+  Tools.AddPair('listChanged', TJSONBool.Create(True));
 end;
 
 { EProtocolError }
@@ -281,6 +317,20 @@ begin
   end;
 end;
 
+// AAnswer = nil: the scripts could not be read, the other tools still work
+function TCallThread.GetToolList(AAnswer: TJSONObject): TJSONObject;
+var
+  Tools, Scripts: TJSONArray;
+  Tool: TJSONValue;
+begin
+  Result := FServer.ToolList(FIsModern);
+  Tools := Result.GetValue<TJSONArray>('tools');
+  if (AAnswer <> nil) and AAnswer.TryGetValue<TJSONArray>('structured',
+    Scripts) then
+    for Tool in Scripts do
+      Tools.AddElement(Tool.Clone as TJSONValue);
+end;
+
 procedure TCallThread.Execute;
 var
   IsWorker: Boolean;
@@ -323,6 +373,11 @@ begin
     // nobody waits for the answer
     if FCanceled.WaitFor(0) = wrSignaled then
       Exit;
+    if FTool = McpScriptToolList then
+    begin
+      FServer.SendResult(FId, GetToolList(Answer), FIsModern);
+      Exit;
+    end;
 
     IsFailed := (Answer = nil) or Answer.GetValue<Boolean>('failed');
     if Answer <> nil then
@@ -362,6 +417,8 @@ begin
   FRuns := TObjectList<TMcpRun>.Create;
   FRunLock := TCriticalSection.Create;
   FEnding := TEvent.Create(nil, True, False, '');
+  FListeners := TObjectList<TListener>.Create;
+  FWatch := TWatchThread.Create(Self);
 end;
 
 destructor TMcpServer.Destroy;
@@ -369,6 +426,9 @@ var
   Call: TCallThread;
 begin
   FEnding.SetEvent;
+  FWatch.Free; // waits for the end
+  EndListeners;
+  FListeners.Free;
   // all at once, not one after the other
   for Call in FCalls do
     Call.FCanceled.SetEvent;
@@ -476,8 +536,11 @@ begin
   if AIsModern then
   begin
     AResult.AddPair('resultType', 'complete');
-    Meta := TJSONObject.Create;
-    AResult.AddPair('_meta', Meta);
+    if not AResult.TryGetValue<TJSONObject>('_meta', Meta) then
+    begin
+      Meta := TJSONObject.Create;
+      AResult.AddPair('_meta', Meta);
+    end;
     Meta.AddPair(MetaServer, ServerInfo);
   end;
   Answer := TJSONObject.Create;
@@ -557,8 +620,9 @@ begin
   Result.AddPair('tools', McpToolList);
   if AIsModern then
   begin
-    Result.AddPair('ttlMs', TJSONNumber.Create(3600000));
-    Result.AddPair('cacheScope', 'public');
+    // a changed script is no tool any more, there is no message about this
+    Result.AddPair('ttlMs', TJSONNumber.Create(60000));
+    Result.AddPair('cacheScope', 'private');
   end;
 end;
 
@@ -596,30 +660,58 @@ end;
 procedure TMcpServer.StartCall(AId: TJSONValue; AParams: TJSONObject;
   AIsModern: Boolean);
 var
-  Tool, Folder: string;
-  Call: TJSONObject;
-  Folders: TJSONArray;
+  Tool, Path: string;
+  Script: TAllowedScript;
+  Arguments, Inputs: TJSONObject;
 begin
-  if (AParams = nil) or not AParams.TryGetValue<string>('name', Tool) or
-    not IsMcpTool(Tool) then
+  if (AParams = nil) or not AParams.TryGetValue<string>('name', Tool) then
     raise EProtocolError.Create(ErrParams, 'Unknown tool: ' + Tool);
+  Path := '';
+  if not IsMcpTool(Tool) then
+  begin
+    for Script in ListScriptTools(FFolders) do
+      if Script.Tool = Tool then
+        Path := Script.Filename;
+    if Path = '' then
+      raise EProtocolError.Create(ErrParams, 'Unknown tool: ' + Tool);
+  end;
   if (AParams.Values['arguments'] <> nil) and
     not(AParams.Values['arguments'] is TJSONObject) then
     raise EProtocolError.Create(ErrParams, 'arguments must be an object');
 
+  if AParams.Values['arguments'] <> nil then
+    Arguments := AParams.Values['arguments'].Clone as TJSONObject
+  else
+    Arguments := TJSONObject.Create;
+  if Path <> '' then
+  begin
+    // the same way as run_script, with the same check of the approval. If the
+    // script has changed, Make Studio asks the user again
+    Inputs := Arguments;
+    Arguments := TJSONObject.Create;
+    Arguments.AddPair('path', Path);
+    Arguments.AddPair('inputs', Inputs);
+    Tool := 'run_script';
+  end;
+  AddCall(AId, AIsModern, Tool, Arguments);
+end;
+
+procedure TMcpServer.AddCall(AId: TJSONValue; AIsModern: Boolean;
+  const ATool: string; AArguments: TJSONObject);
+var
+  Folder: string;
+  Call: TJSONObject;
+  Folders: TJSONArray;
+begin
   Call := TJSONObject.Create;
   try
-    Call.AddPair('tool', Tool);
-    if AParams.Values['arguments'] <> nil then
-      Call.AddPair('arguments', AParams.Values['arguments'].Clone
-        as TJSONValue)
-    else
-      Call.AddPair('arguments', TJSONObject.Create);
+    Call.AddPair('tool', ATool);
+    Call.AddPair('arguments', AArguments);
     Folders := TJSONArray.Create;
     Call.AddPair('folders', Folders);
     for Folder in FFolders do
       Folders.Add(Folder);
-    FCalls.Add(TCallThread.Create(Self, AId, AIsModern, Tool, Call.ToJSON));
+    FCalls.Add(TCallThread.Create(Self, AId, AIsModern, ATool, Call.ToJSON));
   finally
     Call.Free;
   end;
@@ -627,16 +719,159 @@ end;
 
 procedure TMcpServer.Cancel(AParams: TJSONObject);
 var
+  I: Integer;
   Call: TCallThread;
   Id: TJSONValue;
 begin
   if AParams = nil then
     Exit;
   Id := AParams.Values['requestId'];
-  if Id <> nil then
-    for Call in FCalls do
-      if Call.FId.ToJSON = Id.ToJSON then
-        Call.FCanceled.SetEvent;
+  if Id = nil then
+    Exit;
+  for Call in FCalls do
+    if Call.FId.ToJSON = Id.ToJSON then
+      Call.FCanceled.SetEvent;
+  FLock.Enter;
+  try
+    for I := FListeners.Count - 1 downto 0 do
+      if FListeners[I].Id.ToJSON = Id.ToJSON then
+        FListeners.Delete(I);
+  finally
+    FLock.Leave;
+  end;
+end;
+
+{ Changes of the tools }
+
+procedure TMcpServer.SendNotification(const AMethod: string;
+  ASubscription: TJSONValue; AParams: TJSONObject);
+var
+  Note, Meta: TJSONObject;
+begin
+  Note := TJSONObject.Create;
+  try
+    Note.AddPair('jsonrpc', '2.0');
+    Note.AddPair('method', AMethod);
+    if ASubscription <> nil then
+    begin
+      if AParams = nil then
+        AParams := TJSONObject.Create;
+      Meta := TJSONObject.Create;
+      AParams.AddPair('_meta', Meta);
+      Meta.AddPair(MetaSubscription, ASubscription.Clone as TJSONValue);
+    end;
+    if AParams <> nil then
+      Note.AddPair('params', AParams);
+    Send(Note);
+  finally
+    Note.Free;
+  end;
+end;
+
+procedure TMcpServer.Listen(AId: TJSONValue; AParams: TJSONObject);
+var
+  Wanted, Params, Accepted: TJSONObject;
+  Listener: TListener;
+  IsTools: Boolean;
+begin
+  if not(AParams.Values['notifications'] is TJSONObject) then
+    raise EProtocolError.Create(ErrParams, 'notifications must be an object');
+  Wanted := TJSONObject(AParams.Values['notifications']);
+  IsTools := (Wanted.Values['toolsListChanged'] is TJSONBool) and
+    TJSONBool(Wanted.Values['toolsListChanged']).AsBoolean;
+  Params := TJSONObject.Create;
+  Accepted := TJSONObject.Create;
+  Params.AddPair('notifications', Accepted);
+  if IsTools then
+    Accepted.AddPair('toolsListChanged', TJSONBool.Create(True));
+  FLock.Enter;
+  try
+    // before the first message about a change
+    SendNotification('notifications/subscriptions/acknowledged', AId, Params);
+    Listener := TListener.Create;
+    FListeners.Add(Listener);
+    Listener.Id := AId.Clone as TJSONValue;
+    Listener.IsTools := IsTools;
+  finally
+    FLock.Leave;
+  end;
+end;
+
+procedure TMcpServer.SendToolsChanged;
+const
+  Changed = 'notifications/tools/list_changed';
+var
+  Listener: TListener;
+begin
+  FLock.Enter;
+  try
+    if FIsInitialized then
+      SendNotification(Changed, nil);
+    for Listener in FListeners do
+      if Listener.IsTools then
+        SendNotification(Changed, Listener.Id);
+  finally
+    FLock.Leave;
+  end;
+end;
+
+procedure TMcpServer.EndListeners;
+var
+  Listener: TListener;
+  Result, Meta: TJSONObject;
+begin
+  for Listener in FListeners do
+  begin
+    Result := TJSONObject.Create;
+    Meta := TJSONObject.Create;
+    Result.AddPair('_meta', Meta);
+    Meta.AddPair(MetaSubscription, Listener.Id.Clone as TJSONValue);
+    SendResult(Listener.Id, Result, True);
+  end;
+end;
+
+destructor TListener.Destroy;
+begin
+  Id.Free;
+  inherited;
+end;
+
+constructor TWatchThread.Create(AServer: TMcpServer);
+begin
+  FServer := AServer;
+  inherited Create(False);
+end;
+
+procedure TWatchThread.Execute;
+
+  function GetTools: string;
+  var
+    Script: TAllowedScript;
+  begin
+    Result := '';
+    for Script in ListScriptTools(FServer.FFolders) do
+      Result := Result + Script.Tool + '|' + Script.Filename + '|' +
+        Script.Checksum + #10;
+  end;
+
+var
+  Tools, S: string;
+  Time: TDateTime;
+begin
+  Time := GetAllowedListTime;
+  Tools := GetTools;
+  while FServer.FEnding.WaitFor(1000) = wrTimeout do
+  begin
+    if GetAllowedListTime = Time then
+      Continue;
+    Time := GetAllowedListTime;
+    S := GetTools;
+    if S <> Tools then
+    begin
+      Tools := S;
+      FServer.SendToolsChanged;
+    end;
+  end;
 end;
 
 procedure TMcpServer.RemoveFinished;
@@ -688,7 +923,15 @@ begin
       if (Method = 'server/discover') and IsModern then
         SendResult(Id, Discover, True)
       else if Method = 'tools/list' then
-        SendResult(Id, ToolList(IsModern), IsModern)
+      begin
+        if ListScriptTools(FFolders) = nil then
+          SendResult(Id, ToolList(IsModern), IsModern)
+        else
+          // the scripts are read by another process, plugins are needed
+          AddCall(Id, IsModern, McpScriptToolList, TJSONObject.Create);
+      end
+      else if (Method = 'subscriptions/listen') and IsModern then
+        Listen(Id, Params)
       else if Method = 'tools/call' then
         StartCall(Id, Params, IsModern)
       else

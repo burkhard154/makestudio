@@ -49,6 +49,7 @@ type
     Filename: string;
     Checksum: string;
     Date: TDateTime;
+    Tool: string; // offered to AI tools with this name, empty = not offered
   end;
 
 // The object must exist as long as scripts run. nil: no limits
@@ -57,13 +58,22 @@ procedure SetApprovedFiles(AFiles: TScriptFiles);
 procedure CheckApprovedFile(const AFilename: string);
 
 function ListAllowedScripts: TArray<TAllowedScript>;
+// Another value after every change of the list
+function GetAllowedListTime: TDateTime;
 function IsAlwaysAllowed(AFiles: TScriptFiles): Boolean;
 procedure AllowAlways(AFiles: TScriptFiles);
 procedure RemoveAllowedScript(const AFilename: string);
+procedure CheckToolInputs(const AFilename: string);
+// The name is made of the filename. AUsed: names of other tools. Raises an
+// exception if the script cannot be a tool
+procedure OfferAllowedScript(const AFilename: string; AIsOffered: Boolean;
+  const AUsed: TArray<string>);
 
 resourcestring
   stdErrNotApproved = 'The file "%s" was not part of the approval';
   stdErrLock = 'The file "%s" cannot be locked: %s';
+  stdErrToolInput = 'The script cannot be a tool: AI tools only accept inputs ' +
+    'with up to 64 letters without accents, digits, "_", "-" and ".", not "%s"';
   stdErrListBusy = 'The list of the allowed scripts is in use: %s';
   stdUnknownFile = '%s (%d): %s';
 
@@ -327,6 +337,8 @@ begin
           A.Filename := Item.GetValue<string>('file');
           A.Checksum := Item.GetValue<string>('checksum');
           A.Date := ISO8601ToDate(Item.GetValue<string>('date'), False);
+          A.Tool := '';
+          Item.TryGetValue<string>('tool', A.Tool);
           Result := Result + [A];
         end;
     except
@@ -355,6 +367,8 @@ begin
       Item.AddPair('file', A.Filename);
       Item.AddPair('checksum', A.Checksum);
       Item.AddPair('date', DateToISO8601(A.Date, False));
+      if A.Tool <> '' then
+        Item.AddPair('tool', A.Tool);
     end;
     ForceDirectories(ExtractFileDir(ListFilename));
     Temp := ListFilename + '.' + IntToStr(GetCurrentProcessId);
@@ -369,6 +383,12 @@ begin
   finally
     List.Free;
   end;
+end;
+
+function GetAllowedListTime: TDateTime;
+begin
+  if not FileAge(ListFilename, Result) then
+    Result := 0;
 end;
 
 function IsAlwaysAllowed(AFiles: TScriptFiles): Boolean;
@@ -417,7 +437,7 @@ end;
 
 procedure AllowAlways(AFiles: TScriptFiles);
 var
-  A: TAllowedScript;
+  A, Old: TAllowedScript;
   Lock: THandle;
 begin
   if AFiles.Unknown <> nil then
@@ -425,8 +445,13 @@ begin
   A.Filename := AFiles.Files[0];
   A.Checksum := AFiles.Checksum;
   A.Date := Now;
+  A.Tool := '';
   Lock := LockList;
   try
+    // a changed script is the same tool again
+    for Old in ListAllowedScripts do
+      if SameText(Old.Filename, A.Filename) then
+        A.Tool := Old.Tool;
     SaveList(Without(A.Filename) + [A]);
   finally
     CloseHandle(Lock);
@@ -440,6 +465,91 @@ begin
   Lock := LockList;
   try
     SaveList(Without(AFilename));
+  finally
+    CloseHandle(Lock);
+  end;
+end;
+
+// Lower case letters, digits and "_", as AI tools expect it
+function GetToolName(const AFilename: string; const AUsed: TArray<string>)
+  : string;
+const
+  MaxLength = 40; // AI tools add the name of the server
+var
+  C: Char;
+  Name: string;
+  I: Integer;
+begin
+  Name := '';
+  for C in TPath.GetFileNameWithoutExtension(AFilename).ToLower do
+    case C of
+      'a' .. 'z', '0' .. '9':
+        Name := Name + C;
+      #$E4:
+        Name := Name + 'ae';
+      #$F6:
+        Name := Name + 'oe';
+      #$FC:
+        Name := Name + 'ue';
+      #$DF:
+        Name := Name + 'ss';
+    else
+      if (Name <> '') and not Name.EndsWith('_') then
+        Name := Name + '_';
+    end;
+  Name := Name.Substring(0, MaxLength).TrimRight(['_']);
+  if Name = '' then
+    Name := 'script';
+  Result := Name;
+  I := 1;
+  while MatchStr(Result, AUsed) do
+  begin
+    Inc(I);
+    Result := Name + '_' + IntToStr(I);
+  end;
+end;
+
+procedure CheckToolInputs(const AFilename: string);
+var
+  D: TInputDescription;
+  C: Char;
+  IsOk: Boolean;
+begin
+  for D in ReadInputs(AFilename) do
+    if D.IsInput then
+    begin
+      IsOk := Length(D.Name) <= 64;
+      for C in D.Name do
+        IsOk := IsOk and (Ord(C) < $80);
+      if not IsOk then
+        raise Exception.CreateFmt(stdErrToolInput, [D.Name]);
+    end;
+end;
+
+procedure OfferAllowedScript(const AFilename: string; AIsOffered: Boolean;
+  const AUsed: TArray<string>);
+var
+  List: TArray<TAllowedScript>;
+  Used: TArray<string>;
+  Lock: THandle;
+  I: Integer;
+begin
+  if AIsOffered then
+    CheckToolInputs(AFilename);
+  Lock := LockList;
+  try
+    List := ListAllowedScripts;
+    Used := AUsed;
+    for I := 0 to High(List) do
+      if not SameText(List[I].Filename, AFilename) then
+        Used := Used + [List[I].Tool];
+    for I := 0 to High(List) do
+      if SameText(List[I].Filename, AFilename) then
+        if not AIsOffered then
+          List[I].Tool := ''
+        else if List[I].Tool = '' then
+          List[I].Tool := GetToolName(AFilename, Used);
+    SaveList(List);
   finally
     CloseHandle(Lock);
   end;

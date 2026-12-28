@@ -3,8 +3,8 @@ object FormApprovalList: TFormApprovalList
   Top = 0
   BorderStyle = bsDialog
   Caption = 'AI access'
-  ClientHeight = 337
-  ClientWidth = 625
+  ClientHeight = 375
+  ClientWidth = 721
   Color = clBtnFace
   Font.Charset = DEFAULT_CHARSET
   Font.Color = clWindowText
@@ -25,29 +25,31 @@ object FormApprovalList: TFormApprovalList
   end
   object lbInfo: TLabel
     Left = 16
-    Top = 246
-    Width = 593
-    Height = 34
+    Top = 272
+    Width = 689
+    Height = 48
     AutoSize = False
     Caption =
       'A script gets into this list with "Always allow", when an AI tool wa' +
-      'nts to run it. After a change to the script, Make Studio asks again.'
+      'nts to run it. After a change to the script, Make Studio asks again.' +
+      ' As a tool it has a name of its own, for example "build_setup". AI t' +
+      'ools then find it without knowing Make Studio.'
     ShowAccelChar = False
     WordWrap = True
   end
   object lvScripts: TListView
     Left = 16
     Top = 35
-    Width = 593
+    Width = 689
     Height = 200
     Columns = <
       item
         Caption = 'Script'
-        Width = 130
+        Width = 135
       end
       item
         Caption = 'Folder'
-        Width = 240
+        Width = 220
       end
       item
         Caption = 'Allowed on'
@@ -56,6 +58,10 @@ object FormApprovalList: TFormApprovalList
       item
         Caption = 'State'
         Width = 120
+      end
+      item
+        Caption = 'Tool'
+        Width = 115
       end>
     ColumnClick = False
     HideSelection = False
@@ -66,24 +72,33 @@ object FormApprovalList: TFormApprovalList
     OnKeyDown = lvScriptsKeyDown
     OnSelectItem = lvScriptsSelectItem
   end
+  object cbTool: TCheckBox
+    Left = 16
+    Top = 245
+    Width = 400
+    Height = 17
+    Caption = '&Offer the selected script as a tool of its own'
+    TabOrder = 1
+    OnClick = cbToolClick
+  end
   object btDelete: TButton
     Left = 16
-    Top = 296
+    Top = 334
     Width = 75
     Height = 25
     Caption = '&Remove'
-    TabOrder = 1
+    TabOrder = 2
     OnClick = btDeleteClick
   end
   object btClose: TButton
-    Left = 534
-    Top = 296
+    Left = 630
+    Top = 334
     Width = 75
     Height = 25
     Cancel = True
     Caption = 'Close'
     Default = True
     ModalResult = 2
-    TabOrder = 2
+    TabOrder = 3
   end
 end

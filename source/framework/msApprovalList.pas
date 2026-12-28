@@ -19,15 +19,20 @@ type
     lbList: TLabel;
     lvScripts: TListView;
     lbInfo: TLabel;
+    cbTool: TCheckBox;
     btDelete: TButton;
     btClose: TButton;
     procedure FormCreate(Sender: TObject);
     procedure btDeleteClick(Sender: TObject);
+    procedure cbToolClick(Sender: TObject);
     procedure lvScriptsSelectItem(Sender: TObject; Item: TListItem;
       Selected: Boolean);
     procedure lvScriptsKeyDown(Sender: TObject; var Key: Word;
       Shift: TShiftState);
   private
+    FIsFilling: Boolean;
+    function SelectedFile: string;
+    procedure ShowSelected;
     procedure FillList(AIndex: Integer);
   end;
 
@@ -38,7 +43,7 @@ implementation
 {$R *.dfm}
 
 uses
-  System.Math, msApproval;
+  System.Math, msApproval, msMcpTools;
 
 resourcestring
   stdAllowedValid = 'Valid';
@@ -99,6 +104,7 @@ begin
       Item.SubItems.Add(ExtractFilePath(Script.Filename));
       Item.SubItems.Add(DateToStr(Script.Date));
       Item.SubItems.Add(GetState(Script));
+      Item.SubItems.Add(Script.Tool);
     end;
   finally
     lvScripts.Items.EndUpdate;
@@ -107,14 +113,43 @@ begin
   begin
     lvScripts.ItemIndex := EnsureRange(AIndex, 0, lvScripts.Items.Count - 1);
     lvScripts.Selected.Focused := True;
+    lvScripts.Selected.MakeVisible(False);
   end;
+  ShowSelected;
+end;
+
+function TFormApprovalList.SelectedFile: string;
+begin
+  Result := lvScripts.Selected.SubItems[0] + lvScripts.Selected.Caption;
+end;
+
+procedure TFormApprovalList.ShowSelected;
+begin
   btDelete.Enabled := lvScripts.Selected <> nil;
+  cbTool.Enabled := lvScripts.Selected <> nil;
+  FIsFilling := True; // otherwise this would be a click
+  cbTool.Checked := cbTool.Enabled and
+    (lvScripts.Selected.SubItems[3] <> '');
+  FIsFilling := False;
+end;
+
+procedure TFormApprovalList.cbToolClick(Sender: TObject);
+begin
+  if FIsFilling or (lvScripts.Selected = nil) then
+    Exit;
+  try
+    OfferAllowedScript(SelectedFile, cbTool.Checked, McpToolNames);
+  finally
+    FillList(lvScripts.ItemIndex);
+  end;
 end;
 
 procedure TFormApprovalList.lvScriptsSelectItem(Sender: TObject;
   Item: TListItem; Selected: Boolean);
 begin
-  btDelete.Enabled := lvScripts.Selected <> nil;
+  // while the list is filled, the columns are not complete
+  if lvScripts.Items.Count > 0 then
+    ShowSelected;
 end;
 
 procedure TFormApprovalList.lvScriptsKeyDown(Sender: TObject; var Key: Word;
@@ -132,8 +167,7 @@ begin
   if lvScripts.Selected = nil then
     Exit;
   Index := lvScripts.ItemIndex;
-  RemoveAllowedScript(lvScripts.Selected.SubItems[0] +
-    lvScripts.Selected.Caption);
+  RemoveAllowedScript(SelectedFile);
   FillList(Index);
   lvScripts.SetFocus;
 end;

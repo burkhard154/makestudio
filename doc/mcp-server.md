@@ -1,6 +1,6 @@
 # Server for AI tools
 
-AI tools such as Claude Code or Codex can use Make Studio over MCP (Model Context Protocol). They find out which commands exist, read scripts, check what they have written and run scripts. **Before a script is started, Make Studio asks the user in its own window.** Scripts as tools of their own are the next step, see the [draft](ideas/mcp-server.md).
+AI tools such as Claude Code or Codex can use Make Studio over MCP (Model Context Protocol). They find out which commands exist, read scripts, check what they have written and run scripts. **Before a script is started, Make Studio asks the user in its own window.** A script can also become a [tool of its own](#scripts-as-tools).
 
 ## Set up
 
@@ -68,6 +68,23 @@ An AI tool asks its user before it calls a tool, but many users allow a tool per
 
 Do not always allow a script which deletes or sends whatever an input names. It would run with every value.
 
+## Scripts as tools
+
+A script which is always allowed can be offered as a tool with its own name. The AI then does not need to know Make Studio, it calls `build_setup` with `VERSION`. It uses a tested sequence instead of inventing its own.
+
+1. Let the AI run the script once and answer with *Always allow*
+2. Select it in *Extra / AI access...* and tick *Offer the selected script as a tool of its own*
+
+- The name is made of the filename: `Build Setup.ms` becomes `build_setup`. The column *Tool* shows it. If the name is already used, a number is added.
+- The description is the `description` of the script, together with its results. **Write there when the AI should use it.** The parameters are the inputs, with their descriptions, `values:` and defaults. `number` becomes a number, `bool` true or false, `lines` a list. Passwords are not mentioned.
+- The answer is the same as the one of `run_script`, longer runs continue with `get_run`.
+- A tool is only offered if the script is below the folders given at the start.
+- If the script or one of its files is changed, the tool disappears from the list. An AI tool which still calls it causes the question again, with the new text. After *Always allow* the tool is back.
+- AI tools are told when tools are added or removed. If one does not react, start its session again.
+- Names of inputs must consist of letters without accents, digits, `_`, `-` and `.`, because AI tools do not accept others.
+
+Only offer what is really needed. A long list makes the choice harder for the AI.
+
 ## Security
 
 - Scripts (`*.ms`, `*.jmk`) outside the folders are refused, also over links. Other files are never returned.
@@ -92,4 +109,4 @@ The texts come from:
 - `bin/*.commands` for plugins with a DLL, see [script-format.md](script-format.md#descriptions-for-plugins-with-a-dll)
 - `description` in the scripts of plugin folders
 
-`source/test/mcp/run.ps1 -Ms <path of ms.exe>` talks to the server like an AI tool, in both versions of the protocol. It also checks all examples of the commands and of the guide. It needs Python. For the runs it shows the window of the approval several times and answers it itself, `-Part tools` leaves this out.
+`source/test/mcp/run.ps1 -Ms <path of ms.exe>` talks to the server like an AI tool, in both versions of the protocol. It also checks all examples of the commands and of the guide. It needs Python. For the runs and the scripts as tools it shows the window of the approval several times and answers it itself, `-Part tools` leaves this out.
