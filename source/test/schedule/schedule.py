@@ -95,7 +95,8 @@ def windows():
             user32.GetWindowRect(handle, ctypes.byref(rect))
             if rect.right > rect.left and (name.value in ("ConsoleWindowClass", "CASCADIA_HOSTING_WINDOW_CLASS")
                                            or "Make" in title.value):
-                found.add((handle, name.value, title.value))
+                # the title of a terminal changes all the time
+                found.add((handle, name.value))
         return True
 
     kind = ctypes.WINFUNCTYPE(ctypes.c_bool, ctypes.wintypes.HWND, ctypes.wintypes.LPARAM)
@@ -503,13 +504,25 @@ def test_tasks():
               "$null = $f.RegisterTask('a other', $x, 6, $null, $null, 3); $f.GetTask('a other').Enabled = $false")
         before = other("$f.GetTask('a other').Xml")
         out = ms("/schedule", "list")[1]
-        check("not in the list", before and out.count("job.ms") == 1 and "disabled" not in out, out)
+        check("not in the list", before and out.count("job.ms") == 1 and "switched off" not in out, out)
         ms("/schedule", "add", "job.ms", "every", "3h", "FILE=a b.csv", "FLAG=true")
         ms("/schedule", "remove", "job.ms")
         check("not changed", other("$f.GetTask('a other').Xml") == before)
         check("only this one is left", "no schedules" in ms("/schedule", "list")[1])
         other("$f.DeleteTask('a other', 0)")
         ms("/schedule", "add", "job.ms", "every", "3h", "FILE=a b.csv", "FLAG=true")
+
+        # changed in the Task Scheduler to something which cannot be written
+        old = other("$f.GetTasks(1).Item(1).Xml")
+        for has_duration in (True, False):
+            other("$t = $f.GetTasks(1).Item(1); $d = $t.Definition; "
+                  + ("$d.Triggers.Item(1).Repetition.Duration = 'PT8H'; " if has_duration else "$d.Triggers.Item(1).EndBoundary = '2040-01-01T00:00:00'; ")
+                  + "$null = $f.RegisterTaskDefinition($t.Name, $d, 6, $null, $null, 3)")
+            changed = other("$f.GetTasks(1).Item(1).Xml") != old
+            out = ms("/schedule", "list")[1]
+            check("other times", changed and "as set in the Task Scheduler" in out, out)
+            ms("/schedule", "add", "job.ms", "every", "3h", "FILE=a b.csv", "FLAG=true")
+            check("times are replaced", "every 3h" in ms("/schedule", "list")[1])
 
         # Windows starts it, no window may appear
         before = windows()
@@ -558,10 +571,10 @@ def test_tasks():
         check("change of a part", "changed after" in out, out)
         for _ in range(40):
             out = ms("/schedule", "list")[1]
-            if "message was sent" in out:
+            if "was sent" in out:
                 break
             time.sleep(0.3)
-        check("message", "message was sent (failed)" in out and read(path("report.txt")).strip() == "failed", out)
+        check("message", 'message "failed" was sent' in out and read(path("report.txt")).strip() == "failed", out)
         reports = glob.glob(os.path.join(RUNS, "schedule main *.json"))
         reports = [f for f in reports if json.loads(read(f))["script"].lower() == path("main.ms").lower()]
         check("noted", len(reports) == 1, reports)

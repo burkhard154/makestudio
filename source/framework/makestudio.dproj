@@ -158,9 +158,6 @@
         <DCCReference Include="msEditIf.pas">
             <Form>FormEditIf</Form>
         </DCCReference>
-        <DCCReference Include="msEditTasks.pas">
-            <Form>FormEditTasks</Form>
-        </DCCReference>
         <DCCReference Include="msFrmLogbook.pas">
             <Form>FormLogbook</Form>
         </DCCReference>
@@ -202,6 +199,21 @@
         <DCCReference Include="msScheduledRun.pas"/>
         <DCCReference Include="msScheduleMessage.pas"/>
         <DCCReference Include="msNotification.pas"/>
+        <DCCReference Include="msSchedule.pas"/>
+        <DCCReference Include="msScheduleText.pas"/>
+        <DCCReference Include="msScheduleControls.pas"/>
+        <DCCReference Include="msScheduleList.pas">
+            <Form>FormScheduleList</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="msEditSchedule.pas">
+            <Form>FormEditSchedule</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
+        <DCCReference Include="msEditErrorScript.pas">
+            <Form>FormEditErrorScript</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
         <DCCReference Include="msInputs.pas"/>
         <DCCReference Include="msSecrets.pas"/>
         <DCCReference Include="msEditSecret.pas">

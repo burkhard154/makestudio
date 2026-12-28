@@ -42,8 +42,8 @@ type
     Approved: string; // checksum, empty = also after a change
     Inputs: TArray<string>; // NAME=value
     OnError: TErrorScript; // without a filename: the common one
-    // only read
     IsEnabled: Boolean;
+    // only read
     IsRunning: Boolean;
     NextStart: TDateTime; // 0 = none
     LastStart: TDateTime; // 0 = none
@@ -52,10 +52,12 @@ type
   end;
 
 // Checks the inputs, files become complete paths. A schedule for the same
-// script is replaced, then the result is True
+// script is replaced, then the result is True. Its times are kept if they are
+// skOther
 function AddSchedule(ASchedule: TSchedule; const ADir: string;
   AOnlyApproved: Boolean): Boolean;
 function ListSchedules: TArray<TSchedule>;
+function HasSchedule(const AScript: string): Boolean;
 // Checks the script and sets it for all schedules without their own one
 procedure SetErrorScript(AScript: TErrorScript; const ADir: string;
   AOnlyApproved: Boolean);
@@ -420,6 +422,10 @@ begin
   if ATriggers.Count <> 1 then
     Exit;
   Trigger := ATriggers.Item[1];
+  // these cannot be written with the words of Make Studio
+  if not Trigger.Enabled or (string(Trigger.EndBoundary) <> '') or
+    (string(Trigger.Repetition.Duration) <> '') then
+    Exit;
   // without a time zone it is the local time, "ReturnUTC" does not change it
   S := Trigger.StartBoundary;
   if not TryISO8601ToDate(S, Start, S.Substring(10).IndexOfAny(['Z', '+', '-'])
@@ -511,6 +517,12 @@ begin
   for I := 1 to Tasks.Count do
     if ReadTask(Tasks.Item[I], Schedule) then
       Result := Result + [Schedule];
+end;
+
+function HasSchedule(const AScript: string): Boolean;
+begin
+  Result := not VarIsEmpty(FindTask(GetFolder(ConnectService, False),
+    ExpandFileName(AScript)));
 end;
 
 procedure RemoveSchedule(const AScript: string);
@@ -675,7 +687,7 @@ end;
 function AddSchedule(ASchedule: TSchedule; const ADir: string;
   AOnlyApproved: Boolean): Boolean;
 var
-  Folder, Service, Definition, Action: OleVariant;
+  Folder, Service, Task, Definition, Action: OleVariant;
   Filename: string;
 begin
   ASchedule.Script := ExpandFileName(ASchedule.Script);
@@ -698,24 +710,35 @@ begin
     raise EScheduleError.CreateFmt(stdScheduleNoFile, [Filename]);
 
   Service := ConnectService;
-  Definition := Service.NewTask(0);
-  Definition.RegistrationInfo.Description := 'Make Studio: ' + ASchedule.Script;
-  Definition.Settings.StartWhenAvailable := True;
-  Definition.Settings.DisallowStartIfOnBatteries := False;
-  Definition.Settings.StopIfGoingOnBatteries := False;
-  Definition.Settings.MultipleInstances := INSTANCES_IGNORE_NEW;
-  Definition.Settings.Priority := PRIORITY_NORMAL;
+  Task := FindTask(GetFolder(Service, False), ASchedule.Script);
+  Result := not VarIsEmpty(Task);
+  if Result and (ASchedule.Time.Kind = skOther) then
+  begin
+    Definition := Task.Definition;
+    Definition.Actions.Clear;
+  end
+  else
+  begin
+    Definition := Service.NewTask(0);
+    Definition.RegistrationInfo.Description := 'Make Studio: ' +
+      ASchedule.Script;
+    Definition.Settings.StartWhenAvailable := True;
+    Definition.Settings.DisallowStartIfOnBatteries := False;
+    Definition.Settings.StopIfGoingOnBatteries := False;
+    Definition.Settings.MultipleInstances := INSTANCES_IGNORE_NEW;
+    Definition.Settings.Priority := PRIORITY_NORMAL;
+    AddTrigger(Definition, ASchedule.Time);
+  end;
+  Definition.Settings.Enabled := ASchedule.IsEnabled;
   // Make Studio ends the script itself and notes the reason
   Definition.Settings.ExecutionTimeLimit :=
     Format('PT%dM', [ASchedule.TimeLimit + MessageTimeLimit + 5]);
-  AddTrigger(Definition, ASchedule.Time);
   Action := Definition.Actions.Create(ACTION_EXEC);
   Action.Path := Filename;
   Action.Arguments := JoinArguments(ASchedule);
   Action.WorkingDirectory := ExtractFileDir(ASchedule.Script);
 
   Folder := GetFolder(Service, True);
-  Result := not VarIsEmpty(FindTask(Folder, ASchedule.Script));
   Folder.RegisterTaskDefinition(GetScheduleKey(ASchedule.Script), Definition,
     CREATE_OR_UPDATE, Unassigned, Unassigned, LOGON_INTERACTIVE_TOKEN);
 end;

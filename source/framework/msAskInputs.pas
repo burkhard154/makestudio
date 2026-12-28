@@ -49,6 +49,10 @@ function AskInputs(AProgram: TProgram): Boolean;
 // Dialog of a plugin command. ADir: start of relative paths
 function EditPluginCommand(ACommand: TPluginCommand;
   APlugin: TPluginDescription; const ADir: string): Boolean;
+// Values for a later start. AValues: NAME=value, only those which differ from the
+// default. ADir: start of relative paths
+function EditInputs(const AInputs: TArray<TInputDescription>;
+  const ADir: string; var AValues: TArray<string>): Boolean;
 // False: the user does not want to store a missing password
 function AskMissingSecrets(AProgram: TProgram): Boolean;
 // A new program does not get the values of the previous one
@@ -351,6 +355,52 @@ begin
     ACommand.Results := Results;
   finally
     Form.Free;
+  end;
+end;
+
+function EditInputs(const AInputs: TArray<TInputDescription>;
+  const ADir: string; var AValues: TArray<string>): Boolean;
+var
+  Form: TFormAskInputs;
+  Inputs: TArray<TInputDescription>;
+  Field: TInputField;
+  Values: TStringList;
+  I: Integer;
+  S: string;
+begin
+  Values := TStringList.Create;
+  Form := TFormAskInputs.Create(nil);
+  try
+    Values.AddStrings(AValues);
+    Inputs := Copy(AInputs);
+    for I := 0 to High(Inputs) do
+    begin
+      ShowAllLines(Inputs[I], Inputs[I].Default);
+      ShowAllLines(Inputs[I], Values.Values[Inputs[I].Name]);
+    end;
+    Form.btStart.Caption := stdPluginOk;
+    Form.FDir := ADir;
+    Form.CreateFields(Inputs);
+    for Field in Form.FFields do
+    begin
+      I := Values.IndexOfName(Field.Input.Name);
+      if I >= 0 then
+        Form.SetText(Field, Copy(Values[I], Length(Values.Names[I]) + 2));
+    end;
+
+    Result := Form.ShowModal = mrOk;
+    if not Result then
+      Exit;
+    AValues := nil;
+    for Field in Form.FFields do
+    begin
+      S := Form.GetText(Field);
+      if not IsDefault(Field.Input, S) then
+        AValues := AValues + [Field.Input.Name + '=' + S];
+    end;
+  finally
+    Form.Free;
+    Values.Free;
   end;
 end;
 

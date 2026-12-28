@@ -56,11 +56,6 @@ resourcestring
   rsSaveFileFilter = 'Make Studio Files (*.jmk)|*.jmk|Readable Scripts (*.ms)|*.ms';
 
   stCloseQuery = 'Do you want to save your changes?';
-  stSaveFile = 'To proceed this operation the actual program has to be saved!';
-  stErrorCreatingSchedulerTask = 'This task could not be performed - no scheduled task created!';
-  stErrorFillingSchedulerTask = 'This task could not be performed - Task created but not initialized!';
-  stSchedulerTaskCreated = 'Task created an initialized!'#10#13+
-                           'You will find this file typically in %systemroot%\tasks';
   stErrAddCommand = 'Error adding the command "%s"';
 
 

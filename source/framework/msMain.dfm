@@ -4034,8 +4034,8 @@ object FormMain: TFormMain
     end
     object acSchedule: TAction
       Category = 'Extra'
-      Caption = 'Schedule Sequence'
-      Hint = 'Schedule'
+      Caption = 'Schedule...'
+      Hint = 'Starts programs at certain times'
       ImageIndex = 36
       OnExecute = acScheduleExecute
     end
@@ -4076,11 +4076,6 @@ object FormMain: TFormMain
       ImageIndex = 42
       ShortCut = 116
       OnExecute = acToggleBreakpointExecute
-    end
-    object acEditSchedule: TAction
-      Category = 'Extra'
-      Caption = 'Scheduled Tasks...'
-      OnExecute = acEditScheduleExecute
     end
     object acPasswords: TAction
       Category = 'Extra'
@@ -4338,14 +4333,8 @@ object FormMain: TFormMain
       object Modulverzeichnissebearbeiten1: TMenuItem
         Action = acModulePath
       end
-      object mnTasks: TMenuItem
-        Caption = 'Scheduled Tasks'
-        object AuftragslistealsVorgangplanen1: TMenuItem
-          Action = acSchedule
-        end
-        object GelpanteTasks1: TMenuItem
-          Action = acEditSchedule
-        end
+      object Schedule1: TMenuItem
+        Action = acSchedule
       end
       object Logbuchordnerffnen1: TMenuItem
         Action = acOpenLogbookFolder

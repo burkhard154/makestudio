@@ -19,6 +19,17 @@ ms /schedule on-error notify.ms
 - `list` shows the inputs, the next start, the result of the last run with the error message, whether a message was sent, and the path of the log.
 - The tasks are in the folder `Make Studio` of the Task Scheduler and can also be changed there. If the times were changed to something which cannot be written here, `list` shows `as set in the Task Scheduler`.
 
+## In the editor
+
+*Extra / Schedule...* offers the same without the command line. The list shows the next start, the last start and its result, and is updated while a script runs.
+
+- *Add...* suggests the script which is open in the editor. The dialog reads the inputs of the script, and asks for passwords which are not stored yet.
+- *Schedule is active* switches a schedule off without removing it. `ms /schedule add` switches it on again.
+- *After an error...* is the setting for all schedules, see [below](#message-after-an-error).
+- Times which were set in the Task Scheduler and cannot be shown are kept together with the other settings made there, unless you select other times. Otherwise only the values in the dialog are kept.
+
+Tasks which were created with *Schedule Sequence* of version 4 are not in this list. They are still in the Task Scheduler. Delete them there and add the scripts again.
+
 ## Inputs
 
 `NAME=value` works as on the command line. The values are checked when the schedule is added; relative files start at the current folder and are stored with the complete path.

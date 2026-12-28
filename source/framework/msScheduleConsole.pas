@@ -16,8 +16,8 @@ function RunScheduleCommand: Integer;
 implementation
 
 uses
-  System.SysUtils, System.StrUtils, Winapi.ActiveX, JclAnsiStrings, msSchedule,
-  msScheduledRun, msScheduleMessage;
+  System.SysUtils, Winapi.ActiveX, JclAnsiStrings, msSchedule, msScheduledRun,
+  msScheduleMessage, msScheduleText;
 
 resourcestring
   stdScheduleParameters = 'Parameters:' + sLineBreak +
@@ -49,25 +49,6 @@ resourcestring
   stdScheduleStarted = 'Started: %s' + sLineBreak +
     'See the result with "ms /schedule list"';
   stdScheduleNone = 'There are no schedules';
-  stdScheduleNext = 'next start %s';
-  stdScheduleDisabled = 'disabled in the Task Scheduler';
-  stdScheduleNoNext = 'no next start';
-  stdScheduleMissed = '%d starts were missed';
-  stdScheduleNever = 'not started yet';
-  stdScheduleRunning = 'running since %s';
-  stdScheduleOk = 'last run %s: successful';
-  stdScheduleFailed = 'last run %s: error: %s';
-  stdScheduleStopped = 'last run %s: was ended';
-  stdScheduleNotStarted = 'last start %s: Windows could not start it (0x%x)';
-  stdScheduleGone = 'the file does not exist any more';
-  stdScheduleApproved = 'only approved';
-  stdScheduleLimitText = 'time limit %s';
-  stdScheduleOnError = 'After an error: %s';
-  stdScheduleOnErrorOwn = 'after an error: %s';
-  stdScheduleOnErrorNone = 'After an error: notification of Windows';
-  stdScheduleRepeatText = 'again every %s';
-  stdScheduleSent = 'message was sent (%s)';
-  stdScheduleNotSent = 'the message about it failed: %s';
   stdScheduleRepeatAlone = '/repeat is only possible together with /on-error';
 
 procedure Print(const AText: string);
@@ -75,109 +56,22 @@ begin
   Writeln(StrAnsiToOem(AText));
 end;
 
-function TimeText(ATime: TDateTime): string;
+procedure PrintLines(const ALines: TArray<string>);
+var
+  S: string;
 begin
-  Result := FormatDateTime('yyyy"-"mm"-"dd hh":"nn', ATime);
-end;
-
-function ErrorScriptText(const AFormat: string; const AScript: TErrorScript)
-  : string;
-begin
-  Result := Format(AFormat, [AScript.Filename]);
-  if AScript.RepeatEvery > 0 then
-    Result := Result + ', ' + Format(stdScheduleRepeatText,
-      [DurationText(AScript.RepeatEvery)]);
-  if AScript.Approved <> '' then
-    Result := Result + ', ' + stdScheduleApproved;
+  for S in ALines do
+    Print(S);
 end;
 
 procedure PrintErrorScript;
-var
-  Script: TErrorScript;
-  S: string;
 begin
-  Script := LoadErrorScript;
-  if Script.Filename = '' then
-    Print(stdScheduleOnErrorNone)
-  else
-  begin
-    Print(ErrorScriptText(stdScheduleOnError, Script));
-    if not FileExists(Script.Filename) then
-      Print('  ' + stdScheduleGone);
-    for S in Script.Inputs do
-      Print('  ' + S);
-  end;
-end;
-
-// Windows has tried to start the task, but there is no folder of a run
-function IsNotStarted(const ASchedule: TSchedule; const ARun: TScheduledRun)
-  : Boolean;
-const
-  Tolerance = 2 / SecsPerDay;
-  // codes like "is running" or "has not run yet"
-  FirstStateCode = $41300;
-  LastStateCode = $413FF;
-begin
-  Result := (ASchedule.LastStart > 0) and not ASchedule.IsRunning and
-    ((ARun.Folder = '') or (ARun.Started < ASchedule.LastStart - Tolerance)) and
-    (ASchedule.LastCode <> 0) and ((ASchedule.LastCode < FirstStateCode) or
-    (ASchedule.LastCode > LastStateCode));
+  PrintLines(ErrorScriptText(LoadErrorScript));
 end;
 
 procedure PrintSchedule(const ASchedule: TSchedule);
-var
-  Run: TScheduledRun;
-  S: string;
 begin
-  Print(ASchedule.Script);
-  S := ASchedule.Time.Text;
-  if ASchedule.TimeLimit <> DefaultTimeLimit then
-    S := S + ', ' + Format(stdScheduleLimitText,
-      [DurationText(ASchedule.TimeLimit)]);
-  if ASchedule.Approved <> '' then
-    S := S + ', ' + stdScheduleApproved;
-  Print('  ' + S);
-  for S in ASchedule.Inputs do
-    Print('  ' + S);
-  if ASchedule.OnError.Filename <> '' then
-    Print('  ' + ErrorScriptText(stdScheduleOnErrorOwn, ASchedule.OnError));
-
-  if not FileExists(ASchedule.Script) then
-    Print('  ' + stdScheduleGone);
-  if not ASchedule.IsEnabled then
-    S := stdScheduleDisabled
-  else if ASchedule.NextStart = 0 then
-    S := stdScheduleNoNext
-  else
-    S := Format(stdScheduleNext, [TimeText(ASchedule.NextStart)]);
-  if ASchedule.MissedStarts > 0 then
-    S := S + ', ' + Format(stdScheduleMissed, [ASchedule.MissedStarts]);
-  Print('  ' + S);
-
-  Run := GetLastRun(ASchedule.Script);
-  if IsNotStarted(ASchedule, Run) then
-    Print('  ' + Format(stdScheduleNotStarted, [TimeText(ASchedule.LastStart),
-      ASchedule.LastCode]))
-  else if Run.Folder = '' then
-    Print('  ' + stdScheduleNever)
-  else
-  begin
-    if not Run.IsFinished then
-      S := Format(IfThen(ASchedule.IsRunning, stdScheduleRunning,
-        stdScheduleStopped), [TimeText(Run.Started)])
-    else if Run.IsOk then
-      S := Format(stdScheduleOk, [TimeText(Run.Started)])
-    else
-      S := Format(stdScheduleFailed, [TimeText(Run.Started),
-        Run.Message.Replace(#13, '').Replace(#10, sLineBreak + '    ')]);
-    Print('  ' + S);
-    if (Run.Report.State <> '') and Run.Report.IsOk then
-      Print('  ' + Format(stdScheduleSent, [Run.Report.State]))
-    else if Run.Report.State <> '' then
-      Print('  ' + Format(stdScheduleNotSent, [Run.Report.Error.Replace(#13, '')
-        .Replace(#10, sLineBreak + '    ')]));
-    Print('  ' + Run.LogFile);
-  end;
+  PrintLines(ScheduleText(ASchedule, GetLastRun(ASchedule.Script)));
 end;
 
 // Options and inputs of "add" and "on-error". False: something is unknown
@@ -191,6 +85,7 @@ begin
   ASchedule := Default (TSchedule);
   ASchedule.Script := ParamStr(3);
   ASchedule.TimeLimit := DefaultTimeLimit;
+  ASchedule.IsEnabled := True;
   AOnlyApproved := False;
   AWords := nil;
   I := 4;

@@ -65,7 +65,7 @@ uses
   AppEvnts, ShellAPI, JvComponent, JvDragDrop,
   makestudio_TLB, JvExComCtrls, JvProgressBar, Buttons, JvMenus, msVarHandler,
   JvComCtrls, JvDockControlForm, JvDockVIDStyle, JvDockVSNetStyle,
-  JvExControls, JvWaitingGradient, JvStatusBar, JclTask, JvListView, JclFileUtils,
+  JvExControls, JvWaitingGradient, JvStatusBar, JvListView, JclFileUtils,
   JvEmbeddedForms, JvDockSupportProc, JvMRUManager, JvAppStorage,
   JvAppRegistryStorage, JvFormPlacement, JvXPCore, JvExExtCtrls, JvControlBar,
   JvDockTree, mshelp, mshelpmerger, JvToolBar, JvComponentBase,
@@ -129,16 +129,13 @@ type
     acToggleBreakpoint: TAction;
     Haltepunktumschalten1: TMenuItem;
     StatusBar: TJvStatusBar;
-    acEditSchedule: TAction;
     acPasswords: TAction;
     Passwords1: TMenuItem;
     acPlugins: TAction;
     Plugins1: TMenuItem;
     acAIAccess: TAction;
     AIAccess1: TMenuItem;
-    mnTasks: TMenuItem;
-    GelpanteTasks1: TMenuItem;
-    AuftragslistealsVorgangplanen1: TMenuItem;
+    Schedule1: TMenuItem;
     acCommandList: TAction;
     Bearbeiten1: TMenuItem;
     acCopy: TAction;
@@ -265,7 +262,6 @@ type
     procedure acVarhandlerExecute(Sender: TObject);
     procedure acSyntaxCheckExecute(Sender: TObject);
     procedure acToggleBreakpointExecute(Sender: TObject);
-    procedure acEditScheduleExecute(Sender: TObject);
     procedure acPasswordsExecute(Sender: TObject);
     procedure acPluginsExecute(Sender: TObject);
     procedure acAIAccessExecute(Sender: TObject);
@@ -313,7 +309,6 @@ type
 
     procedure UpdateActionList;
   public
-    ms: TJclTaskSchedule;
     procedure UpdateCaption;
 
     procedure OnCreateNewModule(Sender: TObject); // Action for Module creation
@@ -333,12 +328,12 @@ uses
   DateUtils,
 {$ENDIF DELPHI6_UP}
   msRunListEdit, msEditDirectories,
-  msEditTasks,
   msInfo, msGlobals, msResources,
   msUtils, msVarListInspect,
   msfrmLogbook, msfrmCommands, msfrmRunListListbox, Contnrs,
   msFrmSelectCommandTypeByExt, msScriptFormat, msAskInputs, msStoreSecret,
-  msSecretList, msPluginList, msApprovalList, System.Math;
+  msSecretList, msPluginList, msApprovalList, msScheduleList,
+  System.Math;
 
 const
   // stored settings
@@ -374,7 +369,6 @@ begin
   acModuleUp.ShortCut := ShortCut(VK_UP, [ssCtrl]);
   acModuleDown.ShortCut := ShortCut(VK_DOWN, [ssCtrl]);
   acBriefView.Checked := True;
-  ms := TJclTaskSchedule.Create;
 
   // Add Notification to Programhandler
   Programhandler.AddNotification(Self);
@@ -471,7 +465,6 @@ begin
   if Panel2.ClientWidth > 0 then
     JvAppRegistryStorage.WriteInteger(ScriptViewWidth,
       MulDiv(FScriptView.Width, 100, Panel2.ClientWidth));
-  ms.Free;
 end;
 
 procedure TFormMain.acDeleteModuleExecute(Sender: TObject);
@@ -841,59 +834,9 @@ begin
 end;
 
 procedure TFormMain.acScheduleExecute(Sender: TObject);
-
-  function GetExistingTask(ATaskName: string): TJclScheduledTask;
-  var
-    I: Integer;
-  begin
-    Result := nil;
-    for I := 0 to ms.TaskCount - 1 do
-      if SameText(ms.Tasks[I].TaskName, ATaskName) then
-      begin
-        Result := ms.Tasks[I];
-        Break;
-      end;
-  end;
-
-var
-  Err: Boolean;
-  S: string;
-  mst: TJclScheduledTask;
 begin
-  if (Programhandler.Filename = '') or (Programhandler.Modified) then
-  begin
-    MessageDlg(stSaveFile, mtError, [mbOK], 0);
-    Exit;
-  end;
-
-  S := ChangeFileExt(ExtractFileName(Programhandler.Filename), '');
-  ms.Refresh;
-  mst := GetExistingTask(S);
-
-  if mst = nil then
-    mst := ms.Add(S);
-
-  if mst = nil then
-  begin
-    MessageDlg(stErrorCreatingSchedulerTask, mtError, [mbOK], 0);
-    Exit;
-  end;
-
-  Err := True;
-  if mst <> nil then
-  begin
-    mst.ApplicationName := PathAddSeparator(ExtractFilePath(Forms.Application.ExeName)) + 'MakeStudioe.exe';
-    mst.Parameters := '"' + Programhandler.Filename + '"';
-    mst.WorkingDirectory := ExtractFilePath(Forms.Application.ExeName);
-    mst.Save;
-    if mst.ShowPage then
-      Err := False;
-  end;
-
-  if Err then
-    MessageDlg(stErrorFillingSchedulerTask, mtError, [mbOK], 0)
-  else
-    // MessageDlg(stSchedulerTaskCreated, mtInformation, [mbOK], 0)
+  DlgScheduleList(Programhandler.Filename, CheckOpenModified);
+  UpdateCaption; // the program can be saved now
 end;
 
 procedure TFormMain.acOpenLogbookFolderExecute(Sender: TObject);
@@ -926,11 +869,6 @@ begin
     if not Programhandler.ShowLines and Programhandler.Selected.Breakpoint then
       Programhandler.ShowLines := True;
   end;
-end;
-
-procedure TFormMain.acEditScheduleExecute(Sender: TObject);
-begin
-  DlgEditTasks(ms);
 end;
 
 procedure TFormMain.acPasswordsExecute(Sender: TObject);

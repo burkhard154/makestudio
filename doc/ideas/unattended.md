@@ -1,6 +1,6 @@
 # Only new items, schedule, message after an error
 
-Status: December 2026. The first three [steps](#steps) are implemented, see [script format](../script-format.md#only-new-entries) and [schedule](../schedule.md). Step 5 of the [order for version 5](ideas.md#order-for-version-5-decided).
+Status: December 2026. All [steps](#steps) are implemented, only starting without logging on is postponed, see [script format](../script-format.md#only-new-entries) and [schedule](../schedule.md). Step 5 of the [order for version 5](ideas.md#order-for-version-5-decided).
 
 A script which checks new files every hour needs three things: it must know what it has already processed, it must start by itself, and someone must notice when it fails.
 
@@ -57,7 +57,7 @@ If the user cancels, the loop ends immediately.
 
 **The Windows Task Scheduler starts the scripts.** Make Studio does not get a service of its own: Windows already handles restarts, missed starts and permissions.
 
-*Extra / Schedule Sequence* already creates a task, over the old interface of Windows and with the window of Windows for the times. The task starts `MakeStudioe.exe`, a file which the setup does not contain. The function is replaced.
+*Extra / Schedule Sequence* of version 4 created a task over the old interface of Windows and with the window of Windows for the times. The task started `MakeStudioe.exe`, a file which the setup does not contain. The function is replaced.
 
 ```
 ms /schedule add <script> every 15m|1h|1d [at 06:00] [NAME=value ...]
@@ -126,7 +126,7 @@ Every scheduled run gets its own folder with log and result, in the place where 
 1. Done: `only-new`, `keep-going` and the other options of `for each`
 2. Done: `/unattended`, folders for the runs, `/schedule` on the command line, see [schedule](../schedule.md). Without logging on is postponed
 3. Done: message after an error, see [schedule](../schedule.md#message-after-an-error). `on-repeat` became `/repeat <time>`
-4. Dialog in the editor, replaces the old function
+4. Done: dialog in the editor, replaces the old function, see [schedule](../schedule.md#in-the-editor)
 
 Every step is useful on its own and gets its own tests. The tests use their own folder in the Task Scheduler and remove it.
 
