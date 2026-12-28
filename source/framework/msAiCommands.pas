@@ -12,7 +12,7 @@ unit msAiCommands;
 interface
 
 uses
-  System.SysUtils, msRun, msAiServices, msAiFields;
+  System.SysUtils, msRun, msAiServices, msAiFields, msAiFiles;
 
 const
   IDAIASK = 'command.aiask';
@@ -35,10 +35,10 @@ type
     FModel: string;
     FMaxSize: string;
     FTimeout: string;
-    function ReadData: string;
+    procedure ReadData(out AText: string; out AFile: TAiFile);
     procedure CheckResults;
-    procedure Send(const ATask, AData: string; const AFields: TAiFields;
-      const AService: TAiService);
+    procedure Send(const ATask, AData: string; const AFile: TAiFile;
+      const AFields: TAiFields; const AService: TAiService);
   protected
     function GetFirstCount: Integer; override;
     function GetFirstName(AIndex: Integer): string; override;
@@ -93,18 +93,15 @@ function TestAiService(const AName: string; const ACanceled: TFunc<Boolean>;
 resourcestring
   stdAIASKCaption = 'Ask AI';
   stdAIEXTRACTCaption = 'Extract with AI';
-  stdAiSend = 'AI service "%s" (%s), model %s: sending %d characters...';
+  stdAiSend = 'AI service "%s" (%s), model %s: sending %s%d ' +
+    'characters...';
   stdAiAnswer = 'Answer of the AI: %d characters. Tokens: %d input, %d output';
   stdAiOtherModel = 'The answer is from the model %s';
   stdAiSaved = 'Saved as "%s"';
   stdErrAiTask = 'The task for the AI is missing';
   stdErrAiTextAndFile = 'Only "text:" or "file:" is possible, not both';
   stdErrAiNoText = 'There is nothing to send, the text is empty';
-  stdErrAiFile = 'File "%s" not found';
-  stdErrAiBinary = 'The file "%s" is not a text file';
   stdErrAiSize = 'The text has %d characters, "max-size:" allows %d';
-  stdErrAiFileSize = 'The file "%s" is larger than "max-size:" allows (%d ' +
-    'characters)';
   stdErrAiSecret = 'The text for the AI contains a password. Nothing was sent';
   stdErrAiUnused = 'The answer is not used. Add "result:" or "save-as:"';
   stdErrAiUnusedExtract = 'The answer is not used. Add "result:"';
@@ -146,6 +143,8 @@ const
     'without an introduction and without closing remarks. If the task does ' +
     'not name a language, use the language of the task.';
   ExtractRules = ' Never invent values which are not in the data.';
+  FileRules = ' The attached document or picture belongs to the data. If you ' +
+    'cannot see an attached file, say so and do not guess its content.';
 
 var
   Requests: Integer;
@@ -201,7 +200,7 @@ begin
   Request.Timeout := 120;
   Request.Canceled := ACanceled;
   ALog(Format(stdAiSend, [Request.Service.Name, Request.Service.Address,
-    Request.Model, Length(Request.Text)]));
+    Request.Model, '', Length(Request.Text)]));
   Answer := AskAi(Request, nil, ALog);
   ALog(Format(stdAiAnswer, [Length(Answer.Text), Answer.InputTokens,
     Answer.OutputTokens]));
@@ -266,54 +265,26 @@ begin
   Result := ExpandFileName(IncludeTrailingPathDelimiter(Dir) + Result);
 end;
 
-function ReadTextFile(const AFilename: string; AMaxSize: Integer): string;
-var
-  Stream: TFileStream;
-  Bytes: TBytes;
-  Encoding: TEncoding;
-  Start: Integer;
-begin
-  if not FileExists(AFilename) then
-    raise EAiError.CreateFmt(stdErrAiFile, [AFilename]);
-  // can still be written by another program, for example a log
-  Stream := TFileStream.Create(AFilename, fmOpenRead or fmShareDenyNone);
-  try
-    // a character has up to four bytes
-    if Stream.Size > Int64(AMaxSize) * 4 + 4 then
-      raise EAiError.CreateFmt(stdErrAiFileSize, [AFilename, AMaxSize]);
-    SetLength(Bytes, Stream.Size);
-    Stream.ReadBuffer(Bytes, Length(Bytes));
-  finally
-    Stream.Free;
-  end;
-  Encoding := nil;
-  Start := TEncoding.GetBufferEncoding(Bytes, Encoding, nil);
-  if Start > 0 then
-    Result := Encoding.GetString(Bytes, Start, Length(Bytes) - Start)
-  else
-    Result := DecodeText(Bytes, CP_ACP);
-  if Result.Contains(#0) then
-    raise EAiError.CreateFmt(stdErrAiBinary, [AFilename]);
-end;
-
-function TAiCommand.ReadData: string;
+procedure TAiCommand.ReadData(out AText: string; out AFile: TAiFile);
 var
   Size: Integer;
 begin
   Size := ReadNumber('max-size', FMaxSize, MaxInt);
-  Result := '';
+  AText := '';
+  AFile := Default (TAiFile);
   if (FFilename <> '') and (FText <> nil) then
     raise EAiError.Create(stdErrAiTextAndFile);
   if FFilename <> '' then
-    Result := ReadTextFile(GetFilename(FFilename), Size)
+    AFile := ReadAiFile(GetFilename(FFilename), Size, AText)
   else if FText <> nil then
-    Result := VarhandlerRef.ReplaceVarsInString(string.Join(sLineBreak,
+    AText := VarhandlerRef.ReplaceVarsInString(string.Join(sLineBreak,
       FText));
   // the AI would invent something
-  if ((FFilename <> '') or (FText <> nil)) and (Trim(Result) = '') then
+  if ((FFilename <> '') or (FText <> nil)) and not AFile.IsAttached and
+    (Trim(AText) = '') then
     raise EAiError.Create(stdErrAiNoText);
-  if Length(Result) > Size then
-    raise EAiError.CreateFmt(stdErrAiSize, [Length(Result), Size]);
+  if Length(AText) > Size then
+    raise EAiError.CreateFmt(stdErrAiSize, [Length(AText), Size]);
 end;
 
 procedure TAiCommand.CheckResults;
@@ -334,12 +305,12 @@ begin
       raise EAiError.Create(stdErrAiUnused);
 end;
 
-procedure TAiCommand.Send(const ATask, AData: string;
+procedure TAiCommand.Send(const ATask, AData: string; const AFile: TAiFile;
   const AFields: TAiFields; const AService: TAiService);
 var
   Request: TAiRequest;
   Answer: TAiAnswer;
-  Mark, Text: string;
+  Mark, Text, Size: string;
   Pair: TNamePair;
   Item: TJsonItem;
 begin
@@ -353,7 +324,9 @@ begin
 
   // the data cannot contain the end mark
   Mark := 'data-' + Copy(TPath.GetGUIDFileName, 1, 12).ToLower;
-  Request.System := Format(Rules, [Mark]) + IfThen(IsExtract, ExtractRules);
+  Request.System := Format(Rules, [Mark]) + IfThen(IsExtract, ExtractRules) +
+    IfThen(AFile.IsAttached, FileRules);
+  Request.Attached := AFile;
   Request.Text := ATask;
   if IsExtract then
     Request.Text := Request.Text + #10#10 + DescribeAiFields(AFields,
@@ -369,8 +342,11 @@ begin
   if IsExtract then
     Request.Schema := CreateAiSchema(AFields, FIsList);
   try
+    Size := '';
+    if AFile.IsAttached then
+      Size := AFile.Describe + ', ';
     LogMessage(Format(stdAiSend, [AService.Name, AService.Address,
-      Request.Model, Length(Request.Text)]));
+      Request.Model, Size, Length(Request.Text)]));
     // every attempt can cost something
     Answer := AskAi(Request, CountRequest,
       procedure(AText: string)
@@ -415,6 +391,7 @@ end;
 function TAiCommand.ExecuteItem: WordBool;
 var
   Task, Data, S: string;
+  Attached: TAiFile;
   Fields: TAiFields;
   Service: TAiService;
 begin
@@ -429,10 +406,10 @@ begin
     Fields := ParseAiFields(S.Split([#10]));
   end;
   CheckResults;
-  Data := ReadData;
+  ReadData(Data, Attached);
   Service := GetAiService(VarhandlerRef.ReplaceVarsInString(FService));
   try
-    Send(Task, Data, Fields, Service);
+    Send(Task, Data, Attached, Fields, Service);
   except
     on EAiCanceled do
       ; // the script stops anyway

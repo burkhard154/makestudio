@@ -68,6 +68,8 @@ uses
 
 resourcestring
   stdEditAiNoText = 'Enter the text, or choose "Only the task".';
+  stdEditAiFilter = 'Texts, PDF, pictures|*.txt;*.log;*.csv;*.md;*.json;' +
+    '*.xml;*.pdf;*.jpg;*.jpeg;*.png;*.gif;*.webp';
   stdEditAiNoFile = 'Enter the name of the file.';
 
 function DlgEditAi(M: TAiCommand): Boolean;
@@ -166,7 +168,7 @@ var
 begin
   Dialog := TOpenDialog.Create(nil);
   try
-    Dialog.Filter := '*.*|*.*';
+    Dialog.Filter := stdEditAiFilter + '|*.*|*.*';
     Dialog.Options := [ofFileMustExist, ofHideReadOnly, ofEnableSizing];
     Dialog.FileName := Varhandler.ReplaceVarsInString(Trim(edFilename.Text));
     if Dialog.Execute(Handle) then

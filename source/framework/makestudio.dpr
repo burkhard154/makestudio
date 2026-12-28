@@ -120,6 +120,7 @@ uses
   msEditExternal in 'msEditExternal.pas' {FormEditExternal},
   msAiServices in 'msAiServices.pas',
   msAiFields in 'msAiFields.pas',
+  msAiFiles in 'msAiFiles.pas',
   msAiClient in 'msAiClient.pas',
   msAiCommands in 'msAiCommands.pas',
   msEditAi in 'msEditAi.pas' {FormEditAi},

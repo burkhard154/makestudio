@@ -5,6 +5,12 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 KEY = "test-key-12345"
 
 
+def text_of(body):
+    """Text of the message, with or without an attached file"""
+    content = body["messages"][-1]["content"]
+    return content if isinstance(content, str) else content[-1]["text"]
+
+
 class Handler(BaseHTTPRequestHandler):
     protocol_version = "HTTP/1.1"
 
@@ -30,7 +36,7 @@ class Handler(BaseHTTPRequestHandler):
         headers = {k.lower(): v for k, v in self.headers.items()}
         self.server.seen.append(("POST", self.path, headers, body))
         claude = self.path.endswith("/v1/messages")
-        user = body["messages"][-1]["content"]
+        user = text_of(body)
         m = re.match(r"MODE (\S+)", user)
         mode = m[1] if m else "slow" if body["model"] == "slow" else "ok"
         key = (mode, claude)
@@ -62,6 +68,8 @@ class Handler(BaseHTTPRequestHandler):
             time.sleep(8)
 
         m = re.search(r"ANSWER (.*?)(?: END|\n|$)", user)
+        if self.path.startswith("/invoice"):
+            m = [0, '{"number": "R-1", "date": "2026-12-29", "amount": 12.5, "currency": "CHF"}']
         answer = m[1].replace("\\n", "\n") if m else "Hello \u00fc \u4e2d\nsecond line"
         if claude:
             self.claude(mode, answer, body, n)

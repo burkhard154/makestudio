@@ -174,12 +174,13 @@ const
     'll'#10 +
     'help.main=What to do. The task and the text are sent to the service'#10 +
     'help.text=Text to work with. Only text: or file:, without both the AI only gets the task'#10 +
-    'help.file=Text file to work with'#10 +
+    'help.file=File to work with: text, PDF or picture (JPEG, PNG, GIF, WebP). Not Word or Excel'#10 +
     'help.save-as=Also writes the answer into this file'#10 +
     'help.service=Name of the AI service. Without it, the default of the computer is used. An error' +
     ' if it is not set up'#10 +
     'help.model=Another model of the service'#10 +
-    'help.max-size=Longer texts are an error, in characters. They are never cut off'#10 +
+    'help.max-size=Longer texts are an error, in characters. They are never cut off. Not for PDF and ' +
+    'pictures'#10 +
     'help.timeout=Seconds until it is an error'#10 +
     'help.results=List of "TOKENS" -> "variable" and "MODEL" -> "variable"'#10 +
     'example=ai.ask "Summarize this log in five sentences"'#10 +
@@ -191,14 +192,15 @@ const
     ' a text. Use them with %NAME.field% and if NAME.field = "..."'#10 +
     'help.main=What to do. The task and the text are sent to the service'#10 +
     'help.text=Text to work with. Only text: or file:, without both the AI only gets the task'#10 +
-    'help.file=Text file to work with'#10 +
+    'help.file=File to work with: text, PDF or picture (JPEG, PNG, GIF, WebP). Not Word or Excel'#10 +
     'help.fields=One field per line: name, then text, number, yes/no or the allowed values, then an' +
     ' explanation after a comma. A text or number which is missing in the data is empty'#10 +
     'help.list=true: the text can contain several entries, the result is a list for for each'#10 +
     'help.service=Name of the AI service. Without it, the default of the computer is used. An error' +
     ' if it is not set up'#10 +
     'help.model=Another model of the service'#10 +
-    'help.max-size=Longer texts are an error, in characters. They are never cut off'#10 +
+    'help.max-size=Longer texts are an error, in characters. They are never cut off. Not for PDF and ' +
+    'pictures'#10 +
     'help.timeout=Seconds until it is an error'#10 +
     'help.results=List of "TOKENS" -> "variable" and "MODEL" -> "variable"'#10 +
     'example=ai.extract "Sort this customer message"'#10 +

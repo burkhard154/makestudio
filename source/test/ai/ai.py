@@ -1,5 +1,5 @@
 """ai.ask, ai.extract and "ms /ai", see run.ps1."""
-import json, os, shutil, subprocess, sys, tempfile, time
+import base64, json, os, shutil, subprocess, sys, tempfile, time
 from concurrent.futures import ThreadPoolExecutor
 import service
 
@@ -38,6 +38,25 @@ def ms(*args, env=env, stdin=""):
     return p.returncode, p.stdout.decode("oem").replace("\r\n", "\n")
 
 
+def write_bytes(name, data, size=0):
+    with open(path(name), "wb") as f:
+        f.write(data)
+        if size:
+            f.truncate(size)
+
+
+# only the beginnings are real
+FILES = [("scan.dat", "application/pdf"), ("a.jpg", "image/jpeg"), ("wrong.txt", "image/png"), ("a.gif", "image/gif"),
+         ("a.webp", "image/webp")]
+write_bytes("scan.dat", b"%PDF-1.7\n\x00\xff binary")
+write_bytes("a.jpg", b"\xff\xd8\xff\xe0\x00")
+write_bytes("wrong.txt", b"\x89PNG\r\n\x1a\n\x00\x01")
+write_bytes("a.gif", b"GIF89a\x00")
+write_bytes("a.webp", b"RIFF\x04\x00\x00\x00WEBPVP8 ")
+write_bytes("big.png", b"\x89PNG\r\n\x1a\n", 7 * 1024 * 1024 + 1)
+write_bytes("big.pdf", b"%PDF-1.7\n", 45 * 1024 * 1024 + 1)
+write_bytes("largest.pdf", b"%PDF-1.7\n", 45 * 1024 * 1024)
+
 counter = iter(range(10000))
 
 
@@ -61,11 +80,11 @@ def error(name, text, part, **more):
 
 def last(mark):
     """Request with this text in its task"""
-    return [x for x in server.seen if x[3] and mark in x[3]["messages"][-1]["content"]][-1]
+    return [x for x in server.seen if x[3] and mark in service.text_of(x[3])][-1]
 
 
 def count(mark):
-    return len([x for x in server.seen if x[3] and mark in x[3]["messages"][-1]["content"]])
+    return len([x for x in server.seen if x[3] and mark in service.text_of(x[3])])
 
 
 try:
@@ -89,6 +108,23 @@ try:
         lines = f.read().splitlines()
     check("example messages", code == 0 and len(lines) == 1 and lines[0].endswith(';error;True;"It is ""broken"" & more"'),
           (lines, out))
+
+    os.mkdir(path("invoices"))
+    write_bytes("invoices/r1.pdf", b"%PDF-1.7\n")
+    for _ in "12":
+        code, out = ms(os.path.join(examples, "read-invoices.ms"), "FOLDER=" + path("invoices"),
+                       env=dict(ex, MAKESTUDIO_AI_ADDRESS=url + "/invoice"))
+    with open(path("invoices/invoices.csv"), encoding="utf-8-sig") as f:
+        lines = f.read().splitlines()
+    check("example invoices", code == 0 and len(lines) == 1 and lines[0].endswith("r1.pdf;R-1;2026-12-29;12.5;CHF"),
+          (lines, out))
+
+    # --- the largest document
+    start = time.time()
+    r = run('ai.ask "largest1" file: "largest.pdf" result: A', ex)
+    check("largest", r["success"] and len(last("largest1")[3]["messages"][-1]["content"][0]["source"]["data"]) ==
+          45 * 1024 * 1024 // 3 * 4 and time.time() - start < 20, (r["message"], time.time() - start))
+    print("largest document: %.1f s" % (time.time() - start))
 
     # --- setting up. The names are unusual: the keys of the user are in Windows and
     # must not be touched. This is one after the other, the scripts below only read it
@@ -228,12 +264,43 @@ try:
             r = run('ai.ask "%s" file: "%s.txt" result: A' % (t(name), name), e)
             check(t(name), r["success"] and "\n" + want + "\n" in last(t(name))[3]["messages"][-1]["content"], r)
 
+        # documents and pictures, the content decides
+        for name, media in FILES:
+            r = run('ai.ask "%s" file: "%s" max-size: 5 result: A' % (t(name), name), e)
+            check(t(name), r["success"], r)
+            content = last(t(name))[3]["messages"][-1]["content"]
+            with open(path(name), "rb") as f:
+                b64 = base64.b64encode(f.read()).decode()
+            url64 = "data:%s;base64,%s" % (media, b64)
+            pdf = media == "application/pdf"
+            if kind == "claude":
+                want = {"type": "document" if pdf else "image",
+                        "source": {"type": "base64", "media_type": media, "data": b64}}
+            elif pdf:
+                want = {"type": "file", "file": {"filename": "document.pdf", "file_data": url64}}
+            else:
+                want = {"type": "image_url", "image_url": {"url": url64}}
+            check(t(name) + " content", len(content) == 2 and content[0] == want and
+                  content[1] == {"type": "text", "text": t(name)}, str(content)[:300])
+            check(t(name) + " log", ("PDF document, 1 KB" if pdf else "picture, 1 KB") in r["out"] and
+                  name not in r["out"].split("sending")[1].split("...")[0], r["out"])
+            check(t(name) + " rule", "attached" in json.dumps(last(t(name))[3]))
+        check(t("no file rule"), "attached" not in json.dumps(last(t("text"))[3]))
+        r = run('ai.extract "%s ANSWER {""a"": ""x""} END" file: "scan.dat" fields: "a: text" result: A'
+                % t("extract file"), e)
+        check(t("extract file"), r["success"] and r["results"]["A"] == {"a": "x"} and
+              isinstance(last(t("extract file"))[3]["messages"][-1]["content"], list), r)
+
         # nothing is sent
+        fails("picture size", 'ai.ask "%s" file: "big.png" result: A' % t("not"), "too large. Possible are 7 MB")
+        fails("document size", 'ai.ask "%s" file: "big.pdf" result: A' % t("not"), "too large. Possible are 45 MB")
+        fails("password with file", 'ai.ask "%s %%P%%" file: "scan.dat" result: A' % t("not"), "contains a password",
+              head='secret P from "mail"\n')
         fails("both", 'ai.ask "%s" text: "x" file: "utf8.txt" result: A' % t("not"), "not both")
         fails("no file", 'ai.ask "%s" file: "missing.txt" result: A' % t("not"), "not found")
         fails("empty file", 'ai.ask "%s" file: "empty.txt" result: A' % t("not"), "empty")
         fails("empty text", 'set X = ""\nai.ask "%s" text: "%%X%%" result: A' % t("not"), "empty")
-        fails("binary", 'ai.ask "%s" file: "binary.dat" result: A' % t("not"), "not a text file")
+        fails("binary", 'ai.ask "%s" file: "binary.dat" result: A' % t("not"), "neither a text file")
         fails("size", 'ai.ask "%s" text: "12345678901" max-size: 10 result: A' % t("not"), "11 characters")
         fails("file size", 'ai.ask "%s" file: "big.txt" max-size: 10 result: A' % t("not"), "larger")
         fails("unused", 'ai.ask "%s"' % t("not"), "not used")

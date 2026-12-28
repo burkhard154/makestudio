@@ -1,6 +1,6 @@
 # AI as a command
 
-Status: December 2026. Decided. Steps 1 and 2 are implemented, see [AI in scripts](../ai.md). Step 6 of the [order for version 5](ideas.md#order-for-version-5-decided).
+Status: December 2026. Decided. Steps 1 to 3 are implemented, see [AI in scripts](../ai.md). Step 6 of the [order for version 5](ideas.md#order-for-version-5-decided).
 
 With the [MCP server](mcp-server.md) an AI uses Make Studio. This is the other direction: a script uses an AI for a single step, such as summarizing a log or sorting messages. The sequence around it stays an ordinary script, which runs the same way every time.
 
@@ -61,7 +61,7 @@ Common parameters:
 | Parameter | Meaning |
 |---|---|
 | first value | What to do |
-| `text`, `file` | What to do it with. Text files, later also PDF and pictures |
+| `text`, `file` | What to do it with. Text files, PDF and pictures |
 | `service`, `model` | Another service or model than the default of this computer |
 | `max-size` | Longer input is an error, default 200,000 characters. It is never cut off silently |
 | `timeout` | Seconds without an answer until it is an error |
@@ -132,7 +132,7 @@ ms /ai remove claude
 
 1. **Done:** `ai.ask` and `ai.extract`, Claude and compatible services, `ms /ai`, check for passwords, limit per run, note in the approval window
 2. **Done:** dialog *Extra / AI services...*, help and examples
-3. PDF and pictures as `file`
+3. **Done:** PDF and pictures as `file`
 
 The tests use a server on the own computer which behaves like the services, including errors, so they cost nothing and need no key. At the end of step 1 there is a trial with a real service.
 

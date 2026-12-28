@@ -13,7 +13,7 @@ unit msAiClient;
 interface
 
 uses
-  System.SysUtils, System.JSON, msAiServices;
+  System.SysUtils, System.JSON, msAiServices, msAiFiles;
 
 type
   TAiRequest = record
@@ -22,6 +22,7 @@ type
     Model: string;
     System: string; // rules for the AI
     Text: string;
+    Attached: TAiFile;
     Schema: TJSONObject; // nil = the answer is text
     Timeout: Integer; // seconds for everything, also for further attempts
     Canceled: TFunc<Boolean>; // nil: when the script is stopped
@@ -65,7 +66,8 @@ implementation
 
 uses
   Winapi.Windows, System.Classes, System.StrUtils, System.Math,
-  System.Net.HttpClient, System.Net.URLClient, Vcl.Forms, msProcess,
+  System.Net.HttpClient, System.Net.URLClient, System.NetEncoding,
+  Vcl.Forms, msProcess,
   msSecrets;
 
 const
@@ -195,6 +197,58 @@ begin
   Result.AddPair('content', AText);
 end;
 
+// The file comes before the text, as the services recommend
+function CreateUserMessage(const ARequest: TAiRequest): TJSONObject;
+var
+  Content: TJSONArray;
+  Part, Source: TJSONObject;
+  Data: string;
+begin
+  if not ARequest.Attached.IsAttached then
+    Exit(CreateMessage('user', ARequest.Text));
+
+  Data := TNetEncoding.Base64String.EncodeBytesToString
+    (ARequest.Attached.Data);
+  Part := TJSONObject.Create;
+  Source := TJSONObject.Create;
+  if ARequest.Service.Kind = akClaude then
+  begin
+    Part.AddPair('type', IfThen(ARequest.Attached.IsPdf, 'document',
+      'image'));
+    Source.AddPair('type', 'base64');
+    Source.AddPair('media_type', ARequest.Attached.MediaType);
+    Source.AddPair('data', Data);
+    Part.AddPair('source', Source);
+  end
+  else
+  begin
+    Data := 'data:' + ARequest.Attached.MediaType + ';base64,' + Data;
+    if ARequest.Attached.IsPdf then
+    begin
+      Part.AddPair('type', 'file');
+      // the real name could say something the service need not know
+      Source.AddPair('filename', 'document.pdf');
+      Source.AddPair('file_data', Data);
+      Part.AddPair('file', Source);
+    end
+    else
+    begin
+      Part.AddPair('type', 'image_url');
+      Source.AddPair('url', Data);
+      Part.AddPair('image_url', Source);
+    end;
+  end;
+  Content := TJSONArray.Create;
+  Content.AddElement(Part);
+  Part := TJSONObject.Create;
+  Part.AddPair('type', 'text');
+  Part.AddPair('text', ARequest.Text);
+  Content.AddElement(Part);
+  Result := TJSONObject.Create;
+  Result.AddPair('role', 'user');
+  Result.AddPair('content', Content);
+end;
+
 function HasFallback(const AModel: string): Boolean;
 var
   S: string;
@@ -247,7 +301,7 @@ begin
         Body.AddPair('response_format', Format);
       end;
     end;
-    Messages.AddElement(CreateMessage('user', ARequest.Text));
+    Messages.AddElement(CreateUserMessage(ARequest));
     Body.AddPair('messages', Messages);
     Result := Body.ToJSON;
   finally

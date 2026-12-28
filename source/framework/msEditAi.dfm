@@ -78,7 +78,7 @@ object FormEditAi: TFormEditAi
       Top = 110
       Width = 300
       Height = 17
-      Caption = 'With the text of this &file'
+      Caption = 'With this &file: text, PDF or picture'
       TabOrder = 3
       OnClick = DataClick
     end
@@ -258,7 +258,7 @@ object FormEditAi: TFormEditAi
       Height = 39
       AutoSize = False
       Caption = 
-        'The task and the text are sent to the AI service. Save the answer' +
+        'The task and the data are sent to the AI service. Save the answer' +
         ' in a variable with "Save result..." in the context menu of the c' +
         'ommand. The answer can be wrong, so check it before it is used.'
       WordWrap = True

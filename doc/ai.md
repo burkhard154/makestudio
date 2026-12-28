@@ -63,10 +63,10 @@ The key is stored in the Windows Credential Manager. It is only sent to the addr
 | Parameter | Meaning |
 |---|---|
 | first value | What to do |
-| `text:` or `file:` | What to do it with. Without both, only the task is sent. Files must be text files |
+| `text:` or `file:` | What to do it with. Without both, only the task is sent. See [Files](#files) |
 | `service:` | Name of the service, otherwise the default is used |
 | `model:` | Another model of the service |
-| `max-size:` | Longer texts are an error, 200000 characters without it. Nothing is cut off |
+| `max-size:` | Longer texts are an error, 200000 characters without it. Nothing is cut off. Not for PDF and pictures |
 | `timeout:` | Seconds until it is an error, 300 without it. Further attempts are included |
 | `results:` | `"TOKENS" -> "variable"` and `"MODEL" -> "variable"` |
 
@@ -86,12 +86,22 @@ fields: """
 - Make Studio checks the answer itself. If it does not match the fields, it is an error.
 - Use the values with `%NAME.field%` and `if NAME.field = "..."`, see [JSON](script-format.md#json).
 
-Examples: [`source/examples/ai`](../source/examples/ai), a summary of a log and the sorting of messages. The setup copies them to `examples\ai`.
+### Files
+
+`file:` can be a text file, a PDF document or a picture (JPEG, PNG, GIF, WebP). Make Studio looks at the content, the name of the file does not matter.
+
+- The AI sees the pages of a PDF, so it can also read scans and diagrams. Every service with the interface of Claude or OpenAI gets the file itself, Make Studio does not convert anything.
+- A picture can have 7 MB, a PDF 45 MB. The services have further limits, for example the number of pages: Claude accepts up to 600. PDFs with a password are not possible.
+- PDFs and pictures cost more than a text. Claude counts up to about 4600 tokens for one page.
+- Local services: Ollama reads pictures if the model can do this, for example `qwen3-vl`. Its documentation does not mention PDF.
+- Word and Excel files are not possible. Save them as PDF or text first.
+
+Examples: [`source/examples/ai`](../source/examples/ai), a summary of a log, the sorting of messages and the reading of invoices. The setup copies them to `examples\ai`.
 
 ## What is sent
 
-- Only the task, the fields and the text or file of the command. Not the script, not the log, not other variables.
-- If this contains a password of the running script, the command stops with an error and sends nothing.
+- Only the task, the fields and the text or file of the command. The service does not get the name of the file. Not the script, not the log, not other variables.
+- If this contains a password of the running script, the command stops with an error and sends nothing. PDFs and pictures cannot be checked for this.
 - The log shows the service, its address, the model, the size of the text and the tokens, but neither the text nor the answer.
 - If an AI tool wants to start such a script through the [MCP server](mcp-server.md), the window which asks for the permission names the service and its address.
 - How long a provider keeps the texts depends on the provider and your contract. `claude-opus-5-6` requires a retention of 30 days.

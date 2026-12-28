@@ -81,11 +81,12 @@ with open(os.environ["MS_RESULTS"], "w") as f:
 <p>An AI service does a single step of the program, for example summarize a log or sort messages. The task and the text are sent to the service which was set up on this computer with <a href="main_window.htm#aiservices">Extra / AI services</a>. Without a service nothing is sent and the program does not start.</p>
 <table>
 <tr><th>Setting</th><th>Meaning</th></tr>
-<tr><td>Task</td><td>What to do. It can be used with a text, with the text of a file or alone</td></tr>
+<tr><td>Task</td><td>What to do. It can be used with a text, with a file or alone</td></tr>
+<tr><td>File</td><td>A text, a PDF document (up to 45 MB) or a picture (JPEG, PNG, GIF, WebP, up to 7 MB). PDF and pictures are sent completely and cost more than a text. They cannot be checked for passwords. Word and Excel files are not possible, save them as PDF first</td></tr>
 <tr><td>Fields</td><td>Only <b>Extract with AI</b>: one field per line, for example <code>kind: error | question</code>, <code>urgent: yes/no</code> or <code>summary: text, one sentence</code>. If the text contains several entries, the result is a list for <b>for each</b></td></tr>
 <tr><td>Save the answer as</td><td>Only <b>Ask AI</b>: also writes the answer to a file</td></tr>
 <tr><td>Service, Model</td><td>Without a service the default is used, without a model the one of the service</td></tr>
-<tr><td>Max. characters</td><td>A longer text is an error, it is not cut off</td></tr>
+<tr><td>Max. characters</td><td>A longer text is an error, it is not cut off. Not for PDF and pictures</td></tr>
 <tr><td>Results</td><td><code>TOKENS=variable</code> and <code>MODEL=variable</code></td></tr>
 </table>
 <p><a href="#saveresult">Save result</a> saves the answer in a variable. The fields are used with <code>%NAME.field%</code>. The answer can be wrong, so check it or save it as a draft. Never insert it into the text of a batch command.</p>
