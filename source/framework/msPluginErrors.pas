@@ -20,6 +20,11 @@ uses
 procedure SetPluginError(const AApplication: IInterface; ACode: Integer;
   const AMessage: string);
 
+// Call it before a command asks the user. True if nobody is there ("ms <file>
+// /unattended"): AMessage is the error now, and ExecuteItem returns False.
+function CannotAsk(const AApplication: IInterface; const AMessage: string)
+  : Boolean;
+
 // Passes the message of an exception to Make Studio. Use it to override
 // SafeCallException in the class which implements ICommand, otherwise the
 // message gets lost ("Catastrophic failure").
@@ -38,6 +43,21 @@ var
 begin
   if Supports(AApplication, IJApplication3, App) then
     App.SetErrorInfo(ACode, AMessage);
+end;
+
+function CannotAsk(const AApplication: IInterface; const AMessage: string)
+  : Boolean;
+var
+  App: IJApplication;
+  S: string;
+begin
+  Result := GetEnvironmentVariable('MS_UNATTENDED') = '1';
+  if not Result then
+    Exit;
+  S := 'Nobody is there to answer this message: ' + AMessage;
+  SetPluginError(AApplication, 0, S);
+  if Supports(AApplication, IJApplication, App) then
+    App.LogMessage(S);
 end;
 
 function PluginSafeCallException(ExceptObject: TObject; ExceptAddr: Pointer)

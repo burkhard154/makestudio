@@ -46,7 +46,7 @@ type
 implementation
 
 uses
-  System.Classes, System.IOUtils, System.DateUtils, System.StrUtils, msMcpRun, msAtoms;
+  System.Classes, System.IOUtils, System.DateUtils, System.StrUtils, msMcpRun, msAtoms, msProcess;
 
 const
   KeepDays = 14;
@@ -136,44 +136,12 @@ begin
 end;
 
 procedure TMcpRun.Start(const ADir: string);
-var
-  Security: TSecurityAttributes;
-  Startup: TStartupInfo;
-  Limits: TJobObjectExtendedLimitInformation;
-  CommandLine: string;
-  Null: THandle;
 begin
-  Security := Default (TSecurityAttributes);
-  Security.nLength := SizeOf(Security);
-  Security.bInheritHandle := True;
-  Null := CreateFile('NUL', GENERIC_READ or GENERIC_WRITE, FILE_SHARE_READ or
-    FILE_SHARE_WRITE, @Security, OPEN_EXISTING, 0, 0);
-  try
-    FJob := CreateJobObject(PSecurityAttributes(nil), nil);
-    Limits := Default (TJobObjectExtendedLimitInformation);
-    Limits.BasicLimitInformation.LimitFlags :=
-      JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE;
-    SetInformationJobObject(FJob, JobObjectExtendedLimitInformation, @Limits,
-      SizeOf(Limits));
-    Startup := Default (TStartupInfo);
-    Startup.cb := SizeOf(Startup);
-    Startup.dwFlags := STARTF_USESTDHANDLES;
-    Startup.hStdInput := Null;
-    Startup.hStdOutput := Null;
-    Startup.hStdError := Null;
-    CommandLine := Format('"%s" /mcp-run "%s"', [ParamStr(0),
-      ExcludeTrailingPathDelimiter(FFolder)]);
-    UniqueString(CommandLine);
-    Win32Check(CreateProcess(PChar(ParamStr(0)), PChar(CommandLine), nil, nil,
-      True, CREATE_NO_WINDOW or CREATE_SUSPENDED, nil, PChar(ADir), Startup,
-      FProcess));
-    AssignProcessToJobObject(FJob, FProcess.hProcess);
-    // the window of the approval may come to the front
-    AllowSetForegroundWindow(FProcess.dwProcessId);
-    ResumeThread(FProcess.hThread);
-  finally
-    CloseHandle(Null);
-  end;
+  FJob := StartInJob(ParamStr(0), '/mcp-run "' +
+    ExcludeTrailingPathDelimiter(FFolder) + '"', ADir, FProcess);
+  // the window of the approval may come to the front
+  AllowSetForegroundWindow(FProcess.dwProcessId);
+  ResumeThread(FProcess.hThread);
 end;
 
 function TMcpRun.IsRunning: Boolean;
@@ -184,8 +152,6 @@ begin
 end;
 
 procedure TMcpRun.CheckEnd;
-var
-  Limits: TJobObjectExtendedLimitInformation;
 begin
   FLock.Enter;
   try
@@ -194,9 +160,7 @@ begin
     FIsEnded := True;
     DeleteAtoms(FProcess.dwProcessId, FProcess.dwThreadId);
     // programs which were left in the background, on purpose, go on
-    Limits := Default (TJobObjectExtendedLimitInformation);
-    SetInformationJobObject(FJob, JobObjectExtendedLimitInformation, @Limits,
-      SizeOf(Limits));
+    ReleaseJob(FJob);
   finally
     FLock.Leave;
   end;

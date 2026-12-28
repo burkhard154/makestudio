@@ -93,7 +93,7 @@ uses
   {$IFDEF DELPHI5}
   FileCtrl,
   {$ENDIF DELPHI5}
-  ComServ, dialogs_EditMsgBoxModule, dialogs_Actions;
+  ComServ, dialogs_EditMsgBoxModule, dialogs_Actions, msPluginErrors;
 
 function TMsgBoxCommandCallback.CreateCommand: IDispatch;
 begin
@@ -251,6 +251,9 @@ begin
   MakeStudio.LogMessage(stdButtons + ' ' + GetSetProp( self, 'Buttons', true));
   if Length(FReturnValue) > 0 then
     MakeStudio.LogMessage(stdMsgBoxReturnValue + ' ' + FReturnValue);
+
+  if CannotAsk(MakeStudio, MakeStudio.Variables.ReplaceVarsInString( s)) then
+    Exit(False);
 
   return := ButtonReturnValues[
        MessageDlg(

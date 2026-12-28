@@ -16,7 +16,7 @@ if errorlevel 1 echo Build failed</pre>
 <tr><td>0</td><td>Successful. This includes errors handled by <code>except</code>.</td></tr>
 <tr><td>1</td><td>Error, for example a failed command, a syntax error or a missing file</td></tr>
 </table>
-<p>Make sure that the program does not contain commands that wait for an input, such as <b>Messagebox</b>.</p>
+<p>If nobody is there to answer questions, add <code>/unattended</code>. A command that opens a message box, such as <b>Messagebox</b>, is then an error instead of waiting. <code>/log C:\Build\log.txt</code> writes the log into a file.</p>
 <h2>Inputs and results</h2>
 <p>A program can describe the variables it expects with the command <a href="commands.htm#input">Input</a>. Write the values behind the file name:</p>
 <pre>ms.exe C:\Build\build.ms VERSION=5.0.1 "TITLE=My program" /result C:\Build\result.json</pre>
@@ -36,6 +36,17 @@ if errorlevel 1 echo Build failed</pre>
 <tr><td><code>ms.exe /secret delete signing</code></td><td>Deletes the password</td></tr>
 </table>
 <p>On a build server the environment variables <code>MAKESTUDIO_SECRET_SIGNING</code> and <code>MAKESTUDIO_USER_SIGNING</code> can be used instead. They have priority.</p>
+<h2><a name="schedule"></a>Schedules</h2>
+<p>The Windows Task Scheduler can start programs at certain times, without a window:</p>
+<pre>ms.exe /schedule add C:\Data\check.ms every 1h at 06:30 FOLDER=D:\Data</pre>
+<table>
+<tr><th>Call</th><th>Function</th></tr>
+<tr><td><code>ms.exe /schedule add check.ms every 15m</code></td><td>Starts the program every 15 minutes. Other times are for example <code>1h</code>, <code>1d at 06:00</code> or <code>weekly mon,fri at 06:00</code> instead of <code>every</code>. A schedule for the same program is replaced.</td></tr>
+<tr><td><code>ms.exe /schedule list</code></td><td>Shows the schedules, the next start, the result of the last run and its log</td></tr>
+<tr><td><code>ms.exe /schedule run check.ms</code></td><td>Starts the program now, in the same way as the Task Scheduler</td></tr>
+<tr><td><code>ms.exe /schedule remove check.ms</code></td><td>Removes the schedule</td></tr>
+</table>
+<p>The program runs while you are logged on, the screen may be locked. It is ended after 12 hours, <code>/time-limit 30m</code> sets another time. With <code>/only-approved</code> it does not start any more after one of its files was changed. Passwords cannot be given here, use <a href="#secret">Secret</a>.</p>
 <h2><a name="plugin"></a>Plugins</h2>
 <p>For <a href="plugin_folders.htm">plugins without a DLL</a>:</p>
 <table>

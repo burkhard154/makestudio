@@ -198,6 +198,8 @@
         <DCCReference Include="msScriptView.pas"/>
         <DCCReference Include="msForEach.pas"/>
         <DCCReference Include="msProcessed.pas"/>
+        <DCCReference Include="msUnattended.pas"/>
+        <DCCReference Include="msScheduledRun.pas"/>
         <DCCReference Include="msInputs.pas"/>
         <DCCReference Include="msSecrets.pas"/>
         <DCCReference Include="msEditSecret.pas">

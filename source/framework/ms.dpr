@@ -52,19 +52,30 @@ program jmak;
 {$IFDEF VCL}
 fdsa
 {$ENDIF}
-  uses SysUtils, Classes, msProgram, msGlobals, msUtils, msResources, msScriptFormat, msDescribe, msSecrets, msSecretConsole, msPluginConsole, msMcpTools, msMcpServer, msMcpRun, DateUtils, JclAnsiStrings, makestudio_TLB;
+  uses SysUtils, Classes, msProgram, msGlobals, msUtils, msResources, msScriptFormat, msDescribe, msSecrets, msSecretConsole, msPluginConsole, msMcpTools, msMcpServer, msMcpRun, msUnattended, msScheduledRun, msScheduleConsole, msApproval, DateUtils, JclAnsiStrings, makestudio_TLB;
 
 var
   stGlobalLog: TStringList;
   InputValues: TStringList;
   ResultFile: string;
   ParamError: string;
+  IsUnattended: Boolean;
+  LogFilename: string;
+  LogFile: TFileStream;
+  Approved: string;
 
   // Console Output
 procedure ConsoleAddLog(S: string);
+var
+  Bytes: TBytes;
 begin
   S := MaskSecrets(S);
   Writeln(StrAnsiToOem(S));
+  if LogFile <> nil then
+  begin
+    Bytes := TEncoding.UTF8.GetBytes(S + sLineBreak);
+    LogFile.WriteBuffer(Bytes, Length(Bytes));
+  end;
   stGlobalLog.Add(S)
 end;
 
@@ -131,7 +142,8 @@ procedure NoLogStrings(sl: TStringList);
 begin
 end;
 
-// Parameters behind the name of the script: NAME=value, /result <file>
+// Parameters behind the name of the script: NAME=value, /result <file>,
+// /log <file>, /unattended, /approved <checksum>
 procedure ReadParams;
 var
   i: Integer;
@@ -146,6 +158,19 @@ begin
       Inc(i);
       // commands can change the current folder
       ResultFile := ExpandFileName(ParamStr(i));
+    end
+    else if SameText(S, '/log') and (i < ParamCount) and (LogFilename = '') then
+    begin
+      Inc(i);
+      LogFilename := ExpandFileName(ParamStr(i));
+    end
+    else if SameText(S, '/unattended') then
+      IsUnattended := True
+    else if SameText(S, ApprovedParam) and (i < ParamCount) and (Approved = '')
+    then
+    begin
+      Inc(i);
+      Approved := ParamStr(i);
     end
     else if ParamError <> '' then
       // the first error is enough, but /result may follow
@@ -170,9 +195,41 @@ begin
     SaveScriptText(AText + sLineBreak, ResultFile);
 end;
 
+// The run is ended because a message box cannot be closed
+procedure SaveUnattendedError(AMessage: string);
+begin
+  ConsoleAddLog(AMessage);
+  SaveResult(DescribeRun(nil, False, AMessage));
+end;
+
+// The files are locked until the end, nobody can change them during the run
+procedure CheckApproved(const AFilename: string; out AFiles: TScriptFiles);
+begin
+  AFiles := nil;
+  if Approved = '' then
+    Exit;
+  AFiles := TScriptFiles.Create(ExpandFileName(AFilename));
+  if not SameText(AFiles.Checksum, Approved) then
+    raise Exception.Create('The script or one of its files was changed after ' +
+      'the approval. Check it and add the schedule again');
+  SetApprovedFiles(AFiles);
+end;
+
 // Returns False if the program could not be loaded or was stopped by an error
 function RunProgram(AFilename, AInputDir: string): Boolean;
+var
+  Files: TScriptFiles;
 begin
+  try
+    CheckApproved(AFilename, Files);
+  except
+    on E: Exception do
+    begin
+      SaveUnattendedError(E.Message);
+      Files.Free;
+      Exit(False);
+    end;
+  end;
   InitGlobals(mkCommandLine);
   try
     InitializeApplication;
@@ -184,6 +241,8 @@ begin
     FinalizeApplication;
   finally
     FreeGlobals;
+    SetApprovedFiles(nil);
+    Files.Free;
   end;
 end;
 
@@ -259,6 +318,12 @@ begin
       Exit;
     end;
 
+    if SameText(ParamStr(1), '/schedule') then
+    begin
+      ExitCode := RunScheduleCommand;
+      Exit;
+    end;
+
     if SameText(ParamStr(1), '/plugin') then
     begin
       _AddLog := NoLog;
@@ -294,6 +359,11 @@ begin
           SaveResult(DescribeRun(nil, False, ParamError));
           raise Exception.Create(ParamError);
         end;
+        if LogFilename <> '' then
+          LogFile := TFileStream.Create(LogFilename, fmCreate or
+            fmShareDenyWrite);
+        if IsUnattended then
+          StartUnattended(SaveUnattendedError);
 
         _AddLog := ConsoleAddLog;
         _AddLogStrings := ConsoleAddLogStrings;
@@ -311,6 +381,7 @@ begin
           ExitCode := 1;
       finally
         InputValues.Free;
+        FreeAndNil(LogFile);
         stGlobalLog.Free;
       end;
     end
@@ -318,6 +389,7 @@ begin
     begin
       Writeln('Usage:');
       Writeln('ms <file.jmk | file.ms> [NAME=value ...] [/result <file.json>]');
+      Writeln('   [/log <file.txt>] [/unattended]    nobody answers questions');
       Writeln('ms /describe <file>    inputs, results and passwords as JSON');
       Writeln('ms /check <file>       check the syntax without running');
       Writeln('ms /convert <file.jmk> <file.ms>');
@@ -332,6 +404,7 @@ begin
       Writeln('ms /plugin update [<name>]');
       Writeln('ms /plugin remove <name>');
       Writeln('ms /plugin catalog [<address> | <folder> | default]');
+      Writeln('ms /schedule    start scripts at certain times');
       Writeln('ms /mcp [<folder> ...]    server for AI tools');
       Writeln('Exit code: 0 = successful, 1 = error');
       ExitCode := 1;

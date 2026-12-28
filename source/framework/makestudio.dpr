@@ -88,6 +88,8 @@ uses
   msScriptView in 'msScriptView.pas',
   msForEach in 'msForEach.pas',
   msProcessed in 'msProcessed.pas',
+  msUnattended in 'msUnattended.pas',
+  msScheduledRun in 'msScheduledRun.pas',
   msEditForEach in 'msEditForEach.pas' {FormEditForEach},
   msInputs in 'msInputs.pas',
   msSecrets in 'msSecrets.pas',
@@ -117,6 +119,10 @@ uses
 {$R *.tlb}
 
 begin
+  // by the Task Scheduler, without a window
+  if IsScheduledStart then
+    Halt(RunScheduled);
+
   Forms.Application.Initialize;
 
   InitGlobals;

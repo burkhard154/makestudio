@@ -90,7 +90,7 @@ uses
   {$IFDEF DELPHI5}
   FileCtrl,
   {$ENDIF DELPHI5}
-  ComServ, dialogs_EditInputBoxModule, dialogs_Actions;
+  ComServ, dialogs_EditInputBoxModule, dialogs_Actions, msPluginErrors;
 
 function TInputBoxCommandCallback.CreateCommand: IDispatch;
 begin
@@ -244,6 +244,8 @@ begin
   if Length(FReturnValue) > 0 then
     MakeStudio.LogMessage(stdInputBoxReturnValue + ' ' + FReturnValue);
 
+  if CannotAsk(MakeStudio, MakeStudio.Variables.ReplaceVarsInString( FText)) then
+    Exit(False);
 
   return := DlgInputBox(FDCaption, MakeStudio.Variables.ReplaceVarsInString( FText),
               MakeStudio.Variables.ReplaceVarsInString( FDefault));

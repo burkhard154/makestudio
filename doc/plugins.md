@@ -98,6 +98,12 @@ After it, all commands are possible, also the ones of other plugins. `use ".."` 
 - The current folder of Python, PowerShell and other programs is the folder of the plugin.
 - If it ends with an error, the command has failed. The message is shown to the user, so say what is wrong: `raise "The file is not signed"`.
 
+### Nobody is there
+
+With `ms <file> /unattended`, and in a [scheduled run](schedule.md), the environment variable `MS_UNATTENDED` has the value `1`. Then nobody can answer a question. Do not open a window, end with an error which says what is missing.
+
+Make Studio closes message boxes of DLL plugins itself, and the command fails. A form of your own is not closed. In Delphi, call `CannotAsk` of `msPluginErrors.pas` before you show it.
+
 ## Python and PowerShell
 
 Inputs are environment variables with `MS_` in front of the name. Results are written as one JSON object to the file in `MS_RESULTS`.

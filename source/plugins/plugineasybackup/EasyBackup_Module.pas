@@ -105,7 +105,7 @@ const
 implementation
 
 uses
-  ComServ, EasyBackup_EditModule, EasyBackup_FormCopy;
+  ComServ, EasyBackup_EditModule, EasyBackup_FormCopy, msPluginErrors;
 
 function TEasyBackupCommandCallback.CreateCommand: IDispatch;
 begin
@@ -149,6 +149,8 @@ var
   F: TFormDoCopy;
 begin
   Result := False;
+  if BackupShowSelection and CannotAsk(MakeStudio, stdEasyBackupSelection) then
+    Exit;
   F := TFormDoCopy.Create(nil);
   try
     F.Source.Assign(SourceDirs);

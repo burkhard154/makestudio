@@ -417,6 +417,8 @@ After a successful run, `results` contains the described results and `error` is 
 
 `/describe` writes the inputs, the results and the names of the passwords as JSON to the output, without running the script and without loading plugins. `/check` loads the script and reports syntax errors and unknown commands as `file(line): message`. Scripts which are started with `include` or `run` are not checked. The exit code is 1 if there is an error.
 
+`/unattended` is for runs without a user: a message box is an error instead of waiting for a click. `/log <file>` writes the log into a file. `ms /schedule` starts scripts at certain times. See [schedule.md](schedule.md).
+
 `ms /mcp` is a server for AI tools, see [mcp-server.md](mcp-server.md).
 
 ## Commands of the plugins
@@ -490,4 +492,4 @@ The short names are in a text file next to the plugin, for example `bin/zip_Plug
 
 ## Tests
 
-`source/test/scriptformat/scriptformattest.dpr` checks the syntax. With a list of scripts it converts all of them, reads them back and compares the parameters in the file and in the plugins. `source/test/errorhandling/run.ps1 -Convert` runs the tests of the error handling in the new format. `source/test/commandline/run.ps1` checks inputs, results and passwords, `source/test/external/run.ps1` the commands for other programs, `source/test/pluginfolders/run.ps1` plugins without a DLL, `source/test/includedplugins/run.ps1` the included ones, `source/test/plugininstall/run.ps1` the catalog and the installation, `source/test/emailplugin/run.ps1` the password of the e-mail plugin, `source/test/mcp/run.ps1` the [server for AI tools](mcp-server.md).
+`source/test/scriptformat/scriptformattest.dpr` checks the syntax. With a list of scripts it converts all of them, reads them back and compares the parameters in the file and in the plugins. `source/test/errorhandling/run.ps1 -Convert` runs the tests of the error handling in the new format. `source/test/commandline/run.ps1` checks inputs, results and passwords, `source/test/external/run.ps1` the commands for other programs, `source/test/pluginfolders/run.ps1` plugins without a DLL, `source/test/includedplugins/run.ps1` the included ones, `source/test/plugininstall/run.ps1` the catalog and the installation, `source/test/emailplugin/run.ps1` the password of the e-mail plugin, `source/test/schedule/run.ps1` runs without a user and [schedules](schedule.md), `source/test/mcp/run.ps1` the [server for AI tools](mcp-server.md).

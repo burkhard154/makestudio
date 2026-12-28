@@ -53,6 +53,7 @@ resourcestring
 
 resourcestring
   stdEasyBackupCaption      = 'Create Mirror Directory';
+  stdEasyBackupSelection    = 'Selection of the files to copy or delete';
   stdTargesDir              = 'Target directory:';
   stdSourceDirs             = 'Source directory';
   stdStartingBatch          = 'Start backup...';

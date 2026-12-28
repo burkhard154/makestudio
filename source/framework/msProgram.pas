@@ -964,7 +964,7 @@ uses
 {$ENDIF DELPHI5}
   msApproval, msEditIf, msEditFor, msEditWhile, msEditInclude,
   msEditComment, msProcess, msAskInputs,
-  System.UITypes, System.StrUtils;
+  System.UITypes, System.StrUtils, msUnattended;
 
 resourcestring
   StrErrorSettingParam = 'Error in "%s":Property=%s - %s';
@@ -3184,13 +3184,22 @@ var
 
   // Failed: exception, and for commands which control the flow only exceptions
   function RunItem(Index: Integer; out Failed: Boolean): Boolean;
+  var
+    S: string;
   begin
+    // while the plugins were loaded or a value was read
+    S := TakeWindowError;
+    if S <> '' then
+      DoLogbookMessage(S);
     ResetCommandError;
     ResetCommandResult(Items[Index].ResultVariable <> '');
     ClearProgramSecrets;
     Failed := False;
     try
       Result := Items[Index].Run;
+      S := TakeWindowError;
+      if S <> '' then
+        raise Exception.Create(S);
     except
       on E: Exception do
       begin

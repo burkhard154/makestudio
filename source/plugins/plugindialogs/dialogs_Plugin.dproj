@@ -123,6 +123,7 @@
             <Form>FormDlgInput</Form>
             <FormType>dfm</FormType>
         </DCCReference>
+        <DCCReference Include="..\..\framework\msPluginErrors.pas"/>
         <DCCReference Include="..\..\framework\makestudio_TLB.pas"/>
         <BuildConfiguration Include="Base">
             <Key>Base</Key>

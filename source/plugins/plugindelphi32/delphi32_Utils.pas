@@ -198,7 +198,7 @@ uses
   StrUtils,
 {$ENDIF DELPHI7_UP}
   System.RegularExpressions,
-  delphi32_SelectDelphiVersion, delphi32_BDSEnvironment;
+  delphi32_SelectDelphiVersion, delphi32_BDSEnvironment, msPluginErrors;
 
 var
   // stores the selected Delphi Version
@@ -479,6 +479,8 @@ begin
   // Check if the Delphi Version is valid
   if not CheckDelphiVersion(AVersion) then
   begin
+    if CannotAsk(MakeStudio, stderrNoDelphi) then
+      raise Exception.Create(stderrNoDelphi);
     MessageDlg(stderrNoDelphi, mtInformation, [mbOk], 0);
     DlgSelectDelphiVersion(AVersion);
     if not CheckDelphiVersion(AVersion) then

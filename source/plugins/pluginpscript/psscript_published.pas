@@ -51,6 +51,7 @@ function CreateShellLink(const Filename, Description, ShortcutTo, Parameters, Wo
 //Jedi Make Functions
 procedure Writeln( S:String);
 function Readln( Question:String):String;
+function CreateObject( Classname:String):Variant;
 function VarGet( VarName:String):Variant;
 function VarCount:Integer;
 function VarByIdx( Idx:Integer):Variant;
@@ -180,7 +181,7 @@ begin
   af(@IniWriteInteger, 'IniWriteInteger', 'procedure IniWriteInteger(const FileName, Section, Line: string; Value: Integer);');
   af(@IniWriteString, 'IniWriteString', 'procedure IniWriteString(const FileName, Section, Line, Value: string);');
   af(@ShowMessage, 'ShowMessage', 'Procedure ShowMessage( S : String)');
-  af(@CreateOleObject, 'CreateOleObject', 'Function CreateOleObject( Classname : String) : Variant');
+  af(@CreateObject, 'CreateOleObject', 'Function CreateOleObject( Classname : String) : Variant');
   af(@Now, 'Now', 'Function Now : TDateTime');
   af(@DateToStr, 'DateToStr', 'Function DateToStr( Date : TDateTime) : String');
   af(@TimeToStr, 'TimeToStr', 'Function TimeToStr( Date : TDateTime) : String');
@@ -246,6 +247,12 @@ end;
 function Readln( Question:String):String;
 begin
   Result := InputBox( Question, '', '');
+end;
+
+// The function of Delphi returns an interface, the script expects a Variant
+function CreateObject( Classname:String):Variant;
+begin
+  Result := CreateOleObject( Classname);
 end;
 
 function VarGet( VarName:String):Variant;

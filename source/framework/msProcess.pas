@@ -12,7 +12,7 @@ unit msProcess;
 interface
 
 uses
-  System.SysUtils, System.Generics.Collections;
+  System.SysUtils, System.Generics.Collections, Winapi.Windows;
 
 type
   // Environment variables of the new program. It starts with a copy of the
@@ -37,6 +37,13 @@ type
 function RunProcess(const AFilename: string; const AArguments: TArray<string>;
   const ADir: string; AEnvironment: TProcessEnvironment;
   const AOnLine: TOutputLine): Integer;
+// Starts a console program without a window, its input and output are empty.
+// It waits for ResumeThread. If the returned job is closed, it is ended with all
+// programs it has started. The handles must be closed.
+function StartInJob(const AFilename, AArguments, ADir: string;
+  out AProcess: TProcessInformation): THandle;
+// Programs which still run are not ended when the job is closed
+procedure ReleaseJob(AJob: THandle);
 procedure SetProcessCanceled(ACanceled: Boolean);
 function IsProcessCanceled: Boolean;
 
@@ -61,7 +68,7 @@ implementation
 
 uses
   System.Classes, System.Generics.Defaults, System.IOUtils, System.StrUtils,
-  Winapi.Windows, Vcl.Forms;
+  Vcl.Forms;
 
 var
   ProcessCanceled: Boolean;
@@ -393,7 +400,7 @@ begin
   AssignProcessToJobObject(Result, AProcess);
 end;
 
-// Programs which still run in the background, on purpose, are not closed
+// Programs which were left in the background, on purpose, go on
 procedure ReleaseJob(AJob: THandle);
 var
   Limits: TJobObjectExtendedLimitInformation;
@@ -401,6 +408,40 @@ begin
   Limits := Default (TJobObjectExtendedLimitInformation);
   SetInformationJobObject(AJob, JobObjectExtendedLimitInformation, @Limits,
     SizeOf(Limits));
+end;
+
+function StartInJob(const AFilename, AArguments, ADir: string;
+  out AProcess: TProcessInformation): THandle;
+var
+  Security: TSecurityAttributes;
+  Startup: TStartupInfo;
+  CommandLine: string;
+  Null: THandle;
+begin
+  AProcess := Default (TProcessInformation);
+  Security := Default (TSecurityAttributes);
+  Security.nLength := SizeOf(Security);
+  Security.bInheritHandle := True;
+  Null := CreateFile('NUL', GENERIC_READ or GENERIC_WRITE, FILE_SHARE_READ or
+    FILE_SHARE_WRITE, @Security, OPEN_EXISTING, 0, 0);
+  try
+    Startup := Default (TStartupInfo);
+    Startup.cb := SizeOf(Startup);
+    Startup.dwFlags := STARTF_USESTDHANDLES;
+    Startup.hStdInput := Null;
+    Startup.hStdOutput := Null;
+    Startup.hStdError := Null;
+    CommandLine := '"' + AFilename + '" ' + AArguments;
+    UniqueString(CommandLine);
+    if not CreateProcess(PChar(AFilename), PChar(CommandLine), nil, nil, True,
+      CREATE_NO_WINDOW or CREATE_SUSPENDED, nil, PChar(ADir), Startup, AProcess)
+    then
+      raise Exception.CreateFmt(stdErrProcessStart, [AFilename,
+        SysErrorMessage(GetLastError)]);
+    Result := CreateJob(AProcess.hProcess);
+  finally
+    CloseHandle(Null);
+  end;
 end;
 
 function RunProcess(const AFilename: string; const AArguments: TArray<string>;

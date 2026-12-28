@@ -1,6 +1,6 @@
 # Only new items, schedule, message after an error
 
-Status: December 2026. The first of the [steps](#steps) is implemented, see [script format](../script-format.md#only-new-entries). Step 5 of the [order for version 5](ideas.md#order-for-version-5-decided).
+Status: December 2026. The first two [steps](#steps) are implemented, see [script format](../script-format.md#only-new-entries) and [schedule](../schedule.md). Step 5 of the [order for version 5](ideas.md#order-for-version-5-decided).
 
 A script which checks new files every hour needs three things: it must know what it has already processed, it must start by itself, and someone must notice when it fails.
 
@@ -124,7 +124,7 @@ Every scheduled run gets its own folder with log and result, in the place where 
 ## Steps
 
 1. Done: `only-new`, `keep-going` and the other options of `for each`
-2. `/unattended`, folders for the runs, `/schedule` on the command line
+2. Done: `/unattended`, folders for the runs, `/schedule` on the command line, see [schedule](../schedule.md). Without logging on is postponed
 3. Message after an error
 4. Dialog in the editor, replaces the old function
 
@@ -140,4 +140,4 @@ Every step is useful on its own and gets its own tests. The tests use their own 
 | How is the message sent? | By a script | Every channel, no settings of its own |
 | Does a changed script still run by schedule? | Yes, unless `only-approved` is set | Own changes should not stop anything silently |
 
-To be tested before step 2: `secret` and network drives in a task without logging on, and how the console window can be avoided.
+The console window is avoided because the task starts `makestudio.exe`, which runs `ms.exe` without a window. Still to be tested: `secret` and network drives in a task without logging on.
