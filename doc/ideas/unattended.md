@@ -1,8 +1,8 @@
 # Only new items, schedule, message after an error
 
-Status: December 2026. Draft, nothing of it is implemented yet. Step 5 of the [order for version 5](ideas.md#order-for-version-5-decided).
+Status: December 2026. The first of the [steps](#steps) is implemented, see [script format](../script-format.md#only-new-entries). Step 5 of the [order for version 5](ideas.md#order-for-version-5-decided).
 
-A script which checks new files every hour needs three things Make Studio does not have yet: it must know what it has already processed, it must start by itself, and someone must notice when it fails.
+A script which checks new files every hour needs three things: it must know what it has already processed, it must start by itself, and someone must notice when it fails.
 
 ## Example
 
@@ -44,6 +44,8 @@ ms /schedule on-error notify.ms
 - **At the same time:** a second run with the same file ends with an error instead of processing everything twice
 
 The variable of the loop is unchanged, so existing loops only need the additional line. In the editor these are fields in the dialog of `for each`, with a button *Forget all*.
+
+The file belongs to one loop and only grows. A file which the loop changes itself is new again.
 
 ### Continue after an error
 
@@ -121,7 +123,7 @@ Every scheduled run gets its own folder with log and result, in the place where 
 
 ## Steps
 
-1. `only-new`, `keep-going` and the other options of `for each`
+1. Done: `only-new`, `keep-going` and the other options of `for each`
 2. `/unattended`, folders for the runs, `/schedule` on the command line
 3. Message after an error
 4. Dialog in the editor, replaces the old function
@@ -130,9 +132,7 @@ Every step is useful on its own and gets its own tests. The tests use their own 
 
 ## Decisions
 
-Proposals, not decided yet:
-
-| Question | Proposal | Reason |
+| Question | Decision | Reason |
 |---|---|---|
 | Where is the list of processed entries? | In a file named in the script | Visible, moves with the project, easy to reset |
 | What happens to an entry with an error? | Stays new, is tried again in every run | Nothing is lost. A permanently damaged file reports `repeated`, not a new error |

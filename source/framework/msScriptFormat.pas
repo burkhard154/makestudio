@@ -325,6 +325,11 @@ const
     '[for each]'#10'type=block.foreach'#10'hidden=Varname, text'#10 +
     'hidden=Source, int, default=0'#10'hidden=Value, text'#10 +
     'subfolders=Subfolders, bool(0|1), default=0'#10 +
+    'only-new=OnlyNew, path, default='#10 +
+    'key=Key, text, default='#10 +
+    'forget-missing=ForgetMissing, bool(0|1), default=0'#10 +
+    'min-age=MinAge, int, default=0'#10 +
+    'keep-going=KeepGoing, bool(0|1), default=0'#10 +
     'hidden=EntryCount/Entry#, texts'#10 +
     '[else]'#10'type=block.else'#10 +
     '[end]'#10'type=block.end'#10 +

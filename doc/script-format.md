@@ -136,6 +136,36 @@ end
 
 The old format supports `for each`, but not variables with several lines in the command `set`.
 
+#### Only new entries
+
+```
+for each FILE in files("in\*.csv")
+  only-new: "in.done"
+  keep-going: true
+
+  python-file "check.py"
+    inputs: ["FILE" -> "%FILE%"]
+end
+```
+
+`only-new:` names a file in which the processed entries are noted. The next run only gets those which are new.
+
+- An entry is processed when all commands up to `end` were successful. It is noted immediately. After a crash only the entry which was running is repeated, so the commands must cope with a second run.
+- After an error the entry stays new. An error which was handled by `except` in the loop counts as processed, `raise` at the end of `except` prevents this.
+- A **file** is new if its path, its size or the time of its last change differs. The state before the commands counts: a file which is changed by the loop itself is new again in the next run. Write to another file, or move the file away.
+- A **folder** is recognized by its path, any other entry by its complete text. For JSON one value is enough: `key: "id"`.
+- `forget-missing: true` removes entries from the file which do not exist any more. If they come back, they are new. Use it for messages about a state, for example a limit: one message when it is exceeded, none while it stays like this.
+- Files which another program has open for writing are left for the next run. `min-age: 60` also skips files changed within the last 60 seconds, this works without `only-new` too.
+- Every loop needs its own file. It can only be used by one run at the same time, a second one ends with an error.
+- The file is text with one line per entry and does not belong into Git. Delete it to begin again. Paths below its folder are relative, so it can be moved together with the files. Lines are only added.
+- Passwords are not noted, an entry which contains one is an error.
+
+#### Continue after an error
+
+With `keep-going: true` the loop continues with the next entry after an error. At the end it fails with a summary, for example `2 of 14 entries failed`, followed by the first ten entries and their errors. A `try` in the loop is used first, one around the loop gets the summary. It works with and without `only-new`.
+
+In the editor these are options in the dialog of *for each*.
+
 ### Lists
 
 A list is a variable with one entry per line. Commands, Pascal Script and `for each` can use it like any other text.

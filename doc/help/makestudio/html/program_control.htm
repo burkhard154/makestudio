@@ -38,6 +38,14 @@ end</pre>
 <tr><td>Files, Folders</td><td>Everything that matches the path, for example <code>C:\Projects\*.dpr</code>, with the full path and sorted by name. If the folder does not exist, the command fails.</td></tr>
 </table>
 <p>The entries are determined once at the beginning. Changes in the loop have no effect on them.</p>
+<table>
+<tr><th>Option</th><th>Meaning</th></tr>
+<tr><td>Only new entries</td><td>Entries which were processed without an error are noted in a file, for example <code>in.done</code>. The next run skips them. A file is new again if its size or the time of its last change differs. After an error the entry stays new. Every loop needs its own file. <b>Forget all</b> deletes it.</td></tr>
+<tr><td>Recognize an entry by this value</td><td>Only for JSON: name of a value, for example <code>id</code>. Otherwise the complete entry is compared.</td></tr>
+<tr><td>Missing once</td><td>An entry which does not exist any more is removed from the file. If it comes back, it is new.</td></tr>
+<tr><td>Skip files changed within the last seconds</td><td>For files which are still being written. With <b>Only new entries</b>, files which another program has open for writing are always skipped.</td></tr>
+<tr><td>Continue after an error</td><td>The next entry follows. At the end the loop fails and lists the entries with an error.</td></tr>
+</table>
 <h2><a name="include"></a>Include</h2>
 <p>Executes another program at this point. Both programs use the same variables. If the file does not exist, the command fails.</p>
 <h2><a name="run"></a>Run script</h2>

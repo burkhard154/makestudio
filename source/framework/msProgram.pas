@@ -2954,6 +2954,7 @@ type
   TTryState = (tsTry, tsExcept, tsFinally);
 
   TTryFrame = record
+    TryIndex: Integer;
     ExceptIndex, FinallyIndex, EndIndex: Integer;
     State: TTryState;
     Error: TProgramError; // the error handled by except or finally
@@ -2971,6 +2972,7 @@ var
     F: TTryFrame;
   begin
     F := Default (TTryFrame);
+    F.TryIndex := TryIndex;
     FindTrySections(TryIndex, F.ExceptIndex, F.FinallyIndex, F.EndIndex);
     Frames := Frames + [F];
   end;
@@ -3016,12 +3018,57 @@ var
       end;
   end;
 
+  function GetBlockEnd(AIndex: Integer): Integer;
+  begin
+    Result := AIndex + 1;
+    while (Result < Count) and (Items[Result].IsIgnored or
+      (Items[Result].ProgramLevel <> Items[AIndex].ProgramLevel)) do
+      Inc(Result);
+  end;
+
+  // Loop around APosition which continues with the next entry after an error,
+  // -1 if there is none within the current try block
+  function FindKeepGoing(APosition: Integer; const AError: TProgramError)
+    : Integer;
+  var
+    First: Integer;
+  begin
+    First := 0;
+    if Length(Frames) > 0 then
+      First := Frames[High(Frames)].TryIndex;
+    for Result := APosition - 1 downto First do
+      if SameText(Items[Result].Identifier, IDFOREACHBlock) and
+        not Items[Result].IsIgnored and (GetBlockEnd(Result) >= APosition) and
+        (TObject(Items[Result].FCommand2) is TForEachBlock) and
+        TForEachBlock(TObject(Items[Result].FCommand2))
+        .HandleEntryError(AError.Message) then
+        Exit;
+    Result := -1;
+  end;
+
+  // An error leaves the loops which do not contain AIndex
+  procedure ResetLoops(AIndex: Integer);
+  var
+    I: Integer;
+  begin
+    for I := 0 to Count - 1 do
+      if SameText(Items[I].Identifier, IDFOREACHBlock) and
+        ((AIndex < I) or (GetBlockEnd(I) < AIndex)) then
+        Items[I].Notifiy('Reset', 0);
+  end;
+
   // Returns the line which handles the error or -1
-  function HandleError(const AError: TProgramError): Integer;
+  function FindHandler(const AError: TProgramError; APosition: Integer)
+    : Integer;
   begin
     SetErrorVariables(VarhandlerRef, AError);
-    while Length(Frames) > 0 do
+    while True do
     begin
+      Result := FindKeepGoing(APosition, AError);
+      if Result >= 0 then
+        Exit;
+      if Length(Frames) = 0 then
+        Break;
       with Frames[High(Frames)] do
       begin
         if (State = tsTry) and (ExceptIndex >= 0) then
@@ -3050,6 +3097,14 @@ var
     Result := -1;
   end;
 
+  // APosition: index of the command which failed
+  function HandleError(const AError: TProgramError; APosition: Integer)
+    : Integer;
+  begin
+    Result := FindHandler(AError, APosition);
+    ResetLoops(Result);
+  end;
+
   // end of the try or except section
   function LeaveSection: Integer;
   begin
@@ -3072,7 +3127,7 @@ var
     if F.RaiseAgain then
     begin
       SetLength(Frames, Length(Frames) - 1);
-      Result := HandleError(F.Error);
+      Result := HandleError(F.Error, F.EndIndex);
     end
     else
     begin
@@ -3106,7 +3161,6 @@ var
     DoLogbookMessage(Result.Message);
   end;
 
-  // Failed: exception, and for commands which control the flow only exceptions
   // Saves the result of a successful command in the variable of "result"
   function SaveResult(AItem: TCustomCommand): Boolean;
   var
@@ -3128,6 +3182,7 @@ var
     end;
   end;
 
+  // Failed: exception, and for commands which control the flow only exceptions
   function RunItem(Index: Integer; out Failed: Boolean): Boolean;
   begin
     ResetCommandError;
@@ -3316,7 +3371,7 @@ var
           end
           else
           begin
-            I := HandleError(Error);
+            I := HandleError(Error, I);
             if I < 0 then
             begin
               HadError := True;
@@ -3408,7 +3463,7 @@ begin
             SetCommandError(0, S);
             DoLogbookMessage(S);
             HandleError(GetCommandError(Items[D.Index].Caption, Filename,
-              D.Index + 1));
+              D.Index + 1), D.Index);
             HadError := True;
             Break;
           end;
@@ -3422,6 +3477,7 @@ begin
         HadError := True;
       end;
     end;
+    ResetLoops(-1); // canceled or stopped within a loop
 
     IsRun := False;
     if not IsInclude then

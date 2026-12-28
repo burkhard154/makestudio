@@ -42,8 +42,19 @@ const
     'help=Repeats the commands up to end for every entry: lines of a variable, a list, files or fold' +
     'ers'#10 +
     'help.subfolders=true: also files or folders in subfolders'#10 +
+    'help.only-new=File in which the processed entries are noted. In the next run only new and ' +
+    'changed ones follow, entries with an error are repeated. Delete it to begin again'#10 +
+    'help.key=Only with only-new and JSON: value by which an entry is recognized, for example id'#10 +
+    'help.forget-missing=true: only with only-new, an entry which is missing once is new when it ' +
+    'comes back'#10 +
+    'help.min-age=Seconds, skips files which were changed more recently'#10 +
+    'help.keep-going=true: after an error continue with the next entry. The loop fails at the end'#10 +
     'example=for each FILE in files("data\*.csv")'#10 +
     'example=  subfolders: true'#10 +
+    'example=end'#10 +
+    'example=for each FILE in files("in\*.csv")'#10 +
+    'example=  only-new: "in.done"'#10 +
+    'example=  keep-going: true'#10 +
     'example=end'#10 +
     'example=for each NAME in ["one" "two"]'#10 +
     'example=end'#10 +

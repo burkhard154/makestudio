@@ -197,6 +197,7 @@
         <DCCReference Include="msCommandHelp.pas"/>
         <DCCReference Include="msScriptView.pas"/>
         <DCCReference Include="msForEach.pas"/>
+        <DCCReference Include="msProcessed.pas"/>
         <DCCReference Include="msInputs.pas"/>
         <DCCReference Include="msSecrets.pas"/>
         <DCCReference Include="msEditSecret.pas">

@@ -200,15 +200,19 @@ begin
   TestRead('for N = -1 to 3', ['block.for|Varname=N|StartValue=-1|EndValue=3']);
 
   TestRead('for each F in FILES',
-    ['block.foreach|Varname=F|Source=0|Value=FILES|Subfolders=0|EntryCount=0']);
+    ['block.foreach|Varname=F|Source=0|Value=FILES|Subfolders=0|' +
+    'OnlyNew=|Key=|ForgetMissing=0|MinAge=0|KeepGoing=0|EntryCount=0']);
   TestRead('For Each F In [ "a" '#10'  "%B%", "c" ]',
-    ['block.foreach|Varname=F|Source=1|Value=|Subfolders=0|EntryCount=3|' +
+    ['block.foreach|Varname=F|Source=1|Value=|Subfolders=0|' +
+    'OnlyNew=|Key=|ForgetMissing=0|MinAge=0|KeepGoing=0|EntryCount=3|' +
     'Entry1=a|Entry2=%B%|Entry3=c']);
   TestRead('for each F in files("..\*.dpk")'#10'  subfolders: true',
     ['block.foreach|Varname=F|Source=2|Value=C:\scripts\*.dpk|Subfolders=1|' +
+    'OnlyNew=|Key=|ForgetMissing=0|MinAge=0|KeepGoing=0|' +
     'EntryCount=0']);
   TestRead('for each F in folders( "%X%\*" )',
-    ['block.foreach|Varname=F|Source=3|Value=%X%\*|Subfolders=0|EntryCount=0']);
+    ['block.foreach|Varname=F|Source=3|Value=%X%\*|Subfolders=0|' +
+    'OnlyNew=|Key=|ForgetMissing=0|MinAge=0|KeepGoing=0|EntryCount=0']);
   TestEntries(nil, '');
   TestEntries(['a b', '%B%', 'c "d"'], 'a b~%B%~c "d"~');
   TestEntries(['', ' a ', '', ''], '""~" a "~""~""~');
@@ -221,8 +225,18 @@ begin
   // variables with the names of the new words
   TestRead('for each = 1 to 2',
     ['block.for|Varname=each|StartValue=1|EndValue=2']);
+  TestRead('for each F in files("in\*.csv")'#10'  only-new: "in.done"'#10 +
+    '  min-age: 60'#10'  keep-going: true',
+    ['block.foreach|Varname=F|Source=2|Value=C:\scripts\test\in\*.csv|' +
+    'Subfolders=0|OnlyNew=C:\scripts\test\in.done|Key=|ForgetMissing=0|' +
+    'MinAge=60|KeepGoing=1|EntryCount=0']);
+  TestRead('for each F in FILES'#10'  only-new: "%X%\a"'#10'  key: "id"'#10 +
+    '  forget-missing: true',
+    ['block.foreach|Varname=F|Source=0|Value=FILES|Subfolders=0|' +
+    'OnlyNew=%X%\a|Key=id|ForgetMissing=1|MinAge=0|KeepGoing=0|EntryCount=0']);
   TestRead('for each files in files',
     ['block.foreach|Varname=files|Source=0|Value=files|Subfolders=0|' +
+    'OnlyNew=|Key=|ForgetMissing=0|MinAge=0|KeepGoing=0|' +
     'EntryCount=0']);
 
   // variables

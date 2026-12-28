@@ -14,7 +14,7 @@ unit msForEach;
 interface
 
 uses
-  System.SysUtils, System.Variants, msErrorHandling, msJson;
+  System.SysUtils, System.Variants, msErrorHandling, msJson, msProcessed;
 
 const
   // must start with "block." like all commands with begin and end
@@ -44,6 +44,8 @@ type
     function Get_ParamNames(Index: Integer): WideString; override; safecall;
     function Get_ParamCount: Integer; override; safecall;
   public
+    // full path, variables are replaced
+    function ResolveRunPath(const APath: string): string;
     property Varname: string read FVarname write FVarname;
     property Source: TForEachSource read FSource write FSource;
     // name of the variable, or path with wildcards
@@ -58,13 +60,46 @@ type
     FIsRunning: Boolean;
     FRunEntries: TArray<TJsonItem>;
     FRunIndex: Integer;
+    FOnlyNew: string;
+    FKey: string;
+    FForgetMissing: Boolean;
+    FMinAge: Integer;
+    FKeepGoing: Boolean;
+    // only while the loop is running with OnlyNew
+    FProcessed: TProcessedFile;
+    FRunKey: TProcessedKey;
+    FFailed: TArray<string>; // names and errors
+    procedure CheckOptions;
+    procedure SkipUnfinished;
+    procedure SelectNew;
+    function GetKey(const AItem: TJsonItem): TProcessedKey;
+    procedure StopLoop;
   protected
     function ExecuteItem: WordBool; override; safecall;
     function Get_Caption: WideString; override; safecall;
     function Notify(const Notification: WideString; Parameter: OleVariant)
       : OleVariant; override; safecall;
+    function Get_ParamValues(const ParamName: WideString): WideString;
+      override; safecall;
+    procedure Set_ParamValues(const ParamName: WideString;
+      const Value: WideString); override; safecall;
+    function Get_ParamNames(Index: Integer): WideString; override; safecall;
+    function Get_ParamCount: Integer; override; safecall;
   public
     constructor CreateBlock(const ACaption: string); override;
+    destructor Destroy; override;
+    // File with the processed entries. Is empty if OnlyNew is not used
+    function GetProcessedFilename: string;
+    // An error in the loop. True: the loop continues with the next entry
+    function HandleEntryError(const AMessage: string): Boolean;
+
+    property OnlyNew: string read FOnlyNew write FOnlyNew;
+    // value of a JSON entry by which it is recognized, else the whole entry
+    property Key: string read FKey write FKey;
+    property ForgetMissing: Boolean read FForgetMissing write FForgetMissing;
+    // seconds
+    property MinAge: Integer read FMinAge write FMinAge;
+    property KeepGoing: Boolean read FKeepGoing write FKeepGoing;
   end;
 
   // With the source fsVariable the result is the number of its entries
@@ -104,6 +139,20 @@ resourcestring
   stdForEachEntries = '%d entries';
   stdForEachCount = 'for each %s: %d entries';
   stdForEachValue = '%s = "%s"';
+  stdForEachOnlyNew = ' (only new)';
+  stdForEachNew = '%d of %d entries are new';
+  stdForEachForgotten = '%d entries do not exist any more and are forgotten';
+  stdForEachUnfinished = 'Skipped, the file is still being written: %s';
+  stdForEachNext = 'Continue with the next entry of "for each %s"';
+  stdForEachMore = '... and %d more';
+  stdErrForEachFailed = '%d of %d entries failed:';
+  stdErrForEachNeedsNew = '"%s" is only possible together with "only-new"';
+  stdErrForEachNeedsFiles = '"min-age" is only possible with files';
+  stdErrForEachNeedsJson = '"key" is only possible with the entries of a ' +
+    'variable';
+  stdErrForEachKey = 'The entry has no value "%s": %s';
+  stdErrForEachSecret = 'An entry contains a password and cannot be noted by ' +
+    '"only-new"';
   stdErrEntriesVariable = 'The variable "%s" does not exist';
   stdErrEntriesFolder = 'The folder "%s" does not exist';
   stdSetListCaption = 'Set list';
@@ -115,7 +164,8 @@ resourcestring
 implementation
 
 uses
-  System.Classes, System.StrUtils, msProgram, msScriptFormat,
+  System.Classes, System.StrUtils, System.JSON,
+  System.Generics.Collections, msProgram, msSecrets, msScriptFormat,
   msEditForEach;
 
 const
@@ -126,7 +176,16 @@ const
   stdcEntry = 'Entry';
   stdcListAppend = 'Append';
 
+  stdcOnlyNew = 'OnlyNew';
+  stdcKey = 'Key';
+  stdcForgetMissing = 'ForgetMissing';
+  stdcMinAge = 'MinAge';
+  stdcKeepGoing = 'KeepGoing';
+  ForEachParams: array [0 .. 4] of string = (stdcOnlyNew, stdcKey,
+    stdcForgetMissing, stdcMinAge, stdcKeepGoing);
+
   MaxCaption = 60;
+  MaxFailed = 10; // in the message
 
 function SplitEntries(const AText: string): TArray<string>;
 var
@@ -262,7 +321,7 @@ end;
 function TEntriesCommand.GetRunEntries: TArray<TJsonItem>;
 var
   Item: TJsonItem;
-  Path, S: string;
+  S: string;
 begin
   Result := nil;
   case FSource of
@@ -276,14 +335,19 @@ begin
       for S in FEntries do
         Result := Result + [TextToItem(VarhandlerRef.ReplaceVarsInString(S))];
   else
-    Path := VarhandlerRef.ReplaceVarsInString(FValue);
-    if IsRelativePath(Path) then
-      Path := IncludeTrailingPathDelimiter
-        (VarToStr(VarhandlerRef.GetVar(stdcActiveScriptDir))) + Path;
-    for S in FindEntries(ExpandFileName(Path), FSource = fsFolders,
+    for S in FindEntries(ResolveRunPath(FValue), FSource = fsFolders,
       FSubfolders) do
       Result := Result + [TextToItem(S)];
   end;
+end;
+
+function TEntriesCommand.ResolveRunPath(const APath: string): string;
+begin
+  Result := VarhandlerRef.ReplaceVarsInString(APath);
+  if IsRelativePath(Result) then
+    Result := IncludeTrailingPathDelimiter
+      (VarToStr(VarhandlerRef.GetVar(stdcActiveScriptDir))) + Result;
+  Result := ExpandFileName(Result);
 end;
 
 { TForEachBlock }
@@ -294,16 +358,224 @@ begin
   Varname := 'ENTRY';
 end;
 
+destructor TForEachBlock.Destroy;
+begin
+  FProcessed.Free;
+  inherited;
+end;
+
+function TForEachBlock.GetProcessedFilename: string;
+begin
+  Result := '';
+  if FOnlyNew <> '' then
+    Result := ResolveRunPath(FOnlyNew);
+end;
+
+procedure TForEachBlock.StopLoop;
+begin
+  FIsRunning := False;
+  FRunEntries := nil;
+  FFailed := nil;
+  FreeAndNil(FProcessed); // other loops can use the file
+end;
+
+procedure TForEachBlock.CheckOptions;
+begin
+  if FOnlyNew = '' then
+  begin
+    if FKey <> '' then
+      raise Exception.CreateFmt(stdErrForEachNeedsNew, ['key']);
+    if FForgetMissing then
+      raise Exception.CreateFmt(stdErrForEachNeedsNew, ['forget-missing']);
+  end;
+  if (FKey <> '') and (Source <> fsVariable) then
+    raise Exception.Create(stdErrForEachNeedsJson);
+  if (FMinAge > 0) and (Source <> fsFiles) then
+    raise Exception.Create(stdErrForEachNeedsFiles);
+end;
+
+// In the text of JSON some characters of a password are written differently
+function JsonContainsSecret(AValue: TJSONValue): Boolean;
+var
+  Pair: TJSONPair;
+  Entry: TJSONValue;
+begin
+  Result := False;
+  if AValue is TJSONObject then
+  begin
+    for Pair in TJSONObject(AValue) do
+      if ContainsSecret(Pair.JsonString.Value) or
+        JsonContainsSecret(Pair.JsonValue) then
+        Exit(True);
+  end
+  else if AValue is TJSONArray then
+  begin
+    for Entry in TJSONArray(AValue) do
+      if JsonContainsSecret(Entry) then
+        Exit(True);
+  end
+  else if AValue <> nil then
+    Result := ContainsSecret(AValue.Value);
+end;
+
+function TextContainsSecret(const AText: string): Boolean;
+var
+  Json: TJSONValue;
+begin
+  Result := ContainsSecret(AText);
+  if Result then
+    Exit;
+  Json := ParseJson(AText);
+  try
+    Result := JsonContainsSecret(Json);
+  finally
+    Json.Free;
+  end;
+end;
+
+function TForEachBlock.GetKey(const AItem: TJsonItem): TProcessedKey;
+var
+  Text: string;
+  Json, Value: TJSONValue;
+begin
+  Text := VarToStr(AItem.Value);
+  if Source = fsFiles then
+    Result := FProcessed.GetFileKey(Text)
+  else
+  begin
+    Result.Kind := stdkEntry;
+    Result.Name := Text;
+    Result.State := '';
+    if Source = fsFolders then
+    begin
+      Result := FProcessed.GetFileKey(Text);
+      Result.Kind := stdkFolder;
+      Result.State := '';
+    end
+    else if FKey <> '' then
+    begin
+      Json := ParseJson(Text);
+      try
+        Value := nil;
+        if Json <> nil then
+          Value := FindJsonPath(Json, FKey);
+        if (Value = nil) or (Value is TJSONNull) then
+          raise Exception.CreateFmt(stdErrForEachKey, [FKey, Text]);
+        Result.Kind := stdkKey;
+        Result.Name := VarToStr(GetJsonItem(Value).Value);
+      finally
+        Json.Free;
+      end;
+    end;
+  end;
+  if TextContainsSecret(Result.Name) then
+    raise Exception.Create(stdErrForEachSecret);
+end;
+
+// Files which another program has not finished are left for the next run
+procedure TForEachBlock.SkipUnfinished;
+var
+  Item: TJsonItem;
+  Entries: TArray<TJsonItem>;
+  Age: Double;
+begin
+  Entries := nil;
+  for Item in FRunEntries do
+    // the clock of a server can be ahead
+    if (FMinAge > 0) and GetFileAge(VarToStr(Item.Value), Age) and
+      (Abs(Age) < FMinAge) or (FOnlyNew <> '') and
+      IsBeingWritten(VarToStr(Item.Value)) then
+      LogMessage(Format(stdForEachUnfinished, [VarToStr(Item.Value)]))
+    else
+      Entries := Entries + [Item];
+  FRunEntries := Entries;
+end;
+
+procedure TForEachBlock.SelectNew;
+var
+  Item: TJsonItem;
+  Entries: TArray<TJsonItem>;
+  Keys: TArray<TProcessedKey>;
+  Found: TDictionary<string, Boolean>;
+  I, Count: Integer;
+begin
+  Entries := nil;
+  for Item in FRunEntries do
+    // the file itself can be in the same folder
+    if (Source <> fsFiles) or
+      not SameText(VarToStr(Item.Value), FProcessed.Filename) then
+      Entries := Entries + [Item];
+  SetLength(Keys, Length(Entries));
+  for I := 0 to High(Entries) do
+    Keys[I] := GetKey(Entries[I]);
+  if FForgetMissing then
+  begin
+    Count := FProcessed.KeepOnly(Keys);
+    if Count > 0 then
+      LogMessage(Format(stdForEachForgotten, [Count]));
+  end;
+
+  FRunEntries := nil;
+  Found := TDictionary<string, Boolean>.Create;
+  try
+    for I := 0 to High(Entries) do
+      // the same entry can be in the list twice
+      if not FProcessed.Contains(Keys[I]) and
+        Found.TryAdd(KeyId(Keys[I]), True) then
+        FRunEntries := FRunEntries + [Entries[I]];
+  finally
+    Found.Free;
+  end;
+  Count := Length(Entries);
+  I := Length(FRunEntries);
+  // files which are not new do not have to be opened
+  if Source = fsFiles then
+    SkipUnfinished;
+  LogMessage(Format(stdForEachNew, [I, Count]));
+end;
+
+function TForEachBlock.HandleEntryError(const AMessage: string): Boolean;
+begin
+  Result := FKeepGoing and FIsRunning and (FRunIndex > 0);
+  if not Result then
+    Exit;
+  FFailed := FFailed + [VarToStr(FRunEntries[FRunIndex - 1].Value) + ': ' +
+    AMessage];
+  FRunKey.Kind := ''; // stays new
+  LogMessage(Format(stdForEachNext, [FVarname]));
+end;
+
 // False: no more entries, the program continues behind "end"
 function TForEachBlock.ExecuteItem: WordBool;
+var
+  S: string;
+  I, Count: Integer;
 begin
   if not FIsRunning then
   begin
-    FRunEntries := GetRunEntries;
+    CheckOptions;
+    try
+      if FOnlyNew <> '' then
+        FProcessed := TProcessedFile.Create(GetProcessedFilename);
+      FRunEntries := GetRunEntries;
+      if FProcessed <> nil then
+        SelectNew
+      else if Source = fsFiles then
+        SkipUnfinished;
+    except
+      StopLoop;
+      raise;
+    end;
     FRunIndex := 0;
+    FRunKey.Kind := '';
+    FFailed := nil;
     FIsRunning := True;
     LogMessage(Format(stdForEachCount, [FVarname, Length(FRunEntries)]));
-  end;
+  end
+  else if (FProcessed <> nil) and (FRunKey.Kind <> '') then
+    // all commands up to "end" were successful
+    FProcessed.Add(FRunKey);
+  FRunKey.Kind := '';
 
   Result := FRunIndex <= High(FRunEntries);
   if Result then
@@ -311,12 +583,27 @@ begin
     VarhandlerRef.SetItem(FVarname, FRunEntries[FRunIndex]);
     LogMessage(Format(stdForEachValue, [FVarname,
       VarToStr(FRunEntries[FRunIndex].Value)]));
+    // the state before the commands: a file which is changed meanwhile is new
+    if FProcessed <> nil then
+      FRunKey := GetKey(FRunEntries[FRunIndex]);
     Inc(FRunIndex);
   end
   else
   begin
-    FIsRunning := False;
-    FRunEntries := nil;
+    S := '';
+    Count := Length(FFailed);
+    if Count > 0 then
+    begin
+      S := Format(stdErrForEachFailed, [Count, Length(FRunEntries)]);
+      for I := 0 to Count - 1 do
+        if I < MaxFailed then
+          S := S + sLineBreak + FFailed[I];
+      if Count > MaxFailed then
+        S := S + sLineBreak + Format(stdForEachMore, [Count - MaxFailed]);
+    end;
+    StopLoop;
+    if S <> '' then
+      raise Exception.Create(S);
   end;
 end;
 
@@ -326,13 +613,65 @@ function TForEachBlock.Notify(const Notification: WideString;
 begin
   Result := False;
   if SameText(Notification, 'Reset') then
-    FIsRunning := False;
+    StopLoop;
 end;
 
 function TForEachBlock.Get_Caption: WideString;
 begin
   Result := Format('%s %s in %s', [stdFOREACHCaption, FVarname,
     EntriesCaption]);
+  if FOnlyNew <> '' then
+    Result := Result + stdForEachOnlyNew;
+end;
+
+function TForEachBlock.Get_ParamValues(const ParamName: WideString)
+  : WideString;
+begin
+  case IndexText(ParamName, ForEachParams) of
+    0:
+      Result := FOnlyNew;
+    1:
+      Result := FKey;
+    2:
+      Result := IntToStr(Ord(FForgetMissing));
+    3:
+      Result := IntToStr(FMinAge);
+    4:
+      Result := IntToStr(Ord(FKeepGoing));
+  else
+    Result := inherited Get_ParamValues(ParamName);
+  end;
+end;
+
+procedure TForEachBlock.Set_ParamValues(const ParamName, Value: WideString);
+begin
+  case IndexText(ParamName, ForEachParams) of
+    0:
+      FOnlyNew := Value;
+    1:
+      FKey := Value;
+    2:
+      FForgetMissing := Value = '1';
+    3:
+      FMinAge := StrToIntDef(Value, 0);
+    4:
+      FKeepGoing := Value = '1';
+  else
+    inherited Set_ParamValues(ParamName, Value);
+  end;
+end;
+
+function TForEachBlock.Get_ParamNames(Index: Integer): WideString;
+begin
+  if Index <= High(ForEachParams) then
+    Result := ForEachParams[Index]
+  else
+    Result := inherited Get_ParamNames(Index - Length(ForEachParams));
+end;
+
+function TForEachBlock.Get_ParamCount: Integer;
+begin
+  Result := inherited Get_ParamCount + Length(ForEachParams);
 end;
 
 { TEntriesCommand }

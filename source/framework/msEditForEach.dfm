@@ -3,7 +3,7 @@ object FormEditForEach: TFormEditForEach
   Top = 0
   BorderStyle = bsDialog
   Caption = 'For each'
-  ClientHeight = 401
+  ClientHeight = 561
   ClientWidth = 465
   Color = clBtnFace
   Font.Charset = DEFAULT_CHARSET
@@ -128,25 +128,103 @@ object FormEditForEach: TFormEditForEach
     Caption = 'Search in subfolders too'
     TabOrder = 9
   end
+  object cbOnlyNew: TCheckBox
+    Left = 16
+    Top = 352
+    Width = 433
+    Height = 17
+    Caption = 'Only new entries. Those already processed are noted in this file:'
+    TabOrder = 13
+    OnClick = SourceClick
+  end
+  object edOnlyNew: TEdit
+    Left = 32
+    Top = 373
+    Width = 290
+    Height = 21
+    TabOrder = 14
+  end
+  object btOnlyNew: TButton
+    Left = 325
+    Top = 373
+    Width = 29
+    Height = 21
+    Caption = '...'
+    TabOrder = 15
+    OnClick = btOnlyNewClick
+  end
+  object btForget: TButton
+    Left = 364
+    Top = 371
+    Width = 85
+    Height = 25
+    Caption = '&Forget all...'
+    TabOrder = 16
+    OnClick = btForgetClick
+  end
+  object lbKey: TLabel
+    Left = 32
+    Top = 404
+    Width = 230
+    Height = 13
+    Caption = 'JSON: recognize an entry by this value'
+  end
+  object edKey: TEdit
+    Left = 268
+    Top = 401
+    Width = 181
+    Height = 21
+    TabOrder = 17
+  end
+  object cbForgetMissing: TCheckBox
+    Left = 32
+    Top = 429
+    Width = 417
+    Height = 17
+    Caption = 'An entry which was missing once is new when it comes back'
+    TabOrder = 18
+  end
+  object lbMinAge: TLabel
+    Left = 16
+    Top = 461
+    Width = 246
+    Height = 13
+    Caption = 'Skip files changed within the last seconds:'
+  end
+  object edMinAge: TEdit
+    Left = 268
+    Top = 458
+    Width = 60
+    Height = 21
+    TabOrder = 19
+  end
+  object cbKeepGoing: TCheckBox
+    Left = 16
+    Top = 488
+    Width = 433
+    Height = 17
+    Caption = 'Continue with the next entry after an error, fail at the end'
+    TabOrder = 20
+  end
   object btOk: TButton
     Left = 16
-    Top = 360
+    Top = 520
     Width = 75
     Height = 25
     Caption = 'Ok'
     Default = True
     ModalResult = 1
-    TabOrder = 10
+    TabOrder = 21
     OnClick = btOkClick
   end
   object btCancel: TButton
     Left = 96
-    Top = 360
+    Top = 520
     Width = 75
     Height = 25
     Cancel = True
     Caption = 'Cancel'
     ModalResult = 2
-    TabOrder = 11
+    TabOrder = 22
   end
 end
