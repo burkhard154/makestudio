@@ -26,7 +26,7 @@ uses
   System.SysUtils, System.Classes, System.JSON, System.IOUtils, System.StrUtils,
   System.Variants, Winapi.Windows, Vcl.Forms, Vcl.ExtCtrls, makestudio_TLB, msGlobals, msUtils,
   msProgram, msScriptFormat, msInputs, msSecrets, msDescribe, msApproval,
-  msApproveRun;
+  msApproveRun, msAiServices;
 
 resourcestring
   stdRunNoDesktop = 'The script was not started: there is no desktop where ' +
@@ -36,6 +36,7 @@ resourcestring
   stdRunStopped = 'The script was stopped';
   stdRunInputs = 'Inputs:';
   stdRunSecrets = 'Reads these passwords: ';
+  stdRunAiService = 'Sends texts to the AI service ';
   stdRunDefault = '(default)';
   stdRunInputUnknown = 'Unknown input "%s"';
   stdRunInputMissing = 'The input "%s" is missing';
@@ -147,6 +148,7 @@ var
   Inputs: TArray<TInputDescription>;
   D: TInputDescription;
   Name, Dir, Text: string;
+  Service: TAiService;
   I: Integer;
   IsKnown: Boolean;
 begin
@@ -185,6 +187,15 @@ begin
   Name := string.Join(', ', AFiles.Secrets);
   if Name <> '' then
     Text := Text + stdRunSecrets + Name + sLineBreak;
+  for Name in AFiles.AiServices do
+    if Name.Contains('%') then
+      Text := Text + stdRunAiService + Name + sLineBreak
+    else
+    begin
+      Service := GetAiService(Name); // fails if it is not set up
+      Text := Text + stdRunAiService + Service.Name + ' (' + Service.Address +
+        ')' + sLineBreak;
+    end;
   Result := Text;
 end;
 

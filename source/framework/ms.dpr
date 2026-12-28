@@ -52,7 +52,7 @@ program jmak;
 {$IFDEF VCL}
 fdsa
 {$ENDIF}
-  uses SysUtils, Classes, IOUtils, JSON, msProgram, msGlobals, msUtils, msResources, msScriptFormat, msDescribe, msSecrets, msSecretConsole, msPluginConsole, msMcpTools, msMcpServer, msMcpRun, msUnattended, msScheduledRun, msScheduleConsole, msApproval, DateUtils, JclAnsiStrings, makestudio_TLB;
+  uses SysUtils, Classes, IOUtils, JSON, msProgram, msGlobals, msUtils, msResources, msScriptFormat, msDescribe, msSecrets, msSecretConsole, msAiConsole, msPluginConsole, msMcpTools, msMcpServer, msMcpRun, msUnattended, msScheduledRun, msScheduleConsole, msApproval, DateUtils, JclAnsiStrings, makestudio_TLB;
 
 var
   stGlobalLog: TStringList;
@@ -373,6 +373,12 @@ begin
       Exit;
     end;
 
+    if SameText(ParamStr(1), '/ai') then
+    begin
+      ExitCode := RunAiCommand;
+      Exit;
+    end;
+
     if SameText(ParamStr(1), '/schedule') then
     begin
       ExitCode := RunScheduleCommand;
@@ -452,6 +458,7 @@ begin
       Writeln('ms /secret set <name> [/user <user name>]    store a password');
       Writeln('ms /secret delete <name>');
       Writeln('ms /secret list');
+      Writeln('ms /ai    AI services for ai.ask and ai.extract');
       Writeln('ms /plugin new <folder> [/python]    create a plugin');
       Writeln('ms /plugin check <folder | name>');
       Writeln('ms /plugin list');

@@ -90,7 +90,8 @@ type
   end;
 
   TParamKind = (pkText, pkPath, pkName, pkInt, pkBool, pkEnum,
-    pkLines, pkTexts, pkPaths, pkPathPairs, pkTextPairs, pkSimple);
+    pkLines, pkTexts, pkPaths, pkPathPairs, pkTextPairs, pkSimple,
+    pkTextLines); // like pkLines, but one line is written in quotes
 
   TParamValue = record
     Text: string;
@@ -369,6 +370,29 @@ const
     'inputs=InputCount/InputName#/InputValue#, text-pairs'#10 +
     'results=ResultCount/ResultName#/ResultVariable#, text-pairs'#10 +
     'result=Output of the program'#10 +
+    '[ai.ask]'#10'type=command.aiask'#10 +
+    'main=TaskLineCount/TaskLine#, text-lines'#10 +
+    'text=TextLineCount/TextLine#, text-lines'#10 +
+    'file=Filename, path, default='#10 +
+    'save-as=SaveAs, path, default='#10 +
+    'service=Service, text, default='#10 +
+    'model=Model, text, default='#10 +
+    'max-size=MaxSize, int, default=200000'#10 +
+    'timeout=Timeout, int, default=300'#10 +
+    'results=ResultCount/ResultName#/ResultVariable#, text-pairs'#10 +
+    'result=Answer of the AI'#10 +
+    '[ai.extract]'#10'type=command.aiextract'#10 +
+    'main=TaskLineCount/TaskLine#, text-lines'#10 +
+    'text=TextLineCount/TextLine#, text-lines'#10 +
+    'file=Filename, path, default='#10 +
+    'fields=FieldLineCount/FieldLine#, text-lines'#10 +
+    'list=IsList, bool(0|1), default=0'#10 +
+    'service=Service, text, default='#10 +
+    'model=Model, text, default='#10 +
+    'max-size=MaxSize, int, default=200000'#10 +
+    'timeout=Timeout, int, default=300'#10 +
+    'results=ResultCount/ResultName#/ResultVariable#, text-pairs'#10 +
+    'result=JSON with the fields'#10 +
     '[save-log]'#10'type=jvcsmak.savelog'#10'main=Filename, path'#10 +
     '[set]'#10'type=jvcsmak.setvariable'#10'fixed=Operation=0'#10 +
     'hidden=Varname, text'#10 + SetValues + SetFormats +
@@ -679,7 +703,8 @@ end;
 
 function TParamDescription.IsList: Boolean;
 begin
-  Result := Kind in [pkLines, pkTexts, pkPaths, pkPathPairs, pkTextPairs];
+  Result := Kind in [pkLines, pkTextLines, pkTexts, pkPaths, pkPathPairs,
+    pkTextPairs];
 end;
 
 function TParamDescription.IsPairs: Boolean;
@@ -785,7 +810,7 @@ var
   const
     Kinds: array [TParamKind] of string = ('text', 'path', 'name', 'int',
       'bool', 'enum', 'lines', 'texts', 'paths', 'path-pairs',
-      'text-pairs', 'simple');
+      'text-pairs', 'simple', 'text-lines');
   var
     P: TParamDescription;
     KindName, Args, Entry, S: string;
@@ -1546,6 +1571,8 @@ begin
       end;
     pkLines:
       AText := RenderBlock(AValue.Items);
+    pkTextLines:
+      AText := RenderText(string.Join(#10, AValue.Items));
   else
     AText := RenderList;
   end;
@@ -2250,7 +2277,7 @@ begin
   V := Default (TParamValue);
 
   case P.Kind of
-    pkLines:
+    pkLines, pkTextLines:
       if AValue.Kind = vkBlock then
         V.Items := AValue.Items
       else

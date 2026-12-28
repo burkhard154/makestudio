@@ -192,7 +192,7 @@ uses
   {$ENDIF DELPHI6_UP}
   ComServ, msResources, msGlobals, msUtils,
   msEditSetVariable, msEditSaveLog, msForEach,
-  msInputs, msExternal, msScriptFormat;
+  msInputs, msExternal, msAiCommands, msScriptFormat;
 
 
 var
@@ -204,6 +204,8 @@ var
   FDescriptionCallback: TErrorBlockCallback;
   FUseCallback: TErrorBlockCallback;
   FExternalCallbacks: array [0 .. 4] of TErrorBlockCallback;
+  FAiAskCallback: TErrorBlockCallback;
+  FAiExtractCallback: TErrorBlockCallback;
   FSaveLogCallback: TSaveLogCallback;
 
 
@@ -213,6 +215,8 @@ var
 begin
   for I := 0 to High(FExternalCallbacks) do
     FreeAndNil(FExternalCallbacks[I]);
+  FreeAndNil(FAiAskCallback);
+  FreeAndNil(FAiExtractCallback);
   FSetVariableCallback.Free;
   FSetListCallback.Free;
   FInputCallback.Free;
@@ -281,6 +285,26 @@ begin
   end;
 end;
 
+procedure AddAiCommands;
+var
+  bmp: Graphics.TBitmap;
+begin
+  bmp := Graphics.TBitmap.Create;
+  try
+    DrawTextBitmap(bmp, 'AI', $206098);
+    FAiAskCallback := TErrorBlockCallback.CreateFor(TAiAskCommand, IDAIASK,
+      stdAIASKCaption);
+    CommandTypes.Add(stdAIASKCaption, '', stSystemCategory, bmp, '', -1,
+      ICommandCallback(FAiAskCallback));
+    FAiExtractCallback := TErrorBlockCallback.CreateFor(TAiExtractCommand,
+      IDAIEXTRACT, stdAIEXTRACTCaption);
+    CommandTypes.Add(stdAIEXTRACTCaption, '', stSystemCategory, bmp, '', -1,
+      ICommandCallback(FAiExtractCallback));
+  finally
+    bmp.Free;
+  end;
+end;
+
 procedure AddInternalCommands;
 var
   bmp: Graphics.TBitmap;
@@ -324,6 +348,7 @@ begin
     bmp.Free;
   end;
   AddExternalCommands;
+  AddAiCommands;
 end;
 
 { TSetVariableCallback }

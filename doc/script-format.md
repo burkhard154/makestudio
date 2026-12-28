@@ -323,6 +323,10 @@ program "tools\check.exe"
 
 `powershell` is Windows PowerShell 5.1 with 64 bit, `version: 7` uses PowerShell 7. A failed command ends the code with an error, for example `Get-Item` of a missing file. If the last program started by the code failed, its exit code is an error too, `exit 0` at the end prevents this. Profiles are not loaded.
 
+### AI
+
+`ai.ask` and `ai.extract` let an AI service do a single step, for example summarize a log or sort messages. You have to set up the service first, see [AI in scripts](ai.md).
+
 ### Results of commands
 
 Some commands return a result. `result:` saves it in a variable:
@@ -342,6 +346,7 @@ innosetup "setup.iss"
 | `batch`, `batch-file` | Output of the commands, also their error messages. The command lines themselves are not part of it, and they are not in the log either if `result:` is used. |
 | `program`, `python`, `powershell` and the commands for files | Output of the program without its error messages |
 | `innosetup` | Path of the setup. Options for quiet mode like `/Q` are ignored if `result:` is used, because the compiler would not print the path. |
+| `ai.ask`, `ai.extract` | Answer of the [AI](ai.md) as text, or JSON with the fields |
 | `unzip` | All files of the archive with their path after extracting, as a list for `for each` |
 
 - The variable is only set if the command was successful. After an ignored error it keeps its former value.

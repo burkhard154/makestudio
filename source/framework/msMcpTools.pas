@@ -465,6 +465,8 @@ begin
       Result := string.Join(' | ', P.Names) + ' (without quotes)';
     pkLines:
       Result := 'longer text between two lines with """';
+    pkTextLines:
+      Result := 'text in quotes, or longer text between two lines with """';
     pkTexts:
       Result := 'list ["..." "..."]';
     pkPaths:

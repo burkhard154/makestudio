@@ -459,6 +459,24 @@ begin
     'InputCount=0|ResultCount=0|end|begin command.program|Filename=a|' +
     'ArgumentCount=0|InputCount=0|ResultCount=0|end',
     'powershell """'#10'  1'#10'  """'#10'  version: 7'#10#10'program "a"'#10);
+  TestRead('ai.ask "Sum up"'#10'  text: """'#10'    a'#10'      b'#10 +
+    '    """'#10'  save-as: "x.txt"'#10'  result: A',
+    ['command.aiask|SaveResult=A|TaskLineCount=1|TaskLine1=Sum up|TextLineCount=2|' +
+    'TextLine1=a|TextLine2=  b|Filename=|SaveAs=C:\scripts\test\x.txt|' +
+    'Service=|Model=|MaxSize=200000|Timeout=300|ResultCount=0']);
+  TestWrite('begin command.aiask|TaskLineCount=1|TaskLine1=a "b"|' +
+    'TextLineCount=0|Filename=C:\scripts\test\in.txt|SaveAs=|Service=|Model=|' +
+    'MaxSize=200000|Timeout=300|ResultCount=0|end',
+    'ai.ask "a ""b"""'#10'  file: "in.txt"'#10);
+  TestWrite('begin command.aiextract|TaskLineCount=2|TaskLine1=a|' +
+    'TaskLine2=b|TextLineCount=1|TextLine1=%T%|Filename=|FieldLineCount=2|' +
+    'FieldLine1=a: text|FieldLine2=b: number, x|IsList=1|Service=local|Model=m|' +
+    'MaxSize=5|Timeout=6|ResultCount=1|ResultName1=TOKENS|ResultVariable1=T|' +
+    'end', 'ai.extract """'#10'  a'#10'  b'#10'  """'#10'  text: "%T%"'#10 +
+    '  fields: """'#10'    a: text'#10'    b: number, x'#10'    """'#10 +
+    '  list: true'#10'  service: "local"'#10'  model: "m"'#10 +
+    '  max-size: 5'#10'  timeout: 6'#10 +
+    '  results: ['#10'    "TOKENS" -> "T"'#10'  ]'#10);
   TestWrite('begin command.input|Varname=A|HasDefault=1|Value=|DataType=text|' +
     'Description=|ValueCount=0|end|begin command.input|Varname=B|HasDefault=1|' +
     'Value=%A%|DataType=number|Description=|ValueCount=0|end|' +

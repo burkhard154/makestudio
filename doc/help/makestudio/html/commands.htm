@@ -77,6 +77,19 @@ with open(os.environ["MS_RESULTS"], "w") as f:
 <pre>@{ LENGTH = $env:MS_NAME.Length } | ConvertTo-Json | Set-Content $env:MS_RESULTS</pre>
 <p>Every exit code except 0 is an error, the message is the last line of the error output. In PowerShell a failed command ends the code. <a href="#saveresult">Save result</a> saves the output.</p>
 <p>If the folder of the script contains a virtual environment <code>.venv</code>, Python uses it. Make Studio does not install Python or packages.</p>
+<h2><a name="ai"></a>Ask AI, Extract with AI</h2>
+<p>An AI service does a single step of the program, for example summarize a log or sort messages. The task and the text are sent to the service which was set up on this computer with <a href="command_line.htm#ai">ms.exe /ai add</a>. Without a service nothing is sent and the program does not start.</p>
+<table>
+<tr><th>Setting</th><th>Meaning</th></tr>
+<tr><td>Task</td><td>What to do. It can be used with a text, with the text of a file or alone</td></tr>
+<tr><td>Fields</td><td>Only <b>Extract with AI</b>: one field per line, for example <code>kind: error | question</code>, <code>urgent: yes/no</code> or <code>summary: text, one sentence</code>. If the text contains several entries, the result is a list for <b>for each</b></td></tr>
+<tr><td>Save the answer as</td><td>Only <b>Ask AI</b>: also writes the answer to a file</td></tr>
+<tr><td>Service, Model</td><td>Without a service the default is used, without a model the one of the service</td></tr>
+<tr><td>Max. characters</td><td>A longer text is an error, it is not cut off</td></tr>
+<tr><td>Results</td><td><code>TOKENS=variable</code> and <code>MODEL=variable</code></td></tr>
+</table>
+<p><a href="#saveresult">Save result</a> saves the answer in a variable. The fields are used with <code>%NAME.field%</code>. The answer can be wrong, so check it or save it as a draft. Never insert it into the text of a batch command.</p>
+
 <h2><a name="saveresult"></a>Save the result of a command</h2>
 <p><b>Save result...</b> in the context menu of the program saves the result of a single command in a variable, for example the output of a batch command, the path of a setup or the files of an extracted archive. The line is marked with the name of the variable. The menu item is grey if the command has no result.</p>
 <p>The variable is only set if the command was successful.</p>

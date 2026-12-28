@@ -118,6 +118,11 @@ uses
   msJson in 'msJson.pas',
   msExternal in 'msExternal.pas',
   msEditExternal in 'msEditExternal.pas' {FormEditExternal},
+  msAiServices in 'msAiServices.pas',
+  msAiFields in 'msAiFields.pas',
+  msAiClient in 'msAiClient.pas',
+  msAiCommands in 'msAiCommands.pas',
+  msEditAi in 'msEditAi.pas' {FormEditAi},
   msEditInput in 'msEditInput.pas' {FormEditInput},
   msAskInputs in 'msAskInputs.pas' {FormAskInputs},
   msEditRaise in 'msEditRaise.pas' {FormEditRaise};

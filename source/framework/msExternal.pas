@@ -94,6 +94,7 @@ type
 // Names which can be a variable of the environment, every name only once
 procedure CheckExternalNames(const AInputs, AResults: TNamePairs);
 function IsPythonVersion(const AVersion: string): Boolean;
+procedure LogMessage(const AText: string);
 
 resourcestring
   stdPROGRAMCaption = 'Program';

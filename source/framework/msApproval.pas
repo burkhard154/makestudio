@@ -27,6 +27,7 @@ type
     FPrograms: TArray<string>;
     FUnknown: TArray<string>;
     FSecrets: TArray<string>;
+    FAiServices: TArray<string>;
     procedure Lock(const AFilename: string);
     procedure AddScript(const AFilename: string);
     procedure AddProgram(const AName, ADir: string);
@@ -43,6 +44,8 @@ type
     // "file (line): path", files which are not known before the start
     property Unknown: TArray<string> read FUnknown;
     property Secrets: TArray<string> read FSecrets; // names of the passwords
+    // names of the services which get texts, empty: the default
+    property AiServices: TArray<string> read FAiServices;
   end;
 
   TAllowedScript = record
@@ -58,6 +61,8 @@ procedure SetApprovedFiles(AFiles: TScriptFiles);
 procedure CheckApprovedFile(const AFilename: string);
 
 function ListAllowedScripts: TArray<TAllowedScript>;
+// Encrypts or decrypts data, only the same user can read them
+function CryptForUser(const ABytes: TBytes; AProtect: Boolean): TBytes;
 // Another value after every change of the list
 function GetAllowedListTime: TDateTime;
 function IsAlwaysAllowed(AFiles: TScriptFiles): Boolean;
@@ -81,7 +86,7 @@ implementation
 
 uses
   System.StrUtils, System.Hash, System.IOUtils, System.JSON, System.DateUtils,
-  msScriptFormat, msPluginFolders, msDescribe, msInputs, msProcess, msUtils;
+  msScriptFormat, msPluginFolders, msDescribe, msInputs, msProcess, msUtils, msAiCommands;
 
 var
   Approved: TScriptFiles;
@@ -206,6 +211,13 @@ begin
       else if SameText(Id, 'delphi32.module') and
         Command.FindParam('Action', Venv) and (Venv = '9') then
         AddFile(False) // run-batch
+      else if IsAiCommand(Id) then
+      begin
+        if not Command.FindParam('Service', Path) then
+          Path := '';
+        if IndexText(Path, FAiServices) < 0 then
+          FAiServices := FAiServices + [Path];
+      end
       else if SameText(Id, 'command.program') then
       begin
         if Path.Contains('%') then
@@ -297,7 +309,7 @@ begin
     GetEnvironmentVariable('APPDATA')) + 'MakeStudio\ai-access.dat';
 end;
 
-function Crypt(const ABytes: TBytes; AProtect: Boolean): TBytes;
+function CryptForUser(const ABytes: TBytes; AProtect: Boolean): TBytes;
 var
   Source, Target: TDataBlob;
   Ok: Boolean;
@@ -330,7 +342,7 @@ begin
   try
     try
       List := TJSONObject.ParseJSONValue(TEncoding.UTF8.GetString
-        (Crypt(TFile.ReadAllBytes(ListFilename), False)));
+        (CryptForUser(TFile.ReadAllBytes(ListFilename), False)));
       if List is TJSONArray then
         for Item in TJSONArray(List) do
         begin
@@ -372,8 +384,8 @@ begin
     end;
     ForceDirectories(ExtractFileDir(ListFilename));
     Temp := ListFilename + '.' + IntToStr(GetCurrentProcessId);
-    TFile.WriteAllBytes(Temp, Crypt(TEncoding.UTF8.GetBytes(List.ToJSON),
-      True));
+    TFile.WriteAllBytes(Temp, CryptForUser(TEncoding.UTF8.GetBytes
+      (List.ToJSON), True));
     if not MoveFileEx(PChar(Temp), PChar(ListFilename),
       MOVEFILE_REPLACE_EXISTING) then
     begin

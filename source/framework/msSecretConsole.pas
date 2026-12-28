@@ -12,6 +12,8 @@ interface
 
 // Evaluates the parameters. Returns the exit code
 function RunSecretCommand: Integer;
+// Hidden input, or the first line of another program or of a file
+function ReadPassword(const APrompt: string; ARepeat: Boolean = False): string;
 
 implementation
 
@@ -105,13 +107,13 @@ begin
   Result := Result.TrimRight([#13]);
 end;
 
-function ReadPassword(const AName: string): string;
+function ReadPassword(const APrompt: string; ARepeat: Boolean): string;
 begin
   InputHandle := GetStdHandle(STD_INPUT_HANDLE);
   if not GetConsoleMode(InputHandle, ConsoleMode) then
     Exit(ReadPipe);
-  Result := ReadHidden(Format(stdSecretEnter, [AName]));
-  if (Result <> '') and (ReadHidden(stdSecretRepeat) <> Result) then
+  Result := ReadHidden(APrompt);
+  if ARepeat and (Result <> '') and (ReadHidden(stdSecretRepeat) <> Result) then
     raise Exception.Create(stdSecretDifferent);
 end;
 
@@ -134,7 +136,7 @@ begin
   begin
     CheckSecretName(Name);
     User := ParamStr(5);
-    WriteSecret(Name, User, ReadPassword(Name));
+    WriteSecret(Name, User, ReadPassword(Format(stdSecretEnter, [Name]), True));
     Print(Format(stdSecretStored, [Name]));
   end
   else if SameText(Command, 'delete') and (ParamCount = 3) then

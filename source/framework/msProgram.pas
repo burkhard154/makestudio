@@ -50,7 +50,7 @@ uses
 {$ENDIF DELPHI6_UP}
   Graphics, Clipbrd,Forms, Dialogs, Controls,
   SysUtils, Windows, msvarhandler, msCommandResult, msErrorHandling, msForEach,
-  msInputs, msRun, msSecrets, msScriptFormat, msPluginFolders,
+  msInputs, msRun, msAiCommands, msSecrets, msScriptFormat, msPluginFolders,
   msPluginCommand, msJson,
   msResources;
 
@@ -703,6 +703,7 @@ type
     FReplaceInputVars: Boolean;
     procedure PrepareInputs(AStartIndex: Integer);
     procedure CheckPluginSecrets(AStartIndex: Integer);
+    procedure CheckAiServices(AStartIndex: Integer);
     function CheckPlugins: Boolean;
 
     procedure SetCanceled(Value: Boolean);
@@ -2782,6 +2783,29 @@ begin
   end;
 end;
 
+// Also in blocks: a script which demands a certain AI service must not start
+// without it
+procedure TProgram.CheckAiServices(AStartIndex: Integer);
+var
+  I: Integer;
+  Error: EInputError;
+begin
+  for I := AStartIndex to Count - 1 do
+    if IsAiCommand(Items[I].Identifier) and not Items[I].IsIgnored and
+      (TObject(Items[I].FCommand2) is TAiCommand) then
+      try
+        TAiCommand(TObject(Items[I].FCommand2)).CheckService;
+      except
+        on E: Exception do
+        begin
+          // the caller of this program cannot do anything about it
+          Error := EInputError.CreateIndex(I, E.Message);
+          Error.IsDefault := True;
+          raise Error;
+        end;
+      end;
+end;
+
 // Sets the variables of the inputs. A program which is included uses the
 // variables of its caller if they exist
 procedure TProgram.PrepareInputs(AStartIndex: Integer);
@@ -2887,6 +2911,7 @@ begin
     raise EInputError.CreateIndex(FirstMissing, Format(stdErrInputMissing,
       [Missing]));
   CheckPluginSecrets(AStartIndex);
+  CheckAiServices(AStartIndex);
   if MissingSecrets <> '' then
   begin
     // the caller of this program cannot do anything about it
@@ -3421,6 +3446,7 @@ begin
   HadError := False;
   if not IsInclude then
   begin
+    ResetAiRequests;
     ResetCommandError;
     SetErrorVariables(VarhandlerRef, Default (TProgramError));
   end;

@@ -1,6 +1,6 @@
 # AI as a command
 
-Status: December 2026. Draft, nothing of it is implemented yet. Step 6 of the [order for version 5](ideas.md#order-for-version-5-decided).
+Status: December 2026. Decided. Step 1 is implemented, see [AI in scripts](../ai.md). Step 6 of the [order for version 5](ideas.md#order-for-version-5-decided).
 
 With the [MCP server](mcp-server.md) an AI uses Make Studio. This is the other direction: a script uses an AI for a single step, such as summarizing a log or sorting messages. The sequence around it stays an ordinary script, which runs the same way every time.
 
@@ -49,7 +49,7 @@ Texts: summarize, draft, translate, sort, read values out of free text. **Calcul
 
 ## The commands
 
-A plugin `ai`, a folder with PowerShell scripts like `http`. Two commands are enough for the beginning:
+They are a part of Make Studio and not a plugin, as first planned: the limit per run, the check for passwords, the check before the start and the approval window need the core. Two commands are enough for the beginning:
 
 | Command | Result |
 |---|---|
@@ -66,7 +66,7 @@ Common parameters:
 | `max-size` | Longer input is an error, default 200,000 characters. It is never cut off silently |
 | `timeout` | Seconds without an answer until it is an error |
 
-`fields:` has one line per field: a name, and `text`, `number`, `yes/no` or the allowed values. The rest of the line explains it to the AI. Every service gets this as a JSON schema, and the plugin checks the answer again itself, because not every service enforces the schema.
+`fields:` has one line per field: a name, and `text`, `number`, `yes/no` or the allowed values. The rest of the line explains it to the AI. Every service gets this as a JSON schema, and Make Studio checks the answer again itself, because not every service enforces the schema.
 
 The task and the data are sent separately, and the data is marked as data.
 
@@ -130,17 +130,15 @@ ms /ai remove claude
 
 ## Steps
 
-1. Plugin with `ai.ask` and `ai.extract`, Claude and compatible services, `ms /ai`, check for passwords, limit per run
-2. Dialog *Extra / AI services...*, note in the approval window, help and examples
+1. **Done:** `ai.ask` and `ai.extract`, Claude and compatible services, `ms /ai`, check for passwords, limit per run, note in the approval window
+2. Dialog *Extra / AI services...*, help and examples
 3. PDF and pictures as `file`
 
 The tests use a server on the own computer which behaves like the services, including errors, so they cost nothing and need no key. At the end of step 1 there is a trial with a real service.
 
 ## Decisions
 
-Proposals, still open:
-
-| Question | Proposal | Reason |
+| Question | Decision | Reason |
 |---|---|---|
 | Which services? | Claude, and everything with the interface of OpenAI, including local ones | Two interfaces cover almost everything, the user chooses |
 | Where is the service set? | On the computer, the script can name another one | Scripts can be passed on, no key or address in them |

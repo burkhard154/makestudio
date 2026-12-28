@@ -6,6 +6,13 @@ root = os.path.realpath(tempfile.mkdtemp())
 os.environ["APPDATA"] = os.path.join(root, "roaming")
 os.environ["LOCALAPPDATA"] = os.path.join(root, "local")
 
+sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "ai"))
+import service
+ai = service.start()  # behaves like an AI service
+os.environ["MAKESTUDIO_AI_SERVICE"] = "test"
+os.environ["MAKESTUDIO_AI_ADDRESS"] = f"http://127.0.0.1:{ai.server_port}/v1"
+os.environ["MAKESTUDIO_AI_MODEL"] = "small"
+
 import client
 from client import MS, Server, check, finish, atoms
 from window import Window
@@ -72,6 +79,12 @@ python """
   """
   inputs: ["PW" -> "%PW%"]
 ''')
+write("ai.ms", '''makestudio 5
+result A
+ai.ask "MODE slow" result: A
+ai.ask "second" result: A
+''')
+write("noai.ms", 'makestudio 5\nai.ask "x" service: "nothing" save-as: "x.txt"\n')
 write("nosecret.ms", 'makestudio 5\nsecret PW from "makestudio-test-does-not-exist"\n')
 write("wrong.ms", 'makestudio 5\nset X = \n')
 subprocess.run([MS, "/convert", os.path.join(d, "part.ms"), os.path.join(d, "old.jmk")],
@@ -117,7 +130,8 @@ for args, part in (
         ({"path": "hello.ms"}, "NAME"),
         ({"path": "hello.ms", "inputs": {"NAME": "a", "X": "1"}}, "Unknown input"),
         ({"path": "hello.ms", "inputs": {"NAME": "a", "COUNT": "x"}}, "COUNT"),
-        ({"path": "nosecret.ms"}, "is not stored")):
+        ({"path": "nosecret.ms"}, "is not stored"),
+        ({"path": "noai.ms"}, '"nothing" is not set up')):
     r = s.call("run_script", **args)[2]
     check(f"not started {args}", r and r["started"] is False and not r["success"]
           and part in r["error"]["message"], r)
@@ -321,6 +335,21 @@ s.send("tools/call", {"name": "stop_run", "arguments": {"run": number}})
 a = [s.answer()["result"]["structuredContent"] for _ in "12"]
 check("stopped", all(not x["success"] and x["started"] and "stopped" in x["error"]["message"]
       and "after" not in x["log"] for x in a) and time.time() - begin < 7, a)
+start("ai.ms")
+w = Window(d)
+check("AI service in the window", f"AI service test ({os.environ['MAKESTUDIO_AI_ADDRESS']})" in w.all, w.all)
+w.wait_enabled("Run once")
+w.click("Run once")
+number += 1
+for _ in range(100):
+    if ai.seen:
+        break
+    time.sleep(0.1)
+begin = time.time()
+s.send("tools/call", {"name": "stop_run", "arguments": {"run": number}})
+a = [s.answer()["result"]["structuredContent"] for _ in "12"]
+check("AI request stopped", all(not x["success"] and "stopped" in x["error"]["message"] for x in a)
+      and time.time() - begin < 5 and len(ai.seen) == 1, (a, time.time() - begin, len(ai.seen)))
 check("stop again", s.call("stop_run", run=number)[2]["state"] == "finished")
 
 
