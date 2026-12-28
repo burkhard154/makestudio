@@ -32,7 +32,7 @@ end
 
 ## Set up a service
 
-Without a service nothing is ever sent, and Make Studio does not contain a key. Every user sets up a service once per computer:
+Without a service nothing is ever sent, and Make Studio does not contain a key. Every user sets up a service once per computer, in the editor with *Extra / AI services...* or on the command line:
 
 ```
 ms /ai add claude
@@ -47,6 +47,7 @@ ms /ai test
 - **Local programs** such as Ollama work without a key. `/key` asks for one. Without `https://` only this computer and the own network are possible.
 - The first service is the default. `ms /ai default <name>` changes it, `ms /ai list` shows all, `ms /ai remove <name>` also deletes the key.
 - `test` sends a short request and shows which model answered.
+- The dialog can also change the model of a service without the key being entered again.
 
 The key is stored in the Windows Credential Manager. It is only sent to the address it was entered for: a changed address needs the key again. The list of the services is encrypted for the user in `%APPDATA%\MakeStudio\ai-services.dat`.
 
@@ -85,6 +86,8 @@ fields: """
 - Make Studio checks the answer itself. If it does not match the fields, it is an error.
 - Use the values with `%NAME.field%` and `if NAME.field = "..."`, see [JSON](script-format.md#json).
 
+Examples: [`source/examples/ai`](../source/examples/ai), a summary of a log and the sorting of messages. The setup copies them to `examples\ai`.
+
 ## What is sent
 
 - Only the task, the fields and the text or file of the command. Not the script, not the log, not other variables.
@@ -98,7 +101,7 @@ fields: """
 
 The provider bills the tokens, Make Studio does not know the prices.
 
-- One run can send 100 requests, together with all scripts it starts with `include` and `run`. Further attempts count too. `ms /ai limit <number>` changes this. A schedule starts a new run every time.
+- One run can send 100 requests, together with all scripts it starts with `include` and `run`. Further attempts count too. *Extra / AI services...* or `ms /ai limit <number>` changes this. A schedule starts a new run every time.
 - `only-new:` prevents that the same file is sent again.
 - The reliable limit is the one in your account at the provider. Set one before a script runs by schedule.
 

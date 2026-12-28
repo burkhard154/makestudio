@@ -258,6 +258,12 @@
         <DCCReference Include="msEditAi.pas">
             <Form>FormEditAi</Form>
         </DCCReference>
+        <DCCReference Include="msAiServiceList.pas">
+            <Form>FormAiServiceList</Form>
+        </DCCReference>
+        <DCCReference Include="msEditAiService.pas">
+            <Form>FormEditAiService</Form>
+        </DCCReference>
         <DCCReference Include="msEditInput.pas">
             <Form>FormEditInput</Form>
         </DCCReference>

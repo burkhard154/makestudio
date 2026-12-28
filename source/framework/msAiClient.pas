@@ -24,6 +24,7 @@ type
     Text: string;
     Schema: TJSONObject; // nil = the answer is text
     Timeout: Integer; // seconds for everything, also for further attempts
+    Canceled: TFunc<Boolean>; // nil: when the script is stopped
   end;
 
   TAiAnswer = record
@@ -553,9 +554,17 @@ begin
   Result := Max(0, Integer(Int64(AEnd) - Int64(GetTickCount64)));
 end;
 
-procedure CheckCanceled;
+function IsCanceled(const ARequest: TAiRequest): Boolean;
 begin
-  if IsProcessCanceled then
+  if Assigned(ARequest.Canceled) then
+    Result := ARequest.Canceled()
+  else
+    Result := IsProcessCanceled;
+end;
+
+procedure CheckCanceled(const ARequest: TAiRequest);
+begin
+  if IsCanceled(ARequest) then
     raise EAiCanceled.Create('');
 end;
 
@@ -574,11 +583,11 @@ begin
     repeat
       IsRunning := WaitForSingleObject(Handle, 0) = WAIT_TIMEOUT;
       Application.ProcessMessages;
-      if IsRunning and (IsProcessCanceled or (GetRest(AEnd) = 0)) then
+      if IsRunning and (IsCanceled(ARequest) or (GetRest(AEnd) = 0)) then
       begin
         Thread.Cancel;
         Thread.WaitFor;
-        CheckCanceled;
+        CheckCanceled(ARequest);
         raise EAiError.CreateFmt(stdErrAiTimeout, [ARequest.Service.Name,
           ARequest.Timeout]);
       end;
@@ -586,7 +595,7 @@ begin
         MsgWaitForMultipleObjects(1, Handle, False, 50, QS_ALLINPUT);
     until not IsRunning;
 
-    CheckCanceled;
+    CheckCanceled(ARequest);
     if Thread.Error <> '' then
     begin
       if GetRest(AEnd) = 0 then
@@ -608,7 +617,7 @@ begin
     raise EAiError.Create(stdErrAiEmpty);
 end;
 
-procedure Wait(ASeconds: Integer);
+procedure Wait(const ARequest: TAiRequest; ASeconds: Integer);
 var
   Last: UInt64;
   Handle: THandle;
@@ -618,7 +627,7 @@ begin
   while GetRest(Last) > 0 do
   begin
     Application.ProcessMessages;
-    CheckCanceled;
+    CheckCanceled(ARequest);
     MsgWaitForMultipleObjects(0, Handle, False, Min(50, GetRest(Last)),
       QS_ALLINPUT);
   end;
@@ -651,7 +660,7 @@ begin
         ALog(Format(stdAiRetry, [E.Message, Seconds]));
       end;
     end;
-    Wait(Seconds);
+    Wait(ARequest, Seconds);
     Inc(Attempt);
   end;
 end;

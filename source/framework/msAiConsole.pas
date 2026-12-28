@@ -172,7 +172,7 @@ begin
   else if SameText(Command, 'list') and (ParamCount = 2) then
     List
   else if SameText(Command, 'test') and (ParamCount <= 3) then
-    Print(Format(stdAiTested, [TestAiService(Name,
+    Print(Format(stdAiTested, [TestAiService(Name, nil,
       procedure(AText: string)
       begin
         Print(AText);

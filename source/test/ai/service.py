@@ -32,7 +32,7 @@ class Handler(BaseHTTPRequestHandler):
         claude = self.path.endswith("/v1/messages")
         user = body["messages"][-1]["content"]
         m = re.match(r"MODE (\S+)", user)
-        mode = m[1] if m else "ok"
+        mode = m[1] if m else "slow" if body["model"] == "slow" else "ok"
         key = (mode, claude)
         n = self.server.count[key] = self.server.count.get(key, 0) + 1
 

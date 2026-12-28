@@ -4095,6 +4095,12 @@ object FormMain: TFormMain
       Hint = 'Shows the scripts which AI tools can always run'
       OnExecute = acAIAccessExecute
     end
+    object acAIServices: TAction
+      Category = 'Extra'
+      Caption = 'AI services...'
+      Hint = 'Sets up AI services for the commands of programs'
+      OnExecute = acAIServicesExecute
+    end
     object acCommandList: TAction
       Category = 'View'
       Caption = 'Commands'
@@ -4344,6 +4350,9 @@ object FormMain: TFormMain
       end
       object Plugins1: TMenuItem
         Action = acPlugins
+      end
+      object AIServices1: TMenuItem
+        Action = acAIServices
       end
       object AIAccess1: TMenuItem
         Action = acAIAccess

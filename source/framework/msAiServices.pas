@@ -53,10 +53,16 @@ const
 
 function LoadAiSettings: TAiSettings;
 // Checks and completes the values which were entered
+procedure CheckAiName(const AName: string);
+procedure CheckAiAddress(var AService: TAiService);
 procedure CheckAiService(var AService: TAiService);
 procedure CheckAiKey(const AKey: string);
-// Adds or replaces it. The first one becomes the default
-procedure SaveAiService(const AService: TAiService; const AKey: string);
+// The same interface at the same address
+function IsSameAiAddress(const A, B: TAiService): Boolean;
+// Adds or replaces it. The first one becomes the default. AKeepKey: an empty
+// key means the stored one, but only if the address is still the same
+procedure SaveAiService(const AService: TAiService; const AKey: string;
+  AKeepKey: Boolean = False);
 // False if there is none with this name
 function RemoveAiService(const AName: string): Boolean;
 procedure SetDefaultAiService(const AName: string);
@@ -69,6 +75,7 @@ function GetAiService(const AName: string): TAiService;
 function AiKeyName(const AName: string): string;
 // Empty if the service does not need one. It is not shown from now on
 function ReadAiKey(const AService: TAiService): string;
+function HasAiKey(const AService: TAiService): Boolean;
 
 resourcestring
   stdErrAiName = '"%s" is not a possible name of an AI service. Letters, ' +
@@ -77,16 +84,17 @@ resourcestring
     'example https://example.com/v1';
   stdErrAiHttp = 'The address "%s" must begin with https://. Without ' +
     'encryption only this computer and the own network are possible';
-  stdErrAiModel = 'The service "%s" needs the name of a model: /model <name>';
+  stdErrAiModel = 'The service "%s" needs the name of a model';
   stdErrAiKey = 'The key contains characters which are not possible';
   stdErrAiKeyMissing = 'The key of the AI service "%s" is missing. Store it ' +
-    'with "ms /ai add %0:s"';
+    'with Extra / AI services or "ms /ai add %0:s"';
   stdErrAiLimit = 'The limit must be a number from 1 to %d';
-  stdErrAiNone = 'No AI service is set up on this computer, see "ms /ai"';
+  stdErrAiNone = 'No AI service is set up on this computer, see ' +
+    'Extra / AI services or "ms /ai"';
   stdErrAiNoDefault = 'No AI service is the default. Choose one with ' +
-    '"ms /ai default <name>", or name it in the script with "service:"';
+    'Extra / AI services or "ms /ai default <name>", or name it in the script with "service:"';
   stdErrAiUnknown = 'The AI service "%s" is not set up on this computer, see ' +
-    '"ms /ai"';
+    'Extra / AI services or "ms /ai"';
   stdErrAiSettings = 'The AI services cannot be read from "%s": %s';
 
 implementation
@@ -114,7 +122,7 @@ end;
 
 { Checks }
 
-procedure CheckName(const AName: string);
+procedure CheckAiName(const AName: string);
 var
   C: Char;
 begin
@@ -161,15 +169,12 @@ begin
     Result := Copy(Result, 1, Length(Result) - Length(AEnd)).TrimRight(['/']);
 end;
 
-procedure CheckAiService(var AService: TAiService);
+procedure CheckAiAddress(var AService: TAiService);
 var
   URI: TURI;
   C: Char;
 begin
-  CheckName(AService.Name);
   AService.Address := Trim(AService.Address);
-  AService.Model := Trim(AService.Model);
-
   if AService.Address = '' then
     if AService.Kind = akClaude then
       AService.Address := ClaudeAddress
@@ -194,7 +199,13 @@ begin
     raise EAiError.CreateFmt(stdErrAiAddress, [AService.Address]);
   if SameText(URI.Scheme, 'http') and not IsLocalHost(URI.Host) then
     raise EAiError.CreateFmt(stdErrAiHttp, [AService.Address]);
+end;
 
+procedure CheckAiService(var AService: TAiService);
+begin
+  CheckAiName(AService.Name);
+  CheckAiAddress(AService);
+  AService.Model := Trim(AService.Model);
   if (AService.Model = '') and (AService.Kind = akClaude) then
     AService.Model := ClaudeModel;
   if AService.Model = '' then
@@ -344,14 +355,33 @@ begin
       Result := Result + [S];
 end;
 
-procedure SaveAiService(const AService: TAiService; const AKey: string);
+function IsSameAiAddress(const A, B: TAiService): Boolean;
+var
+  Other: TAiService;
+begin
+  Other := B;
+  try
+    CheckAiAddress(Other);
+  except
+    on EAiError do
+      Exit(False);
+  end;
+  Result := (A.Kind = B.Kind) and (A.Address = Other.Address);
+end;
+
+procedure SaveAiService(const AService: TAiService; const AKey: string;
+  AKeepKey: Boolean);
 var
   Settings: TAiSettings;
   Old: TAiService;
+  IsOld: Boolean;
   I: Integer;
 begin
   Settings := LoadFile;
-  if Settings.Find(AService.Name, Old) then
+  IsOld := Settings.Find(AService.Name, Old);
+  AKeepKey := AKeepKey and IsOld and (AKey = '') and AService.HasKey and
+    Old.HasKey and IsSameAiAddress(Old, AService);
+  if IsOld then
     for I := 0 to High(Settings.Services) do
     begin
       if SameText(Settings.Services[I].Name, AService.Name) then
@@ -363,7 +393,8 @@ begin
     Settings.Default := AService.Name;
 
   // the old key must never be sent to the new address
-  DeleteSecret(AiKeyName(AService.Name));
+  if not AKeepKey then
+    DeleteSecret(AiKeyName(AService.Name));
   SaveFile(Settings);
   if AKey <> '' then
     WriteSecret(AiKeyName(AService.Name), '', AKey);
@@ -429,6 +460,11 @@ end;
 function AiKeyName(const AName: string): string;
 begin
   Result := 'ai/' + AName;
+end;
+
+function HasAiKey(const AService: TAiService): Boolean;
+begin
+  Result := IsSecretStored(AiKeyName(AService.Name));
 end;
 
 function ReadAiKey(const AService: TAiService): string;

@@ -74,6 +74,22 @@ try:
     code, out = ms("/ai", "list", env=clean)
     check("list empty", code == 0 and "No AI service" in out and "100 requests" in out, out)
 
+    # --- the examples
+    examples = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "examples", "ai")
+    ex = dict(env, MAKESTUDIO_AI_SERVICE="claude", MAKESTUDIO_AI_ADDRESS=url)
+    write("build.log", "all fine")
+    code, out = ms(os.path.join(examples, "summary.ms"), "LOGFILE=" + path("build.log"), "/result", path("ex.json"), env=ex)
+    with open(path("ex.json"), encoding="utf-8-sig") as f:
+        check("example summary", code == 0 and json.load(f)["results"]["SUMMARY"].startswith("Hello"), out)
+    os.mkdir(path("messages"))
+    write("messages/a.txt", 'ANSWER {"kind": "error", "urgent": true, "summary": "It is \\"broken\\" & more"} END')
+    for _ in "12":
+        code, out = ms(os.path.join(examples, "sort-messages.ms"), "FOLDER=" + path("messages"), env=ex)
+    with open(path("messages/list.csv"), encoding="utf-8") as f:
+        lines = f.read().splitlines()
+    check("example messages", code == 0 and len(lines) == 1 and lines[0].endswith(';error;True;"It is ""broken"" & more"'),
+          (lines, out))
+
     # --- setting up. The names are unusual: the keys of the user are in Windows and
     # must not be touched. This is one after the other, the scripts below only read it
     code, out = ms("/ai", "add", "claude", url, stdin="\n")

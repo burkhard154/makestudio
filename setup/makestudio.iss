@@ -101,6 +101,7 @@ Source: "..\bin\email_plugin.commands"; DestDir: "{app}"; Flags: ignoreversion o
 Source: "..\bin\msbuild_plugin.jpl"; DestDir: "{app}"; Flags: ignoreversion overwritereadonly; Components: PLGMSBUILD
 Source: "..\bin\plugins\signing\*"; DestDir: "{app}\plugins\signing"; Flags: ignoreversion overwritereadonly; Components: PLGSIGNING
 Source: "..\source\examples\schedule\*.ms"; DestDir: "{app}\examples\schedule"; Flags: ignoreversion overwritereadonly
+Source: "..\source\examples\ai\*.ms"; DestDir: "{app}\examples\ai"; Flags: ignoreversion overwritereadonly
 Source: "..\bin\plugins\http\*"; DestDir: "{app}\plugins\http"; Flags: ignoreversion overwritereadonly; Components: PLGHTTP
 Source: "..\bin\plugins\github\*"; DestDir: "{app}\plugins\github"; Flags: ignoreversion overwritereadonly; Components: PLGGITHUB
 Source: "..\source\framework\makestudio_TLB.pas"; DestDir: "{app}\Source\Lib"; Flags: ignoreversion overwritereadonly; Components: PLGTEMPLATE

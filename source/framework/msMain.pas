@@ -135,6 +135,8 @@ type
     Plugins1: TMenuItem;
     acAIAccess: TAction;
     AIAccess1: TMenuItem;
+    acAIServices: TAction;
+    AIServices1: TMenuItem;
     Schedule1: TMenuItem;
     acCommandList: TAction;
     Bearbeiten1: TMenuItem;
@@ -265,6 +267,7 @@ type
     procedure acPasswordsExecute(Sender: TObject);
     procedure acPluginsExecute(Sender: TObject);
     procedure acAIAccessExecute(Sender: TObject);
+    procedure acAIServicesExecute(Sender: TObject);
     procedure acCommentExecute(Sender: TObject);
     procedure acReplaceExecute(Sender: TObject);
     procedure acReplaceScriptDirWithVariableExecute(Sender: TObject);
@@ -332,7 +335,7 @@ uses
   msUtils, msVarListInspect,
   msfrmLogbook, msfrmCommands, msfrmRunListListbox, Contnrs,
   msFrmSelectCommandTypeByExt, msScriptFormat, msAskInputs, msStoreSecret,
-  msSecretList, msPluginList, msApprovalList, msScheduleList,
+  msSecretList, msPluginList, msApprovalList, msScheduleList, msAiServiceList,
   System.Math;
 
 const
@@ -879,6 +882,11 @@ end;
 procedure TFormMain.acAIAccessExecute(Sender: TObject);
 begin
   DlgApprovalList;
+end;
+
+procedure TFormMain.acAIServicesExecute(Sender: TObject);
+begin
+  DlgAiServiceList;
 end;
 
 procedure TFormMain.acPluginsExecute(Sender: TObject);

@@ -85,8 +85,10 @@ procedure ResetAiRequests;
 function IsAiCommand(const AIdentifier: string): Boolean;
 // Only the names of the results which exist, each one once
 procedure CheckAiResults(const AResults: TNamePairs);
-// Short request for "ms /ai test", returns the model which answered
-function TestAiService(const AName: string; const ALog: TProc<string>): string;
+// Short request to try a service, returns the model which answered
+// ACanceled can be nil
+function TestAiService(const AName: string; const ACanceled: TFunc<Boolean>;
+  const ALog: TProc<string>): string;
 
 resourcestring
   stdAIASKCaption = 'Ask AI';
@@ -108,7 +110,7 @@ resourcestring
   stdErrAiUnusedExtract = 'The answer is not used. Add "result:"';
   stdErrAiFolder = 'The folder "%s" does not exist';
   stdErrAiRequests = 'The limit of %d AI requests per run is reached. ' +
-    '"ms /ai limit <number>" changes it';
+    'Extra / AI services or "ms /ai limit <number>" changes it';
   stdErrAiResult = 'The command has no result "%s". Possible: TOKENS, MODEL';
   stdErrAiNumber = '"%s:" must be a number from 1 to %d';
 
@@ -184,7 +186,8 @@ begin
   end;
 end;
 
-function TestAiService(const AName: string; const ALog: TProc<string>): string;
+function TestAiService(const AName: string; const ACanceled: TFunc<Boolean>;
+  const ALog: TProc<string>): string;
 var
   Request: TAiRequest;
   Answer: TAiAnswer;
@@ -196,6 +199,7 @@ begin
   Request.System := 'This is a test of the connection.';
   Request.Text := 'Reply only with the word OK.';
   Request.Timeout := 120;
+  Request.Canceled := ACanceled;
   ALog(Format(stdAiSend, [Request.Service.Name, Request.Service.Address,
     Request.Model, Length(Request.Text)]));
   Answer := AskAi(Request, nil, ALog);

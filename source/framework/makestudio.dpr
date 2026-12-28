@@ -123,6 +123,8 @@ uses
   msAiClient in 'msAiClient.pas',
   msAiCommands in 'msAiCommands.pas',
   msEditAi in 'msEditAi.pas' {FormEditAi},
+  msAiServiceList in 'msAiServiceList.pas' {FormAiServiceList},
+  msEditAiService in 'msEditAiService.pas' {FormEditAiService},
   msEditInput in 'msEditInput.pas' {FormEditInput},
   msAskInputs in 'msAskInputs.pas' {FormAskInputs},
   msEditRaise in 'msEditRaise.pas' {FormEditRaise};

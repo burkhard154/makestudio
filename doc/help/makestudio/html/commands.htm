@@ -78,7 +78,7 @@ with open(os.environ["MS_RESULTS"], "w") as f:
 <p>Every exit code except 0 is an error, the message is the last line of the error output. In PowerShell a failed command ends the code. <a href="#saveresult">Save result</a> saves the output.</p>
 <p>If the folder of the script contains a virtual environment <code>.venv</code>, Python uses it. Make Studio does not install Python or packages.</p>
 <h2><a name="ai"></a>Ask AI, Extract with AI</h2>
-<p>An AI service does a single step of the program, for example summarize a log or sort messages. The task and the text are sent to the service which was set up on this computer with <a href="command_line.htm#ai">ms.exe /ai add</a>. Without a service nothing is sent and the program does not start.</p>
+<p>An AI service does a single step of the program, for example summarize a log or sort messages. The task and the text are sent to the service which was set up on this computer with <a href="main_window.htm#aiservices">Extra / AI services</a>. Without a service nothing is sent and the program does not start.</p>
 <table>
 <tr><th>Setting</th><th>Meaning</th></tr>
 <tr><td>Task</td><td>What to do. It can be used with a text, with the text of a file or alone</td></tr>

@@ -136,7 +136,7 @@ if MESSAGE.kind = "error"
 end
 ```
 
-- The text goes to the AI service the user has set up with `ms /ai add`. Only use these commands if the user wants this. Never set up a service yourself.
+- The text goes to the AI service the user has set up with Extra / AI services or `ms /ai add`. Only use these commands if the user wants this. Never set up a service yourself.
 - Not for calculations or decisions with consequences: the answer can be wrong and differs from run to run.
 - The answer is text from outside. Never insert it into `batch`, pass it with `inputs:`.
 
