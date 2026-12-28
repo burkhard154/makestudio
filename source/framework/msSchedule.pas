@@ -13,7 +13,7 @@ unit msSchedule;
 interface
 
 uses
-  System.SysUtils;
+  System.SysUtils, msScheduleMessage;
 
 type
   EScheduleError = class(Exception);
@@ -41,6 +41,7 @@ type
     TimeLimit: Integer; // minutes
     Approved: string; // checksum, empty = also after a change
     Inputs: TArray<string>; // NAME=value
+    OnError: TErrorScript; // without a filename: the common one
     // only read
     IsEnabled: Boolean;
     IsRunning: Boolean;
@@ -55,6 +56,9 @@ type
 function AddSchedule(ASchedule: TSchedule; const ADir: string;
   AOnlyApproved: Boolean): Boolean;
 function ListSchedules: TArray<TSchedule>;
+// Checks the script and sets it for all schedules without their own one
+procedure SetErrorScript(AScript: TErrorScript; const ADir: string;
+  AOnlyApproved: Boolean);
 procedure RemoveSchedule(const AScript: string);
 procedure StartSchedule(const AScript: string);
 // 30m, 12h, 1d. Returns minutes
@@ -75,6 +79,8 @@ resourcestring
   stdScheduleClock = '"%s" is not a time. An example is 06:00';
   stdScheduleInterval = 'The time between two starts can be 1 minute to 30 days';
   stdScheduleLimit = 'The time limit can be 1 minute to 30 days';
+  stdScheduleRepeat = 'The time until the same error is reported again can ' +
+    'be 1 minute to 30 days';
   stdScheduleNoFile = 'The file "%s" does not exist';
   stdScheduleUnknown = 'There is no schedule for "%s"';
   stdScheduleInput = 'Unknown input "%s"';
@@ -308,6 +314,17 @@ begin
     ' ' + IntToStr(ASchedule.TimeLimit);
   if ASchedule.Approved <> '' then
     Result := Result + ' ' + ApprovedParam + ' ' + ASchedule.Approved;
+  if ASchedule.OnError.Filename <> '' then
+  begin
+    Result := Result + ' ' + ErrorScriptParam + ' "' +
+      ASchedule.OnError.Filename + '"';
+    if ASchedule.OnError.Approved <> '' then
+      Result := Result + ' ' + ErrorApprovedParam + ' ' +
+        ASchedule.OnError.Approved;
+    if ASchedule.OnError.RepeatEvery > 0 then
+      Result := Result + ' ' + RepeatParam + ' ' +
+        IntToStr(ASchedule.OnError.RepeatEvery);
+  end;
   for S in ASchedule.Inputs do
     Result := Result + ' "' + S + '"';
 end;
@@ -336,6 +353,21 @@ begin
     begin
       Inc(I);
       ASchedule.Approved := Words[I];
+    end
+    else if SameText(Words[I], ErrorScriptParam) and (I < High(Words)) then
+    begin
+      Inc(I);
+      ASchedule.OnError.Filename := Words[I];
+    end
+    else if SameText(Words[I], ErrorApprovedParam) and (I < High(Words)) then
+    begin
+      Inc(I);
+      ASchedule.OnError.Approved := Words[I];
+    end
+    else if SameText(Words[I], RepeatParam) and (I < High(Words)) then
+    begin
+      Inc(I);
+      ASchedule.OnError.RepeatEvery := StrToIntDef(Words[I], 0);
     end
     else
       ASchedule.Inputs := ASchedule.Inputs + [Words[I]];
@@ -491,6 +523,7 @@ begin
   if VarIsEmpty(Task) then
     raise EScheduleError.CreateFmt(stdScheduleUnknown, [AScript]);
   Folder.DeleteTask(Task.Name, 0);
+  DeleteReport(ExpandFileName(AScript));
   if (Folder.GetTasks(WITH_HIDDEN).Count = 0) and
     (Folder.GetFolders(0).Count = 0) then
     try
@@ -518,7 +551,10 @@ begin
   Result := S.Contains('$(') or (S.IndexOf('%') <> S.LastIndexOf('%'));
 end;
 
-procedure CheckInputs(var ASchedule: TSchedule; const ADir: string);
+// AGiven: names of inputs which Make Studio sets. AIsTask: the values become
+// arguments of a task
+procedure CheckInputs(const AScript: string; var AInputs: TArray<string>;
+  const ADir: string; const AGiven: array of string; AIsTask: Boolean);
 var
   Descriptions: TArray<TInputDescription>;
   D: TInputDescription;
@@ -526,13 +562,15 @@ var
   I, J: Integer;
   Name, Value: string;
 begin
-  Descriptions := ReadInputs(ASchedule.Script);
+  Descriptions := ReadInputs(AScript);
   Names := TStringList.Create;
   try
-    for I := 0 to High(ASchedule.Inputs) do
+    for Name in AGiven do
+      Names.Add(Name);
+    for I := 0 to High(AInputs) do
     begin
-      Name := ASchedule.Inputs[I].Substring(0, ASchedule.Inputs[I].IndexOf('='));
-      Value := ASchedule.Inputs[I].Substring(Length(Name) + 1);
+      Name := AInputs[I].Substring(0, AInputs[I].IndexOf('='));
+      Value := AInputs[I].Substring(Length(Name) + 1);
       if Names.IndexOf(Name) >= 0 then
         raise EScheduleError.CreateFmt(stdScheduleInputTwice, [Name]);
       Names.Add(Name);
@@ -549,9 +587,10 @@ begin
       Value := VarToStr(ConvertInput(D, Value, ADir));
       if D.DataType = itBool then
         Value := LowerCase(Value);
-      if (Value.IndexOfAny(['"', #10, #13]) >= 0) or HasPlaceholder(Value) then
+      if AIsTask and ((Value.IndexOfAny(['"', #10, #13]) >= 0) or
+        HasPlaceholder(Value)) then
         raise EScheduleError.CreateFmt(stdScheduleValue, [Name]);
-      ASchedule.Inputs[I] := D.Name + '=' + Value;
+      AInputs[I] := D.Name + '=' + Value;
     end;
 
     for D in Descriptions do
@@ -579,6 +618,30 @@ begin
   finally
     Files.Free;
   end;
+end;
+
+procedure CheckErrorScript(var AScript: TErrorScript; const ADir: string;
+  AOnlyApproved, AIsTask: Boolean);
+begin
+  AScript.Filename := ExpandFileName(AScript.Filename);
+  if not FileExists(AScript.Filename) then
+    raise EScheduleError.CreateFmt(stdScheduleNoFile, [AScript.Filename]);
+  if AIsTask and HasPlaceholder(AScript.Filename) then
+    raise EScheduleError.CreateFmt(stdSchedulePath, [AScript.Filename]);
+  if not InRange(AScript.RepeatEvery, 0, MaxMinutes) then
+    raise EScheduleError.Create(stdScheduleRepeat);
+  CheckInputs(AScript.Filename, AScript.Inputs, ADir, MessageInputs, AIsTask);
+  AScript.Approved := '';
+  if AOnlyApproved then
+    AScript.Approved := GetChecksum(AScript.Filename);
+end;
+
+procedure SetErrorScript(AScript: TErrorScript; const ADir: string;
+  AOnlyApproved: Boolean);
+begin
+  if AScript.Filename <> '' then
+    CheckErrorScript(AScript, ADir, AOnlyApproved, False);
+  SaveErrorScript(AScript);
 end;
 
 procedure AddTrigger(const ADefinition: OleVariant; const ATime: TScheduleTime);
@@ -622,7 +685,9 @@ begin
     raise EScheduleError.CreateFmt(stdSchedulePath, [ASchedule.Script]);
   if not InRange(ASchedule.TimeLimit, 1, MaxMinutes) then
     raise EScheduleError.Create(stdScheduleLimit);
-  CheckInputs(ASchedule, ADir);
+  CheckInputs(ASchedule.Script, ASchedule.Inputs, ADir, [], True);
+  if ASchedule.OnError.Filename <> '' then
+    CheckErrorScript(ASchedule.OnError, ADir, AOnlyApproved, True);
   ASchedule.Approved := '';
   if AOnlyApproved then
     ASchedule.Approved := GetChecksum(ASchedule.Script);
@@ -642,7 +707,7 @@ begin
   Definition.Settings.Priority := PRIORITY_NORMAL;
   // Make Studio ends the script itself and notes the reason
   Definition.Settings.ExecutionTimeLimit :=
-    Format('PT%dM', [ASchedule.TimeLimit + 5]);
+    Format('PT%dM', [ASchedule.TimeLimit + MessageTimeLimit + 5]);
   AddTrigger(Definition, ASchedule.Time);
   Action := Definition.Actions.Create(ACTION_EXEC);
   Action.Path := Filename;

@@ -45,6 +45,7 @@ if errorlevel 1 echo Build failed</pre>
 <tr><td><code>ms.exe /schedule list</code></td><td>Shows the schedules, the next start, the result of the last run and its log</td></tr>
 <tr><td><code>ms.exe /schedule run check.ms</code></td><td>Starts the program now, in the same way as the Task Scheduler</td></tr>
 <tr><td><code>ms.exe /schedule remove check.ms</code></td><td>Removes the schedule</td></tr>
+<tr><td><code>ms.exe /schedule on-error notify.ms</code></td><td>Starts this program after an error of a scheduled one. Without it, Windows shows a notification. <code>on-error off</code> removes the setting</td></tr>
 </table>
 <p>The program runs while you are logged on, the screen may be locked. It is ended after 12 hours, <code>/time-limit 30m</code> sets another time. With <code>/only-approved</code> it does not start any more after one of its files was changed. Passwords cannot be given here, use <a href="#secret">Secret</a>.</p>
 <h2><a name="plugin"></a>Plugins</h2>

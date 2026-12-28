@@ -12,10 +12,17 @@ unit msScheduledRun;
 
 interface
 
+uses
+  System.JSON, msScheduleMessage;
+
 const
   ScheduledParam = '/scheduled';
   TimeLimitParam = '/time-limit';
   ApprovedParam = '/approved';
+  // the script for the message after an error, if it is not the common one
+  ErrorScriptParam = '/on-error';
+  ErrorApprovedParam = '/on-error-approved';
+  RepeatParam = '/repeat'; // minutes
   DefaultTimeLimit = 12 * 60; // minutes
 
 type
@@ -25,6 +32,7 @@ type
     IsFinished: Boolean;
     IsOk: Boolean;
     Message: string;
+    Report: TMessageResult;
     function LogFile: string;
   end;
 
@@ -36,10 +44,17 @@ function IsScheduledStart: Boolean;
 // Returns the exit code
 function RunScheduled: Integer;
 
+function RunsFolder: string;
+// Nobody sees half of a file
+procedure SaveJson(const AFilename: string; AJson: TJSONObject);
+// Runs a script without a window. AArguments start with a space
+function RunScript(const AScript, AArguments, ALog, AResultFile: string;
+  ATimeLimit: Integer): TScriptResult;
+
 implementation
 
 uses
-  System.SysUtils, System.Classes, System.JSON, System.IOUtils, System.DateUtils,
+  System.SysUtils, System.Classes, System.IOUtils, System.DateUtils,
   System.Hash, System.Generics.Collections, Winapi.Windows, msProcess, msAtoms;
 
 const
@@ -105,6 +120,11 @@ begin
         Result.Started := ISO8601ToDate(S, False);
       Result.IsFinished := Json.TryGetValue<Boolean>('success', Result.IsOk);
       Json.TryGetValue<string>('message', Result.Message);
+      if Json.TryGetValue<string>('report.state', Result.Report.State) then
+      begin
+        Json.TryGetValue<Boolean>('report.success', Result.Report.IsOk);
+        Json.TryGetValue<string>('report.message', Result.Report.Error);
+      end;
     except
       on E: Exception do; // missing or damaged: a run which has not finished
     end;
@@ -167,45 +187,12 @@ begin
   Result := SameText(ParamStr(1), ScheduledParam) and (ParamCount > 1);
 end;
 
-procedure SaveState(const AFolder: string; AState: TJSONObject);
+procedure SaveJson(const AFilename: string; AJson: TJSONObject);
 begin
-  TFile.WriteAllBytes(AFolder + StateFile + '.new',
-    TEncoding.UTF8.GetBytes(AState.Format(2)));
-  // nobody sees half of a file
-  Win32Check(MoveFileEx(PChar(AFolder + StateFile + '.new'), PChar(AFolder +
-    StateFile), MOVEFILE_REPLACE_EXISTING));
-end;
-
-procedure Finish(const AFolder: string; AState: TJSONObject;
-  const AError: string; AExitCode: Cardinal);
-var
-  Json: TJSONValue;
-  IsOk: Boolean;
-  Text: string;
-begin
-  IsOk := False;
-  Text := AError;
-  Json := nil;
-  try
-    if FileExists(AFolder + ResultFile) then
-      Json := TJSONObject.ParseJSONValue(TFile.ReadAllText(AFolder +
-        ResultFile, TEncoding.UTF8));
-    if (Json <> nil) and Json.TryGetValue<Boolean>('success', IsOk) then
-    begin
-      Text := '';
-      if not IsOk then
-        Json.TryGetValue<string>('error.message', Text);
-    end
-    else if Text = '' then
-      Text := Format(stdScheduledCrashed, [AExitCode]);
-  finally
-    Json.Free;
-  end;
-  AState.AddPair('ended', DateToISO8601(Now, False));
-  AState.AddPair('success', TJSONBool.Create(IsOk));
-  if Text <> '' then
-    AState.AddPair('message', Text);
-  SaveState(AFolder, AState);
+  TFile.WriteAllBytes(AFilename + '.new',
+    TEncoding.UTF8.GetBytes(AJson.Format(2)));
+  Win32Check(MoveFileEx(PChar(AFilename + '.new'), PChar(AFilename),
+    MOVEFILE_REPLACE_EXISTING));
 end;
 
 // ParamStr of Delphi reads a backslash in front of a quote as a normal
@@ -215,58 +202,33 @@ begin
   Result := ' "' + S + '"';
 end;
 
-function RunScheduled: Integer;
+function RunScript(const AScript, AArguments, ALog, AResultFile: string;
+  ATimeLimit: Integer): TScriptResult;
 var
-  Script, Key, Folder, Arguments, Error, S: string;
-  I, TimeLimit: Integer;
-  State: TJSONObject;
   Process: TProcessInformation;
   Job: THandle;
-  ExitCode: DWORD;
+  Error: string;
+  Json: TJSONValue;
 begin
-  Script := ExpandFileName(ParamStr(2));
-  TimeLimit := DefaultTimeLimit;
-  Arguments := '';
-  I := 3;
-  while I <= ParamCount do
-  begin
-    S := ParamStr(I);
-    if SameText(S, TimeLimitParam) then
-    begin
-      Inc(I);
-      TimeLimit := StrToIntDef(ParamStr(I), DefaultTimeLimit);
-    end
-    else
-      Arguments := Arguments + Quote(S);
-    Inc(I);
-  end;
-
-  Key := GetScheduleKey(Script);
-  Folder := RunsFolder + 'schedule ' + Key + ' ' +
-    FormatDateTime('yyyymmdd-hhnnss-zzz', Now) + '\';
-  ForceDirectories(Folder);
-  State := TJSONObject.Create;
+  Result := Default (TScriptResult);
+  Result.ExitCode := 1;
+  Error := '';
+  Json := nil;
   try
-    State.AddPair('script', Script);
-    State.AddPair('started', DateToISO8601(Now, False));
-    SaveState(Folder, State);
-    Error := '';
-    ExitCode := 1;
     try
-      S := ExtractFilePath(ParamStr(0)) + 'ms.exe';
-      Job := StartInJob(S, Quote(Script) + ' /unattended /log' +
-        Quote(Folder + LogName) + ' /result' + Quote(Folder + ResultFile) +
-        Arguments, ExtractFileDir(Script), Process);
+      Job := StartInJob(ExtractFilePath(ParamStr(0)) + 'ms.exe', Quote(AScript)
+        + ' /unattended /log' + Quote(ALog) + ' /result' + Quote(AResultFile) +
+        AArguments, ExtractFileDir(AScript), Process);
       try
         ResumeThread(Process.hThread);
-        if WaitForSingleObject(Process.hProcess, Cardinal(TimeLimit) * 60000) =
+        if WaitForSingleObject(Process.hProcess, Cardinal(ATimeLimit) * 60000) =
           WAIT_TIMEOUT then
         begin
-          Error := Format(stdScheduledTimeout, [TimeLimit]);
+          Error := Format(stdScheduledTimeout, [ATimeLimit]);
           TerminateJobObject(Job, 1);
           WaitForSingleObject(Process.hProcess, 5000);
         end;
-        GetExitCodeProcess(Process.hProcess, ExitCode);
+        GetExitCodeProcess(Process.hProcess, Result.ExitCode);
         DeleteAtoms(Process.dwProcessId, Process.dwThreadId);
         // programs which were left in the background, on purpose, go on
         ReleaseJob(Job);
@@ -275,16 +237,116 @@ begin
         CloseHandle(Process.hProcess);
         CloseHandle(Job);
       end;
+      if FileExists(AResultFile) then
+        Json := TJSONObject.ParseJSONValue(TFile.ReadAllText(AResultFile,
+          TEncoding.UTF8));
     except
       on E: Exception do
         Error := E.Message;
     end;
-    Finish(Folder, State, Error, ExitCode);
+
+    if (Json <> nil) and Json.TryGetValue<Boolean>('success', Result.IsOk) then
+    begin
+      if not Result.IsOk then
+      begin
+        Json.TryGetValue<string>('error.message', Result.Message);
+        Json.TryGetValue<string>('error.command', Result.Command);
+        Json.TryGetValue<Integer>('error.line', Result.Line);
+      end;
+    end
+    else if Error <> '' then
+      Result.Message := Error
+    else
+      Result.Message := Format(stdScheduledCrashed, [Result.ExitCode]);
+  finally
+    Json.Free;
+  end;
+end;
+
+function RunScheduled: Integer;
+var
+  Script, Key, Folder, Arguments, S: string;
+  I, TimeLimit: Integer;
+  State, Item: TJSONObject;
+  Started: TDateTime;
+  Run: TScriptResult;
+  ErrorScript: TErrorScript;
+  Report: TMessageResult;
+
+  // the value behind the parameter
+  function NextParam: string;
+  begin
+    Inc(I);
+    Result := ParamStr(I);
+  end;
+
+begin
+  Script := ExpandFileName(ParamStr(2));
+  TimeLimit := DefaultTimeLimit;
+  Arguments := '';
+  ErrorScript := Default (TErrorScript);
+  I := 3;
+  while I <= ParamCount do
+  begin
+    S := ParamStr(I);
+    if SameText(S, TimeLimitParam) then
+      TimeLimit := StrToIntDef(NextParam, DefaultTimeLimit)
+    else if SameText(S, ErrorScriptParam) then
+      ErrorScript.Filename := NextParam
+    else if SameText(S, ErrorApprovedParam) then
+      ErrorScript.Approved := NextParam
+    else if SameText(S, RepeatParam) then
+      ErrorScript.RepeatEvery := StrToIntDef(NextParam, 0)
+    else
+      Arguments := Arguments + Quote(S);
+    Inc(I);
+  end;
+
+  Started := Now;
+  Key := GetScheduleKey(Script);
+  Folder := RunsFolder + 'schedule ' + Key + ' ' +
+    FormatDateTime('yyyymmdd-hhnnss-zzz', Started) + '\';
+  ForceDirectories(Folder);
+  State := TJSONObject.Create;
+  try
+    State.AddPair('script', Script);
+    State.AddPair('started', DateToISO8601(Started, False));
+    SaveJson(Folder + StateFile, State);
+
+    Run := RunScript(Script, Arguments, Folder + LogName, Folder + ResultFile,
+      TimeLimit);
+    State.AddPair('ended', DateToISO8601(Now, False));
+    State.AddPair('success', TJSONBool.Create(Run.IsOk));
+    if Run.Message <> '' then
+      State.AddPair('message', Run.Message);
+    SaveJson(Folder + StateFile, State);
+
+    try
+      Report := ReportResult(Script, Folder, Folder + LogName, Started, Run,
+        ErrorScript);
+    except
+      on E: Exception do
+      begin
+        Report.State := '?';
+        Report.IsOk := False;
+        Report.Error := E.Message;
+      end;
+    end;
+    if Report.State <> '' then
+    begin
+      Item := TJSONObject.Create;
+      State.AddPair('report', Item);
+      Item.AddPair('state', Report.State);
+      Item.AddPair('success', TJSONBool.Create(Report.IsOk));
+      if Report.Error <> '' then
+        Item.AddPair('message', Report.Error);
+      SaveJson(Folder + StateFile, State);
+    end;
   finally
     State.Free;
   end;
   DeleteOldRuns(Key);
-  Result := Integer(ExitCode);
+  Result := Integer(Run.ExitCode);
 end;
 
 end.

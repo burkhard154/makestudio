@@ -161,10 +161,14 @@ resourcestring
   stdSetListCount = 'Set variable <%s> = number of entries in <%s>';
   stdSetListResult = 'Variable "%s": %d entries';
 
+// To compare messages: the number of entries changes with every new file, the
+// failed ones do not
+function RemoveEntryTotals(const AMessage: string): string;
+
 implementation
 
 uses
-  System.Classes, System.StrUtils, System.JSON,
+  System.Classes, System.StrUtils, System.JSON, System.RegularExpressions,
   System.Generics.Collections, msProgram, msSecrets, msScriptFormat,
   msEditForEach;
 
@@ -186,6 +190,15 @@ const
 
   MaxCaption = 60;
   MaxFailed = 10; // in the message
+
+function RemoveEntryTotals(const AMessage: string): string;
+var
+  Pattern: string;
+begin
+  Pattern := TRegEx.Escape(stdErrForEachFailed)
+    .Replace('%d', '(\d+)', []).Replace('%d', '\d+', []);
+  Result := TRegEx.Replace(AMessage, Pattern, '$1 failed:');
+end;
 
 function SplitEntries(const AText: string): TArray<string>;
 var

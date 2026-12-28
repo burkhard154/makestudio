@@ -17,7 +17,7 @@ implementation
 
 uses
   System.SysUtils, System.StrUtils, Winapi.ActiveX, JclAnsiStrings, msSchedule,
-  msScheduledRun;
+  msScheduledRun, msScheduleMessage;
 
 resourcestring
   stdScheduleParameters = 'Parameters:' + sLineBreak +
@@ -28,11 +28,21 @@ resourcestring
     'ms /schedule list' + sLineBreak +
     'ms /schedule run <file>       start it now' + sLineBreak +
     'ms /schedule remove <file>' + sLineBreak +
+    'ms /schedule on-error                    show what happens after an error' +
+    sLineBreak +
+    'ms /schedule on-error <file> [options] [NAME=value ...]' + sLineBreak +
+    '                              start this script after an error' +
+    sLineBreak +
+    'ms /schedule on-error off     notification of Windows' + sLineBreak +
     '<time>: for example 15m, 1h, 1d' + sLineBreak +
     'Options:' + sLineBreak +
     '/time-limit <time>    end the script after this time, default 12h' +
     sLineBreak +
-    '/only-approved        does not start any more after a change of the script';
+    '/only-approved        does not start any more after a change of the script'
+    + sLineBreak +
+    '/on-error <file>      another script after an error, only for this one' +
+    sLineBreak +
+    '/repeat <time>        report the same error again after this time';
   stdScheduleAdded = 'Added: %s';
   stdScheduleChanged = 'Changed: %s';
   stdScheduleRemoved = 'Removed: %s';
@@ -52,6 +62,13 @@ resourcestring
   stdScheduleGone = 'the file does not exist any more';
   stdScheduleApproved = 'only approved';
   stdScheduleLimitText = 'time limit %s';
+  stdScheduleOnError = 'After an error: %s';
+  stdScheduleOnErrorOwn = 'after an error: %s';
+  stdScheduleOnErrorNone = 'After an error: notification of Windows';
+  stdScheduleRepeatText = 'again every %s';
+  stdScheduleSent = 'message was sent (%s)';
+  stdScheduleNotSent = 'the message about it failed: %s';
+  stdScheduleRepeatAlone = '/repeat is only possible together with /on-error';
 
 procedure Print(const AText: string);
 begin
@@ -61,6 +78,35 @@ end;
 function TimeText(ATime: TDateTime): string;
 begin
   Result := FormatDateTime('yyyy"-"mm"-"dd hh":"nn', ATime);
+end;
+
+function ErrorScriptText(const AFormat: string; const AScript: TErrorScript)
+  : string;
+begin
+  Result := Format(AFormat, [AScript.Filename]);
+  if AScript.RepeatEvery > 0 then
+    Result := Result + ', ' + Format(stdScheduleRepeatText,
+      [DurationText(AScript.RepeatEvery)]);
+  if AScript.Approved <> '' then
+    Result := Result + ', ' + stdScheduleApproved;
+end;
+
+procedure PrintErrorScript;
+var
+  Script: TErrorScript;
+  S: string;
+begin
+  Script := LoadErrorScript;
+  if Script.Filename = '' then
+    Print(stdScheduleOnErrorNone)
+  else
+  begin
+    Print(ErrorScriptText(stdScheduleOnError, Script));
+    if not FileExists(Script.Filename) then
+      Print('  ' + stdScheduleGone);
+    for S in Script.Inputs do
+      Print('  ' + S);
+  end;
 end;
 
 // Windows has tried to start the task, but there is no folder of a run
@@ -93,6 +139,8 @@ begin
   Print('  ' + S);
   for S in ASchedule.Inputs do
     Print('  ' + S);
+  if ASchedule.OnError.Filename <> '' then
+    Print('  ' + ErrorScriptText(stdScheduleOnErrorOwn, ASchedule.OnError));
 
   if not FileExists(ASchedule.Script) then
     Print('  ' + stdScheduleGone);
@@ -123,22 +171,28 @@ begin
       S := Format(stdScheduleFailed, [TimeText(Run.Started),
         Run.Message.Replace(#13, '').Replace(#10, sLineBreak + '    ')]);
     Print('  ' + S);
+    if (Run.Report.State <> '') and Run.Report.IsOk then
+      Print('  ' + Format(stdScheduleSent, [Run.Report.State]))
+    else if Run.Report.State <> '' then
+      Print('  ' + Format(stdScheduleNotSent, [Run.Report.Error.Replace(#13, '')
+        .Replace(#10, sLineBreak + '    ')]));
     Print('  ' + Run.LogFile);
   end;
 end;
 
-function ReadAdd(out ASchedule: TSchedule; out AOnlyApproved: Boolean): Boolean;
+// Options and inputs of "add" and "on-error". False: something is unknown
+function ReadParams(out ASchedule: TSchedule; out AOnlyApproved: Boolean;
+  out AWords: TArray<string>): Boolean;
 var
   I: Integer;
   S: string;
-  Words: TArray<string>;
 begin
   Result := False;
   ASchedule := Default (TSchedule);
   ASchedule.Script := ParamStr(3);
   ASchedule.TimeLimit := DefaultTimeLimit;
   AOnlyApproved := False;
-  Words := nil;
+  AWords := nil;
   I := 4;
   while I <= ParamCount do
   begin
@@ -150,16 +204,55 @@ begin
     end
     else if SameText(S, '/only-approved') then
       AOnlyApproved := True
+    else if SameText(S, RepeatParam) and (I < ParamCount) then
+    begin
+      Inc(I);
+      ASchedule.OnError.RepeatEvery := ReadDuration(ParamStr(I));
+      if ASchedule.OnError.RepeatEvery = 0 then
+        ASchedule.OnError.RepeatEvery := -1; // is refused later
+    end
+    else if SameText(S, ErrorScriptParam) and (I < ParamCount) and
+      (ASchedule.OnError.Filename = '') then
+    begin
+      Inc(I);
+      ASchedule.OnError.Filename := ParamStr(I);
+    end
     else if S.StartsWith('/') then
       Exit
     else if S.IndexOf('=') > 0 then
       ASchedule.Inputs := ASchedule.Inputs + [S]
     else
-      Words := Words + [S];
+      AWords := AWords + [S];
     Inc(I);
   end;
-  ASchedule.Time.Read(Words);
   Result := True;
+end;
+
+function ReadAdd(out ASchedule: TSchedule; out AOnlyApproved: Boolean): Boolean;
+var
+  Words: TArray<string>;
+begin
+  Result := ReadParams(ASchedule, AOnlyApproved, Words);
+  if not Result then
+    Exit;
+  if (ASchedule.OnError.RepeatEvery <> 0) and (ASchedule.OnError.Filename = '')
+  then
+    raise EScheduleError.Create(stdScheduleRepeatAlone);
+  ASchedule.Time.Read(Words);
+end;
+
+function ReadErrorScript(out AScript: TErrorScript; out AOnlyApproved: Boolean)
+  : Boolean;
+var
+  Schedule: TSchedule;
+  Words: TArray<string>;
+begin
+  Result := ReadParams(Schedule, AOnlyApproved, Words) and (Words = nil) and
+    (Schedule.OnError.Filename = '') and
+    (Schedule.TimeLimit = DefaultTimeLimit);
+  AScript := Schedule.OnError;
+  AScript.Filename := Schedule.Script;
+  AScript.Inputs := Schedule.Inputs;
 end;
 
 function RunScheduleCommand: Integer;
@@ -167,6 +260,7 @@ var
   Command, Script: string;
   Schedule: TSchedule;
   Schedules: TArray<TSchedule>;
+  ErrorScript: TErrorScript;
   IsOnlyApproved: Boolean;
 begin
   Result := 0;
@@ -180,6 +274,31 @@ begin
       Print(stdScheduleNone);
     for Schedule in Schedules do
       PrintSchedule(Schedule);
+    if Schedules <> nil then
+      PrintErrorScript;
+    Exit;
+  end;
+  if SameText(Command, 'on-error') then
+  begin
+    ErrorScript := Default (TErrorScript);
+    if ParamCount = 2 then
+      PrintErrorScript
+    else if SameText(Script, 'off') and (ParamCount = 3) then
+    begin
+      SetErrorScript(ErrorScript, GetCurrentDir, False);
+      PrintErrorScript;
+    end
+    else if not Script.StartsWith('/') and ReadErrorScript(ErrorScript,
+      IsOnlyApproved) then
+    begin
+      SetErrorScript(ErrorScript, GetCurrentDir, IsOnlyApproved);
+      PrintErrorScript;
+    end
+    else
+    begin
+      Print(stdScheduleParameters);
+      Result := 1;
+    end;
     Exit;
   end;
 

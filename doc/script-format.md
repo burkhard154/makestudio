@@ -417,7 +417,7 @@ After a successful run, `results` contains the described results and `error` is 
 
 `/describe` writes the inputs, the results and the names of the passwords as JSON to the output, without running the script and without loading plugins. `/check` loads the script and reports syntax errors and unknown commands as `file(line): message`. Scripts which are started with `include` or `run` are not checked. The exit code is 1 if there is an error.
 
-`/unattended` is for runs without a user: a message box is an error instead of waiting for a click. `/log <file>` writes the log into a file. `ms /schedule` starts scripts at certain times. See [schedule.md](schedule.md).
+`/unattended` is for runs without a user: a message box is an error instead of waiting for a click. `/log <file>` writes the log into a file. `/inputs <file>` reads inputs from a JSON file, for example `{"TEXT": "with \"quotes\""}`, for values which are difficult on a command line. `ms /schedule` starts scripts at certain times. See [schedule.md](schedule.md).
 
 `ms /mcp` is a server for AI tools, see [mcp-server.md](mcp-server.md).
 

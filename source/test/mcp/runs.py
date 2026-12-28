@@ -340,10 +340,10 @@ check("canceled call", not is_alive(number + 1))
 
 
 def sleepers():
-    out = subprocess.run(["wmic", "process", "get", "commandline"], capture_output=True, text=True) \
+    out = subprocess.run(["wmic", "process", "get", "commandline"], capture_output=True, text=True, errors="replace") \
         if shutil.which("wmic") else subprocess.run(
         ["powershell", "-NoProfile", "-Command", "(Get-CimInstance Win32_Process).CommandLine"],
-        capture_output=True, text=True)
+        capture_output=True, text=True, errors="replace")
     return [l for l in out.stdout.splitlines() if "/mcp-run" in l and root.lower() in l.lower()]
 
 

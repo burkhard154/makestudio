@@ -1,0 +1,15 @@
+; Short names of the script format for the e-mail plugin, see
+; doc/ideas/script-format.md
+
+[send-mail]
+type=PluginEmail.Sendemail
+main=Recipient, text
+subject=Subject, text
+text=Message, text
+help=Sends an e-mail. The mail server and its password are set in the editor with Extra / Network / Email
+help.main=Address, or several with commas
+help.subject=Subject
+help.text=Text of the e-mail
+example=send-mail "someone@example.com"
+example=  subject: "Build is ready"
+example=  text: "See the log"

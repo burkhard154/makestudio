@@ -103,6 +103,17 @@ try {
   Check 'environment' "$code $(Logins)" '0 LOGIN tester|LOGIN from-environment'
   Remove-Item Env:MAKESTUDIO_SECRET_EMAIL_PLUGIN
 
+  # the example for errors of scheduled scripts
+  $example = Join-Path $PSScriptRoot '..\..\examples\schedule\mail.ms'
+  $out = (& $Ms $example 'TO=a@example.com, b@example.com' "MESSAGE=Gr$([char]246)$([char]223)e fehlt" 2>&1) -join "`n"
+  $code = $LASTEXITCODE
+  Start-Sleep -Milliseconds 300
+  $mail = @(Receive-Job $job | ForEach-Object { $_ })
+  $to = ($mail -match '^RCPT TO') -join '|'
+  Check 'example' "$code $to $($mail -contains 'DATA Subject: Make Studio: test.ms failed')" '0 RCPT TO:<a@example.com>|RCPT TO:<b@example.com> True'
+  Check 'accents' (($mail -join "`n") -match "Gr$([char]246)$([char]223)e fehlt") $true
+  Check 'sender' (($mail -match '^DATA From:') -join '|') 'DATA From: "test" <test@example.com>'
+
   Set-ItemProperty $key username ''
   Send
   Check 'without user' "$code <$(Logins)> $($mail -contains 'DATA Subject: Test 5')" '0 <> True'

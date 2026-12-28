@@ -138,7 +138,7 @@ end;
 
 function TPluginSendemail.ExecuteItem: WordBool;
 var
-  addressItem : TIdEMailAddressItem;
+  Recipient: string;
 begin
   MakeStudio.LogMessage(StrStartSendingEmail);
   FCanceled := False;
@@ -150,16 +150,21 @@ begin
     _IdMessage1.ClearBody;
     _IdMessage1.Clear;
 
+    // otherwise letters with accents become question marks
+    _IdMessage1.ContentType := 'text/plain';
+    _IdMessage1.CharSet := 'utf-8';
+    _IdMessage1.ContentTransferEncoding := '8bit';
     _IdMessage1.Body.Clear;
     _IdMessage1.Body.Add(MakeStudio.Variables.ReplaceVarsInString(FMessage));
 
     _IdMessage1.Subject := Trim(MakeStudio.Variables.ReplaceVarsInString(FSubject));
 
-    _IdMessage1.Recipients.Clear;
-    addressItem         := _IdMessage1.Recipients.Add;
-    addressItem.Address := Trim(FRecipient);
-    addressItem.Text    := Trim(FRecipient);
+    // one or several addresses
+    Recipient := Trim(MakeStudio.Variables.ReplaceVarsInString(FRecipient));
+    _IdMessage1.Recipients.EMailAddresses := Recipient;
 
+    _IdMessage1.From.Address := gMailSenderAddress;
+    _IdMessage1.From.Name    := gMailSender;
     _IdMessage1.Sender.Address := gMailSenderAddress;
     _IdMessage1.Sender.Text    := gMailSenderAddress;
 
@@ -167,7 +172,7 @@ begin
     _IdSMTP1.Send(_IdMessage1);
 
     Result := True;
-    MakeStudio.LogMessage(StrEmailSent + FRecipient);
+    MakeStudio.LogMessage(StrEmailSent + Recipient);
   finally
     _IdSMTP1.Disconnect;
   end;

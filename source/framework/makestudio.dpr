@@ -90,6 +90,8 @@ uses
   msProcessed in 'msProcessed.pas',
   msUnattended in 'msUnattended.pas',
   msScheduledRun in 'msScheduledRun.pas',
+  msScheduleMessage in 'msScheduleMessage.pas',
+  msNotification in 'msNotification.pas',
   msEditForEach in 'msEditForEach.pas' {FormEditForEach},
   msInputs in 'msInputs.pas',
   msSecrets in 'msSecrets.pas',

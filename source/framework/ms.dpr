@@ -52,7 +52,7 @@ program jmak;
 {$IFDEF VCL}
 fdsa
 {$ENDIF}
-  uses SysUtils, Classes, msProgram, msGlobals, msUtils, msResources, msScriptFormat, msDescribe, msSecrets, msSecretConsole, msPluginConsole, msMcpTools, msMcpServer, msMcpRun, msUnattended, msScheduledRun, msScheduleConsole, msApproval, DateUtils, JclAnsiStrings, makestudio_TLB;
+  uses SysUtils, Classes, IOUtils, JSON, msProgram, msGlobals, msUtils, msResources, msScriptFormat, msDescribe, msSecrets, msSecretConsole, msPluginConsole, msMcpTools, msMcpServer, msMcpRun, msUnattended, msScheduledRun, msScheduleConsole, msApproval, DateUtils, JclAnsiStrings, makestudio_TLB;
 
 var
   stGlobalLog: TStringList;
@@ -143,7 +143,59 @@ begin
 end;
 
 // Parameters behind the name of the script: NAME=value, /result <file>,
-// /log <file>, /unattended, /approved <checksum>
+// /inputs <file>, /log <file>, /unattended, /approved <checksum>
+procedure AddInput(const AName, AValue: string);
+begin
+  if InputValues.IndexOfName(AName) >= 0 then
+  begin
+    if ParamError = '' then
+      ParamError := Format('The input "%s" is given twice', [AName]);
+  end
+  else
+    InputValues.Add(AName + '=' + AValue);
+end;
+
+// JSON with "NAME": "value", for values which are not possible on a command
+// line, for example with quotes or several lines
+procedure ReadInputFile(const AFilename: string);
+var
+  Json: TJSONValue;
+  Pair: TJSONPair;
+begin
+  Json := nil;
+  try
+    try
+      Json := TJSONObject.ParseJSONValue(TFile.ReadAllText(AFilename,
+        TEncoding.UTF8));
+    except
+      on E: Exception do
+      begin
+        ParamError := E.Message;
+        Exit;
+      end;
+    end;
+    if not(Json is TJSONObject) then
+    begin
+      ParamError := Format('The file "%s" must contain a JSON object with the ' +
+        'inputs', [AFilename]);
+      Exit;
+    end;
+    for Pair in TJSONObject(Json) do
+      if (Pair.JsonString.Value = '') or Pair.JsonString.Value.Contains('=') or
+        (Pair.JsonValue is TJSONObject) or (Pair.JsonValue is TJSONArray) or
+        (Pair.JsonValue is TJSONNull) then
+      begin
+        if ParamError = '' then
+          ParamError := Format('The value of "%s" in "%s" is not possible',
+            [Pair.JsonString.Value, AFilename]);
+      end
+      else
+        AddInput(Pair.JsonString.Value, Pair.JsonValue.Value);
+  finally
+    Json.Free;
+  end;
+end;
+
 procedure ReadParams;
 var
   i: Integer;
@@ -164,6 +216,12 @@ begin
       Inc(i);
       LogFilename := ExpandFileName(ParamStr(i));
     end
+    else if SameText(S, '/inputs') and (i < ParamCount) then
+    begin
+      Inc(i);
+      if ParamError = '' then
+        ReadInputFile(ExpandFileName(ParamStr(i)));
+    end
     else if SameText(S, '/unattended') then
       IsUnattended := True
     else if SameText(S, ApprovedParam) and (i < ParamCount) and (Approved = '')
@@ -176,11 +234,8 @@ begin
       // the first error is enough, but /result may follow
     else if (Pos('=', S) < 2) or S.StartsWith('/') then
       ParamError := Format('Unexpected parameter "%s"', [S])
-    else if InputValues.IndexOfName(Copy(S, 1, Pos('=', S) - 1)) >= 0 then
-      ParamError := Format('The input "%s" is given twice',
-        [Copy(S, 1, Pos('=', S) - 1)])
     else
-      InputValues.Add(S);
+      AddInput(Copy(S, 1, Pos('=', S) - 1), Copy(S, Pos('=', S) + 1, MaxInt));
     Inc(i);
   end;
   // the file of the last run must not be taken for the result of this one
@@ -389,7 +444,8 @@ begin
     begin
       Writeln('Usage:');
       Writeln('ms <file.jmk | file.ms> [NAME=value ...] [/result <file.json>]');
-      Writeln('   [/log <file.txt>] [/unattended]    nobody answers questions');
+      Writeln('   [/inputs <file.json>] [/log <file.txt>]');
+      Writeln('   [/unattended]    nobody answers questions');
       Writeln('ms /describe <file>    inputs, results and passwords as JSON');
       Writeln('ms /check <file>       check the syntax without running');
       Writeln('ms /convert <file.jmk> <file.ms>');
