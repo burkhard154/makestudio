@@ -98,7 +98,7 @@ fields: """
 
 The provider bills the tokens, Make Studio does not know the prices.
 
-- One run can send 100 requests, together with all scripts it starts with `include` and `run`. `ms /ai limit <number>` changes this. A schedule starts a new run every time.
+- One run can send 100 requests, together with all scripts it starts with `include` and `run`. Further attempts count too. `ms /ai limit <number>` changes this. A schedule starts a new run every time.
 - `only-new:` prevents that the same file is sent again.
 - The reliable limit is the one in your account at the provider. Set one before a script runs by schedule.
 

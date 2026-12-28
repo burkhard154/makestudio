@@ -37,9 +37,10 @@ type
   EAiCanceled = class(EAiError);
 
 // Only returns complete answers, everything else is an exception.
+// ABefore is called before every attempt and can prevent it with an exception,
 // ALog: why it takes longer
-function AskAi(const ARequest: TAiRequest; const ALog: TProc<string>)
-  : TAiAnswer;
+function AskAi(const ARequest: TAiRequest; const ABefore: TProc;
+  const ALog: TProc<string>): TAiAnswer;
 
 resourcestring
   stdAiRetry = '%s. Next attempt in %d s...';
@@ -623,8 +624,8 @@ begin
   end;
 end;
 
-function AskAi(const ARequest: TAiRequest; const ALog: TProc<string>)
-  : TAiAnswer;
+function AskAi(const ARequest: TAiRequest; const ABefore: TProc;
+  const ALog: TProc<string>): TAiAnswer;
 var
   Body: string;
   Last: UInt64;
@@ -635,6 +636,8 @@ begin
   Attempt := 1;
   while True do
   begin
+    if Assigned(ABefore) then
+      ABefore();
     try
       Exit(AskOnce(ARequest, Body, Last));
     except

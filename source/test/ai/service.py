@@ -44,6 +44,8 @@ class Handler(BaseHTTPRequestHandler):
             return error(401, "authentication_error", "invalid key " + given)
         if mode == "busy" and n < 3:
             return error(529 if claude else 429, "overloaded_error", "Overloaded", retry_after="1")
+        if mode == "still-busy":
+            return error(429, "rate_limit_error", "Slow down", retry_after="1")
         if mode == "always-busy":
             return error(429, "rate_limit_error", "Slow down", retry_after="600")
         if mode == "quota":

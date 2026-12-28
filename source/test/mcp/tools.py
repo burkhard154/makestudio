@@ -137,7 +137,7 @@ check("examples are correct", not bad, bad)
 text, err, _ = s.call("guide")
 check("guide", not err and "makestudio 5" in text and "passwords" in text and "{topics}" not in text, text)
 topics = [t.strip() for t in text.split("Other topics:")[1].split(",")]
-check("topics", len(topics) == 7, topics)
+check("topics", len(topics) == 8, topics)
 for t in topics:
     text, err, _ = s.call("guide", topic=t.upper())
     check("topic " + t, not err and text.startswith("# " + t), text)

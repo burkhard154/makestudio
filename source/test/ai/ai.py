@@ -119,6 +119,8 @@ try:
     write("sub.ms", 'makestudio 5\nai.ask "limitB" save-as: "limit.txt"\nai.ask "limitB" save-as: "limit.txt"\n')
     error("limit with run", 'run "sub.ms"\nrun "sub.ms"', "limit of 3 AI requests")
     check("limit count run", count("limitB") == 3, count("limitB"))
+    error("limit with attempts", 'ai.ask "MODE still-busy limitC" result: A', "limit of 3 AI requests")
+    check("limit count attempts", count("limitC") == 3, count("limitC"))
     ms("/ai", "limit", "100")
     code, out = ms("/ai", "list")
     check("list", "zz-local: " + url + "/v1, small  (default)" in out and "other" not in out, out)

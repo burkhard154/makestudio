@@ -198,7 +198,7 @@ begin
   Request.Timeout := 120;
   ALog(Format(stdAiSend, [Request.Service.Name, Request.Service.Address,
     Request.Model, Length(Request.Text)]));
-  Answer := AskAi(Request, ALog);
+  Answer := AskAi(Request, nil, ALog);
   ALog(Format(stdAiAnswer, [Length(Answer.Text), Answer.InputTokens,
     Answer.OutputTokens]));
   Result := Answer.Model;
@@ -361,14 +361,14 @@ begin
   // also parts which the service would not need to know
   if ContainsSecret(Request.Text) or ContainsSecret(Request.Model) then
     raise EAiError.Create(stdErrAiSecret);
-  CountRequest;
 
   if IsExtract then
     Request.Schema := CreateAiSchema(AFields, FIsList);
   try
     LogMessage(Format(stdAiSend, [AService.Name, AService.Address,
       Request.Model, Length(Request.Text)]));
-    Answer := AskAi(Request,
+    // every attempt can cost something
+    Answer := AskAi(Request, CountRequest,
       procedure(AText: string)
       begin
         LogMessage(AText);
