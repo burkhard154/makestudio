@@ -143,7 +143,7 @@ var
   ExitCode: Integer;
 begin
   ToolStudio.LogMessage(stdStartingBatch);
-  Project := GetText(stdcProjectPath);
+  Project := GetPath(stdcProjectPath);
   if not FileExists(Project) then
     raise EToolError.CreateFmt(stdeFileNotFound, [Project]);
   Passolo := GetPassoloProgram;

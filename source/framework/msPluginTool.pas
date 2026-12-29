@@ -38,6 +38,10 @@ type
     // Value with replaced variables and without quotes
     function GetText(const AName: string): string;
 
+    // The same for a path. A relative one starts at the current folder, it must
+    // be resolved before Start changes it
+    function GetPath(const AName: string): string;
+
     // Raises EToolError if something fails
     procedure Run; virtual; abstract;
     function Edit: Boolean; virtual; abstract;
@@ -370,6 +374,13 @@ function TToolCommand.GetText(const AName: string): string;
 begin
   Result := ToolStudio.Variables.ReplaceVarsInString(Values[AName]);
   Result := Trim(Result.Replace('"', ''));
+end;
+
+function TToolCommand.GetPath(const AName: string): string;
+begin
+  Result := GetText(AName);
+  if Result <> '' then
+    Result := ExpandFileName(Result);
 end;
 
 function TToolCommand.GetPreview: string;

@@ -58,7 +58,7 @@ function GetHelpProgram(const AProject: string): string;
 implementation
 
 uses
-  System.Win.Registry, System.StrUtils, msLanguage, msPluginResults,
+  System.Win.Registry, System.StrUtils, System.IOUtils, msLanguage, msPluginResults,
   helpandmanual_Vars, helpandmanual_EditHelpandmanualModule;
 
 const
@@ -156,6 +156,9 @@ begin
       Result := ChangeFileExt(AProject, '\')
     else
       Result := ExtractFilePath(AProject);
+  // relative paths start at the project
+  if Result <> '' then
+    Result := TPath.Combine(ExtractFilePath(AProject), Result);
   // only a folder
   if Result.EndsWith('\') or DirectoryExists(Result) then
     if GetFormat = hfHtml then
@@ -172,7 +175,7 @@ var
   Started: TDateTime;
 begin
   ToolStudio.LogMessage(stdStartingBatch);
-  Project := GetText(stdcProjectPath);
+  Project := GetPath(stdcProjectPath);
   if not FileExists(Project) then
     raise EToolError.CreateFmt(stdeFileNotFound, [Project]);
   if (GetFormat = hfHlp) and not IsVersion3Or4(Project) then

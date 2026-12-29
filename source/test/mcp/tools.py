@@ -100,8 +100,8 @@ check("describe", not err and "Main value: path" in text and "  update: true or 
 text, err, _ = s.call("describe_command", name="delphi.platform")
 check("describe values", "win64" in text, text)
 text, err, _ = s.call("describe_command", name="nothing.here")
-text, err, _ = s.call("describe_command", name="jvcs.sync")
-check("no stored values", not err and '"' not in text and ":" not in text, text)
+text, err, _ = s.call("describe_command", name="easybackup.backup")
+check("no stored values", not err and "\n  " in text and '"' not in text and ":" not in text, text)
 text, err, _ = s.call("describe_command", name="nothing.here")
 check("describe unknown", err and "find_commands" in text, text)
 for tool, arguments, part in [

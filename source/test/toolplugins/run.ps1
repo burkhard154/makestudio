@@ -44,6 +44,12 @@ begin wise.wiseinstaller
 end
 '@
 
+# relative paths start at the current folder, the output of Help & Manual at the project
+$relative = {
+  param($type, $names)
+  "{796D9287-1850-46A8-9C28-24E627FBC446} Version=3`nbegin $type`n  Ignore=0`n$(($names | ForEach-Object { "  $_`n" }) -join '')end"
+}
+
 # name, projects, script, exit code, result or error, arguments of the program
 $tests = @(
   @('help chm', 'p.hmxz', "help-manual `"p.hmxz`"`n  result: R", 0, 'DIR\p.chm', 'helpandmanual10 helpman [p.hmxz][/stdout][/CHM=p.chm]'),
@@ -70,6 +76,9 @@ $tests = @(
   @('wise nothing created', 'nofile.wse', "wise [`"nofile.wse`"]`n  output-dir: `"x`"", 1, '*not created the file*', '*'),
   @('wise no project', '', 'wise ["p.wse"]', 1, '*does not exist: DIR\p.wse', ''),
   @('wise old file', 'p.wse|q.wse', $old_wise, 0, '', '*[/c][/s][p.wse]*[/c][/s][q.wse]'),
+  @('help relative', 'sub\p.hmxz', (& $relative 'helpman.compile' 'Filename=sub\p.hmxz', 'Outputfile=x\a.chm', 'OutputOpt=1'), 0, '', '*[p.hmxz][/stdout][/CHM=x\a.chm]'),
+  @('passolo relative', 'sub\p.lpu', (& $relative 'passolo.translate' 'Filename=sub\p.lpu'), 0, '', '*[p.lpu][/batch]'),
+  @('wise relative', 'sub\p.wse|sub\q.wse', (& $relative 'wise.wiseinstaller' 'ExecName=sub\Wise32.exe', 'OutputDir=x', 'ProjectsCount=2', 'Project1=sub\p.wse', 'Project2=sub\q.wse'), 0, '', 'sub wise32 *[p.wse]*sub wise32 *[q.wse]'),
   @('trubus', 'p.trgroup', "trubus.build `"p.trgroup`"`n  result: R", 0, '*"open":*3*de-DE*', 'trubus trubusc [build][p.trgroup][--report][*]   '),
   @('trubus options', 'my p.trgroup', "trubus.build `"my p.trgroup`"`n  strict: true`n  push: true`n  report: `"r.json`"`n  settings: `"s.xml`"`n  extensions: `"a.b`"`n  deeplkey: `"zz_test`"", 0, '',
     '*[build][my p.trgroup][--report][r.json][--strict][--push][--settings][s.xml][--allow-extension][a.b]  test-password '),
@@ -98,7 +107,8 @@ try {
     $running = foreach ($t in $tests[$n..([Math]::Min($n + 7, $tests.Count - 1))]) {
       $folder = "$work\$($t[0])"
       $null = New-Item $folder -ItemType Directory
-      foreach ($p in $t[1] -split '\|') { if ($p) { Set-Content "$folder\$p" 'x' } }
+      foreach ($p in $t[1] -split '\|') { if ($p) { $null = New-Item (Split-Path "$folder\$p") -ItemType Directory -Force; Set-Content "$folder\$p" 'x' } }
+      if ($t[0] -eq 'wise relative') { Copy-Item "$work\tool.exe" "$folder\sub\Wise32.exe" }
       if ($t[2].StartsWith('{')) { $script = "$folder\old.jmk"; $text = $t[2].Replace('DIR', $folder) }
       else {
         $script = "$folder\test.ms"
@@ -117,8 +127,8 @@ try {
       $value = if ($exit) { $r.error.message } else { $r.results.R }
       if ($value -isnot [string] -and $value) { $value = $value | ConvertTo-Json -Depth 5 -Compress }
       $value = "$value".Replace("`r", '').Replace($x.Folder, 'DIR')
-      $log = (Get-ChildItem $x.Folder -Filter *.log | Sort-Object Name | ForEach-Object { (Get-Content $_ -Raw) }) -join '|'
-      $log = $log.Replace($x.Folder + '\', '')
+      $log = (Get-ChildItem $x.Folder -Filter *.log -Recurse | Sort-Object Name | ForEach-Object { (Get-Content $_ -Raw) }) -join '|'
+      $log = $log.Replace($x.Folder + '\', '').Replace('=sub\', '=')
       $out = Get-Content "$($x.Folder)\out.txt" -Raw -Encoding oem
       $hidden = $out -notmatch 'test-password'
       $wanted = $t[5].Replace('[', '`[').Replace(']', '`]')

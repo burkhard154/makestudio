@@ -171,7 +171,7 @@ function TWiseCommand.GetWiseProgram(const AProject: string): string;
 var
   Selected: string;
 begin
-  Selected := GetText(stdcExecPath);
+  Selected := GetPath(stdcExecPath);
   // both programs are in the same folder
   if Selected <> '' then
     if IsWindowsInstaller(AProject) then
@@ -188,7 +188,7 @@ end;
 procedure TWiseCommand.Compile(const AProject, AFolder: string;
   ASetups: TStrings);
 var
-  Setup, Target, Arguments: string;
+  Setup, Target, Arguments, OldFolder: string;
   ExitCode: Integer;
   Started: TDateTime;
 begin
@@ -222,8 +222,14 @@ begin
   end;
 
   Started := Now;
-  ExitCode := Start(GetWiseProgram(AProject), Arguments,
-    ExtractFilePath(AProject));
+  // the following commands must not notice the other folder
+  OldFolder := GetCurrentDir;
+  try
+    ExitCode := Start(GetWiseProgram(AProject), Arguments,
+      ExtractFilePath(AProject));
+  finally
+    SetCurrentDir(OldFolder);
+  end;
   if ToolCanceled then
     Exit;
   if ExitCode <> 0 then
@@ -254,7 +260,7 @@ end;
 
 procedure TWiseCommand.Run;
 var
-  Setups: TStringList;
+  Setups, Files: TStringList;
   Folder, Project: string;
 begin
   ToolStudio.LogMessage(stdStartingBatch);
@@ -268,17 +274,22 @@ begin
       raise EToolError.CreateFmt(stdeFolder, [Folder]);
   end;
   Setups := TStringList.Create;
+  Files := TStringList.Create;
   try
+    // all of them first, the current folder changes with every start
     for Project in FProjects do
+      Files.Add(ExpandFileName(Trim(string(ToolStudio.Variables.
+        ReplaceVarsInString(Project)).Replace('"', ''))));
+    for Project in Files do
     begin
-      Compile(Trim(string(ToolStudio.Variables.ReplaceVarsInString(Project))
-        .Replace('"', '')), Folder, Setups);
+      Compile(Project, Folder, Setups);
       if ToolCanceled then
         Exit;
     end;
     if Setups.Count > 0 then
       SetPluginResult(ToolStudio, Setups.Text.TrimRight);
   finally
+    Files.Free;
     Setups.Free;
   end;
 end;
