@@ -1,0 +1,34 @@
+{
+  "format": 1,
+  "plugin": "Signiert Dateien und prüft Signaturen",
+  "commands": {
+    "sign": {
+      "description": "Signiert eine Datei mit einem Zertifikat, zum Beispiel ein Setup",
+      "inputs": {
+        "FILE": "Datei, die signiert wird",
+        "CERTIFICATE": "Zertifikat von Windows: Name oder Fingerabdruck. Leer: das einzige zum Signieren von Code",
+        "PFX": "Oder eine Zertifikatsdatei (*.pfx), ihr Passwort steht unten",
+        "DESCRIPTION": "Name des Programms, Windows zeigt ihn vor einer Installation",
+        "TIMESTAMP_URL": "Zeitstempelserver. Leer: kein Zeitstempel, die Signatur läuft mit dem Zertifikat ab"
+      },
+      "secrets": {
+        "PASSWORD": "Passwort der Zertifikatsdatei"
+      },
+      "results": {
+        "THUMBPRINT": "Fingerabdruck des benutzten Zertifikats"
+      }
+    },
+    "verify": {
+      "description": "Prüft die Signatur einer Datei. Eine fehlende oder ungültige ist ein Fehler",
+      "inputs": {
+        "FILE": "Signierte Datei",
+        "SIGNER": "Erwartetes Zertifikat: der vollständige Name oder der Fingerabdruck. Leer: jedes vertrauenswürdige"
+      },
+      "results": {
+        "NAME": "Name des Zertifikats",
+        "THUMBPRINT": "Fingerabdruck des Zertifikats",
+        "TIMESTAMP": "True, wenn die Signatur einen Zeitstempel hat"
+      }
+    }
+  }
+}

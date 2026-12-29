@@ -125,6 +125,10 @@ msgstr "\"%s\" ist hier nicht möglich. Mögliche Werte: %s"
 msgid "\"%s\" is not possible. Examples are 15m, 1h and 1d"
 msgstr "„%s“ ist nicht möglich. Beispiele sind 15m, 1h und 1d"
 
+#: framework/msPluginLanguage.pas
+msgid "\"%s\" is not the code of a language, for example \"de\" or \"pt-BR\""
+msgstr "„%s“ ist kein Sprachkürzel, zum Beispiel „de“ oder „pt-BR“"
+
 #: framework/msForEach.pas
 msgid "\"%s\" is only possible together with \"only-new\""
 msgstr "\"%s\" ist nur zusammen mit \"only-new\" möglich"
@@ -257,6 +261,14 @@ msgstr "%s, Zeile %d: %s"
 #: framework/msAiClient.pas
 msgid "%s. Next attempt in %d s..."
 msgstr "%s. Nächster Versuch in %d s..."
+
+#: framework/msPluginFolders.pas
+msgid "%s: \"%s\" does not exist in the plugin, or it is not a text"
+msgstr "%s: „%s“ gibt es im Plugin nicht, oder es ist kein Text"
+
+#: framework/msPluginFolders.pas
+msgid "%s: \"%s\" is not translated"
+msgstr "%s: „%s“ ist nicht übersetzt"
 
 #: plugins/pluginversion/SimpleRCVersionInfo.pas
 msgid "%s: Version \"%s\" is not valid!"
@@ -2798,6 +2810,10 @@ msgstr "Sprachneutral"
 msgid "Language: %s"
 msgstr "Sprache: %s"
 
+#: framework/msPluginList.pas
+msgid "Languages: en, %s"
+msgstr "Sprachen: en, %s"
+
 #: framework/msScheduleText.pas
 msgid "last run %s: error: %s"
 msgstr "letzter Lauf %s: Fehler: %s"
@@ -5337,6 +5353,10 @@ msgstr "Das Zeitlimit kann 1 Minute bis 30 Tage betragen"
 msgid "The time until the same error is reported again can be 1 minute to 30 days"
 msgstr "Die Zeit, bis derselbe Fehler erneut gemeldet wird, kann 1 Minute bis 30 Tage betragen"
 
+#: framework/msPluginLanguage.pas
+msgid "The translation was made for a newer version of Make Studio"
+msgstr "Die Übersetzung ist für eine neuere Version von Make Studio"
+
 #: framework/msSchedule.pas
 msgid "The value of \"%s\" cannot be used here: quotes, several lines, $( and %%NAME%% are not possible. Write it into a script which starts this one with \"run\""
 msgstr "Der Wert von „%s“ kann hier nicht verwendet werden: Anführungszeichen, mehrere Zeilen, $( und %%NAME%% sind nicht möglich. Er gehört in ein Skript, das dieses hier mit \"run\" startet"
@@ -5372,6 +5392,10 @@ msgstr "Bei der Ausführung sind Fehler aufgetreten - Protokoll öffnen?"
 #: framework/msPluginList.pas
 msgid "They will be lost. Continue?"
 msgstr "Sie gehen verloren. Fortfahren?"
+
+#: framework/msPluginLanguage.pas
+msgid "This is not a JSON object (UTF-8) with \"format\": 1"
+msgstr "Das ist kein JSON-Objekt (UTF-8) mit \"format\": 1"
 
 #: framework/msResources.pas
 msgid "This item has no function"

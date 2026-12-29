@@ -8,9 +8,14 @@ language in bin/locale:
 - all forms can be created; nothing is cut off or overlaps, and no access key is
   used twice, if this is not so in English too
 - scripts are saved exactly as in English
+- descriptions of a plugin without a DLL are translated, missing ones are English
+
+With --dialogs <folder> it only opens the dialogs of all commands and saves a
+picture of each one, for every language.
 """
 import filecmp
 import glob
+import json
 import os
 import shutil
 import subprocess
@@ -23,6 +28,19 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.normpath(os.path.join(HERE, '..', '..', '..'))
 TEST_KEY = r'Software\makestudio-languagetest'
 failed = []
+
+
+ENGLISH = [
+    ('copy', 'Copies a text', 'Kopiert einen Text zweite Zeile'),
+    ('copy result', 'The copy', 'Die Kopie'),
+    ('copy TEXT', 'Text to copy', 'Text für die Kopie'),
+    ('copy COUNT', 'How often', 'How often'),
+    ('copy KEY', 'Password', 'Passwort'),
+    ('copy COPY', 'The copy', 'Die Kopie'),
+    ('copy COPIES', 'Number of copies', 'Anzahl der Kopien')]
+PLUGIN_TEXTS = {
+    'en': ['plugin\t'] + [f'languages.{name}\t{text}={text}' for name, text, _ in ENGLISH],
+    'de': ['plugin\tKopiert Texte'] + [f'languages.{name}\t{german}={text}' for name, text, german in ENGLISH]}
 
 
 def check(ok, text):
@@ -50,8 +68,21 @@ def delete_key(name):
         pass
 
 
+def pictures(folder, target):
+    for language in ['en'] + sorted(os.listdir(os.path.join(ROOT, 'bin', 'locale'))):
+        os.makedirs(os.path.join(target, language), exist_ok=True)
+        with tempfile.TemporaryDirectory() as data:
+            for line in run(os.path.join(folder, 'languagetest.exe'), language, data, 'dialogs',
+                            os.path.join(target, language)):
+                if not line.startswith('dialog\t'):
+                    print(language, line)
+        delete_key(TEST_KEY)
+
+
 def main():
     folder = os.path.abspath(sys.argv[1])
+    if sys.argv[2:3] == ['--dialogs']:
+        return pictures(folder, os.path.abspath(sys.argv[3]))
     r = subprocess.run([sys.executable, os.path.join(ROOT, 'localize', 'texts.py'), '--check'])
     check(r.returncode == 0, 'texts.py --check')
     locale = os.path.join(ROOT, 'bin', 'locale')
@@ -100,6 +131,24 @@ def main():
             for name in different + errors:
                 check(False, f'{language}: script {name} is different')
             print(f'{language}: {len(files)} scripts compared')
+
+        plugin = os.path.join(ROOT, 'source', 'test', 'pluginfolders', 'languages')
+        for language in 'de', 'en':
+            data = os.path.join(temp, 'data-plugin-' + language)
+            os.makedirs(data)
+            texts = run(os.path.join(folder, 'languagetest.exe'), language, data, 'plugin', plugin)
+            check(texts == PLUGIN_TEXTS[language], f'{language}: plugin: {texts}')
+
+        entry = {'version': '1', 'package': 'a.zip', 'sha256': '0' * 64, 'description': 'Copies'}
+        catalog = os.path.join(temp, 'catalog.json')
+        with open(catalog, 'w', encoding='utf-8') as f:
+            json.dump({'format': 1, 'plugins': [
+                {**entry, 'name': 'a', 'languages': ['de', 'fr', '../x', 5], 'descriptions': {'de': 'Kopiert\nüber'}},
+                {**entry, 'name': 'b', 'languages': 'de', 'descriptions': ['x']}]}, f)
+        for language, text in ('de', 'Kopiert über\tde,fr\tTRUE'), ('en', 'Copies\tde,fr\tFALSE'):
+            texts = run(os.path.join(folder, 'languagetest.exe'), language, data, 'catalog', catalog)
+            check(texts == ['a\t' + text, 'b\tCopies\t\tFALSE'], f'{language}: catalog: {texts}')
+        delete_key(TEST_KEY)
     print(len(failed), 'failed')
     sys.exit(1 if failed else 0)
 

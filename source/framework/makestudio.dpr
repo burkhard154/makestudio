@@ -111,6 +111,7 @@ uses
   msDescribe in 'msDescribe.pas',
   msRun in 'msRun.pas',
   msPluginFolders in 'msPluginFolders.pas',
+  msPluginLanguage in 'msPluginLanguage.pas',
   msPluginCatalog in 'msPluginCatalog.pas',
   msPluginInstall in 'msPluginInstall.pas',
   msPluginList in 'msPluginList.pas' {FormPluginList},

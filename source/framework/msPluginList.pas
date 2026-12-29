@@ -113,6 +113,7 @@ resourcestring
   stdPluginsAuthor = 'Author: %s';
   stdPluginsLicense = 'License: %s';
   stdPluginsNeeds = 'Needs: %s';
+  stdPluginsLanguages = 'Languages: en, %s';
   stdPluginsCommands = 'Commands: %s';
   stdPluginsFolder = 'Folder: %s';
   stdPluginsAddress = 'Address or folder of the catalog, empty for the ' +
@@ -286,6 +287,18 @@ begin
   end;
 end;
 
+// Also of plugins which are not in the catalog, if they have a translation
+function DescriptionOf(const ARow: TPluginRow): string;
+var
+  Plugin: TPluginFolder;
+begin
+  Result := ARow.Entry.LocalDescription;
+  if (Result = '') and ARow.IsInstalled then
+    for Plugin in GetInstalledPlugins do
+      if SameText(Plugin.Folder, ARow.Installed.Folder) then
+        Result := GetPluginText(Plugin);
+end;
+
 procedure TFormPluginList.FillList(const ASelected: string);
 
   function InstalledText(const ARow: TPluginRow): string;
@@ -318,7 +331,7 @@ begin
         Item.Caption := FRows[I].Name;
         Item.SubItems.Add(InstalledText(FRows[I]));
         Item.SubItems.Add(FRows[I].Entry.Version);
-        Item.SubItems.Add(FRows[I].Entry.Description);
+        Item.SubItems.Add(DescriptionOf(FRows[I]));
         Item.Data := Pointer(NativeInt(I));
         if SameText(FRows[I].Name, ASelected) then
           Selected := Item.Index;
@@ -387,7 +400,7 @@ procedure TFormPluginList.UpdateControls;
   var
     Commands, Parts: TArray<string>;
   begin
-    Result := ARow.Entry.Description;
+    Result := DescriptionOf(ARow);
     Commands := CommandNames(ARow);
     if Commands <> nil then
       Result := Result + sLineBreak + Format(stdPluginsCommands,
@@ -395,6 +408,9 @@ procedure TFormPluginList.UpdateControls;
     Parts := nil;
     if ARow.Entry.Needs <> '' then
       Parts := Parts + [Format(stdPluginsNeeds, [ARow.Entry.Needs])];
+    if ARow.Entry.Languages <> nil then
+      Parts := Parts + [Format(stdPluginsLanguages,
+        [string.Join(', ', ARow.Entry.Languages)])];
     if ARow.Entry.Author <> '' then
       Parts := Parts + [Format(stdPluginsAuthor, [ARow.Entry.Author])];
     if ARow.Entry.License <> '' then

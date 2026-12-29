@@ -131,6 +131,34 @@ $file = Get-Item $env:MS_FILE
 
 Other programs work the same way with [`program`](script-format.md#other-programs).
 
+## Several languages
+
+Write the script in English. Translations are files in the folder `lang`, one per language, named after its code: `de.json`, `fr.json`, `pt-BR.json`. Make Studio shows them in the dialog of the command and in the list of plugins if the user has selected this language.
+
+```json
+{
+  "format": 1,
+  "plugin": "Dateien in den Shop laden",
+  "commands": {
+    "upload": {
+      "description": "Lädt eine Datei hoch",
+      "inputs": { "FILE": "Datei, die hochgeladen wird" },
+      "secrets": { "TOKEN": "Zugriffstoken" },
+      "results": { "URL": "Adresse der Datei" }
+    }
+  }
+}
+```
+
+- `plugin` describes the plugin in the list. Below `commands` are the names of the scripts without `.ms`.
+- Save the file as UTF-8.
+- Names of commands, inputs and results are never translated, because they are part of the scripts.
+- Everything which is missing is shown in English. `ms /plugin check` reports missing texts as warnings, and incorrect files or unknown names as errors.
+- `ms.exe` and the MCP server always use the English texts. If an AI tool wants to run a script, the window for the approval shows the script itself and no translations.
+- **Messages of your program:** the environment variable `MS_LANGUAGE` contains the language, for example `de` or `en`. You do not have to use it. It is `en` if `ms.exe` runs the script.
+
+A script which uses the plugin should compare `ErrorCode` or a result, not the text of `ErrorMessage`. It can be translated.
+
 ## Test and check
 
 - `ms sign.ms FILE=setup.exe` starts the script of a command directly.
@@ -208,10 +236,20 @@ github.release "v5.0"
 
 ## Plugins with a DLL
 
-They can add own dialogs and menu items, and must be built for 64 bit. The interface is described in the help under *Creating plugins*. 
+They can add own dialogs and menu items, and must be built for 64 bit. The interface is described in the help under *Creating plugins*.
 
 | Language | Start with |
 |---|---|
 | Delphi | The wizard in the menu *Extra* creates a project for Delphi 12 and 13 |
 | C# (.NET Framework 4) | The same wizard, or the example in [source/examples/csharp](../source/examples/csharp/README.md) |
 | C++ | The example in [source/examples/cpp](../source/examples/cpp/README.md) |
+
+`IJApplication2.ApplicationLanguage` returns the language of Make Studio, for example `de`, and `en` in `ms.exe`. A plugin which wants to be translated reads it in `RegisterPlugin`:
+
+| Language | How |
+|---|---|
+| Delphi | GnuGetText with a file of its own, `locale\<language>\LC_MESSAGES\<plugin>.mo` next to the DLL. Add `gnugettext.pas` and `msLanguage.pas` from `source/framework` to the project, call `StartTranslation('<plugin>', Language)` and derive the forms from `TLocalizedForm` |
+| C# | `Thread.CurrentThread.CurrentUICulture = new CultureInfo(language)`, the texts are in `.resx` files |
+| C++ | The plugin selects its texts itself |
+
+What is saved in a script must be the same in every language, for example the caption of a command or a selected value. Make Studio translates only what it shows.

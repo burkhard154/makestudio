@@ -28,6 +28,7 @@ uses
   Vcl.StdCtrls, Vcl.ComCtrls, Vcl.ExtCtrls, Vcl.Forms, Vcl.Menus,
   Vcl.Imaging.pngimage, JvMenus, makestudio_TLB, msGlobals, msUtils,
   msProgram, msLanguage, msLanguageSettings, msAtoms,
+  msScriptFormat, msPluginFolders, msPluginCatalog,
   msAiServiceList, msApprovalList, msApproveRun, msAskInputs, msEditAi,
   msEditAiService, msEditComment, msEditDirectories, msEditErrorScript,
   msEditExternal, msEditFor, msEditForEach, msEditHead, msEditIf,
@@ -325,12 +326,48 @@ begin
 end;
 
 // The dialogs of all commands, also the ones of the plugins
+type
+  TEmptyForm = class(TForm)
+  public
+    constructor Create(AOwner: TComponent); override;
+  end;
+
+constructor TEmptyForm.Create(AOwner: TComponent);
+begin
+  CreateNew(AOwner);
+end;
+
+// Descriptions as the dialogs show them. "=" separates the English text
+procedure PrintPlugin(const AFolder: string);
+var
+  Plugin: TPluginFolder;
+  Command: TCommandDescription;
+  D: TPluginDescription;
+  I: Integer;
+begin
+  Plugin := LoadPluginFolder(AFolder);
+  Writeln('plugin'#9, GetPluginText(Plugin));
+  for Command in Plugin.Commands do
+  begin
+    D := TPluginDescription(Command);
+    Writeln(D.Name, #9, D.LocalText, '=', D.Text);
+    Writeln(D.Name, ' result'#9, D.LocalResultText, '=', D.ResultText);
+    for I := 0 to High(D.Items) do
+      Writeln(D.Name, ' ', D.LocalItems[I].Name, #9,
+        D.LocalItems[I].Description, '=', D.Items[I].Description);
+  end;
+end;
+
 procedure ShowDialogs(const AFolder: string);
 var
   Camera: TCameraThread;
   Command: TCommand;
+  Main: TEmptyForm;
   I: Integer;
 begin
+  // the dialogs of plugins without a DLL are centered on it, it stays hidden
+  Application.ShowMainForm := False;
+  Application.CreateForm(TEmptyForm, Main);
   Camera := TCameraThread.Create(True);
   Camera.Folder := AFolder;
   Camera.Name := 'start';
@@ -339,8 +376,10 @@ begin
   InitializeApplication;
   for I := 0 to CommandTypes.Count - 1 do
     try
+      Programhandler.New;
       Camera.Name := CommandTypes[I].Identifier;
       Command := TCommand.Create(CommandTypes[I], Programhandler);
+      Programhandler.Add(Command);
       Writeln('dialog'#9, CommandTypes[I].Identifier, #9, Command.Edit);
     except
       on E: Exception do
@@ -348,6 +387,13 @@ begin
     end;
   Camera.Terminate;
   Camera.WaitFor;
+end;
+
+procedure Quit;
+begin
+  Flush(Output);
+  DeleteAtoms(GetCurrentProcessId, MainThreadID);
+  TerminateProcess(GetCurrentProcess, 0);
 end;
 
 begin
@@ -370,18 +416,27 @@ begin
       InitGlobals;
       CheckForms(ParamStr(2));
       // the main window can only be closed if it was visible
-      Flush(Output);
-      DeleteAtoms(GetCurrentProcessId, MainThreadID);
-      TerminateProcess(GetCurrentProcess, 0);
+      Quit;
     end
     else if ParamStr(1) = 'dialogs' then
     begin
       // there is no main window for the menu items of the plugins
       ShowDialogs(ParamStr(2));
-      Flush(Output);
-      DeleteAtoms(GetCurrentProcessId, MainThreadID);
-      TerminateProcess(GetCurrentProcess, 0);
     end
+    else if ParamStr(1) = 'catalog' then
+    begin
+      for var Entry in LoadCatalog(ParamStr(2)).Entries do
+        Writeln(Entry.Name, #9, Entry.LocalDescription, #9,
+          string.Join(',', Entry.Languages), #9, Entry.Matches('kopiert'));
+      Quit;
+    end
+    else if ParamStr(1) = 'plugin' then
+    begin
+      PrintPlugin(ParamStr(2));
+      Quit;
+    end
+    else if ParamStr(1) <> 'scripts' then
+      raise Exception.Create('Unknown: ' + ParamStr(1))
     else
     begin
       InitGlobals(mkCommandLine);

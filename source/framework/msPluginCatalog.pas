@@ -28,6 +28,9 @@ type
     Needs: string; // other programs, for example Python
     Homepage: string; // empty or https
     Commands: TArray<string>;
+    // In the language of the user. English if there is no translation
+    LocalDescription: string;
+    Languages: TArray<string>; // without English
     Package: string; // file, relative to the catalog
     Sha256: string;
     function Matches(const AText: string): Boolean;
@@ -65,7 +68,7 @@ implementation
 uses
   System.Classes, System.StrUtils, System.Math, System.JSON, System.Hash,
   System.IOUtils, System.Net.HttpClient, System.Net.URLClient, Registry,
-  Windows, msUtils, msPluginFolders;
+  Windows, msUtils, msLanguage, msPluginFolders, msPluginLanguage;
 
 resourcestring
   stdCatalogRead = 'The catalog "%s" cannot be read: %s';
@@ -353,6 +356,34 @@ begin
     Result := Result and CharInSet(C, ['0' .. '9', 'a' .. 'f', 'A' .. 'F']);
 end;
 
+// "descriptions": {"de": "..."}
+procedure ReadLanguages(AItem: TJSONObject; var AEntry: TCatalogEntry);
+var
+  P: TJSONPair;
+  Language: string;
+begin
+  AEntry.LocalDescription := AEntry.Description;
+  if AItem.Values['languages'] is TJSONArray then
+    for var Value in TJSONArray(AItem.Values['languages']) do
+      if (Value is TJSONString) and IsLanguageCode(Value.Value) then
+        AEntry.Languages := AEntry.Languages + [Value.Value];
+  if not(AItem.Values['descriptions'] is TJSONObject) then
+    Exit;
+  // "de-CH" uses the text for "de" if there is none of its own
+  Language := GetProgramLanguage;
+  while Language <> '' do
+  begin
+    for P in TJSONObject(AItem.Values['descriptions']) do
+      if SameText(P.JsonString.Value, Language) and
+        (CleanText(P.JsonValue.Value) <> '') then
+      begin
+        AEntry.LocalDescription := CleanText(P.JsonValue.Value);
+        Exit;
+      end;
+    Language := Copy(Language, 1, Language.LastIndexOf('-'));
+  end;
+end;
+
 function ReadEntry(AValue: TJSONValue): TCatalogEntry;
 
   procedure Check(AIsCorrect: Boolean; const AField: string);
@@ -378,6 +409,7 @@ begin
   Result.Sha256 := GetText(Item, 'sha256');
   Check(IsHash(Result.Sha256), 'sha256');
   Result.Description := GetText(Item, 'description');
+  ReadLanguages(Item, Result);
   Result.Author := GetText(Item, 'author');
   Result.License := GetText(Item, 'license');
   Result.Needs := GetText(Item, 'needs');
@@ -493,6 +525,7 @@ begin
   Result := True;
   for Part in AText.Split([' '], TStringSplitOptions.ExcludeEmpty) do
     Result := Result and ContainsText(Name + ' ' + Description + ' ' +
+      LocalDescription + ' ' +
       string.Join(' ', Commands), Part);
 end;
 

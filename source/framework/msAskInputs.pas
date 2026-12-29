@@ -276,7 +276,7 @@ var
 begin
   // passwords and results are texts too, in the order: inputs, passwords, results
   Fields := nil;
-  for D in APlugin.Items do
+  for D in APlugin.LocalItems do
     if D.IsInput then
     begin
       Field := D;
@@ -286,7 +286,7 @@ begin
           ShowAllLines(Field, P.Value);
       Fields := Fields + [Field];
     end;
-  for D in APlugin.Items do
+  for D in APlugin.LocalItems do
     if D.IsSecret then
     begin
       Field := D;
@@ -299,7 +299,7 @@ begin
         Field.Description := stdPluginPassword + ': ' + D.Description;
       Fields := Fields + [Field];
     end;
-  for D in APlugin.Items do
+  for D in APlugin.LocalItems do
     if D.IsResult then
     begin
       Field := D;
@@ -313,7 +313,7 @@ begin
     Form.Caption := APlugin.Name;
     Form.btStart.Caption := stdPluginOk;
     Form.FDir := ADir;
-    Form.CreateFields(Fields, APlugin.Text);
+    Form.CreateFields(Fields, APlugin.LocalText);
     for I := 0 to High(Form.FFields) do
     begin
       D := Form.FFields[I].Input;

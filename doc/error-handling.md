@@ -41,7 +41,7 @@ If the error of a `for`, `for each` or `while` is ignored, the program continues
 
 | Variable | Content |
 |---|---|
-| `ErrorMessage` | Message of the error |
+| `ErrorMessage` | Message of the error, in the language of the editor. Compare `ErrorCode` instead of this text |
 | `ErrorCode` | Error code, for example the exit code of a batch file |
 | `ErrorCommand` | Name of the command that failed |
 | `ErrorLine` | Line in the program |

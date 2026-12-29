@@ -50,6 +50,7 @@ resourcestring
   stdPluginStateInstalled = 'installed';
   stdPluginStateIncluded = 'included';
   stdPluginStateUpdate = '%s installed';
+  stdPluginLanguages = 'Languages: en, %s';
   stdPluginNeeds = 'Needs: %s';
   stdPluginForce = 'Add /force to do it anyway. The changes will be lost';
 
@@ -200,12 +201,21 @@ function CheckPlugin(const AName: string): Boolean;
 var
   Plugin: TPluginFolder;
   Command: TCommandDescription;
+  Warnings: TArray<string>;
+  S: string;
   I: Integer;
 begin
   Plugin := LoadPluginFolder(FindFolder(AName));
   Result := Plugin.Errors.Count = 0;
   for I := 0 to Plugin.Errors.Count - 1 do
     Print(Plugin.Errors.ValueFromIndex[I]);
+  for S in CheckLanguages(Plugin, Warnings) do
+  begin
+    Print(S);
+    Result := False;
+  end;
+  for S in Warnings do
+    Print(S);
 
   // the commands of the scripts can also be part of a DLL
   InitGlobals(mkCommandLine);
@@ -260,6 +270,9 @@ begin
       Print('  ' + Entry.Description);
     if Entry.Needs <> '' then
       Print('  ' + Format(stdPluginNeeds, [Entry.Needs]));
+    if Entry.Languages <> nil then
+      Print('  ' + Format(stdPluginLanguages, [string.Join(', ',
+        Entry.Languages)]));
   end;
   if Count = 0 then
     Print(stdPluginNoMatch);

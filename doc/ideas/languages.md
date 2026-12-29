@@ -1,8 +1,6 @@
 # Several languages
 
-Status: December 2026. Draft, the direction is decided. Nothing of it is implemented yet.
-
-Make Studio is only available in English. This describes how other languages are added, also for plugins.
+Status: December 2026. German is implemented, for Make Studio, the plugins of the setup and plugins without a DLL. How it is used is described in [plugins.md](../plugins.md#several-languages) and [localize/README.md](../../localize/README.md). This is the plan behind it.
 
 ## What is translated
 
@@ -29,8 +27,6 @@ The language is the one of Windows, or the one selected in the settings. If Make
 
 ## Make Studio
 
-There are about 950 messages in resource strings and about 1200 texts in dialogs, including the plugins which are part of the setup.
-
 - **GnuGetText**, one file per language: `locale\de\LC_MESSAGES\makestudio.mo`. The English text is the key, so the source code stays readable. The license has to be checked and listed in `THIRD-PARTY.md`
 - The sources of the translations (`.po`) are in the repository. Everyone can correct them or add a language, without Delphi
 - **`.commands` files:** `caption=`, `help=` and `example=` stay English. The translations are in the same `.po` files. The caption also finds commands in old scripts, there only the English one counts
@@ -39,8 +35,8 @@ There are about 950 messages in resource strings and about 1200 texts in dialogs
 
 ## Plugins as DLL
 
-- **Make Studio tells the language.** The interface for plugins gets one more function, which returns for example `de` or `zh-CN`. Older plugins do not call it and stay English
-- **Delphi:** GnuGetText with a file of its own next to the DLL. The plugins of the setup are done in this way, and the wizard prepares it for new ones
+- **Make Studio tells the language.** `IJApplication2.ApplicationLanguage` returns for example `de` or `zh-CN`. Older plugins do not call it and stay English
+- **Delphi:** GnuGetText with a file of its own next to the DLL. The plugins of the setup are done in this way. The wizard does not prepare it for new ones yet
 - **C#:** the resources of .NET (`.resx`), set to this language
 - **C++:** the plugin selects its texts itself
 
@@ -62,6 +58,7 @@ ms-plugins\shop\
     "upload": {
       "description": "Lädt eine Datei hoch",
       "inputs": { "FILE": "Datei, die hochgeladen wird" },
+      "secrets": { "TOKEN": "Zugriffstoken" },
       "results": { "URL": "Adresse der Datei" }
     }
   }
@@ -76,9 +73,10 @@ ms-plugins\shop\
 
 ## Steps
 
-1. **Before the release of version 5:** the function for DLL plugins, `MS_LANGUAGE`, the format of `lang\*.json` and the check. Otherwise authors would have to change their plugins afterwards
-2. GnuGetText in Make Studio, moving the remaining texts, German
-3. The plugins of the setup and the templates of the wizard
-4. The other languages, shortly before the release or later. Until then the texts change too often
+1. Done: the function for DLL plugins, `MS_LANGUAGE`, the format of `lang\*.json` and the check
+2. Done: GnuGetText in Make Studio, moving the remaining texts, German
+3. Done: the plugins of the setup. Open: the templates of the wizard
+4. The help, which is only available in English
+5. The other languages, shortly before the release or later. Until then the texts change too often
 
 A translation by a machine is a good start, but somebody who speaks the language has to read it before it is published.

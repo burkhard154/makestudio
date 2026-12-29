@@ -22,12 +22,23 @@ type
     Filename: string;
     Text: string; // of the command "description"
     Items: TArray<TInputDescription>; // inputs, results and passwords
+    // For the dialogs of the editor: the same in the language of the user.
+    // Everything else uses the texts of the script, also the approval of
+    // scripts, because the translations are not part of it
+    LocalText: string;
+    LocalItems: TArray<TInputDescription>;
+    LocalResultText: string;
     function FirstResult: string; // empty = none
   end;
 
 // Reads the folder, or returns the last result if no file was changed.
 // The folder is never freed. Raises an exception if there is no script
 function LoadPluginFolder(const AFolder: string): TPluginFolder;
+// What the plugin does, in the language of the user. Empty = not known
+function GetPluginText(APlugin: TPluginFolder): string;
+// Problems of the translations. AWarnings: texts without a translation
+function CheckLanguages(APlugin: TPluginFolder; out AWarnings: TArray<string>)
+  : TArray<string>;
 // Plugins in the program folder and in the folder of the user
 function GetInstalledPlugins: TArray<TPluginFolder>;
 // After an installation. Plugins of open programs stay valid
@@ -67,10 +78,13 @@ resourcestring
 implementation
 
 uses
-  System.StrUtils, System.Generics.Collections;
+  System.StrUtils, System.Generics.Collections, msLanguage, msPluginLanguage;
 
 resourcestring
   stdPluginResult = 'Result %s';
+  stdPluginLanguageUnknown = '%s: "%s" does not exist in the plugin, or it ' +
+    'is not a text';
+  stdPluginLanguageMissing = '%s: "%s" is not translated';
 
 type
   TCachedFolder = record
@@ -236,6 +250,173 @@ begin
   end;
 end;
 
+{ Languages }
+
+function GetGroup(const AItem: TInputDescription): string;
+begin
+  if AItem.IsResult then
+    Result := GroupResults
+  else if AItem.IsSecret then
+    Result := GroupSecrets
+  else
+    Result := GroupInputs;
+end;
+
+// Name of the script
+function ShortName(ACommand: TCommandDescription): string;
+begin
+  Result := Copy(ACommand.Name, Pos('.', ACommand.Name) + 1);
+end;
+
+function OpenLanguage(const AFolder: string): TPluginLanguage;
+var
+  Filename: string;
+begin
+  Result := nil;
+  Filename := FindLanguageFile(AFolder, GetProgramLanguage);
+  if Filename <> '' then
+    try
+      Result := TPluginLanguage.Create(Filename);
+    except
+      // the plugin works without it, "ms /plugin check" shows the reason
+      on E: Exception do
+        Result := nil;
+    end;
+end;
+
+// Missing translations are English
+procedure Translate(APlugin: TPluginFolder);
+var
+  Language: TPluginLanguage;
+  Command: TCommandDescription;
+  D: TPluginDescription;
+  Name, S: string;
+  I: Integer;
+begin
+  Language := OpenLanguage(APlugin.Folder);
+  try
+    for Command in APlugin.Commands do
+    begin
+      D := TPluginDescription(Command);
+      D.LocalText := D.Text;
+      D.LocalItems := Copy(D.Items);
+      D.LocalResultText := D.ResultText;
+      if Language = nil then
+        Continue;
+      Name := ShortName(D);
+      S := Language.CommandText(Name);
+      if S <> '' then
+        D.LocalText := S;
+      for I := High(D.Items) downto 0 do
+      begin
+        S := Language.ItemText(Name, GetGroup(D.Items[I]), D.Items[I].Name);
+        if S = '' then
+          Continue;
+        D.LocalItems[I].Description := S;
+        // the first one is the result of the command, see AddParams
+        if D.Items[I].IsResult and SameText(D.Items[I].Name, D.FirstResult)
+        then
+          D.LocalResultText := S;
+      end;
+    end;
+  finally
+    Language.Free;
+  end;
+end;
+
+function GetPluginText(APlugin: TPluginFolder): string;
+var
+  Language: TPluginLanguage;
+begin
+  Result := '';
+  Language := OpenLanguage(APlugin.Folder);
+  try
+    if Language <> nil then
+      Result := Language.PluginText;
+  finally
+    Language.Free;
+  end;
+end;
+
+function FindCommand(APlugin: TPluginFolder; const AName: string)
+  : TPluginDescription;
+var
+  Command: TCommandDescription;
+begin
+  for Command in APlugin.Commands do
+    if SameText(ShortName(Command), AName) then
+      Exit(TPluginDescription(Command));
+  Result := nil;
+end;
+
+function CheckLanguages(APlugin: TPluginFolder; out AWarnings: TArray<string>)
+  : TArray<string>;
+var
+  Warnings: TArray<string>;
+
+  procedure CheckMissing(ALanguage: TPluginLanguage; const AFilename: string);
+
+    procedure Check(const AText, ATranslation, APath: string);
+    begin
+      if (AText <> '') and (ATranslation = '') then
+        Warnings := Warnings + [Format(stdPluginLanguageMissing, [AFilename,
+          APath])];
+    end;
+
+  var
+    Command: TCommandDescription;
+    D: TInputDescription;
+    Name: string;
+  begin
+    for Command in APlugin.Commands do
+    begin
+      Name := ShortName(Command);
+      Check(TPluginDescription(Command).Text, ALanguage.CommandText(Name),
+        Name + '.description');
+      for D in TPluginDescription(Command).Items do
+        Check(D.Description, ALanguage.ItemText(Name, GetGroup(D), D.Name),
+          Name + '.' + GetGroup(D) + '.' + D.Name);
+    end;
+  end;
+
+var
+  Filename, Path: string;
+  Language: TPluginLanguage;
+begin
+  Result := nil;
+  Warnings := nil;
+  for Filename in GetLanguageFiles(APlugin.Folder) do
+    try
+      Language := TPluginLanguage.Create(Filename);
+      try
+        for Path in Language.FindUnknown(
+          function(ACommand, AGroup, AName: string): Boolean
+          var
+            Command: TPluginDescription;
+            D: TInputDescription;
+          begin
+            Command := FindCommand(APlugin, ACommand);
+            // the error of an incorrect script is reported elsewhere
+            Result := (Command <> nil) and (AGroup = '') or
+              (Command = nil) and (APlugin.Errors.IndexOfName(ACommand) >= 0);
+            if (Command <> nil) and (AGroup <> '') then
+              for D in Command.Items do
+                Result := Result or (GetGroup(D) = AGroup) and
+                  SameText(D.Name, AName);
+          end) do
+          Result := Result + [Format(stdPluginLanguageUnknown, [Filename,
+            Path])];
+        CheckMissing(Language, Filename);
+      finally
+        Language.Free;
+      end;
+    except
+      on E: Exception do
+        Result := Result + [Filename + ': ' + E.Message];
+    end;
+  AWarnings := Warnings;
+end;
+
 { Folders }
 
 // "file(line): message", like /check
@@ -266,7 +447,7 @@ function FindScripts(const AFolder: string; out AFiles: string)
 var
   SR: TSearchRec;
   Names: TStringList;
-  Name: string;
+  Name, Filename: string;
 begin
   Result := nil;
   AFiles := '';
@@ -289,6 +470,14 @@ begin
     for Name in Names do
       Result := Result + [IncludeTrailingPathDelimiter(AFolder) +
         Name.Split(['|'])[0]];
+    // a changed translation is noticed too
+    Filename := FindLanguageFile(AFolder, GetProgramLanguage);
+    if (Filename <> '') and (FindFirst(Filename, faAnyFile, SR) = 0) then
+    begin
+      AFiles := AFiles + Filename + '|' + IntToStr(SR.Size) + '|' +
+        FloatToStr(SR.TimeStamp);
+      FindClose(SR);
+    end;
   finally
     Names.Free;
   end;
@@ -323,6 +512,7 @@ begin
         Result.Errors.Add(ChangeFileExt(ExtractFileName(Filename), '') + '=' +
           ErrorText(Filename, E));
     end;
+  Translate(Result);
   Entry.Files := Files;
   Entry.Plugin := Result;
   Cache.AddOrSetValue(AnsiLowerCase(Folder), Entry);

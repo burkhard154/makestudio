@@ -1344,7 +1344,7 @@ begin
       Result := Result or (Items[I].IsVisible <> (Description <> nil));
       Items[I].IsVisible := Description <> nil;
       if Description <> nil then
-        Items[I].Hint := TPluginDescription(Description).Text;
+        Items[I].Hint := TPluginDescription(Description).LocalText;
     end;
 end;
 
@@ -2499,7 +2499,7 @@ begin
     AIsKnown := Plugin <> nil;
     Result := '';
     if AIsKnown then
-      Result := Plugin.ResultText;
+      Result := TPluginDescription(Plugin).LocalResultText;
     Exit;
   end;
   sl := TStringList.Create;

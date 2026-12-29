@@ -1,0 +1,15 @@
+{
+  "format": 1,
+  "other": "",
+  "commands": {
+    "copy": {
+      "description": 5,
+      "inputs": {
+        "TXT": "Texte",
+        "KEY": "Mot de passe"
+      },
+      "help": "x"
+    },
+    "paste": {}
+  }
+}
