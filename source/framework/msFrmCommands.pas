@@ -88,12 +88,9 @@ var M:TCommand;
 begin
   if (lvModules.Selected<>nil) and (Integer(lvModules.Selected.Data)>=0) then begin
     Idx := Integer(lvModules.Selected.Data);
-    M := TCommand.Create(CommandTypes[Idx], Programhandler);
+    M := Programhandler.CreateCommand(CommandTypes[Idx]);
     if M.Edit then
-    begin
-      Programhandler.Add(M);
-      Programhandler.Modified := True;
-    end
+      Programhandler.AddNew(M)
     else
       M.Free;
   end;

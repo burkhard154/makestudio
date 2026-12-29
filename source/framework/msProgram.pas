@@ -829,6 +829,11 @@ type
     property IsRun: Boolean read FIsRun write FIsRun;
     property Selected: TCommand read GetSelected write SetSelected;
     property SelectedCount: Integer read GetSelectedCount;
+    // For commands which the user adds. Inputs, results, passwords and other
+    // commands of the head are placed there, all others below the selected
+    // command, but never above the head. The new command is selected
+    function CreateCommand(ACommandType: TCommandTypeItem): TCommand;
+    procedure AddNew(ACommand: TCommand);
     property IsPaused: Boolean read FIsPaused write FIsPaused;
     property HaltOnNextCommand: Boolean read FHaltOnNextCommand
       write FHaltOnNextCommand;
@@ -4077,6 +4082,62 @@ begin
   DoAddItem(IndexOf(AObject));
 
   if IsSystemCommand(AObject as TCommand) then
+    Refresh;
+end;
+
+function TProgram.CreateCommand(ACommandType: TCommandTypeItem): TCommand;
+begin
+  Result := TCommand.Create(ACommandType, Self);
+  // Existing programs without this setting do not replace variables
+  if SameText(Result.Identifier, 'jvcsmak.setvariable') then
+    Result.SetParam('ReplaceVars', '1');
+end;
+
+procedure TProgram.AddNew(ACommand: TCommand);
+
+  function IsHead(AItem: TCommand): Boolean;
+  begin
+    Result := MatchText(AItem.Identifier, [IDINPUT, IDRESULT, IDSECRET,
+      IdDescription, IdUse]);
+  end;
+
+var
+  I, HeadEnd, Index: Integer;
+begin
+  HeadEnd := 0;
+  for I := 0 to Count - 1 do
+    if IsHead(Items[I]) then
+      HeadEnd := I + 1
+    else if not SameText(Items[I].Identifier, IDCOMMENT) and
+      not Items[I].IsIgnored then
+      Break;
+  // the comment at the top describes the program
+  if HeadEnd = 0 then
+    while (HeadEnd < Count) and
+      SameText(Items[HeadEnd].Identifier, IDCOMMENT) do
+      Inc(HeadEnd);
+
+  Index := Count;
+  if SelectedCount > 0 then
+    Index := IndexOf(Selected) + 1;
+  if IsHead(ACommand) then
+  begin
+    if (SelectedCount = 0) or (Index = 0) or (Index > HeadEnd) then
+      Index := HeadEnd;
+  end
+  else if (Index = 0) or ((Index < HeadEnd) and
+    not SameText(ACommand.Identifier, IDCOMMENT)) then
+    Index := HeadEnd;
+
+  if Index >= Count then
+    Add(ACommand)
+  else
+    Insert(Index, ACommand);
+  ClearSelection;
+  Selected := ACommand;
+  ACommand.Selected := True;
+  Modified := True;
+  if IsSystemCommand(ACommand) then
     Refresh;
 end;
 

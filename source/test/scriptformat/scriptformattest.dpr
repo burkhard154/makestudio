@@ -687,6 +687,80 @@ begin
   end;
 end;
 
+// Where a new command goes, ASelected is the index of the selected command
+procedure TestNew(const AFolder, AText: string; ASelected: Integer;
+  const AIdentifier: string; AExpected: Integer);
+var
+  Lines: TStringList;
+  Command: TCommand;
+  Filename: string;
+  I: Integer;
+begin
+  Filename := TPath.Combine(AFolder, 'scriptformat-new.ms');
+  Lines := TStringList.Create;
+  try
+    TFile.WriteAllText(Filename, Head + AText);
+    if not Programhandler.LoadFromFile(Filename) then
+      Fail('new command', Programhandler.LoadError);
+    Programhandler.ClearSelection;
+    if ASelected >= 0 then
+    begin
+      Programhandler.Selected := Programhandler.Items[ASelected];
+      Programhandler.Selected.Selected := True;
+    end;
+    Command := nil;
+    for I := 0 to CommandTypes.Count - 1 do
+    begin
+      Command := Programhandler.CreateCommand(CommandTypes[I]);
+      if SameText(Command.Identifier, AIdentifier) then
+        Break;
+      FreeAndNil(Command);
+    end;
+    if Command = nil then
+    begin
+      Fail('new command', AIdentifier);
+      Exit;
+    end;
+    if SameText(AIdentifier, 'jvcsmak.setvariable') and
+      not StrToBoolDef(Command.GetParam('ReplaceVars'), False) then
+      Fail('new command', 'variables are not replaced');
+    Programhandler.AddNew(Command);
+    if Programhandler.IndexOf(Command) <> AExpected then
+      Fail('new command', Format('%s, %d: %s is at %d', [AText, ASelected,
+        AIdentifier, Programhandler.IndexOf(Command)]));
+    if (Programhandler.Selected <> Command) or
+      (Programhandler.SelectedCount <> 1) then
+      Fail('new command', 'not selected');
+  finally
+    Lines.Free;
+    DeleteFile(Filename);
+  end;
+end;
+
+procedure NewCommandTests(const AFolder: string);
+const
+  Head2 = 'input A'#10'result B'#10'set B = "1"'#10'raise "x"';
+  NoHead = '# Title'#10'set B = "1"'#10'raise "x"';
+  IdSet = 'jvcsmak.setvariable';
+begin
+  // at the end, or below the selected command
+  TestNew(AFolder, '', -1, IdSet, 0);
+  TestNew(AFolder, Head2, -1, IdSet, 4);
+  TestNew(AFolder, Head2, 2, IdSet, 3);
+  TestNew(AFolder, Head2, 3, IdSet, 4);
+  // not between inputs and results
+  TestNew(AFolder, Head2, 0, IdSet, 2);
+  // the head stays at the top
+  TestNew(AFolder, '', -1, 'command.input', 0);
+  TestNew(AFolder, Head2, -1, 'command.result', 2);
+  TestNew(AFolder, Head2, 3, 'command.secret', 2);
+  TestNew(AFolder, Head2, 0, 'command.input', 1);
+  TestNew(AFolder, NoHead, -1, 'command.input', 1);
+  TestNew(AFolder, NoHead, 2, 'command.description', 1);
+  TestNew(AFolder, NoHead, 0, IdSet, 1);
+  TestNew(AFolder, Head2, 0, 'command.comment', 1);
+end;
+
 // The plugin is installed while a script which uses it is open
 procedure TestInstallLater(const AFolder, AText, AExpected: string);
 var
@@ -752,6 +826,7 @@ begin
   InitGlobals(mkCommandLine);
   InitializeApplication;
   EditorTests(AFolder);
+  NewCommandTests(AFolder);
   InstallTests(AFolder);
   Files := TStringList.Create;
   Commands := 0;

@@ -209,7 +209,8 @@ begin
   if (Source is TCommandTypeDragObject) and
     (TCommandTypeDragObject(Source).CommandType <> nil) then
   begin
-    M := TCommand.Create(TCommandTypeDragObject(Source).CommandType, Programhandler);
+    M := Programhandler.CreateCommand(TCommandTypeDragObject(Source)
+      .CommandType);
     I := ModuleListBox.ItemAtPos(Point(X, Y), True);
     if M.Edit then
     begin
@@ -391,39 +392,12 @@ end;
 procedure TFormRunlistLisbox.AddModule(Sender: TObject);
 var
   M: TCommand;
-
-  procedure AddCommand;
-  begin
-    if Programhandler.SelectedCount > 0 then
-    begin
-      if Programhandler.Selected = Programhandler[Programhandler.Count-1] then
-      begin
-        Programhandler.Add(M);
-      end
-      else
-      begin
-        Programhandler.Insert(Programhandler.IndexOf(Programhandler.Selected) + 1, M);
-      end;
-    end
-    else
-    begin
-      Programhandler.Add(M);
-    end;
-  end;
-
 begin
   if Sender is TAction then
   begin
-    M := TCommand.Create(CommandTypes[TAction(Sender).Tag], Programhandler);
+    M := Programhandler.CreateCommand(CommandTypes[TAction(Sender).Tag]);
     if M.Edit then
-    begin
-      AddCommand;
-      Programhandler.Modified := True;
-      if Programhandler.IsSystemCommand(M) then
-      begin
-        Programhandler.Refresh;
-      end;
-    end
+      Programhandler.AddNew(M)
     else
       M.Free;
   end;

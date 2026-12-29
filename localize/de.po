@@ -719,6 +719,10 @@ msgid "<more...>"
 msgstr "<weitere...>"
 
 #: framework/msTour.pas
+msgid "A \"Result\" is the opposite of an input: a variable which the program hands over at the end, for example the path of a finished setup. If the variable is not set, the run ends with an error."
+msgstr "Ein „Ergebnis“ ist das Gegenstück zur Eingabe: eine Variable, die das Programm am Ende übergibt, zum Beispiel den Pfad eines fertigen Setups. Ist die Variable nicht gesetzt, endet der Lauf mit einem Fehler."
+
+#: framework/msTour.pas
 msgid ""
 "A command from a DLL has names like \"dialogs.msgbox\" and \"ReturnValue\", which only its developer knows. The .commands file next to the DLL gives them short names, so that the text of a program is easy to read. It also contains the explanations which an AI tool reads.\n"
 "\n"
@@ -743,6 +747,16 @@ msgstr "Eine Liste ist hier nicht möglich"
 #: framework/msUnattended.pas
 msgid "A message box cannot be closed, the run was ended: %s"
 msgstr "Ein Meldungsfenster lässt sich nicht schließen, der Lauf wurde beendet: %s"
+
+#: framework/msTour.pas
+msgid ""
+"A password does not belong into a program. The program only contains a name, the password itself is stored in Windows, encrypted for you.\n"
+"\n"
+"The command is called \"Secret\". If the password is missing at the start, the editor asks for it once and stores it. In the output, Make Studio replaces it by ***."
+msgstr ""
+"Ein Passwort gehört nicht in ein Programm. Im Programm steht nur ein Name, das Passwort selbst ist in Windows gespeichert, verschlüsselt für Sie.\n"
+"\n"
+"Der Befehl heißt „Passwort“. Fehlt das Passwort beim Start, fragt der Editor einmal danach und speichert es. In der Ausgabe ersetzt Make Studio es durch ***."
 
 #: framework/msPluginList.pas
 msgid "A plugin can do everything you can do. Only install plugins from sources you trust."
@@ -966,6 +980,10 @@ msgstr "KI-Zugriff"
 msgid "AI access..."
 msgstr "KI-Zugriff..."
 
+#: framework/msTour.pas
+msgid "AI in a program"
+msgstr "KI in einem Programm"
+
 #: framework/msAiCommands.pas
 msgid "AI service \"%s\" (%s), model %s: sending %s%d characters..."
 msgstr "KI-Dienst „%s“ (%s), Modell %s: Senden von %s%d Zeichen..."
@@ -1001,6 +1019,10 @@ msgstr "Immer eine neue Zip-Datei anlegen"
 #: framework/msApproveRun.dfm
 msgid "An AI tool wants to run this script. Do you allow it?"
 msgstr "Ein KI-Werkzeug möchte dieses Skript ausführen. Erlauben?"
+
+#: framework/msTour.pas
+msgid "An AI uses Make Studio"
+msgstr "Eine KI benutzt Make Studio"
 
 #: framework/msTour.pas
 msgid "An empty program"
@@ -1064,6 +1086,10 @@ msgstr "So wie der Anbieter es nennt"
 msgid "Ask AI"
 msgstr "KI fragen"
 
+#: framework/msTour.pas
+msgid "Ask for a value"
+msgstr "Nach einem Wert fragen"
+
 #: framework/msPluginList.pas
 msgid "Author: %s"
 msgstr "Autor: %s"
@@ -1112,6 +1138,42 @@ msgstr "BDS-Projektordner"
 #: plugins/plugindelphi32/delphi32_Vars.pas
 msgid "BDS Project Directory"
 msgstr "BDS-Projektordner"
+
+#: framework/msTour.pas
+msgid ""
+"Because inputs and results are described in the program, others can use it without knowing how it works:\n"
+"\n"
+"- you, with the dialog\n"
+"- the command line, for example on a build server\n"
+"- another program, with the command \"Run script\"\n"
+"- the schedule of Windows\n"
+"- an AI tool\n"
+"\n"
+"Commands can return something too: \"Save result...\" in the context menu of a command saves it in a variable."
+msgstr ""
+"Weil Eingaben und Ergebnisse im Programm beschrieben sind, können andere es benutzen, ohne zu wissen, wie es funktioniert:\n"
+"\n"
+"- Sie selbst, mit dem Dialog\n"
+"- die Kommandozeile, zum Beispiel auf einem Build-Server\n"
+"- ein anderes Programm, mit dem Befehl „Skript ausführen“\n"
+"- der Zeitplan von Windows\n"
+"- ein KI-Werkzeug\n"
+"\n"
+"Auch Befehle können etwas zurückgeben: „Ergebnis speichern...“ im Kontextmenü eines Befehls speichert es in einer Variable."
+
+#: framework/msTour.pas
+msgid ""
+"Before the start, Make Studio shows a dialog with all inputs. It is the same dialog as for a command of an external plugin, because such a command is also just a program with inputs.\n"
+"\n"
+"Next time the dialog suggests your last value."
+msgstr ""
+"Vor dem Start zeigt Make Studio einen Dialog mit allen Eingaben. Es ist derselbe Dialog wie bei einem Befehl einer Erweiterung, denn auch so ein Befehl ist nur ein Programm mit Eingaben.\n"
+"\n"
+"Beim nächsten Mal schlägt der Dialog Ihren letzten Wert vor."
+
+#: framework/msTour.pas
+msgid "Behind the list"
+msgstr "Was dahinter steckt"
 
 #: plugins/plugindelphi32/delphi32_brcc32CommandEdit.dfm
 msgid "Borland Resource Compiler 32 Bit"
@@ -1345,6 +1407,10 @@ msgstr "Protokoll leeren"
 #: framework/msFrmLogbook.dfm
 msgid "Clears the logbook"
 msgstr "Leert das Protokoll"
+
+#: framework/msTour.pas
+msgid "Click the input in your program. Insert \"Set variable\": variable GREETING, new value \"Hello %NAME%\". Then insert \"Result\" and enter GREETING as the variable. Make Studio puts it at the beginning. Run the program with F9."
+msgstr "Klicken Sie in Ihrem Programm auf die Eingabe. Fügen Sie „Variable setzen“ ein: Variable GREETING, neuer Wert „Hallo %NAME%“. Fügen Sie dann „Ergebnis“ ein und geben Sie als Variable GREETING ein. Make Studio setzt es an den Anfang. Führen Sie das Programm mit F9 aus."
 
 #: framework/msAiServiceList.dfm
 #: framework/msApprovalList.dfm
@@ -1889,6 +1955,10 @@ msgstr "Erledigt"
 #: framework/msTour.pas
 msgid "Double-click \"download\" in the category \"http\" on the left, and compare the dialog with these lines. Close it with Cancel."
 msgstr "Doppelklicken Sie links in der Kategorie „http“ auf „download“ und vergleichen Sie den Dialog mit diesen Zeilen. Schließen Sie ihn mit Abbrechen."
+
+#: framework/msTour.pas
+msgid "Double-click \"Input\" in the category \"System\" on the left. Enter NAME as the variable and \"Who is greeted\" as the description, and press Ok."
+msgstr "Doppelklicken Sie links in der Kategorie „System“ auf „Eingabe“. Geben Sie als Variable NAME ein und als Beschreibung „Wer begrüßt wird“, und drücken Sie Ok."
 
 #: framework/msTour.pas
 msgid "Double-click \"Messagebox\" in the category \"Dialogs\" on the left. Enter a text, for example \"Hello\", and press Ok."
@@ -2847,6 +2917,10 @@ msgid "InputText"
 msgstr "Eingabetext"
 
 #: framework/msTour.pas
+msgid "Insert a \"Messagebox\" from the category \"Dialogs\" with the text \"Hello %NAME%\". Run the program with F9 and enter a name."
+msgstr "Fügen Sie aus der Kategorie „Dialoge“ eine „Meldung“ mit dem Text „Hallo %NAME%“ ein. Führen Sie das Programm mit F9 aus und geben Sie einen Namen ein."
+
+#: framework/msTour.pas
 msgid "Insert a command"
 msgstr "Einen Befehl einfügen"
 
@@ -3082,6 +3156,10 @@ msgid "Make Studio"
 msgstr "Make Studio"
 
 #: framework/msTour.pas
+msgid "Make Studio asks"
+msgstr "Make Studio fragt"
+
+#: framework/msTour.pas
 msgid ""
 "Make Studio does work which has to be repeated: it runs a list of commands, from starting a program to sending an e-mail.\n"
 "\n"
@@ -3289,6 +3367,20 @@ msgstr "Nächster Start"
 #: framework/msScheduleText.pas
 msgid "next start %s"
 msgstr "nächster Start %s"
+
+#: framework/msTour.pas
+msgid ""
+"Next to the list you see the same program as text. You only read it there: every change in the list or in a dialog appears at once.\n"
+"\n"
+"A click on a line selects its command, and a click on a command marks its lines. F11 hides the text and shows it again.\n"
+"\n"
+"In this chapter you make a program which asks for a name, so that others can use it too."
+msgstr ""
+"Neben der Liste sehen Sie dasselbe Programm als Text. Dort lesen Sie nur: Jede Änderung in der Liste oder in einem Dialog erscheint sofort.\n"
+"\n"
+"Ein Klick auf eine Zeile wählt ihren Befehl aus, ein Klick auf einen Befehl markiert seine Zeilen. F11 blendet den Text aus und wieder ein.\n"
+"\n"
+"In diesem Kapitel bauen Sie ein Programm, das nach einem Namen fragt, damit auch andere es benutzen können."
 
 #: plugins/plugindelphi32/delphi32_Vars.pas
 msgid "No Action"
@@ -3515,6 +3607,14 @@ msgid "Open NSIS Compiler"
 msgstr "NSIS-Compiler öffnen"
 
 #: framework/msTour.pas
+msgid "Open the AI access"
+msgstr "KI-Zugriff öffnen"
+
+#: framework/msTour.pas
+msgid "Open the AI services"
+msgstr "KI-Dienste öffnen"
+
+#: framework/msTour.pas
 msgid "Open the command"
 msgstr "Befehl öffnen"
 
@@ -3527,12 +3627,36 @@ msgid "Open the list of plugins"
 msgstr "Liste der Plugins öffnen"
 
 #: framework/msTour.pas
+msgid "Open the list with the menu Extra / AI access... and close it again."
+msgstr "Öffnen Sie die Liste mit dem Menü Extras / KI-Zugriff... und schließen Sie sie wieder."
+
+#: framework/msTour.pas
+msgid "Open the list with the menu Extra / AI services... and close it again."
+msgstr "Öffnen Sie die Liste mit dem Menü Extras / KI-Dienste... und schließen Sie sie wieder."
+
+#: framework/msTour.pas
+msgid "Open the list with the menu Extra / Passwords... and close it again. You do not have to enter anything."
+msgstr "Öffnen Sie die Liste mit dem Menü Extras / Passwörter... und schließen Sie sie wieder. Sie müssen nichts eintragen."
+
+#: framework/msTour.pas
 msgid "Open the list with the menu Extra / Plugins..., look at a plugin and close the list again."
 msgstr "Öffnen Sie die Liste mit dem Menü Extras / Plugins..., sehen Sie sich ein Plugin an und schließen Sie die Liste wieder."
 
 #: framework/msTour.pas
+msgid "Open the list with the menu Extra / Schedule..., look at it and close it again."
+msgstr "Öffnen Sie die Liste mit dem Menü Extras / Zeitplan..., sehen Sie sie an und schließen Sie sie wieder."
+
+#: framework/msTour.pas
 msgid "Open the menu Extra / Plugins..., press \"New plugin...\", keep the name \"textfile\" and press \"Create\"."
 msgstr "Öffnen Sie das Menü Extras / Plugins..., drücken Sie „Neues Plugin...“, lassen Sie den Namen „textfile“ stehen und drücken Sie „Anlegen“."
+
+#: framework/msTour.pas
+msgid "Open the passwords"
+msgstr "Passwörter öffnen"
+
+#: framework/msTour.pas
+msgid "Open the schedule"
+msgstr "Zeitplan öffnen"
 
 #: framework/msTour.pas
 msgid "Open the test program"
@@ -3696,8 +3820,13 @@ msgid "Passolo|psl.exe;pslcmd.exe"
 msgstr "Passolo|psl.exe;pslcmd.exe"
 
 #: framework/msSecretList.dfm
+#: framework/msTour.pas
 msgid "Passwords"
 msgstr "Passwörter"
+
+#: framework/msTour.pas
+msgid "Passwords, schedule and AI"
+msgstr "Passwörter, Zeitplan und KI"
 
 #: framework/msMain.dfm
 msgid "Passwords..."
@@ -4140,6 +4269,10 @@ msgstr "Ergebnis: %s"
 #: framework/msAskInputs.pas
 msgid "Results: enter the names of the variables in which they are saved."
 msgstr "Ergebnisse: die Namen der Variablen eingeben, in denen sie gespeichert werden."
+
+#: framework/msTour.pas
+msgid "Return a value"
+msgstr "Einen Wert zurückgeben"
 
 #: plugins/plugindialogs/dialogs_EditMsgBoxModule.dfm
 #: plugins/plugindialogs/dialogs_Vars.pas
@@ -4727,6 +4860,10 @@ msgstr "&Jetzt starten"
 msgid "Start backup..."
 msgstr "Sicherung starten..."
 
+#: framework/msTour.pas
+msgid "Start by schedule"
+msgstr "Nach Zeitplan starten"
+
 #: plugins/pluginemail/PlginEmailmodule.pas
 msgid "Start sending email..."
 msgstr "E-Mail wird gesendet..."
@@ -5135,6 +5272,24 @@ msgstr "Der Befehl selbst ist auch ein Programm. Die Zeilen am Anfang beschreibe
 msgid "The command which is running is marked in the list. The output at the bottom shows what happened, also if there is an error."
 msgstr "Der laufende Befehl ist in der Liste markiert. Unten in der Ausgabe steht, was passiert ist, auch bei einem Fehler."
 
+#: framework/msTour.pas
+msgid ""
+"The commands \"Ask AI\" and \"Extract with AI\" let an AI do one step, for example summarize a log or read the amount of an invoice.\n"
+"\n"
+"You need a service for this, for example Claude, with a key of your own. The provider charges for it. A program on your own computer such as Ollama is possible too.\n"
+"\n"
+"Without a service nothing is ever sent. With one, only the task and the text or file of the command are sent.\n"
+"\n"
+"The answer of an AI can be wrong. Check it before anything important depends on it."
+msgstr ""
+"Die Befehle „KI fragen“ und „Mit KI auslesen“ lassen eine KI einen einzelnen Schritt erledigen, zum Beispiel ein Protokoll zusammenfassen oder den Betrag einer Rechnung lesen.\n"
+"\n"
+"Dafür brauchen Sie einen Dienst, zum Beispiel Claude, mit einem eigenen Schlüssel. Der Anbieter berechnet das. Möglich ist auch ein Programm auf Ihrem eigenen Rechner wie Ollama.\n"
+"\n"
+"Ohne Dienst wird nie etwas gesendet. Mit einem Dienst werden nur die Aufgabe und der Text oder die Datei des Befehls gesendet.\n"
+"\n"
+"Die Antwort einer KI kann falsch sein. Prüfen Sie sie, bevor etwas Wichtiges davon abhängt."
+
 #: framework/msEditAiService.dfm
 msgid "The commands \"Ask AI\" and \"Extract with AI\" use this service. You need an account at the provider, or a program on this computer."
 msgstr "Die Befehle „KI fragen“ und „Mit KI auslesen“ verwenden diesen Dienst. Nötig ist ein Konto beim Anbieter oder ein Programm auf diesem Computer."
@@ -5390,6 +5545,20 @@ msgstr "Das neue Plugin wird im Ordner für Ihre Plugins gespeichert. Von dort k
 msgid "The newest installed version is used, if no other one is selected"
 msgstr "Ohne eigene Auswahl gilt die neueste installierte Version"
 
+#: framework/msTour.pas
+msgid ""
+"The other direction works too: an AI tool such as Claude Code or Codex can find commands, check programs and run them.\n"
+"\n"
+"Before it runs one, Make Studio shows you the program in a window of its own and asks. You allow it once or always. If the program changes, Make Studio asks again.\n"
+"\n"
+"The list contains the programs which are always allowed."
+msgstr ""
+"Es geht auch umgekehrt: Ein KI-Werkzeug wie Claude Code oder Codex kann Befehle suchen, Programme prüfen und sie ausführen.\n"
+"\n"
+"Bevor es eines ausführt, zeigt Make Studio Ihnen das Programm in einem eigenen Fenster und fragt. Sie erlauben es einmal oder immer. Ändert sich das Programm, fragt Make Studio wieder.\n"
+"\n"
+"Die Liste enthält die Programme, die immer erlaubt sind."
+
 #: framework/msPluginCatalog.pas
 msgid "The package of the plugin \"%s\" cannot be loaded: %s"
 msgstr "Das Paket des Plugins „%s“ kann nicht geladen werden: %s"
@@ -5509,6 +5678,10 @@ msgstr "Die PowerShell-Version muss 5 oder 7 sein"
 #: framework/msProcess.pas
 msgid "The program \"%s\" cannot be started: %s"
 msgstr "Das Programm „%s“ kann nicht gestartet werden: %s"
+
+#: framework/msTour.pas
+msgid "The program as text"
+msgstr "Das Programm als Text"
 
 #: framework/msPluginTool.pas
 msgid "The program cannot be started: %s"
@@ -6061,9 +6234,17 @@ msgstr "Woher die Befehle kommen"
 msgid "Where the dialogs come from"
 msgstr "Woher die Dialoge kommen"
 
+#: framework/msTour.pas
+msgid "Where to read more"
+msgstr "Wo mehr steht"
+
 #: framework/msEditWhile.dfm
 msgid "While"
 msgstr "While"
+
+#: framework/msTour.pas
+msgid "Who can use it now"
+msgstr "Wer es jetzt benutzen kann"
 
 #: framework/msEditInput.dfm
 msgid "Whole number"
@@ -6072,6 +6253,16 @@ msgstr "Ganze Zahl"
 #: framework/msEditForEach.dfm
 msgid "Wildcards are possible, for example C:\\Projects\\*.dpr"
 msgstr "Platzhalter sind möglich, zum Beispiel C:\\Projects\\*.dpr"
+
+#: framework/msTour.pas
+msgid ""
+"Windows can start a program for you, for example every morning at six. Nothing has to be open for this, but you have to be logged on.\n"
+"\n"
+"If a run fails, Windows shows a notification. A program of your own can send an e-mail instead."
+msgstr ""
+"Windows kann ein Programm für Sie starten, zum Beispiel jeden Morgen um sechs. Dafür muss nichts geöffnet sein, Sie müssen aber angemeldet sein.\n"
+"\n"
+"Schlägt ein Lauf fehl, zeigt Windows eine Benachrichtigung. Stattdessen kann ein eigenes Programm eine E-Mail senden."
 
 #: framework/msScheduleList.pas
 msgid "Windows could not start it"
@@ -6111,6 +6302,10 @@ msgstr ""
 "Bei einer DLL zeichnet der Entwickler den Dialog. Die Einstellungen stehen im Code der DLL.\n"
 "\n"
 "Bei einem externen Plugin zeichnet niemand einen Dialog. Make Studio baut ihn aus den Zeilen „input“, „secret“ und „result“ am Anfang des Skripts: eine Zeile, ein Feld."
+
+#: framework/msTour.pas
+msgid "With an \"Input\" the program says what it needs to know. It is at the beginning, before all other commands."
+msgstr "Mit einer „Eingabe“ sagt das Programm, was es wissen muss. Sie steht am Anfang, vor allen anderen Befehlen."
 
 #: framework/msEditAi.dfm
 msgid "With this &file: text, PDF or picture"
@@ -6161,6 +6356,22 @@ msgstr ""
 "\n"
 "Zur Dateiendung passen mehrere Befehle. \n"
 "Bitte den Befehl auswählen, dem sie zugeordnet werden soll.\n"
+
+#: framework/msTour.pas
+msgid ""
+"You have seen all parts of Make Studio. The menu Help describes the commands. The documentation describes every topic of this chapter in detail:\n"
+"\n"
+"- script-format.md: the text of a program, passwords\n"
+"- schedule.md: schedule\n"
+"- ai.md: AI in a program\n"
+"- mcp-server.md: access for AI tools"
+msgstr ""
+"Sie haben alle Teile von Make Studio gesehen. Die Hilfe im Menü Hilfe beschreibt die Befehle. Die Dokumentation beschreibt jedes Thema dieses Kapitels genau (auf Englisch):\n"
+"\n"
+"- script-format.md: der Text eines Programms, Passwörter\n"
+"- schedule.md: Zeitplan\n"
+"- ai.md: KI in einem Programm\n"
+"- mcp-server.md: Zugriff für KI-Werkzeuge"
 
 #: framework/msTour.pas
 msgid "Your first program"

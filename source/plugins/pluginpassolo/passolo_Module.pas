@@ -77,7 +77,7 @@ begin
   if Result = '' then
     for Path in ['RWS\Passolo\Passolo*\psl.exe', 'RWS\Passolo*\psl.exe',
       'Trados\Passolo\Passolo*\psl.exe',
-      'SDL\SDL Passolo\Passolo*\psl.exe'] do
+      'SDL\SDL Passolo\*Passolo*\psl.exe'] do
       if Result = '' then
         Result := FindProgram(Path);
   if Result = '' then

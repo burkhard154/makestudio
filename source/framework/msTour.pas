@@ -17,13 +17,15 @@ uses
 
 type
   TTourAction = (taNone, taNew, taRun, taSave, taPlugins, taOpenTest,
-    taOpenCommand);
+    taOpenCommand, taPasswords, taSchedule, taAiServices, taAiAccess);
   TTourActionEvent = procedure(AAction: TTourAction; const AFilename: string)
     of object;
   TTourCheck = (tcNone, tcEmpty, tcMessage, tcRun, tcChanged, tcVariable,
     tcRunVariable, tcSaved, tcPluginDialog, tcPluginList, tcPluginCreated,
-    tcOwnDialog, tcCommandOpen, tcTextChanged, tcTestRun);
-  TTourChapter = (tcFirst, tcSources, tcPlugin);
+    tcOwnDialog, tcCommandOpen, tcTextChanged, tcTestRun,
+    tcInput, tcInputRun, tcResultRun, tcPasswords, tcSchedule, tcAiServices,
+    tcAiAccess);
+  TTourChapter = (tcFirst, tcBehind, tcSources, tcPlugin, tcHelpers);
 
   TTourStep = record
     Chapter: TTourChapter;
@@ -102,7 +104,8 @@ implementation
 uses
   Winapi.Windows, System.StrUtils, System.Win.Registry, msGlobals, msProgram,
   msUtils, msScriptFormat, msAskInputs, msPluginList, msNewPlugin,
-  msResources;
+  msResources, msInputs, msSecretList, msScheduleList, msAiServiceList,
+  msApprovalList;
 
 resourcestring
   stdTourOverviewTitle = 'Welcome to Make Studio';
@@ -114,8 +117,10 @@ resourcestring
   stdTourOverviewHint =
     'You can close the introduction at any time. It is in the menu Help.';
   stdTourChapterFirst = 'Your first program';
+  stdTourChapterBehind = 'Behind the list';
   stdTourChapterSources = 'Where the commands come from';
   stdTourChapterPlugin = 'Create your own plugin';
+  stdTourChapterHelpers = 'Passwords, schedule and AI';
   stdTourStep = 'Step %d of %d';
   stdTourDone = 'Done';
   stdTourOpen = 'Not done yet';
@@ -127,6 +132,10 @@ resourcestring
   stdTourActionPlugins = 'Open the list of plugins';
   stdTourActionTest = 'Open the test program';
   stdTourActionCommand = 'Open the command';
+  stdTourActionPasswords = 'Open the passwords';
+  stdTourActionSchedule = 'Open the schedule';
+  stdTourActionAiServices = 'Open the AI services';
+  stdTourActionAiAccess = 'Open the AI access';
   stdTourTable =
     '|Plugin with a DLL|External plugin' + '~' +
     'Settings|in the code of the DLL|input, secret and result in the .ms file' + '~' +
@@ -333,6 +342,126 @@ resourcestring
     '"ms /plugin check" finds mistakes in a plugin. The file ' +
     '"plugins.md" in the documentation describes everything, also ' +
     'translations.';
+  stdTourViewTitle =
+    'The program as text';
+  stdTourViewText =
+    'Next to the list you see the same program as text. You ' +
+    'only read it there: every change in the list or in a ' +
+    'dialog appears at once.'#13#10#13#10 +
+    'A click on a line selects its command, and a click on a ' +
+    'command marks its lines. F11 hides the text and shows it ' +
+    'again.'#13#10#13#10 +
+    'In this chapter you make a program which asks for a name, ' +
+    'so that others can use it too.';
+  stdTourViewTask =
+    'Start with an empty program: menu File / New.';
+  stdTourInputTitle =
+    'Ask for a value';
+  stdTourInputText =
+    'With an "Input" the program says what it needs to know. It' +
+    ' is at the beginning, before all other commands.';
+  stdTourInputTask =
+    'Double-click "Input" in the category "System" on the left.' +
+    ' Enter NAME as the variable and "Who is greeted" as the ' +
+    'description, and press Ok.';
+  stdTourAskRunTitle =
+    'Make Studio asks';
+  stdTourAskRunText =
+    'Before the start, Make Studio shows a dialog with all ' +
+    'inputs. It is the same dialog as for a command of an ' +
+    'external plugin, because such a command is also just a ' +
+    'program with inputs.'#13#10#13#10 +
+    'Next time the dialog suggests your last value.';
+  stdTourAskRunTask =
+    'Insert a "Messagebox" from the category "Dialogs" with the' +
+    ' text "Hello %NAME%". Run the program with F9 and enter a ' +
+    'name.';
+  stdTourResultTitle =
+    'Return a value';
+  stdTourResultText =
+    'A "Result" is the opposite of an input: a variable which ' +
+    'the program hands over at the end, for example the path of' +
+    ' a finished setup. If the variable is not set, the run ' +
+    'ends with an error.';
+  stdTourResultTask =
+    'Click the input in your program. Insert "Set variable": ' +
+    'variable GREETING, new value "Hello %NAME%". Then insert ' +
+    '"Result" and enter GREETING as the variable. Make Studio ' +
+    'puts it at the beginning. Run the program with F9.';
+  stdTourOthersTitle =
+    'Who can use it now';
+  stdTourOthersText =
+    'Because inputs and results are described in the program, ' +
+    'others can use it without knowing how it works:'#13#10#13#10 +
+    '- you, with the dialog'#13#10 +
+    '- the command line, for example on a build server'#13#10 +
+    '- another program, with the command "Run script"'#13#10 +
+    '- the schedule of Windows'#13#10 +
+    '- an AI tool'#13#10#13#10 +
+    'Commands can return something too: "Save result..." in the' +
+    ' context menu of a command saves it in a variable.';
+  stdTourPasswordsTitle =
+    'Passwords';
+  stdTourPasswordsText =
+    'A password does not belong into a program. The program ' +
+    'only contains a name, the password itself is stored in ' +
+    'Windows, encrypted for you.'#13#10#13#10 +
+    'The command is called "Secret". If the password is missing' +
+    ' at the start, the editor asks for it once and stores it. ' +
+    'In the output, Make Studio replaces it by ***.';
+  stdTourPasswordsTask =
+    'Open the list with the menu Extra / Passwords... and close' +
+    ' it again. You do not have to enter anything.';
+  stdTourScheduleTitle =
+    'Start by schedule';
+  stdTourScheduleText =
+    'Windows can start a program for you, for example every ' +
+    'morning at six. Nothing has to be open for this, but you ' +
+    'have to be logged on.'#13#10#13#10 +
+    'If a run fails, Windows shows a notification. A program of' +
+    ' your own can send an e-mail instead.';
+  stdTourScheduleTask =
+    'Open the list with the menu Extra / Schedule..., look at ' +
+    'it and close it again.';
+  stdTourServicesTitle =
+    'AI in a program';
+  stdTourServicesText =
+    'The commands "Ask AI" and "Extract with AI" let an AI do ' +
+    'one step, for example summarize a log or read the amount ' +
+    'of an invoice.'#13#10#13#10 +
+    'You need a service for this, for example Claude, with a ' +
+    'key of your own. The provider charges for it. A program on' +
+    ' your own computer such as Ollama is possible too.'#13#10#13#10 +
+    'Without a service nothing is ever sent. With one, only the' +
+    ' task and the text or file of the command are sent.'#13#10#13#10 +
+    'The answer of an AI can be wrong. Check it before anything' +
+    ' important depends on it.';
+  stdTourServicesTask =
+    'Open the list with the menu Extra / AI services... and ' +
+    'close it again.';
+  stdTourAccessTitle =
+    'An AI uses Make Studio';
+  stdTourAccessText =
+    'The other direction works too: an AI tool such as Claude ' +
+    'Code or Codex can find commands, check programs and run ' +
+    'them.'#13#10#13#10 +
+    'Before it runs one, Make Studio shows you the program in a' +
+    ' window of its own and asks. You allow it once or always. ' +
+    'If the program changes, Make Studio asks again.'#13#10#13#10 +
+    'The list contains the programs which are always allowed.';
+  stdTourAccessTask =
+    'Open the list with the menu Extra / AI access... and close' +
+    ' it again.';
+  stdTourMoreTitle =
+    'Where to read more';
+  stdTourMoreText =
+    'You have seen all parts of Make Studio. The menu Help ' +
+    'describes the commands. The documentation describes every ' +
+    'topic of this chapter in detail:'#13#10#13#10 +
+    '- script-format.md: the text of a program, passwords'#13#10 +
+    '- schedule.md: schedule'#13#10 +
+    '- ai.md: AI in a program'#13#10 +
+    '- mcp-server.md: access for AI tools';
 
 const
   ShownValue = 'TourShown';
@@ -340,7 +469,8 @@ const
   PluginValue = 'TourPlugin';
   IdMessage = 'dialogs.msgbox';
   IdSetVariable = 'jvcsmak.setvariable';
-  ChapterIds: array [TTourChapter] of string = ('first', 'sources', 'plugin');
+  ChapterIds: array [TTourChapter] of string = ('first', 'behind',
+    'sources', 'plugin', 'helpers');
   ColumnCount = 3;
 
 { Settings }
@@ -425,6 +555,16 @@ begin
     (Trim(ReadParam(I, 'Varname')) <> '');
 end;
 
+// The first message shows the value of the first input
+function UsesInput: Boolean;
+var
+  Name: string;
+begin
+  Name := Trim(ReadParam(FindCommand(IDINPUT), 'Varname'));
+  Result := (Name <> '') and ContainsText(ReadParam(FindCommand(IdMessage),
+    'Text'), '%' + Name + '%');
+end;
+
 function UsesVariable: Boolean;
 begin
   Result := HasVariable and ContainsText(ReadParam(FindCommand(IdMessage),
@@ -484,6 +624,30 @@ begin
   Add(tcFirst, stdTourSaveTitle, stdTourSaveText, stdTourSaveTask,
     '',
     taSave, tcSaved);
+  Add(tcBehind, stdTourViewTitle, stdTourViewText, stdTourViewTask,
+    '',
+    taNew, tcEmpty);
+  Add(tcBehind, stdTourInputTitle, stdTourInputText, stdTourInputTask,
+    '',
+    taNone, tcInput);
+  Add(tcBehind, stdTourAskRunTitle, stdTourAskRunText, stdTourAskRunTask,
+    'input NAME'#13#10 +
+    '  description: "Who is greeted"'#13#10#13#10 +
+    'message "Hello %NAME%"',
+    taRun, tcInputRun);
+  Add(tcBehind, stdTourResultTitle, stdTourResultText, stdTourResultTask,
+    'input NAME'#13#10 +
+    '  description: "Who is greeted"'#13#10 +
+    'result GREETING'#13#10#13#10 +
+    'set GREETING = "Hello %NAME%"'#13#10 +
+    'message "Hello %NAME%"',
+    taRun, tcResultRun);
+  Add(tcBehind, stdTourOthersTitle, stdTourOthersText, '',
+    'ms greeting.ms NAME=Anna /result result.json'#13#10#13#10 +
+    'run "greeting.ms"'#13#10 +
+    '  inputs: ["NAME" -> "Anna"]'#13#10 +
+    '  results: ["GREETING" -> "TEXT"]',
+    taNone, tcNone);
   Add(tcSources, stdTourThreeTitle, stdTourThreeText, '',
     '',
     taNone, tcNone);
@@ -539,12 +703,30 @@ begin
   Add(tcPlugin, stdTourNextTitle, stdTourNextText, '',
     'ms /plugin check textfile',
     taNone, tcNone);
+  Add(tcHelpers, stdTourPasswordsTitle, stdTourPasswordsText, stdTourPasswordsTask,
+    'secret MAIL_PASSWORD from "mail"',
+    taPasswords, tcPasswords);
+  Add(tcHelpers, stdTourScheduleTitle, stdTourScheduleText, stdTourScheduleTask,
+    'ms /schedule add check.ms every 1d at 06:00',
+    taSchedule, tcSchedule);
+  Add(tcHelpers, stdTourServicesTitle, stdTourServicesText, stdTourServicesTask,
+    'ai.ask "Summarize this log in five sentences"'#13#10 +
+    '  file: "build.log"'#13#10 +
+    '  result: SUMMARY',
+    taAiServices, tcAiServices);
+  Add(tcHelpers, stdTourAccessTitle, stdTourAccessText, stdTourAccessTask,
+    'claude mcp add makestudio -- "C:\path\to\ms.exe" /mcp',
+    taAiAccess, tcAiAccess);
+  Add(tcHelpers, stdTourMoreTitle, stdTourMoreText, '',
+    '',
+    taNone, tcNone);
 end;
 
 procedure TFormTour.CreateOverview;
 const
   Captions: array [TTourChapter] of PResStringRec = (@stdTourChapterFirst,
-    @stdTourChapterSources, @stdTourChapterPlugin);
+    @stdTourChapterBehind, @stdTourChapterSources, @stdTourChapterPlugin,
+    @stdTourChapterHelpers);
 var
   C: TTourChapter;
 begin
@@ -589,7 +771,8 @@ procedure TFormTour.ShowStep(AIndex: Integer);
 const
   Actions: array [TTourAction] of PResStringRec = (nil, @stdTourActionNew,
     @stdTourActionRun, @stdTourActionSave, @stdTourActionPlugins,
-    @stdTourActionTest, @stdTourActionCommand);
+    @stdTourActionTest, @stdTourActionCommand, @stdTourActionPasswords,
+    @stdTourActionSchedule, @stdTourActionAiServices, @stdTourActionAiAccess);
 var
   Step: TTourStep;
   C: TTourChapter;
@@ -802,6 +985,22 @@ begin
     tcTestRun:
       Result := IsRunFinished and SameText(FLastRun,
         PluginTestFile(FPluginFolder));
+    tcInput:
+      Result := Trim(ReadParam(FindCommand(IDINPUT), 'Varname')) <> '';
+    tcInputRun:
+      Result := IsRunFinished and UsesInput;
+    tcResultRun:
+      // without the variable there would be an error
+      Result := IsRunFinished and (FindCommand(IDINPUT) >= 0) and
+        (FindCommand(IDRESULT) >= 0);
+    tcPasswords:
+      Result := Screen.ActiveForm is TFormSecretList;
+    tcSchedule:
+      Result := Screen.ActiveForm is TFormScheduleList;
+    tcAiServices:
+      Result := Screen.ActiveForm is TFormAiServiceList;
+    tcAiAccess:
+      Result := Screen.ActiveForm is TFormApprovalList;
   end;
 end;
 

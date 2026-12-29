@@ -797,39 +797,14 @@ end;
 procedure TFormMain.OnCreateNewModule(Sender: TObject);
 var
   M: TCommand;
-
-  procedure AddCommand;
-  begin
-    if Programhandler.SelectedCount > 0 then
-    begin
-      if Programhandler.Selected = Programhandler[Programhandler.Count - 1] then
-      begin
-        Programhandler.Add(M);
-      end
-      else
-      begin
-        Programhandler.Insert(Programhandler.IndexOf(Programhandler.Selected) + 1, M);
-      end;
-    end
-    else
-    begin
-      Programhandler.Add(M);
-    end;
-  end;
-
 begin
   if Sender is TAction then
   begin
-    M := TCommand.Create(CommandTypes[TAction(Sender).Tag], Programhandler);
+    M := Programhandler.CreateCommand(CommandTypes[TAction(Sender).Tag]);
     if M.Edit then
     begin
-      AddCommand;
-      Programhandler.Modified := True;
+      Programhandler.AddNew(M);
       UpdateCaption;
-      if Programhandler.IsSystemCommand(M) then
-      begin
-        Programhandler.Refresh;
-      end;
     end
     else
       M.Free;
@@ -1402,6 +1377,14 @@ begin
       acSave.Execute;
     taPlugins:
       acPlugins.Execute;
+    taPasswords:
+      acPasswords.Execute;
+    taSchedule:
+      acSchedule.Execute;
+    taAiServices:
+      acAIServices.Execute;
+    taAiAccess:
+      acAIAccess.Execute;
     taOpenTest, taOpenCommand:
       if CheckOpenModified then
         LoadProgram(AFilename);
