@@ -77,10 +77,10 @@ More important than a nice report: finding the cause if something fails.
 
 | Plugin | Suggestion | Reason |
 |---|---|---|
-| Wise | remove | not used any more |
+| Wise | keep, updated | version 10 is available again |
 | JVCS | removed | replaced by Git |
-| Help & Manual | remove | help is now written in HTML |
-| Passolo | remove | would have to be updated, no longer used |
+| Help & Manual | keep, updated | in use, current version is 10 |
+| Passolo | keep, updated | in use, current version is 2022 |
 | NSIS | keep | still widely used, for example by electron-builder |
 
 Scripts with a removed command must show a clear message with the name of the missing plugin.

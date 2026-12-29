@@ -39,6 +39,9 @@ uses
   gnugettext in '..\..\framework\gnugettext.pas',
   msLanguage in '..\..\framework\msLanguage.pas',
   makestudio_TLB in '..\..\framework\makestudio_TLB.pas',
+  msPluginErrors in '..\..\framework\msPluginErrors.pas',
+  msPluginResults in '..\..\framework\msPluginResults.pas',
+  msPluginTool in '..\..\framework\msPluginTool.pas',
   ComServ,
   ActiveX,
   passolo_Vars in 'passolo_Vars.pas',
@@ -90,6 +93,7 @@ var
 begin
   Result := 0;
   MakeStudio := AMakeStudioApp;
+  ToolStudio := AMakeStudioApp;
   with MakeStudio do
   begin
     try

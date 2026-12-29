@@ -1,34 +1,9 @@
 (*-----------------------------------------------------------------------------
-The contents of this file are subject to the Mozilla Public License
-Version 1.1 (the "License"); you may not use this file except in compliance
-with the License. You may obtain a copy of the License at
-http://www.mozilla.org/MPL/MPL-1.1.html
+Make Studio - https://github.com/burkhard154/makestudio
+Copyright (c) 2026 Burkhard Schranz
+Released under the MIT License, see LICENSE.
 
-Software distributed under the License is distributed on an "AS IS" basis,
-WITHOUT WARRANTY OF ANY KIND, either expressed or implied. See the License for
-the specific language governing rights and limitations under the License.
-
-The Original Code is: helpandmanual_EditHelpandmanualModule.pas
-
-The Initial Developer of the original code (JEDI VCS) is:
-  Jeremy Dünow (jeremy.duenow@optimeas.de)
-
-Componentes and used code which is used in this code are explictly stated to
-be copyright of the respective author(s).
-
-Last Modified: see History
-
-Known Issues:
------------------------------------------------------------------------------
-
-Unit history:
-
-2005/06/01  JDuenow   - launched Help & Manual Module
-2005/06/20  USchuster - D5 fix
-2005/09/07  BSchranz  - translated to english, Batchfile changed to ExecCmdLine...
-                        HM3 and HM4 supported
-
-
+Dialog of the command.
 -----------------------------------------------------------------------------*)
 
 unit helpandmanual_EditHelpandmanualModule;
@@ -36,122 +11,108 @@ unit helpandmanual_EditHelpandmanualModule;
 interface
 
 uses
-  Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms,
-  Dialogs, StdCtrls, JvToolEdit, Mask, JvExMask, ExtCtrls, ImgList,
-  JvExStdCtrls, JvCombobox, JvListComb, JclFileUtils, helpandmanual_Module,
-
-  helpandmanual_Vars, msLanguage;
+  System.SysUtils, System.Classes, Vcl.Controls, Vcl.Forms, Vcl.StdCtrls,
+  msLanguage, helpandmanual_Module;
 
 type
   TFormHelpandmanualModuleEdit = class(TLocalizedForm)
-    Panel3: TPanel;
-    Label1: TLabel;
-    edtInput: TJvFilenameEdit;
-    Label2: TLabel;
-    edtOutput: TJvDirectoryEdit;
-    Label3: TLabel;
-    btnOk: TButton;
-    btnCancel: TButton;
-    cmbOutput: TJvImageComboBox;
-    ImageList1: TImageList;
-    btnSelectCompiler: TButton;
-    OpenDialog1: TOpenDialog;
-    procedure cmbOutputChange(Sender: TObject);
-    procedure edtInputAfterDialog(Sender: TObject; var Name: String;
-      var Action: Boolean);
-    procedure edtOutputAfterDialog(Sender: TObject; var Name: String;
-      var Action: Boolean);
-    procedure btnSelectCompilerClick(Sender: TObject);
-  private
-    { Private-Deklarationen }
-  public
-    { Public-Deklarationen }
+    lbProject: TLabel;
+    edProject: TEdit;
+    btProject: TButton;
+    lbFormat: TLabel;
+    cbFormat: TComboBox;
+    lbOutput: TLabel;
+    edOutput: TEdit;
+    btOutput: TButton;
+    lbOutputHint: TLabel;
+    lbOptions: TLabel;
+    edOptions: TEdit;
+    lbOptionsHint: TLabel;
+    lbProgram: TLabel;
+    edProgram: TEdit;
+    btProgram: TButton;
+    lbProgramHint: TLabel;
+    btOk: TButton;
+    btCancel: TButton;
+    procedure btProjectClick(Sender: TObject);
+    procedure cbFormatChange(Sender: TObject);
+    procedure btOutputClick(Sender: TObject);
+    procedure btProgramClick(Sender: TObject);
   end;
 
-var
-  FormHelpandmanualModuleEdit: TFormHelpandmanualModuleEdit;
-
-function DlgEditHelpandManualModule(M: THelpandmanualCommand): Boolean;
+function EditHelpandmanual(ACommand: THelpandmanualCommand): Boolean;
 
 implementation
 
 uses
-  registry;
+  msPluginTool, helpandmanual_Vars;
 
 {$R *.dfm}
 
-function DlgEditHelpandmanualModule(M: THelpandmanualCommand): Boolean;
-begin
-  Result := False;
-  with TFormHelpandmanualModuleEdit.Create(nil) do
-  try
-    edtInput.Text := M.ProjectPath;
-    edtOutput.Text := M.Outputfile;
-    cmbOutput.ItemIndex := M.OutputOpt;
-    if ShowModal = mrOk then
-    begin
-      M.ProjectPath := edtInput.Text;
-      M.Outputfile := edtOutput.Text;
-      M.OutputOpt := cmbOutput.ItemIndex;
-      if FileExists(M.ProjectPath) then
-        Result := True;
-    end;
-  finally
-    Free;
-  end;
-end;
+resourcestring
+  stdFilterProject = 'Help & Manual projects|*.hmxz;*.hmxp;*.hm4;*.hm3';
+  stdFilterProgram = 'Help & Manual|helpman.exe';
+  stdFilterOutput = 'Output files|*%s';
 
-procedure TFormHelpandmanualModuleEdit.btnSelectCompilerClick(Sender: TObject);
+function EditHelpandmanual(ACommand: THelpandmanualCommand): Boolean;
 var
-  regKey, sVal : string;
-  reg : TRegistry;
+  Format: THelpFormat;
+  OldProgram: string;
 begin
-  regKey := MakeStudio.ApplicationRegKey+'\plugins\help_manual';
-  reg    := TRegistry.Create;
-  try
-    reg.RootKey := HKEY_CURRENT_USER;
-    if reg.OpenKey(regKey, true) then
-    begin
-      sVal := reg.ReadString(regKey);
-
-      if OpenDialog1.Execute(self.Handle) then
-      begin
-        reg.WriteString('CompilerPath', OpenDialog1.FileName);
-      end;
+  with TFormHelpandmanualModuleEdit.Create(nil) do
+    try
+      for Format := Low(THelpFormat) to High(THelpFormat) do
+        cbFormat.Items.Add(HelpFormatNames[Format]);
+      edProject.Text := ACommand.Values[stdcProjectPath];
+      edOutput.Text := ACommand.Values[stdcOutputFile];
+      edOptions.Text := ACommand.Values[stdcOptions];
+      cbFormat.ItemIndex := StrToIntDef(ACommand.Values[stdcOutputOpt], -1);
+      OldProgram := GetHelpProgram('');
+      edProgram.Text := OldProgram;
+      Result := ShowModal = mrOk;
+      if not Result then
+        Exit;
+      ACommand.Values[stdcProjectPath] := edProject.Text;
+      ACommand.Values[stdcOutputFile] := edOutput.Text;
+      ACommand.Values[stdcOptions] := edOptions.Text;
+      // a variable instead of a format stays
+      if cbFormat.ItemIndex >= 0 then
+        ACommand.Values[stdcOutputOpt] := IntToStr(cbFormat.ItemIndex);
+      // is valid for this computer, not for the script
+      if edProgram.Text <> OldProgram then
+        SaveProgramPath(stdcPluginKey, stdcCompilerPath, edProgram.Text);
+    finally
+      Free;
     end;
-
-    reg.CloseKey;
-  finally
-    reg.Free;
-  end;
 end;
 
-procedure TFormHelpandmanualModuleEdit.cmbOutputChange(Sender: TObject);
+procedure TFormHelpandmanualModuleEdit.btProjectClick(Sender: TObject);
 begin
-  case cmbOutput.ItemIndex of
-    0: edtOutput.Text := ChangeFileExt(edtOutput.Text, '.hlp');
-    1: edtOutput.Text := ChangeFileExt(edtOutput.Text, '.chm');
-    2: edtOutput.Text := ChangeFileExt(edtOutput.Text, '.htm');
-    3: edtOutput.Text := ChangeFileExt(edtOutput.Text, '.pdf');
-    4: edtOutput.Text := ChangeFileExt(edtOutput.Text, '.rtf');
-    5: edtOutput.Text := ChangeFileExt(edtOutput.Text, '.exe');
-  end;
+  BrowseFile(edProject, stdFilterProject);
 end;
 
-procedure TFormHelpandmanualModuleEdit.edtInputAfterDialog(Sender: TObject;
-  var Name: String; var Action: Boolean);
+procedure TFormHelpandmanualModuleEdit.btOutputClick(Sender: TObject);
+var
+  Extension: string;
 begin
-  if (Length(Name) > 0) and (Length(edtOutput.Text) = 0) then begin
-    edtOutput.Text := Name;
-    cmbOutputChange(self);
-    edtOutput.InitialDir := ExtractFilePath(edtInput.Text);
-  end;
+  Extension := '.*';
+  if cbFormat.ItemIndex >= 0 then
+    Extension := HelpExtensions[THelpFormat(cbFormat.ItemIndex)];
+  if edOutput.Text = '' then
+    edOutput.Text := ChangeFileExt(edProject.Text, Extension);
+  BrowseFile(edOutput, Format(stdFilterOutput, [Extension]), True);
 end;
 
-procedure TFormHelpandmanualModuleEdit.edtOutputAfterDialog(
-  Sender: TObject; var Name: String; var Action: Boolean);
+procedure TFormHelpandmanualModuleEdit.btProgramClick(Sender: TObject);
 begin
-  edtOutput.Text := PathAddSeparator(Name);
+  BrowseFile(edProgram, stdFilterProgram);
+end;
+
+procedure TFormHelpandmanualModuleEdit.cbFormatChange(Sender: TObject);
+begin
+  if ExtractFileExt(edOutput.Text) <> '' then
+    edOutput.Text := ChangeFileExt(edOutput.Text,
+      HelpExtensions[THelpFormat(cbFormat.ItemIndex)]);
 end;
 
 end.

@@ -1,85 +1,44 @@
 (*-----------------------------------------------------------------------------
-The contents of this file are subject to the Mozilla Public License
-Version 1.1 (the "License"); you may not use this file except in compliance
-with the License. You may obtain a copy of the License at
-http://www.mozilla.org/MPL/MPL-1.1.html
+Make Studio - https://github.com/burkhard154/makestudio
+Copyright (c) 2026 Burkhard Schranz
+Released under the MIT License, see LICENSE.
 
-Software distributed under the License is distributed on an "AS IS" basis,
-WITHOUT WARRANTY OF ANY KIND, either expressed or implied. See the License for
-the specific language governing rights and limitations under the License.
-
-The Original Code is: wise_Module.pas
-
-The Initial Developer of the original code (JEDI VCS) is:
-  Jeremy Dünow (jeremy.duenow@optimeas.de)
-
-Componentes and used code which is used in this code are explictly stated to
-be copyright of the respective author(s).
-
-Last Modified: see History
-
-Known Issues:
------------------------------------------------------------------------------
-
-Unit history:
-
-2004/11/21  JDuenow   - launched Wise Module
-2005/01/04  BSchranz  - Plugin created
-2005/02/05  USchuster - preparations for check in
-
+Command which creates setups with the Wise Installation System (.wse) or
+Wise for Windows Installer (.wsi), written for version 10.
 -----------------------------------------------------------------------------*)
 
 unit wise_Module;
 
-{$I jedi.inc}
-
-{$IFDEF DELPHI6_UP}
-  {$WARN SYMBOL_PLATFORM OFF}
-{$ENDIF DELPHI6_UP}
-
 interface
 
 uses
-  ComObj, ActiveX, StdVCL, Graphics, makestudio_TLB, Classes, Windows, Dialogs,
-  Controls, wise_Vars, Registry, Forms, SysUtils, JclFileUtils, msLanguage;
+  System.SysUtils, System.Classes, Winapi.Windows, makestudio_TLB,
+  msPluginTool;
 
 type
-  TWiseCommand = class(TComponent, ICommand)
+  TWiseCommand = class(TToolCommand)
   private
-    FCaption: string;
-    FDefaultPath: string;
-    FExecPath: string;
-    FOutputDir: string;
     FProjects: TStringList;
-    function RunBatchfile: Boolean;
+    function GetProjectIndex(const AName: string): Integer;
+    function GetWiseProgram(const AProject: string): string;
+    procedure Compile(const AProject, AFolder: string; ASetups: TStrings);
   protected
-    function MeasureItem(Handle: Integer; BriefView: WordBool): Integer; safecall;
-    function EditItem: WordBool; safecall;
-    function ExecuteItem: WordBool; safecall;
-    function DrawItem(Handle: Integer; Left: Integer; Top: Integer; Right: Integer;
-      Bottom: Integer; Selected: WordBool; BriefView: WordBool; BkColor: OLE_COLOR): WordBool; safecall;
-    procedure SetFilename(const Filename: WideString); safecall;
-    function Get_Caption: WideString; safecall;
-    procedure Set_Caption(const Value: WideString); safecall;
-    function Get_ParamValues(const ParamName: WideString): WideString; safecall;
-    procedure Set_ParamValues(const ParamName: WideString; const Value: WideString); safecall;
-    function Get_ParamNames(Index: Integer): WideString; safecall;
-    function Get_ParamCount: Integer; safecall;
-
+    function GetNames: TArray<string>; override;
+    function GetValue(const AName: string): string; override;
+    procedure SetValue(const AName, AValue: string); override;
+    procedure Run; override;
+    function Edit: Boolean; override;
+    function GetPreview: string; override;
+    procedure AddFile(const AFilename: string); override;
   public
     constructor Create(AOwner: TComponent); override;
     destructor Destroy; override;
-
-    property DefaultPath: string read FDefaultPath write FDefaultPath;
-    property ExecPath: string read FExecPath write FExecPath;
-    property OutputDir: string read FOutputDir write FOutputDir;
-    property Projects: TStringList read FProjects write FProjects;
+    property Projects: TStringList read FProjects;
   end;
 
-  //Callback to create an instance of the IJVCSCommand
   TWiseCommandCallback = class(TComponent, ICommandCallback)
     function CreateCommand: IDispatch; safecall;
-    procedure SetCanceled(ACanceled: WordBool); safecall;
+    procedure SetCanceled(aCanceled: WordBool); safecall;
     function GetIdentifier: WideString; safecall;
   end;
 
@@ -89,357 +48,251 @@ var
 const
   IDWiseCommand = 'wise.wiseinstaller';
 
+// The installed program for this project, empty if there is none
+function FindWise(const AProject: string): string;
+
 implementation
 
 uses
-  ComServ, wise_EditWiseModule;
+  System.IOUtils, msLanguage, msPluginResults, wise_Vars, wise_EditWiseModule;
 
-function TWiseCommandCallback.CreateCommand: IDispatch;
+function IsWindowsInstaller(const AProject: string): Boolean;
 begin
-  Result := ICommand(TWiseCommand.Create(nil));
+  Result := SameText(ExtractFileExt(AProject), '.wsi');
 end;
 
-procedure TWiseCommandCallback.SetCanceled(ACanceled: WordBool);
+function GetProgramName(const AProject: string): string;
 begin
-  Canceled := ACanceled;
+  if IsWindowsInstaller(AProject) then
+    Result := 'WfWI.exe'
+  else
+    Result := 'Wise32.exe';
 end;
+
+function FindWise(const AProject: string): string;
+var
+  Folder: string;
+begin
+  Result := '';
+  for Folder in ['Wise', 'Wise Package Studio*', 'Wise Installation System*',
+    'Wise for Windows Installer*', 'Wise InstallBuilder*'] do
+    if Result = '' then
+      Result := FindProgram(Folder + '\' + GetProgramName(AProject));
+  if Result = '' then
+    if IsWindowsInstaller(AProject) then
+      Result := GetAssociatedProgram('.wsi')
+    else
+      Result := GetAssociatedProgram('.wse');
+end;
+
+{ TWiseCommand }
 
 constructor TWiseCommand.Create(AOwner: TComponent);
 begin
-  inherited Create(AOwner);
-  FCaption := EnglishText(@stdWiseCaption);
-  Projects := TStringList.Create;
-  DefaultPath := stdDefaultPath;
+  inherited;
+  FProjects := TStringList.Create;
+  AddParam(stdcExecPath);
+  AddParam(stdcOutputDir);
+  AddParam(stdcOptions);
 end;
 
 destructor TWiseCommand.Destroy;
 begin
-  Projects.Free;
-  inherited Destroy; 
+  FProjects.Free;
+  inherited;
 end;
 
-function TWiseCommand.EditItem: WordBool;
-begin
-  Result := DlgEditWiseModule(Self);
-end;
-
-function TWiseCommand.ExecuteItem: WordBool;
-begin
-  Result := False;
-  if not Canceled then
-    Result := RunBatchfile;
-end;
-
-
-function TWiseCommand.MeasureItem(Handle: Integer; BriefView: WordBool): Integer;
-var
-  Canvas: TCanvas;
-  I: Integer;
-begin
-  Canvas := TCanvas.Create;
-  try
-    Canvas.Handle := Handle;
-    Result := 3;
-    Canvas.Font.Style := [fsBold];
-    Result := Result + Canvas.TextHeight(FCaption) + 2;
-    Canvas.Font.Style := [];
-    Result := Result + Canvas.TextHeight(stdOutputDir) + 2;
-    Result := Result + Canvas.TextHeight(stdProjects) + 2;
-
-    for I := 0 to Projects.Count - 1 do
-      Result := Result + Canvas.TextHeight('file') + 2;
-  finally
-    Canvas.Free;
-  end;
-end;
-
-function TWiseCommand.DrawItem(Handle: Integer; Left: Integer; Top: Integer; Right: Integer;
-  Bottom: Integer; Selected: WordBool; BriefView: WordBool; BkColor: OLE_COLOR): WordBool;
-var
-  Canvas: TCanvas;
-  aRect: TRect;
-  I, Offset: Integer;
-
-  procedure SetCanvasTextColor(Col: TColor);
-  begin
-    if Selected then
-      Canvas.Font.Color := clHighlightText
-    else
-      Canvas.Font.Color := Col;
-  end;
-
-begin
-  Result := False;
-
-  Canvas := TCanvas.Create;
-  try
-    Canvas.Handle := Handle;
-    aRect := Rect(Left, Top, Right, Bottom);
-
-    if Selected then
-    begin
-      Canvas.Brush.Color := clHighlight;
-      Canvas.FillRect(aRect);
-    end
-    else
-    begin
-      Canvas.Brush.Color := clWindow;
-      Canvas.FillRect(aRect);
-    end;
-
-    Offset := 2;
-
-    Canvas.Font.Style := [fsBold];
-    SetCanvasTextColor(clWindowText);
-    Canvas.TextOut(aRect.Left +iDefaultIndent, aRect.Top + Offset, TranslateCaption(FCaption));
-    Offset := Offset + Canvas.TextHeight(FCaption) + 2;
-
-    Canvas.Font.Style := [];
-    SetCanvasTextColor(clBlue);
-    Canvas.TextOut(aRect.Left +iDefaultIndent + 10, aRect.Top + Offset, stdOutputDir);
-    Canvas.Font.Style := [fsBold];
-    Canvas.TextOut(aRect.Left +iDefaultIndent + Canvas.TextWidth(stdOutputDir) + 2, aRect.Top + Offset, OutputDir);
-    Offset := Offset + Canvas.TextHeight(stdOutputDir) + 2;
-
-    Canvas.Font.Style := [];
-    SetCanvasTextColor(clMaroon);
-    Canvas.TextOut(aRect.Left +iDefaultIndent + 10, aRect.Top + Offset, stdProjects);
-    Offset := Offset + Canvas.TextHeight(stdProjects) + 2;
-
-    Canvas.Font.Style := [];
-    SetCanvasTextColor(clMaroon);
-    for I := 0 to Projects.Count - 1 do
-    begin
-      Canvas.TextOut(aRect.Left +iDefaultIndent + 20, aRect.Top + Offset, Projects[I]);
-      Offset := Offset + Canvas.TextHeight('file') + 2;
-    end;
-  finally
-    Canvas.Free;
-  end;
-end;
-
-procedure TWiseCommand.SetFilename(const Filename: WideString);
-begin
-  Projects.Add(Filename);
-  OutputDir := PathRemoveSeparator(ExtractFilePath(Filename));
-end;
-
-function TWiseCommand.Get_Caption: WideString;
-begin
-  Result := FCaption;
-end;
-
-procedure TWiseCommand.Set_Caption(const Value: WideString);
-begin
-  FCaption := Value;
-end;
-
-function TWiseCommand.RunBatchfile: Boolean;
-var
-  sl, sl1: TStringList;
-  R, I: Integer;
-  WiseExec, Path: string;
-  old_setup, new_setup: string;
-
-  procedure Wait_a_While(ms: Cardinal);
-  var
-    st: Cardinal;
-  begin
-    st := GetTickCount;
-    while GetTickCount - st < ms do
-      Application.ProcessMessages;
-  end;
-
-  procedure LastErrorMsg;
-  var
-   ch: array [0..511] of Char;
-  begin
-    FormatMessage(
-      FORMAT_MESSAGE_FROM_SYSTEM,
-      nil,
-      GetLastError,
-      LANG_NEUTRAL, // Default language
-      ch,
-      511,
-      nil);
-    MakeStudio.LogMessage(StrPas(ch));
-  end;
-
-
-begin
-  Path := ExtractFilePath(Application.Exename);
-  WiseExec := ExecPath;
-
-  Result := True;
-
-  if not FileExists(WiseExec) then
-  begin
-    MakeStudio.LogMessage('> Error: ' + stdErrNoWiseExec + ' :-(');
-    Result := False;
-    Exit;
-  end;
-
-  if Projects.Count = 0 then
-  begin
-    MakeStudio.LogMessage('> Error: ' + stdErrNoProjects + ' :-(');
-    Result := False;
-    Exit;
-  end;
-
-  MakeStudio.LogMessage(stdBreak);
-  MakeStudio.LogMessage(stdStartingBatch);
-
-  ForceDirectories(Path + 'Compile');
-
-  sl := TStringList.Create;
-  sl1 := TStringList.Create;
-  try
-    //build Batch-File
-    //setup execution directory
-    sl.Add('@ECHO ON');
-    for I := 0 to Projects.Count - 1 do
-    begin
-      sl.Add('"' + WiseExec + '" /c "' + Projects[I] + '" > ' + Path + 'Compile\prg.txt');
-      MakeStudio.LogMessage('"' + WiseExec + '" /c "' + Projects[I] + '"');
-    end;
-    sl.Add('dir ' + Path + ' > ' + Path + 'Compile\result.txt');
-    sl.SaveToFile(Path + 'Compile\prg.bat');
-
-    //execute
-    R := MakeStudio.ExecCmdLine( Path + 'Compile\prg.bat', '', '', nil);
-    if R > 32 then
-    begin
-      while not FileExists(Path + 'Compile\result.txt') do
-      begin
-        Application.ProcessMessages;
-      end;
-      R := 0;
-      while R < 50 do
-      try
-        Wait_a_While(100);
-        sl.LoadFromFile(PChar(Path + 'Compile\prg.txt'));
-        sl1.Clear;
-        R := 50;
-      except
-        R := R + 1;
-      end;
-
-      //copy setups to OutputDir and remove old setups
-      if Length(OutputDir) > 0 then
-      begin
-        MakeStudio.LogMessage('');
-        MakeStudio.LogMessage(stdMovingFiles);
-        ForceDirectories(OutputDir);
-        for I := 0 to Projects.Count - 1 do
-        begin
-          old_setup := ChangeFileExt(Projects[I], '.exe');
-          new_setup := ExtractFilePath(OutputDir) + ChangeFileExt(ExtractFileName(Projects[I]), '.exe');
-{$IFDEF UNICODE}
-          CopyFile(PChar(old_setup), PChar(new_setup), False);
-{$ELSE}
-          CopyFile(PAnsiChar(old_setup), PAnsiChar(new_setup), False);
-{$ENDIF}
-          DeleteFile(old_setup);
-          MakeStudio.LogMessage('Move "' + old_setup + '" to "' + new_setup + '"');
-        end;
-      end;
-
-      //remove duplicate lines
-      if sl.Count > 0 then
-      begin
-        sl1.Add(sl[0]);
-        while sl.Count > 0 do
-        begin
-          if sl[0] <> sl1[sl1.Count - 1] then
-            sl1.Add(sl[0]);
-          sl.Delete(0);
-        end;
-      end;
-
-      for I:=0 to sl1.Count-1 do
-        MakeStudio.LogMessage(sl1[I]);
-    end
-    else
-      LastErrorMsg;
-
-  finally
-    sl.Free;
-    sl1.Free;
-    Wait_a_While(500);
-    DeleteFile(Path + 'Compile\prg.txt');
-    DeleteFile(Path + 'Compile\result.txt');
-  end;
-end;
-
-function TWiseCommand.Get_ParamValues(const ParamName: WideString): WideString;
+function TWiseCommand.GetNames: TArray<string>;
 var
   I: Integer;
 begin
-  if ParamName = stdcExecPath then
-    Result := ExecPath
+  // the count must be in front of the projects
+  Result := inherited GetNames + [stdcProjectCount];
+  for I := 1 to FProjects.Count do
+    Result := Result + [Format(stdcProjects, [I])];
+end;
+
+function TWiseCommand.GetProjectIndex(const AName: string): Integer;
+begin
+  for Result := 0 to FProjects.Count - 1 do
+    if SameText(Format(stdcProjects, [Result + 1]), AName) then
+      Exit;
+  Result := -1;
+end;
+
+function TWiseCommand.GetValue(const AName: string): string;
+begin
+  if SameText(AName, stdcProjectCount) then
+    Result := IntToStr(FProjects.Count)
+  else if GetProjectIndex(AName) >= 0 then
+    Result := FProjects[GetProjectIndex(AName)]
   else
-  if ParamName = stdcOutputDir then
-    Result := OutputDir
-  else
-  if ParamName = stdcProjectCount then
+    Result := inherited GetValue(AName);
+end;
+
+procedure TWiseCommand.SetValue(const AName, AValue: string);
+var
+  I: Integer;
+begin
+  if SameText(AName, stdcProjectCount) then
   begin
-    Result := IntToStr(Projects.Count);
+    FProjects.Clear;
+    for I := 1 to StrToIntDef(AValue, 0) do
+      FProjects.Add('');
+  end
+  else if GetProjectIndex(AName) >= 0 then
+    FProjects[GetProjectIndex(AName)] := AValue
+  else
+    inherited SetValue(AName, AValue);
+end;
+
+function TWiseCommand.Edit: Boolean;
+begin
+  Result := EditWise(Self);
+end;
+
+procedure TWiseCommand.AddFile(const AFilename: string);
+begin
+  FProjects.Add(AFilename);
+end;
+
+function TWiseCommand.GetPreview: string;
+var
+  S: string;
+begin
+  Result := stdProjects;
+  for S in FProjects do
+    Result := Result + sLineBreak + '  ' + S;
+  if Values[stdcOutputDir] <> '' then
+    Result := Result + sLineBreak + stdOutputDir + ' ' + Values[stdcOutputDir];
+end;
+
+function TWiseCommand.GetWiseProgram(const AProject: string): string;
+var
+  Selected: string;
+begin
+  Selected := GetText(stdcExecPath);
+  // both programs are in the same folder
+  if Selected <> '' then
+    if IsWindowsInstaller(AProject) then
+      Selected := ExtractFilePath(Selected) + GetProgramName(AProject);
+  if (Selected <> '') and FileExists(Selected) then
+    Exit(Selected);
+  Result := FindWise(AProject);
+  if Result = '' then
+    raise EToolError.Create(stdErrNoWiseExec);
+  if Selected <> '' then
+    ToolStudio.LogMessage(Format(stdOtherProgram, [Selected, Result]));
+end;
+
+procedure TWiseCommand.Compile(const AProject, AFolder: string;
+  ASetups: TStrings);
+var
+  Setup, Target, Arguments: string;
+  ExitCode: Integer;
+  Started: TDateTime;
+begin
+  if not FileExists(AProject) then
+    raise EToolError.CreateFmt(stdeFileNotFound, [AProject]);
+  Target := '';
+  if IsWindowsInstaller(AProject) then
+  begin
+    Setup := ChangeFileExt(AProject, '.msi');
+    Arguments := Quote(AProject) + ' /c';
+    if AFolder <> '' then
+    begin
+      Setup := AFolder + ExtractFileName(Setup);
+      Arguments := Arguments + ' /o ' + Quote(Setup);
+    end;
+    if Values[stdcOptions] <> '' then
+      Arguments := Arguments + ' ' + ToolStudio.Variables.ReplaceVarsInString
+        (Values[stdcOptions]);
   end
   else
   begin
-    for I:=0 to Projects.Count-1 do
-      if SameText(Format(stdcProjects, [I + 1]), ParamName) then
-      begin
-        Result := Projects[I];
-        Break;
-      end;
+    // the setup is created beside the project
+    Setup := ChangeFileExt(AProject, '.exe');
+    if AFolder <> '' then
+      Target := AFolder + ExtractFileName(Setup);
+    Arguments := '/c /s';
+    if Values[stdcOptions] <> '' then
+      Arguments := Arguments + ' ' + ToolStudio.Variables.ReplaceVarsInString
+        (Values[stdcOptions]);
+    Arguments := Arguments + ' ' + Quote(AProject);
   end;
-end;
 
-procedure TWiseCommand.Set_ParamValues(const ParamName: WideString; const Value: WideString);
-var
-  I: Integer;
-begin
-  if ParamName = stdcExecPath then
-    ExecPath := Value
-  else
-  if ParamName = stdcOutputDir then
-    OutputDir := Value
-  else
-  if ParamName = stdcProjectCount then
+  Started := Now;
+  ExitCode := Start(GetWiseProgram(AProject), Arguments,
+    ExtractFilePath(AProject));
+  if ToolCanceled then
+    Exit;
+  if ExitCode <> 0 then
+    raise EToolError.CreateFmt(stdeExitCode, [ExitCode, AProject]);
+
+  if not IsNewFile(Setup, Started) then
   begin
-    Projects.Clear;
-    for I:=0 to StrToInt(Value)-1 do
-      Projects.Add('');
-  end
-  else
-  begin
-    for I:=0 to Projects.Count-1 do
-      if SameText(Format(stdcProjects, [I + 1]), ParamName) then
-      begin
-        Projects[I] := Value;
-        Break;
-      end;
+    if AFolder <> '' then
+      raise EToolError.CreateFmt(stdeNoSetup, [Setup]);
+    // the project can use another name
+    ToolStudio.LogMessage(Format(stdeNoSetup, [Setup]));
+    Exit;
   end;
-end;
-
-function TWiseCommand.Get_ParamNames(Index: Integer): WideString;
-begin
-  Result := '???';
-  case Index of
-    0: Result := stdcExecPath;
-    1: Result := stdcOutputDir;
-    2: Result := stdcProjectCount;
-    else
-    begin
-      Result := Format(stdcProjects, [Index - 2]);
+  if (Target <> '') and not SameText(Target, Setup) then
+  begin
+    try
+      TFile.Copy(Setup, Target, True);
+      TFile.Delete(Setup);
+    except
+      on E: Exception do
+        raise EToolError.Create(E.Message);
     end;
+    ToolStudio.LogMessage(Format(stdMoved, [Setup, Target]));
+    Setup := Target;
+  end;
+  ASetups.Add(Setup);
+end;
+
+procedure TWiseCommand.Run;
+var
+  Setups: TStringList;
+  Folder, Project: string;
+begin
+  ToolStudio.LogMessage(stdStartingBatch);
+  if FProjects.Count = 0 then
+    raise EToolError.Create(stdErrNoProjects);
+  Folder := GetText(stdcOutputDir);
+  if Folder <> '' then
+  begin
+    Folder := IncludeTrailingPathDelimiter(ExpandFileName(Folder));
+    if not ForceDirectories(Folder) then
+      raise EToolError.CreateFmt(stdeFolder, [Folder]);
+  end;
+  Setups := TStringList.Create;
+  try
+    for Project in FProjects do
+    begin
+      Compile(Trim(string(ToolStudio.Variables.ReplaceVarsInString(Project))
+        .Replace('"', '')), Folder, Setups);
+      if ToolCanceled then
+        Exit;
+    end;
+    if Setups.Count > 0 then
+      SetPluginResult(ToolStudio, Setups.Text.TrimRight);
+  finally
+    Setups.Free;
   end;
 end;
 
-function TWiseCommand.Get_ParamCount: Integer;
+{ TWiseCommandCallback }
+
+function TWiseCommandCallback.CreateCommand: IDispatch;
 begin
-  Result := 3 + Projects.Count;
+  Result := ICommand2(TWiseCommand.CreateTool(EnglishText(@stdWiseCaption)));
+end;
+
+procedure TWiseCommandCallback.SetCanceled(aCanceled: WordBool);
+begin
+  ToolCanceled := aCanceled;
 end;
 
 function TWiseCommandCallback.GetIdentifier: WideString;

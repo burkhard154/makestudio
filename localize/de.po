@@ -80,6 +80,10 @@ msgstr "„%s“ %s wurde installiert. Die Befehle stehen in der Kategorie „%0
 msgid "\"%s\" does not exist, \"%s\" has no value \"%s\""
 msgstr "„%s“ ist nicht vorhanden, „%s“ hat keinen Wert „%s“"
 
+#: plugins/pluginwise/wise_Vars.pas
+msgid "\"%s\" does not exist, using \"%s\""
+msgstr "\"%s\" ist nicht vorhanden, verwendet wird \"%s\""
+
 #: framework/msSchedule.pas
 msgid "\"%s\" is a password and cannot be given here. Store it with \"ms /secret set %s\""
 msgstr "„%s“ ist ein Passwort und kann hier nicht angegeben werden. Speichern mit \"ms /secret set %s\""
@@ -293,8 +297,13 @@ msgstr "&Hinzufügen"
 #: framework/msAiServiceList.dfm
 #: framework/msScheduleList.dfm
 #: framework/msSecretList.dfm
+#: plugins/pluginwise/wise_EditWiseModule.dfm
 msgid "&Add..."
 msgstr "&Hinzufügen..."
+
+#: plugins/pluginhelpandmanual/helpandmanual_EditHelpandmanualModule.dfm
+msgid "&Additional options"
+msgstr "&Weitere Optionen"
 
 #: framework/msEditAiService.dfm
 msgid "&Address"
@@ -324,8 +333,6 @@ msgstr "Wie für &alle Zeitpläne festgelegt"
 #: plugins/plugindialogs/dialogs_EditInputBoxModule.dfm
 #: plugins/plugindialogs/dialogs_EditMsgBoxModule.dfm
 #: plugins/plugineasybackup/EasyBackup_SelectFilesForm.dfm
-#: plugins/pluginhelpandmanual/helpandmanual_EditHelpandmanualModule.dfm
-#: plugins/pluginpassolo/passolo_EditPassoloModule.dfm
 #: plugins/pluginpscript/pscript_PScriptEdit.dfm
 #: plugins/pluginutils/utils_EditBatchInternal.dfm
 #: plugins/pluginutils/utils_EditBatchModule.dfm
@@ -333,7 +340,6 @@ msgstr "Wie für &alle Zeitpläne festgelegt"
 #: plugins/pluginutils/utils_EditMkDirModule.dfm
 #: plugins/pluginversion/resourcesEditMultipleVersionResourceEdit.dfm
 #: plugins/pluginversion/resources_Edit.dfm
-#: plugins/pluginwise/wise_EditWiseModule.dfm
 msgid "&Cancel"
 msgstr "&Abbrechen"
 
@@ -411,6 +417,10 @@ msgstr "&Ordner"
 #: framework/msEditForEach.dfm
 msgid "&Forget all..."
 msgstr "&Vergessen..."
+
+#: plugins/pluginhelpandmanual/helpandmanual_EditHelpandmanualModule.dfm
+msgid "&Format"
+msgstr "&Format"
 
 #: framework/msMain.dfm
 #: library.txt
@@ -491,8 +501,6 @@ msgstr "Das ausgewählte Skript als ei&genes Werkzeug anbieten"
 #: plugins/plugindialogs/dialogs_EditInputBoxModule.dfm
 #: plugins/plugindialogs/dialogs_EditMsgBoxModule.dfm
 #: plugins/plugineasybackup/EasyBackup_SelectFilesForm.dfm
-#: plugins/pluginhelpandmanual/helpandmanual_EditHelpandmanualModule.dfm
-#: plugins/pluginpassolo/passolo_EditPassoloModule.dfm
 #: plugins/pluginpscript/pscript_PScriptEdit.dfm
 #: plugins/pluginutils/utils_EditBatchInternal.dfm
 #: plugins/pluginutils/utils_EditBatchModule.dfm
@@ -500,7 +508,6 @@ msgstr "Das ausgewählte Skript als ei&genes Werkzeug anbieten"
 #: plugins/pluginutils/utils_EditMkDirModule.dfm
 #: plugins/pluginversion/resourcesEditMultipleVersionResourceEdit.dfm
 #: plugins/pluginversion/resources_Edit.dfm
-#: plugins/pluginwise/wise_EditWiseModule.dfm
 msgid "&Ok"
 msgstr "&Ok"
 
@@ -511,6 +518,14 @@ msgstr "A&m"
 #: framework/msEditAi.dfm
 msgid "&Only the task"
 msgstr "&Nur die Aufgabe"
+
+#: plugins/pluginhelpandmanual/helpandmanual_EditHelpandmanualModule.dfm
+msgid "&Output file"
+msgstr "Ausgabe&datei"
+
+#: plugins/pluginwise/wise_EditWiseModule.dfm
+msgid "&Output folder"
+msgstr "&Ausgabeordner"
 
 #: framework/msTour.dfm
 msgid "&Overview"
@@ -529,6 +544,15 @@ msgstr "&Mögliche Werte, je Zeile einer. Leer: alle Werte sind möglich"
 msgid "&PowerShell version"
 msgstr "&PowerShell-Version"
 
+#: plugins/pluginhelpandmanual/helpandmanual_EditHelpandmanualModule.dfm
+#: plugins/pluginpassolo/passolo_EditPassoloModule.dfm
+msgid "&Project"
+msgstr "&Projekt"
+
+#: plugins/pluginwise/wise_EditWiseModule.dfm
+msgid "&Projects"
+msgstr "&Projekte"
+
 #: framework/msEditAiService.dfm
 msgid "&Provider"
 msgstr "An&bieter"
@@ -541,6 +565,7 @@ msgstr "&Python-Version, mindestens (leer: beliebig)"
 #: framework/msApprovalList.dfm
 #: framework/msPluginList.dfm
 #: framework/msScheduleList.dfm
+#: plugins/pluginwise/wise_EditWiseModule.dfm
 msgid "&Remove"
 msgstr "&Entfernen"
 
@@ -741,6 +766,18 @@ msgstr ""
 msgid "A script gets into this list with \"Always allow\", when an AI tool wants to run it. After a change to the script, Make Studio asks again. As a tool it has a name of its own, for example \"build_setup\". AI tools then find it without knowing Make Studio."
 msgstr "Ein Skript kommt mit „Immer erlauben“ in diese Liste, wenn ein KI-Werkzeug es ausführen will. Nach einer Änderung am Skript fragt Make Studio erneut. Als Werkzeug hat es einen eigenen Namen, zum Beispiel \"build_setup\". KI-Werkzeuge finden es dann, ohne Make Studio zu kennen."
 
+#: plugins/pluginpassolo/passolo_Vars.pas
+msgid "a source list could not be updated"
+msgstr "Eine Quellliste konnte nicht aktualisiert werden"
+
+#: plugins/pluginpassolo/passolo_Vars.pas
+msgid "a translated file could not be created"
+msgstr "Eine übersetzte Datei konnte nicht erzeugt werden"
+
+#: plugins/pluginpassolo/passolo_Vars.pas
+msgid "a translation list could not be updated"
+msgstr "Eine Übersetzungsliste konnte nicht aktualisiert werden"
+
 #: framework/msScriptFormat.pas
 msgid "A value is missing"
 msgstr "Ein Wert fehlt"
@@ -758,6 +795,10 @@ msgstr ""
 #: framework/msScriptFormat.pas
 msgid "A whole number is expected instead of \"%s\""
 msgstr "Erwartet wird eine ganze Zahl statt \"%s\""
+
+#: plugins/pluginwise/wise_EditWiseModule.dfm
+msgid "A&dditional options"
+msgstr "&Weitere Optionen"
 
 #: framework/msEditSchedule.dfm
 msgid "a&t"
@@ -973,6 +1014,10 @@ msgstr "Ein Eintrag enthält ein Passwort und kann von \"only-new\" nicht vermer
 msgid "An entry which was missing once is new when it comes back"
 msgstr "Ein Eintrag, der einmal gefehlt hat, ist neu, wenn er wiederkommt"
 
+#: plugins/pluginpassolo/passolo_Vars.pas
+msgid "an error has occurred"
+msgstr "Ein Fehler ist aufgetreten"
+
 #: plugins/pluginutils/utils_EditBatchInternal.dfm
 #: plugins/pluginutils/utils_EditBatchModule.dfm
 msgid "An exit code other than 0 is an error"
@@ -1122,10 +1167,6 @@ msgstr ""
 msgid "Browse"
 msgstr "Auswählen"
 
-#: plugins/pluginhelpandmanual/helpandmanual_EditHelpandmanualModule.dfm
-msgid "Browser based Help (.htm)"
-msgstr "Hilfe im Browser (.htm)"
-
 #: plugins/pluginversion/resourcesEditMultipleVersionResourceEdit.dfm
 #: plugins/pluginversion/resources_Edit.dfm
 #: plugins/pluginversion/resources_Vars.pas
@@ -1197,10 +1238,13 @@ msgstr "Kann leer sein"
 #: plugins/plugineasybackup/EasyBackup_FormCopy.dfm
 #: plugins/pluginemail/PlginEmailedit.dfm
 #: plugins/pluginemail/emailsettings.dfm
+#: plugins/pluginhelpandmanual/helpandmanual_EditHelpandmanualModule.dfm
 #: plugins/plugininnosetup/innosetup_InnoSetupProjectEdit.dfm
 #: plugins/pluginmsbuild/PluginMsBuildactiontest.dfm
 #: plugins/pluginmsbuild/PluginMsBuildedit.dfm
 #: plugins/pluginnsis/nsis_nsisProjectEdit.dfm
+#: plugins/pluginpassolo/passolo_EditPassoloModule.dfm
+#: plugins/pluginwise/wise_EditWiseModule.dfm
 #: plugins/pluginzip/zip_CommandEdit.dfm
 msgid "Cancel"
 msgstr "Abbrechen"
@@ -1282,10 +1326,6 @@ msgstr "Delphi-Version wird geprüft: %s"
 msgid "Checks the syntax of the sequence"
 msgstr "Prüft die Syntax des Ablaufs"
 
-#: plugins/pluginhelpandmanual/helpandmanual_EditHelpandmanualModule.dfm
-msgid "Classic Winhelp (.hlp)"
-msgstr "Klassische WinHelp (.hlp)"
-
 #: framework/msResources.pas
 msgid "Classname = %s"
 msgstr "Klassenname = %s"
@@ -1315,6 +1355,10 @@ msgstr "Leert das Protokoll"
 #: framework/mshelpmergerRun.pas
 msgid "Close"
 msgstr "Schließen"
+
+#: plugins/pluginpassolo/passolo_EditPassoloModule.dfm
+msgid "Co&mmands"
+msgstr "&Befehle"
 
 #: framework/msMain.dfm
 msgid "Collapse all commands"
@@ -1356,6 +1400,10 @@ msgstr "Parameter des Befehls"
 #: framework/msMain.dfm
 msgid "Commands"
 msgstr "Befehle"
+
+#: plugins/pluginpassolo/passolo_Vars.pas
+msgid "Commands:"
+msgstr "Befehle:"
 
 #: framework/msPluginList.pas
 msgid "Commands: %s"
@@ -1494,7 +1542,6 @@ msgid "Copying files"
 msgstr "Dateien kopieren"
 
 #: plugins/plugineasybackup/EasyBackup_Vars.pas
-#: plugins/pluginwise/wise_Vars.pas
 msgid "Copying files..."
 msgstr "Dateien werden kopiert..."
 
@@ -2085,10 +2132,6 @@ msgstr "Fehler beim Speichern der Ressourcendatei „%s“"
 msgid "error: %s"
 msgstr "Fehler: %s"
 
-#: plugins/pluginhelpandmanual/helpandmanual_Vars.pas
-msgid "ERROR: Help & Manual File \"%s\" not found!"
-msgstr "FEHLER: Die Help-&-Manual-Datei „%s“ fehlt!"
-
 #: plugins/pluginzip/zip_Command.pas
 msgid "ERROR: No folder to zip specified!"
 msgstr "FEHLER: Kein Ordner zum Packen angegeben!"
@@ -2357,7 +2400,6 @@ msgstr "Datei: %s"
 #: plugins/plugineasybackup/EasyBackup_SelectFilesForm.dfm
 #: plugins/plugininnosetup/innosetup_InnoSetupProjectEdit.dfm
 #: plugins/pluginnsis/nsis_nsisProjectEdit.dfm
-#: plugins/pluginpassolo/passolo_EditPassoloModule.dfm
 #: plugins/pluginutils/utils_EditBatchModule.dfm
 msgid "Filename"
 msgstr "Dateiname"
@@ -2456,6 +2498,18 @@ msgstr "For each"
 msgid "for each %s: %d entries"
 msgstr "for each %s: %d Einträge"
 
+#: plugins/pluginwise/wise_EditWiseModule.dfm
+msgid "For example /d_VERSION_=1.0"
+msgstr "Zum Beispiel /d_VERSION_=1.0"
+
+#: plugins/pluginpassolo/passolo_EditPassoloModule.dfm
+msgid "For example /update /generate lang:German. Without commands, all string lists are updated and all translated files are created"
+msgstr "Zum Beispiel /update /generate lang:German. Ohne Befehle werden alle Listen aktualisiert und alle übersetzten Dateien erzeugt"
+
+#: plugins/pluginhelpandmanual/helpandmanual_EditHelpandmanualModule.dfm
+msgid "For example /V=\"variables.txt\" or /I=RELEASE"
+msgstr "Zum Beispiel /V=\"variablen.txt\" oder /I=RELEASE"
+
 #: framework/msEditNewPlugin.pas
 msgid "For plugins of a project. A program which uses it needs the command \"use\" with this folder."
 msgstr "Für Plugins eines Projekts. Ein Programm, das es benutzt, braucht den Befehl „use“ mit diesem Ordner."
@@ -2467,6 +2521,10 @@ msgstr "Format"
 #: framework/msScriptFormat.pas
 msgid "Format %d is newer than this version of Make Studio supports"
 msgstr "Format %d ist neuer, als diese Version von Make Studio unterstützt"
+
+#: plugins/pluginhelpandmanual/helpandmanual_Vars.pas
+msgid "Format:"
+msgstr "Format:"
 
 #: plugins/plugindelphi32/delphi_AddComponentFolder.dfm
 msgid "Found and sorted Packages"
@@ -2504,30 +2562,42 @@ msgstr "GetVarOLEInfo - Keine Schnittstelle unterstützt"
 msgid "Help"
 msgstr "Hilfe"
 
-#: plugins/pluginhelpandmanual/helpandmanual_EditHelpandmanualModule.dfm
-msgid "Help & Manual 3 Files (*.hm3)|*.hm3|Help & Manual 4 Files (*.hm4)|*.hm4|Help & Manual 5 Files (*.hmxz)|*.hmxz"
-msgstr "Help & Manual 3 (*.hm3)|*.hm3|Help & Manual 4 (*.hm4)|*.hm4|Help & Manual 5 (*.hmxz)|*.hmxz"
+#: plugins/pluginhelpandmanual/helpandmanual_Vars.pas
+msgid "Help & Manual does not create WinHelp files (hlp) any more, use another format"
+msgstr "Help & Manual erzeugt keine WinHelp-Dateien (hlp) mehr, bitte ein anderes Format wählen"
 
 #: plugins/pluginhelpandmanual/helpandmanual_Vars.pas
-msgid "Help & Manual program file not found!"
-msgstr "Das Programm Help & Manual wurde nicht gefunden!"
+msgid "Help & Manual has finished with warnings"
+msgstr "Help & Manual ist fertig, hat aber Warnungen gemeldet"
+
+#: plugins/pluginhelpandmanual/helpandmanual_Vars.pas
+msgid "Help & Manual has not created the file: %s"
+msgstr "Help & Manual hat die Datei nicht erzeugt: %s"
+
+#: plugins/pluginhelpandmanual/helpandmanual_Vars.pas
+msgid "Help & Manual has reported errors (exit code %d)"
+msgstr "Help & Manual hat Fehler gemeldet (Exitcode %d)"
 
 #: plugins/pluginhelpandmanual/helpandmanual_EditHelpandmanualModule.dfm
 #: plugins/pluginhelpandmanual/helpandmanual_Vars.pas
 msgid "Help & Manual Project"
 msgstr "Help-&-Manual-Projekt"
 
-#: plugins/pluginhelpandmanual/helpandmanual_Vars.pas
-msgid "Help & Manual Project files:"
-msgstr "Help-&-Manual-Projektdateien:"
+#: plugins/pluginhelpandmanual/helpandmanual_EditHelpandmanualModule.pas
+msgid "Help & Manual projects|*.hmxz;*.hmxp;*.hm4;*.hm3"
+msgstr "Help & Manual-Projekte|*.hmxz;*.hmxp;*.hm4;*.hm3"
 
 #: plugins/pluginhelpandmanual/helpandmanual_Vars.pas
 msgid "Help & Manual started..."
 msgstr "Help & Manual gestartet..."
 
-#: plugins/pluginhelpandmanual/helpandmanual_EditHelpandmanualModule.dfm
-msgid "Help && Manual Project"
-msgstr "Help-&&-Manual-Projekt"
+#: plugins/pluginhelpandmanual/helpandmanual_Vars.pas
+msgid "Help & Manual was not found. Select the program in the dialog of the command"
+msgstr "Help & Manual wurde nicht gefunden. Bitte das Programm im Dialog des Befehls auswählen"
+
+#: plugins/pluginhelpandmanual/helpandmanual_EditHelpandmanualModule.pas
+msgid "Help & Manual|helpman.exe"
+msgstr "Help & Manual|helpman.exe"
 
 #: framework/msMain.dfm
 msgid "Help Content"
@@ -2544,10 +2614,6 @@ msgstr "Hilfedatei %s eingefügt"
 #: framework/mshelpmerger.pas
 msgid "Help file successfully created..."
 msgstr "Hilfedatei erfolgreich erzeugt..."
-
-#: plugins/pluginhelpandmanual/helpandmanual_EditHelpandmanualModule.dfm
-msgid "Help Format"
-msgstr "Hilfeformat"
 
 #: framework/mshelpmerger.pas
 msgid "HHC.EXE"
@@ -3112,13 +3178,13 @@ msgstr "Fehlendes Passwort: %s. Speichern mit \"ms /secret set <name>\""
 msgid "Model"
 msgstr "Modell"
 
-#: plugins/pluginwise/wise_EditWiseModule.dfm
-msgid "Module"
-msgstr "Modul"
-
 #: framework/msEditSchedule.dfm
 msgid "Mon"
 msgstr "Mo"
+
+#: plugins/pluginwise/wise_Vars.pas
+msgid "Moved \"%s\" to \"%s\""
+msgstr "\"%s\" verschoben nach \"%s\""
 
 #: framework/msMain.dfm
 msgid "Moves the command down"
@@ -3256,6 +3322,10 @@ msgstr "Keine Verzeichnisse vorhanden"
 msgid "No folder to extract..."
 msgstr "Kein Ordner zum Entpacken..."
 
+#: plugins/pluginpassolo/passolo_Vars.pas
+msgid "no free license"
+msgstr "Keine freie Lizenz"
+
 #: framework/msScheduleText.pas
 msgid "no next start"
 msgstr "kein nächster Start"
@@ -3389,13 +3459,16 @@ msgstr "OK"
 #: plugins/pluginemail/PlginEmailedit.dfm
 #: plugins/pluginemail/emailsettings.dfm
 #: plugins/pluginhelpandmanual/helpandmanual_Actiontest.dfm
+#: plugins/pluginhelpandmanual/helpandmanual_EditHelpandmanualModule.dfm
 #: plugins/plugininnosetup/innosetup_InnoSetupProjectEdit.dfm
 #: plugins/pluginmsbuild/PluginMsBuildactiontest.dfm
 #: plugins/pluginmsbuild/PluginMsBuildedit.dfm
 #: plugins/pluginnsis/nsis_nsisProjectEdit.dfm
 #: plugins/pluginpassolo/passolo_Actiontest.dfm
+#: plugins/pluginpassolo/passolo_EditPassoloModule.dfm
 #: plugins/pluginutils/utils_Actionedit.dfm
 #: plugins/pluginwise/wise_Actiontest.dfm
+#: plugins/pluginwise/wise_EditWiseModule.dfm
 #: plugins/pluginzip/zip_CommandEdit.dfm
 msgid "Ok"
 msgstr "Ok"
@@ -3507,21 +3580,12 @@ msgid "Output"
 msgstr "Ausgabe"
 
 #: plugins/plugindelphi32/delphi32_EditDelphi32Module.dfm
-#: plugins/pluginwise/wise_EditWiseModule.dfm
 msgid "Output directory"
 msgstr "Ausgabeverzeichnis"
-
-#: plugins/pluginwise/wise_Vars.pas
-msgid "Output directory:"
-msgstr "Ausgabeverzeichnis:"
 
 #: plugins/plugindelphi32/delphi32_Vars.pas
 msgid "Output directory: "
 msgstr "Ausgabeverzeichnis: "
-
-#: plugins/pluginhelpandmanual/helpandmanual_EditHelpandmanualModule.dfm
-msgid "Output File"
-msgstr "Ausgabedatei"
 
 #: plugins/plugininnosetup/innosetup_Vars.pas
 #: plugins/pluginnsis/nsis_Vars.pas
@@ -3542,17 +3606,30 @@ msgstr ""
 msgid "Output filename"
 msgstr "Ausgabedatei"
 
-#: plugins/pluginhelpandmanual/helpandmanual_Vars.pas
-msgid "Output filename:"
-msgstr "Ausgabedatei:"
+#: plugins/pluginhelpandmanual/helpandmanual_EditHelpandmanualModule.pas
+msgid "Output files|*%s"
+msgstr "Ausgabedateien|*%s"
+
+#: plugins/pluginwise/wise_Vars.pas
+msgid "Output folder:"
+msgstr "Ausgabeordner:"
 
 #: plugins/pluginmsbuild/PluginMsBuildedit.dfm
 msgid "Output path:"
 msgstr "Ausgabepfad:"
 
+#: plugins/pluginhelpandmanual/helpandmanual_Vars.pas
+msgid "Output:"
+msgstr "Ausgabe:"
+
 #: plugins/pluginemail/emailsettings.dfm
 msgid "P&ort"
 msgstr "P&ort"
+
+#: plugins/pluginhelpandmanual/helpandmanual_EditHelpandmanualModule.dfm
+#: plugins/pluginpassolo/passolo_EditPassoloModule.dfm
+msgid "P&rogram"
+msgstr "Prog&ramm"
 
 #: plugins/plugindelphi32/delphi32_Vars.pas
 msgid "Package %s already registered"
@@ -3598,25 +3675,25 @@ msgstr "Pascal Script erfolgreich ausgeführt..."
 msgid "Passolo localization project"
 msgstr "Passolo-Lokalisierungsprojekt"
 
-#: plugins/pluginpassolo/passolo_Vars.pas
-msgid "Passolo Program file not found"
-msgstr "Das Programm Passolo wurde nicht gefunden"
-
 #: plugins/pluginpassolo/passolo_EditPassoloModule.dfm
 msgid "Passolo Project"
 msgstr "Passolo-Projekt"
 
-#: plugins/pluginpassolo/passolo_Vars.pas
-msgid "Passolo project file not found"
-msgstr "Die Passolo-Projektdatei fehlt"
+#: plugins/pluginpassolo/passolo_EditPassoloModule.pas
+msgid "Passolo projects|*.lpu"
+msgstr "Passolo-Projekte|*.lpu"
 
 #: plugins/pluginpassolo/passolo_Vars.pas
-msgid "Passolo Project file:"
-msgstr "Passolo-Projektdatei:"
+msgid "Passolo was not found. Select the program in the dialog of the command"
+msgstr "Passolo wurde nicht gefunden. Bitte das Programm im Dialog des Befehls auswählen"
 
-#: plugins/pluginpassolo/passolo_EditPassoloModule.dfm
-msgid "Passolo Project Files (*.lpu)|*.lpu"
-msgstr "Passolo-Projekte (*.lpu)|*.lpu"
+#: plugins/pluginpassolo/passolo_Vars.pas
+msgid "Passolo: %s (exit code %d)"
+msgstr "Passolo: %s (Exitcode %d)"
+
+#: plugins/pluginpassolo/passolo_EditPassoloModule.pas
+msgid "Passolo|psl.exe;pslcmd.exe"
+msgstr "Passolo|psl.exe;pslcmd.exe"
 
 #: framework/msSecretList.dfm
 msgid "Passwords"
@@ -3646,10 +3723,6 @@ msgstr "Pfad zum Programm MSBuild:"
 #: framework/msAiFiles.pas
 msgid "PDF document, %d KB"
 msgstr "PDF-Dokument, %d KB"
-
-#: plugins/pluginhelpandmanual/helpandmanual_EditHelpandmanualModule.dfm
-msgid "PDF Export (.pdf)"
-msgstr "PDF (.pdf)"
 
 #: framework/msAiFiles.pas
 msgid "picture, %d KB"
@@ -3735,13 +3808,17 @@ msgstr "Drücken Sie F9 und schließen Sie die Meldung mit OK."
 msgid "Print"
 msgstr "Drucken"
 
-#: plugins/pluginhelpandmanual/helpandmanual_EditHelpandmanualModule.dfm
-msgid "Print Manual (.rtf)"
-msgstr "Gedrucktes Handbuch (.rtf)"
-
 #: framework/msEditAiService.dfm
 msgid "Privacy"
 msgstr "Datenschutz"
+
+#: plugins/pluginwise/wise_EditWiseModule.dfm
+msgid "Pro&gram"
+msgstr "Prog&ramm"
+
+#: plugins/pluginpassolo/passolo_Vars.pas
+msgid "problem with the license"
+msgstr "Problem mit der Lizenz"
 
 #: framework/msEditForEach.pas
 msgid "Processed entries (*.done)|*.done|All files (*.*)|*.*"
@@ -3798,19 +3875,23 @@ msgstr "So heißt er in Programmen"
 msgid "Programs with \"Ask AI\" and \"Extract with AI\" send their task and text to this address. How long they are kept there depends on the provider and your contract."
 msgstr "Programme mit „KI fragen“ und „Mit KI auslesen“ senden ihre Aufgabe und ihren Text an diese Adresse. Wie lange sie dort aufbewahrt werden, hängt vom Anbieter und vom Vertrag ab."
 
-#: plugins/pluginhelpandmanual/helpandmanual_EditHelpandmanualModule.dfm
 #: plugins/plugininnosetup/innosetup_Vars.pas
 #: plugins/pluginnsis/nsis_Vars.pas
 msgid "Project file"
 msgstr "Projektdatei"
 
-#: plugins/pluginwise/wise_EditWiseModule.dfm
-msgid "Project files"
-msgstr "Projektdateien"
-
 #: framework/msMain.dfm
 msgid "Project Maker"
 msgstr "Project Maker"
+
+#: plugins/pluginhelpandmanual/helpandmanual_Vars.pas
+#: plugins/pluginpassolo/passolo_Vars.pas
+msgid "Project:"
+msgstr "Projekt:"
+
+#: plugins/pluginwise/wise_Vars.pas
+msgid "Projects:"
+msgstr "Projekte:"
 
 #: framework/msFrmRunListListbox.dfm
 msgid "Properties"
@@ -4361,10 +4442,6 @@ msgstr "Batchdatei auswählen"
 msgid "Select Command Type"
 msgstr "Befehlsart auswählen"
 
-#: plugins/pluginhelpandmanual/helpandmanual_EditHelpandmanualModule.dfm
-msgid "Select compiler..."
-msgstr "Compiler auswählen..."
-
 #: plugins/plugindelphi32/delphi32_Actions.dfm
 msgid "Select default Delphi32 Version..."
 msgstr "Delphi-Version vorgeben..."
@@ -4387,10 +4464,6 @@ msgstr "Ordner auswählen"
 #: plugins/plugineasybackup/EasyBackup_SelectFilesForm.dfm
 msgid "Select the files"
 msgstr "Dateien auswählen"
-
-#: plugins/pluginhelpandmanual/helpandmanual_EditHelpandmanualModule.dfm
-msgid "Select the Help & Manual 5 compiler"
-msgstr "Compiler von Help & Manual 5 auswählen"
 
 #: framework/msEditForEach.pas
 msgid "Select the variable which contains the entries."
@@ -4673,6 +4746,10 @@ msgstr "Startwert"
 #: framework/msTour.pas
 msgid "Start with an empty program: menu File / New."
 msgstr "Beginnen Sie mit einem leeren Programm: Menü Datei / Neu."
+
+#: framework/msPluginTool.pas
+msgid "Starting %s"
+msgstr "Starte %s"
 
 #: plugins/pluginutils/utils_Vars.pas
 msgid "Starting batch file"
@@ -5194,6 +5271,10 @@ msgstr "Der Ordner %s kann nicht geändert werden. Ist eine Datei darin noch in 
 msgid "The folder %s was not installed from a catalog. Delete it yourself if you do not need it any more"
 msgstr "Der Ordner %s wurde nicht aus einem Katalog installiert. Er lässt sich von Hand löschen, wenn er nicht mehr gebraucht wird"
 
+#: plugins/pluginwise/wise_Vars.pas
+msgid "The folder cannot be created: %s"
+msgstr "Der Ordner kann nicht angelegt werden: %s"
+
 #: plugins/plugineasybackup/EasyBackup_SelectFilesForm.dfm
 msgid ""
 "The following list shows all files which only exist in the backup directory.\n"
@@ -5203,6 +5284,10 @@ msgstr ""
 "Diese Dateien gibt es nur in der Sicherung.\n"
 "Bitte entscheiden, was mit ihnen geschieht:\n"
 "a) nichts tun, b) in das Quellverzeichnis kopieren, c) löschen"
+
+#: plugins/pluginhelpandmanual/helpandmanual_Vars.pas
+msgid "The Help & Manual project does not exist: %s"
+msgstr "Das Help & Manual-Projekt ist nicht vorhanden: %s"
 
 #: framework/mshelpmerger.pas
 msgid "The help compiler HHC.EXE could not be found!"
@@ -5300,6 +5385,11 @@ msgstr "Aus den Namen „%s“ und „%s“ würde derselbe Parameter"
 msgid "The new plugin is saved in the folder for your plugins. Every program can use it from there."
 msgstr "Das neue Plugin wird im Ordner für Ihre Plugins gespeichert. Von dort kann es jedes Programm benutzen."
 
+#: plugins/pluginhelpandmanual/helpandmanual_EditHelpandmanualModule.dfm
+#: plugins/pluginpassolo/passolo_EditPassoloModule.dfm
+msgid "The newest installed version is used, if no other one is selected"
+msgstr "Ohne eigene Auswahl gilt die neueste installierte Version"
+
 #: framework/msPluginCatalog.pas
 msgid "The package of the plugin \"%s\" cannot be loaded: %s"
 msgstr "Das Paket des Plugins „%s“ kann nicht geladen werden: %s"
@@ -5311,6 +5401,10 @@ msgstr "Das Paket des Plugins „%s“ ist nicht richtig: %s"
 #: framework/msScriptFormat.pas
 msgid "The parameter \"%s\" is given twice"
 msgstr "Der Parameter \"%s\" ist doppelt angegeben"
+
+#: plugins/pluginpassolo/passolo_Vars.pas
+msgid "The Passolo project does not exist: %s"
+msgstr "Das Passolo-Projekt ist nicht vorhanden: %s"
 
 #: framework/msSecrets.pas
 msgid "The password \"%s\" cannot be read: %s"
@@ -5416,6 +5510,10 @@ msgstr "Die PowerShell-Version muss 5 oder 7 sein"
 msgid "The program \"%s\" cannot be started: %s"
 msgstr "Das Programm „%s“ kann nicht gestartet werden: %s"
 
+#: framework/msPluginTool.pas
+msgid "The program cannot be started: %s"
+msgstr "Das Programm kann nicht gestartet werden: %s"
+
 #: framework/msExternal.pas
 msgid "The program did not return the result \"%s\""
 msgstr "Das Programm hat das Ergebnis „%s“ nicht geliefert"
@@ -5439,6 +5537,10 @@ msgstr "Das Programm hat Syntaxfehler"
 #: framework/msEditInput.pas
 msgid "The program must set this variable"
 msgstr "Das Programm muss diese Variable setzen"
+
+#: plugins/pluginpassolo/passolo_Vars.pas
+msgid "the project was not found"
+msgstr "Das Projekt wurde nicht gefunden"
 
 #: framework/msExternal.pas
 msgid "The Python version \"%s\" is not valid, for example 3.10"
@@ -5581,6 +5683,14 @@ msgstr "Der Wert von „%s“ enthält ein Nullzeichen"
 msgid "The variable \"%s\" does not exist"
 msgstr "Die Variable „%s“ ist nicht vorhanden"
 
+#: plugins/pluginwise/wise_Vars.pas
+msgid "The Wise program was not found. Enter its path in the dialog of the command"
+msgstr "Das Programm Wise wurde nicht gefunden. Bitte den Pfad im Dialog des Befehls eintragen"
+
+#: plugins/pluginwise/wise_Vars.pas
+msgid "The Wise project does not exist: %s"
+msgstr "Das Wise-Projekt ist nicht vorhanden: %s"
+
 #: framework/msEditForEach.pas
 msgid "There are no processed entries, the file \"%s\" does not exist."
 msgstr "Es gibt keine verarbeiteten Einträge, die Datei „%s“ ist nicht vorhanden."
@@ -5698,6 +5808,10 @@ msgstr "Unerwarteter Text: %s"
 #: plugins/plugindialogs/dialogs_Vars.pas
 msgid "Unknown"
 msgstr "Unbekannt"
+
+#: plugins/pluginhelpandmanual/helpandmanual_Vars.pas
+msgid "Unknown format: %s"
+msgstr "Unbekanntes Format: %s"
 
 #: framework/msMcpRun.pas
 #: framework/msSchedule.pas
@@ -5964,24 +6078,29 @@ msgid "Windows could not start it"
 msgstr "Windows konnte es nicht starten"
 
 #: plugins/pluginwise/wise_Vars.pas
+msgid "Wise has not created the file: %s"
+msgstr "Wise hat die Datei nicht erzeugt: %s"
+
+#: plugins/pluginwise/wise_Vars.pas
+msgid "Wise has reported an error (exit code %d): %s"
+msgstr "Wise hat einen Fehler gemeldet (Exitcode %d): %s"
+
+#: plugins/pluginwise/wise_EditWiseModule.dfm
+#: plugins/pluginwise/wise_Vars.pas
 msgid "Wise installation project"
 msgstr "Wise-Installationsprojekt"
 
-#: plugins/pluginwise/wise_EditWiseModule.dfm
-msgid "Wise Installer"
-msgstr "Wise Installer"
-
-#: plugins/pluginwise/wise_Vars.pas
-msgid "Wise Installer program file not found"
-msgstr "Das Programm Wise Installer wurde nicht gefunden"
-
-#: plugins/pluginwise/wise_Vars.pas
-msgid "Wise Installer project files"
-msgstr "Wise-Installer-Projektdateien"
+#: plugins/pluginwise/wise_EditWiseModule.pas
+msgid "Wise projects|*.wse;*.wsi"
+msgstr "Wise-Projekte|*.wse;*.wsi"
 
 #: plugins/pluginwise/wise_EditWiseModule.dfm
-msgid "Wise Installer project files (*.wse)|*.wse"
-msgstr "Wise-Installer-Projektdateien (*.wse)|*.wse"
+msgid "Wise32.exe. Without it, the installed version is used"
+msgstr "Wise32.exe. Ohne Angabe gilt die installierte Version"
+
+#: plugins/pluginwise/wise_EditWiseModule.pas
+msgid "Wise|wise32.exe"
+msgstr "Wise|wise32.exe"
 
 #: framework/msTour.pas
 msgid ""
@@ -6000,6 +6119,14 @@ msgstr "Mit dieser Datei (Te&xt, PDF oder Bild)"
 #: framework/msEditAi.dfm
 msgid "With this te&xt"
 msgstr "Mit diesem &Text"
+
+#: plugins/pluginhelpandmanual/helpandmanual_EditHelpandmanualModule.dfm
+msgid "Without it, the project decides"
+msgstr "Ohne Angabe entscheidet das Projekt"
+
+#: plugins/pluginwise/wise_EditWiseModule.dfm
+msgid "Without it, the setups stay beside the projects"
+msgstr "Ohne Angabe bleiben die Setups neben den Projekten"
 
 #: framework/msPluginList.pas
 msgid "yes"

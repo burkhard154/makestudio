@@ -8,6 +8,13 @@
 </head>
 <body>
 <h1>Wise Installer</h1>
-<p>Creates a setup from a project of the Wise Installer (<code>.wse</code>). The Wise Installer must be installed.</p>
+<p>Creates setups from projects of the Wise Installation System (<code>.wse</code>) or Wise for Windows Installer (<code>.wsi</code>). Wise must be installed. In version 10, the command line needs the Professional edition.</p>
+<p>The setups are created beside the projects, or in the <b>Output folder</b>.</p>
+<p><b>Additional options</b> are added to the command line of Wise, for example <code>/d_VERSION_=1.0</code> for a variable of a <code>.wse</code> project.</p>
+<p>The installed version is found automatically. <b>Program</b> is only needed for another one.</p>
+<p>In a script (<code>.ms</code>):</p>
+<pre>wise ["setup.wse"]
+  output-dir: "output"
+  result: SETUPFILE</pre>
 </body>
 </html>

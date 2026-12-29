@@ -220,6 +220,7 @@ They are installed by the setup in the folder `plugins` and need no `use`. They 
 | [signing](../bin/plugins/signing/README.md) | `signing.sign`, `signing.verify` | Windows SDK to sign |
 | [http](../bin/plugins/http/README.md) | `http.get`, `http.post`, `http.download` | nothing |
 | [github](../bin/plugins/github/README.md) | `github.release`, `github.upload` | GitHub command line `gh` |
+| [trubus](../bin/plugins/trubus/README.md) | `trubus.build` | [Trubus](https://github.com/burkhard154/trubus) |
 
 Build a setup, sign and publish it:
 

@@ -1,78 +1,51 @@
 (*-----------------------------------------------------------------------------
-The contents of this file are subject to the Mozilla Public License
-Version 1.1 (the "License"); you may not use this file except in compliance
-with the License. You may obtain a copy of the License at
-http://www.mozilla.org/MPL/MPL-1.1.html
+Make Studio - https://github.com/burkhard154/makestudio
+Copyright (c) 2026 Burkhard Schranz
+Released under the MIT License, see LICENSE.
 
-Software distributed under the License is distributed on an "AS IS" basis,
-WITHOUT WARRANTY OF ANY KIND, either expressed or implied. See the License for
-the specific language governing rights and limitations under the License.
-
-The Original Code is: wise_Vars.pas
-
-The Initial Developer of the original code (JEDI VCS) is:
-  Jeremy Dünow (jeremy.duenow@optimeas.de)
-
-Componentes and used code which is used in this code are explictly stated to
-be copyright of the respective author(s).
-
-Last Modified: see History
-
-Known Issues:
------------------------------------------------------------------------------
-
-Unit history:
-
-2004/11/21  JDuenow   - launched Wise Module
-2005/01/04  BSchranz  - Plugin created
-2005/02/05  USchuster - preparations for check in
-
+Texts and names of the plugin.
 -----------------------------------------------------------------------------*)
 
 unit wise_Vars;
 
-{$I jedi.inc}
-
 interface
 
 uses
-  makestudio_TLB, Windows;
+  makestudio_TLB;
 
 var
   MakeStudio: IJApplication;
-  Canceled: Boolean = False;
 
 resourcestring
   struPluginName = 'Wise Installer Plugin';
   struPluginAuthor = 'Jeremy Dünow (jeremy.duenow@optimeas.de)';
   struPluginHint = 'Plugin for Wise Installer';
-
-resourcestring
-  stdBreak = '****************************************************************';
-
-resourcestring
-  stdWiseCaption            = 'Wise installation project';
-  stdOutputDir              = 'Output directory:';
-  stdProjects               = 'Wise Installer project files';
-  stdStartingBatch          = 'Starting Wise...';
-  stdMovingFiles            = 'Copying files...'; 
-
-  stdErrNoWiseExec          = 'Wise Installer program file not found';
-  stdErrNoProjects          = 'No Wise installation project entered';
   stdCategory = 'Installation';
 
+  stdWiseCaption = 'Wise installation project';
+  stdOutputDir = 'Output folder:';
+  stdProjects = 'Projects:';
+  stdStartingBatch = 'Starting Wise...';
+  stdMoved = 'Moved "%s" to "%s"';
+  stdOtherProgram = '"%s" does not exist, using "%s"';
+
+  stdErrNoWiseExec = 'The Wise program was not found. Enter its path in the dialog of the command';
+  stdErrNoProjects = 'No Wise installation project entered';
+  stdeFileNotFound = 'The Wise project does not exist: %s';
+  stdeFolder = 'The folder cannot be created: %s';
+  stdeExitCode = 'Wise has reported an error (exit code %d): %s';
+  stdeNoSetup = 'Wise has not created the file: %s';
+
 const
-  stdDefaultPath            = 'C:\Programme\Wise InstallBuilder 8.1\WISE32.EXE';
-  stdcExecPath              = 'ExecName';
-  stdcOutputDir             = 'OutputDir';
-  stdcProjectCount          = 'ProjectsCount';
-  stdcProjects              = 'Project%d';
+  stdcExecPath = 'ExecName';
+  stdcOutputDir = 'OutputDir';
+  stdcOptions = 'Options';
+  stdcProjectCount = 'ProjectsCount';
+  stdcProjects = 'Project%d';
 
-  //First & Latest Supported Wise Installer Version
-  stdcFVersion              = 'Unknown';
-  stdcLVersion              = '8.1.0.502';
-
-  iDefaultIndent            = 2;
+  // First and latest supported version
+  stdcFVersion = '8';
+  stdcLVersion = '10';
 
 implementation
 

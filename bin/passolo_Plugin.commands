@@ -1,0 +1,11 @@
+; Short names of the script format for the Passolo plugin, see doc/plugins.md
+
+[passolo]
+type=passolo.translate
+main=Filename, path
+commands=Commands, text
+help=Updates the string lists of a Passolo project and creates the translated files. Passolo must be installed
+help.main=Project of Passolo (*.lpu)
+help.commands=Batch commands of Passolo. Without them, everything is updated and created
+example=passolo "program.lpu"
+example=  commands: "/update /generate lang:German"

@@ -1,0 +1,19 @@
+; Short names of the script format for the Help & Manual plugin, see
+; doc/plugins.md
+
+[help-manual]
+type=helpman.compile
+result=path of the created file
+main=Filename, path
+format=OutputOpt, enum(hlp=0|chm=1|html=2|pdf=3|rtf=4|exe=5|docx=6|epub=7|markdown=8), default=1
+output=Outputfile, path
+options=Options, text
+help=Creates the help of a Help & Manual project. Help & Manual 5 or newer must be installed
+help.main=Project of Help & Manual (*.hmxz, *.hmxp)
+help.format=Kind of the help. hlp only works with the versions 3 and 4
+help.output=File to create. Without it, the project decides
+help.options=Additional options of the command line, for example /I=RELEASE
+example=help-manual "manual.hmxz"
+example=  format: pdf
+example=  output: "output\manual.pdf"
+example=  result: PDFFILE

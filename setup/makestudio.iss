@@ -61,6 +61,7 @@ Name: PLGMSBUILD; Description: .Net MSBuild Plugin; Types: FULL CUSTOM
 Name: PLGSIGNING; Description: Signing Plugin (signtool); Types: FULL CUSTOM
 Name: PLGHTTP; Description: HTTP Plugin (web servers, downloads); Types: FULL CUSTOM
 Name: PLGGITHUB; Description: GitHub Plugin (releases); Types: FULL CUSTOM
+Name: PLGTRUBUS; Description: Trubus Plugin (translation of programs); Types: FULL CUSTOM
 
 [Tasks]
 Name: associatems; Description: Open readable scripts (*.ms) with Make Studio; Flags: unchecked
@@ -80,10 +81,13 @@ Source: "..\bin\EasyBackup_Plugin.jpl"; DestDir: "{app}"; Flags: ignoreversion o
 Source: "..\bin\utils_Plugin.jpl"; DestDir: "{app}"; Flags: ignoreversion overwritereadonly; Components: PLGUTILS
 Source: "..\bin\utils_Plugin.commands"; DestDir: "{app}"; Flags: ignoreversion overwritereadonly; Components: PLGUTILS
 Source: "..\bin\passolo_Plugin.jpl"; DestDir: "{app}"; Flags: ignoreversion overwritereadonly; Components: PLGPASSOLO
+Source: "..\bin\passolo_Plugin.commands"; DestDir: "{app}"; Flags: ignoreversion overwritereadonly; Components: PLGPASSOLO
 Source: "..\bin\wise_Plugin.jpl"; DestDir: "{app}"; Flags: ignoreversion overwritereadonly; Components: PLGWISE
+Source: "..\bin\wise_Plugin.commands"; DestDir: "{app}"; Flags: ignoreversion overwritereadonly; Components: PLGWISE
 Source: "..\bin\dialogs_Plugin.jpl"; DestDir: "{app}"; Flags: ignoreversion overwritereadonly; Components: PLGDIALOGS
 Source: "..\bin\dialogs_Plugin.commands"; DestDir: "{app}"; Flags: ignoreversion overwritereadonly; Components: PLGDIALOGS
 Source: "..\bin\helpandmanual_Plugin.jpl"; DestDir: "{app}"; Flags: ignoreversion overwritereadonly; Components: PLGHELPMAN
+Source: "..\bin\helpandmanual_Plugin.commands"; DestDir: "{app}"; Flags: ignoreversion overwritereadonly; Components: PLGHELPMAN
 Source: "..\bin\resources_Plugin.jpl"; DestDir: "{app}"; Flags: ignoreversion overwritereadonly; Components: PLGRESOURCE
 Source: "..\bin\resources_Plugin.commands"; DestDir: "{app}"; Flags: ignoreversion overwritereadonly; Components: PLGRESOURCE
 Source: "..\bin\innosetup_Plugin.jpl"; DestDir: "{app}"; Flags: ignoreversion overwritereadonly; Components: PLGINNOSETUP
@@ -106,6 +110,8 @@ Source: "..\bin\plugins\http\*"; DestDir: "{app}\plugins\http"; Flags: ignorever
 Source: "..\bin\plugins\http\lang\*"; DestDir: "{app}\plugins\http\lang"; Flags: ignoreversion overwritereadonly; Components: PLGHTTP
 Source: "..\bin\plugins\github\*"; DestDir: "{app}\plugins\github"; Flags: ignoreversion overwritereadonly; Components: PLGGITHUB
 Source: "..\bin\plugins\github\lang\*"; DestDir: "{app}\plugins\github\lang"; Flags: ignoreversion overwritereadonly; Components: PLGGITHUB
+Source: "..\bin\plugins\trubus\*"; DestDir: "{app}\plugins\trubus"; Flags: ignoreversion overwritereadonly; Components: PLGTRUBUS
+Source: "..\bin\plugins\trubus\lang\*"; DestDir: "{app}\plugins\trubus\lang"; Flags: ignoreversion overwritereadonly; Components: PLGTRUBUS
 Source: "..\source\framework\makestudio_TLB.pas"; DestDir: "{app}\Source\Lib"; Flags: ignoreversion overwritereadonly; Components: PLGTEMPLATE
 Source: "..\source\framework\msPluginErrors.pas"; DestDir: "{app}\Source\Lib"; Flags: ignoreversion overwritereadonly; Components: PLGTEMPLATE
 

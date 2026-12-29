@@ -34,6 +34,9 @@ uses
   gnugettext in '..\..\framework\gnugettext.pas',
   msLanguage in '..\..\framework\msLanguage.pas',
   makestudio_TLB in '..\..\framework\makestudio_TLB.pas',
+  msPluginErrors in '..\..\framework\msPluginErrors.pas',
+  msPluginResults in '..\..\framework\msPluginResults.pas',
+  msPluginTool in '..\..\framework\msPluginTool.pas',
   ComServ,
   ActiveX,
   helpandmanual_Vars in 'helpandmanual_Vars.pas',
@@ -85,6 +88,7 @@ var
 begin
   Result := 0;
   MakeStudio := AMakeStudioApp;
+  ToolStudio := AMakeStudioApp;
   with MakeStudio do
   begin
     try
@@ -111,7 +115,7 @@ dmmtJVCSSync=3, dmmtPassolo=4, dmmtWise=5, dmmtMkdir=6);
       //compatibility - 4
       //Callback for the Moduletype
       HelpandmanualCommandCallback := THelpandmanualCommandCallback.Create(nil);
-      MakeStudio.AddCommandType(stdHelpandmanualMenuCaption, '', stdCategory, P, '.hm3',
+      MakeStudio.AddCommandType(stdHelpandmanualMenuCaption, '', stdCategory, P, '.hmxz;.hmxp;.hm4;.hm3',
                              0, ICommandCallback(HelpandmanualCommandCallback));
 
 

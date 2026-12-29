@@ -1,95 +1,121 @@
 object FormPassoloModuleEdit: TFormPassoloModuleEdit
-  Left = 484
-  Top = 180
+  Left = 0
+  Top = 0
   BorderStyle = bsDialog
   Caption = 'Passolo Project'
-  ClientHeight = 110
-  ClientWidth = 426
+  ClientHeight = 204
+  ClientWidth = 520
   Color = clBtnFace
   Font.Charset = DEFAULT_CHARSET
   Font.Color = clWindowText
   Font.Height = -11
-  Font.Name = 'MS Sans Serif'
+  Font.Name = 'Tahoma'
   Font.Style = []
-  OldCreateOrder = False
-  Position = poScreenCenter
-  DesignSize = (
-    426
-    110)
+  Position = poMainFormCenter
   PixelsPerInch = 96
   TextHeight = 13
-  object Panel1: TPanel
-    Left = 0
-    Top = 0
-    Width = 425
-    Height = 65
-    Anchors = [akLeft, akTop, akRight]
-    BevelOuter = bvNone
-    TabOrder = 1
-    DesignSize = (
-      425
-      65)
-    object Label1: TLabel
-      Left = 8
-      Top = 24
-      Width = 42
-      Height = 13
-      Caption = 'Filename'
-    end
-    object Panel3: TPanel
-      Left = 4
-      Top = 4
-      Width = 417
-      Height = 17
-      Anchors = [akLeft, akTop, akRight]
-      BevelOuter = bvNone
-      BorderStyle = bsSingle
-      Caption = 'Passolo Project'
-      Color = clGray
-      Font.Charset = ANSI_CHARSET
-      Font.Color = clWhite
-      Font.Height = -11
-      Font.Name = 'Tahoma'
-      Font.Style = []
-      ParentFont = False
-      TabOrder = 0
-    end
-    object edtProjectPath: TJvFilenameEdit
-      Left = 8
-      Top = 40
-      Width = 409
-      Height = 21
-      Filter = 'Passolo Project Files (*.lpu)|*.lpu'
-      DialogOptions = [ofHideReadOnly, ofPathMustExist, ofFileMustExist]
-      TabOrder = 1
-    end
+  object lbProject: TLabel
+    Left = 16
+    Top = 19
+    Width = 100
+    Height = 13
+    Caption = '&Project'
+    FocusControl = edProject
   end
-  object Panel2: TPanel
-    Left = 0
-    Top = 66
-    Width = 425
-    Height = 43
-    Anchors = []
-    BevelOuter = bvNone
+  object edProject: TEdit
+    Left = 136
+    Top = 16
+    Width = 337
+    Height = 21
     TabOrder = 0
-    object btnOk: TButton
-      Left = 16
-      Top = 8
-      Width = 75
-      Height = 25
-      Caption = '&Ok'
-      ModalResult = 1
-      TabOrder = 0
-    end
-    object btnCancel: TButton
-      Left = 96
-      Top = 8
-      Width = 75
-      Height = 25
-      Cancel = True
-      Caption = '&Cancel'
-      ModalResult = 2
-      TabOrder = 1
-    end
+  end
+  object btProject: TButton
+    Left = 479
+    Top = 15
+    Width = 25
+    Height = 23
+    Caption = '...'
+    TabOrder = 1
+    OnClick = btProjectClick
+  end
+  object lbCommands: TLabel
+    Left = 16
+    Top = 50
+    Width = 100
+    Height = 13
+    Caption = 'Co&mmands'
+    FocusControl = edCommands
+  end
+  object edCommands: TEdit
+    Left = 136
+    Top = 47
+    Width = 368
+    Height = 21
+    TabOrder = 2
+  end
+  object lbCommandsHint: TLabel
+    Left = 136
+    Top = 71
+    Width = 368
+    Height = 28
+    AutoSize = False
+    Caption =
+      'For example /update /generate lang:German. Without commands, all string ' +
+      'lists are updated and all translated files are created'
+    WordWrap = True
+  end
+  object lbProgram: TLabel
+    Left = 16
+    Top = 112
+    Width = 100
+    Height = 13
+    Caption = 'P&rogram'
+    FocusControl = edProgram
+  end
+  object edProgram: TEdit
+    Left = 136
+    Top = 109
+    Width = 337
+    Height = 21
+    TabOrder = 3
+  end
+  object btProgram: TButton
+    Left = 479
+    Top = 108
+    Width = 25
+    Height = 23
+    Caption = '...'
+    TabOrder = 4
+    OnClick = btProgramClick
+  end
+  object lbProgramHint: TLabel
+    Left = 136
+    Top = 133
+    Width = 368
+    Height = 14
+    AutoSize = False
+    Caption =
+      'The newest installed version is used, if no other one is selected'
+    WordWrap = True
+  end
+  object btOk: TButton
+    Left = 16
+    Top = 163
+    Width = 75
+    Height = 25
+    Caption = 'Ok'
+    Default = True
+    ModalResult = 1
+    TabOrder = 5
+  end
+  object btCancel: TButton
+    Left = 97
+    Top = 163
+    Width = 75
+    Height = 25
+    Cancel = True
+    Caption = 'Cancel'
+    ModalResult = 2
+    TabOrder = 6
   end
 end

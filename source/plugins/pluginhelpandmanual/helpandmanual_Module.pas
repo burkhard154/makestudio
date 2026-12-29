@@ -1,80 +1,38 @@
 (*-----------------------------------------------------------------------------
-Copyright (c) 2003-2026 Burkhard Schranz
+Make Studio - https://github.com/burkhard154/makestudio
+Copyright (c) 2026 Burkhard Schranz
+Released under the MIT License, see LICENSE.
 
-This file is released under the MIT License. See the file LICENSE in the root
-folder of this repository.
-SPDX-License-Identifier: MIT
-
-The Original Code is: helpandmanual_Module.pas
-
-The Initial Developer of the original code (JEDI VCS) is:
-  Jeremy Dünow (jeremy.duenow@optimeas.de)
-
-Componentes and used code which is used in this code are explictly stated to
-be copyright of the respective author(s).
-
-Last Modified: see History
-
-Known Issues:
------------------------------------------------------------------------------
-
-Unit history:
-
-2005/06/01  JDuenow   - launched Help & Manual Module
-2005/09/07  BSchranz  - translated to english, Batchfile changed to ExecCmdLine...
-                        HM3 and HM4 supported
-
+Command which creates the help files of a Help+Manual project.
+Tested with version 8, written for the command line of version 10.
 -----------------------------------------------------------------------------*)
 
 unit helpandmanual_Module;
 
-{$I jedi.inc}
-
-{$IFDEF DELPHI6_UP}
-  {$WARN SYMBOL_PLATFORM OFF}
-{$ENDIF DELPHI6_UP}
-
 interface
 
 uses
-  ComObj, ActiveX, StdVCL, Graphics, makestudio_TLB,
-  Classes, Windows, Dialogs, Controls,
-  helpandmanual_Vars, Registry, Forms, SysUtils, msLanguage;
+  System.SysUtils, System.Classes, Winapi.Windows, makestudio_TLB,
+  msPluginTool;
 
 type
-  THelpandmanualCommand = class(TComponent, ICommand, IExecCallback)
-  private
-    FCaption: string;
-    FProjectPath: string;
-    FOutputfile: string;
-    FOutputOpt: integer;
-    function RunBatchfile: Boolean;
-  protected
-    function MeasureItem(Handle: Integer; BriefView: WordBool): Integer; safecall;
-    function EditItem: WordBool; safecall;
-    function ExecuteItem: WordBool; safecall;
-    function DrawItem(Handle: Integer; Left: Integer; Top: Integer; Right: Integer;
-      Bottom: Integer; Selected: WordBool; BriefView: WordBool; BkColor: OLE_COLOR): WordBool; safecall;
-    procedure SetFilename(const Filename: WideString); safecall;
-    function Get_Caption: WideString; safecall;
-    procedure Set_Caption(const Value: WideString); safecall;
-    function Get_ParamValues(const ParamName: WideString): WideString; safecall;
-    procedure Set_ParamValues(const ParamName: WideString; const Value: WideString); safecall;
-    function Get_ParamNames(Index: Integer): WideString; safecall;
-    function Get_ParamCount: Integer; safecall;
+  // The numbers are saved in the files
+  THelpFormat = (hfHlp, hfChm, hfHtml, hfPdf, hfRtf, hfExe, hfDocx, hfEpub,
+    hfMarkdown);
 
-    //IExecCallback
-    procedure CaptureOutput(const Line: WideString; var Aborted: WordBool); safecall;
+  THelpandmanualCommand = class(TToolCommand)
+  private
+    function GetFormat: THelpFormat;
+    function GetOutput(const AProject: string): string;
+  protected
+    procedure Run; override;
+    function Edit: Boolean; override;
+    function GetPreview: string; override;
+    procedure AddFile(const AFilename: string); override;
   public
     constructor Create(AOwner: TComponent); override;
-    destructor Destroy; override;
-
-    property ProjectPath: string read FProjectPath write FProjectPath;
-    property Outputfile: string read FOutputfile write FOutputFile;
-    property OutputOpt: integer read FOutputOpt write FOutputOpt;
   end;
 
-  //Callback to create an instance of the IJVCSCommand
   THelpandmanualCommandCallback = class(TComponent, ICommandCallback)
     function CreateCommand: IDispatch; safecall;
     procedure SetCanceled(aCanceled: WordBool); safecall;
@@ -84,274 +42,192 @@ type
 var
   HelpandmanualCommandCallback: THelpandmanualCommandCallback;
 
-  HelpManualVersion : integer;
-
 const
   IDHelpandmanualCommand = 'helpman.compile';
+
+  // Extension of the created file
+  HelpExtensions: array [THelpFormat] of string = ('.hlp', '.chm', '.html',
+    '.pdf', '.rtf', '.exe', '.docx', '.epub', '.md');
+  HelpFormatNames: array [THelpFormat] of string = ('WinHelp (hlp)',
+    'HTML Help (chm)', 'HTML', 'PDF', 'RTF', 'eBook (exe)', 'Word (docx)',
+    'ePUB', 'Markdown');
+
+// The program for this project, the selected or the newest installed one
+function GetHelpProgram(const AProject: string): string;
 
 implementation
 
 uses
-  {$IFDEF DELPHI5}
-  FileCtrl,
-  {$ENDIF DELPHI5}
-  ComServ, helpandmanual_EditHelpandmanualModule;
+  System.Win.Registry, System.StrUtils, msLanguage, msPluginResults,
+  helpandmanual_Vars, helpandmanual_EditHelpandmanualModule;
+
+const
+  Switches: array [THelpFormat] of string = ('/HLP', '/CHM', '/HTML', '/PDF',
+    '/RTF', '/EXE', '/DOCX', '/EPUB', '/MKD');
+  // Exit codes of Help+Manual
+  ExitWarnings = 2;
+
+// Projects of the versions 3 and 4 have their own program
+function IsVersion3Or4(const AProject: string): Boolean;
+begin
+  Result := MatchText(ExtractFileExt(AProject), ['.hm3', '.hm4']);
+end;
+
+function ReadAppPath(const AKey: string): string;
+var
+  Registry: TRegistry;
+begin
+  Result := '';
+  Registry := TRegistry.Create(KEY_READ);
+  try
+    Registry.RootKey := HKEY_CURRENT_USER;
+    if Registry.OpenKeyReadOnly(AKey) and Registry.ValueExists('AppPath') then
+      Result := Registry.ReadString('AppPath');
+  finally
+    Registry.Free;
+  end;
+end;
+
+function GetHelpProgram(const AProject: string): string;
+begin
+  if SameText(ExtractFileExt(AProject), '.hm3') then
+    Exit(ReadAppPath('Software\EC\Help&Manual3'));
+  if SameText(ExtractFileExt(AProject), '.hm4') then
+    Exit(ReadAppPath('Software\ECSOFTWARE\Help & Manual 4'));
+  Result := LoadProgramPath(stdcPluginKey, stdcCompilerPath);
+  if Result = '' then
+    Result := FindProgram('EC Software\HelpAndManual*\HELPMAN.EXE');
+  if Result = '' then
+    Result := GetAssociatedProgram('.hmxz');
+end;
+
+{ THelpandmanualCommand }
+
+constructor THelpandmanualCommand.Create(AOwner: TComponent);
+begin
+  inherited;
+  AddParam(stdcProjectPath);
+  AddParam(stdcOutputFile);
+  AddParam(stdcOutputOpt, IntToStr(Ord(hfChm)));
+  AddParam(stdcOptions);
+end;
+
+function THelpandmanualCommand.Edit: Boolean;
+begin
+  Result := EditHelpandmanual(Self);
+end;
+
+procedure THelpandmanualCommand.AddFile(const AFilename: string);
+begin
+  Values[stdcProjectPath] := AFilename;
+end;
+
+function THelpandmanualCommand.GetPreview: string;
+var
+  Format: Integer;
+begin
+  Format := StrToIntDef(Values[stdcOutputOpt], -1);
+  Result := stdProjectPath + ' ' + Values[stdcProjectPath];
+  if (Format >= 0) and (Format <= Ord(High(THelpFormat))) then
+    Result := Result + sLineBreak + stdFormat + ' ' +
+      HelpFormatNames[THelpFormat(Format)];
+  if Values[stdcOutputFile] <> '' then
+    Result := Result + sLineBreak + stdOutputfile + ' ' +
+      Values[stdcOutputFile];
+end;
+
+function THelpandmanualCommand.GetFormat: THelpFormat;
+var
+  Number: Integer;
+begin
+  Number := StrToIntDef(GetText(stdcOutputOpt), -1);
+  if (Number < 0) or (Number > Ord(High(THelpFormat))) then
+    raise EToolError.CreateFmt(stdeFormat, [GetText(stdcOutputOpt)]);
+  Result := THelpFormat(Number);
+end;
+
+// Empty if the project decides
+function THelpandmanualCommand.GetOutput(const AProject: string): string;
+begin
+  Result := GetText(stdcOutputFile);
+  // the project decides about the name, so it must be given for a result
+  if (Result = '') and PluginResultWanted(ToolStudio) then
+    if GetFormat = hfHtml then
+      Result := ChangeFileExt(AProject, '\')
+    else
+      Result := ExtractFilePath(AProject);
+  // only a folder
+  if Result.EndsWith('\') or DirectoryExists(Result) then
+    if GetFormat = hfHtml then
+      Result := IncludeTrailingPathDelimiter(Result) + 'index.html'
+    else
+      Result := IncludeTrailingPathDelimiter(Result) +
+        ChangeFileExt(ExtractFileName(AProject), HelpExtensions[GetFormat]);
+end;
+
+procedure THelpandmanualCommand.Run;
+var
+  Project, HelpProgram, Target, Arguments: string;
+  ExitCode: Integer;
+  Started: TDateTime;
+begin
+  ToolStudio.LogMessage(stdStartingBatch);
+  Project := GetText(stdcProjectPath);
+  if not FileExists(Project) then
+    raise EToolError.CreateFmt(stdeFileNotFound, [Project]);
+  if (GetFormat = hfHlp) and not IsVersion3Or4(Project) then
+    raise EToolError.Create(stdeWinHelp);
+  HelpProgram := GetHelpProgram(Project);
+  if not FileExists(HelpProgram) then
+    raise EToolError.Create(stdErrNoHelpandmanualExec);
+
+  Target := GetOutput(Project);
+  Arguments := Quote(Project);
+  // must be the first switch
+  if not IsVersion3Or4(Project) then
+    Arguments := Arguments + ' /stdout';
+  Arguments := Arguments + ' ' + Switches[GetFormat];
+  if Target <> '' then
+  begin
+    ForceDirectories(ExtractFilePath(ExpandFileName(Target)));
+    Arguments := Arguments + '=' + Quote(Target);
+  end;
+  if Values[stdcOptions] <> '' then
+    Arguments := Arguments + ' ' + ToolStudio.Variables.ReplaceVarsInString
+      (Values[stdcOptions]);
+
+  Started := Now;
+  ExitCode := Start(HelpProgram, Arguments, ExtractFilePath(Project));
+  if ToolCanceled then
+    Exit;
+  if ExitCode = ExitWarnings then
+    ToolStudio.LogMessage(stdWarnings)
+  else if ExitCode <> 0 then
+    raise EToolError.CreateFmt(stdeExitCode, [ExitCode]);
+
+  // An unknown switch or format does not change the exit code
+  if Target = '' then
+    Exit;
+  if not IsNewFile(Target, Started) then
+    raise EToolError.CreateFmt(stdeNoOutput, [Target]);
+  SetPluginResult(ToolStudio, Target);
+end;
+
+{ THelpandmanualCommandCallback }
 
 function THelpandmanualCommandCallback.CreateCommand: IDispatch;
 begin
-  Result := ICommand(THelpandmanualCommand.Create(nil));
+  Result := ICommand2(THelpandmanualCommand.CreateTool(EnglishText(@stdHelpandmanualCaption)));
 end;
 
 procedure THelpandmanualCommandCallback.SetCanceled(aCanceled: WordBool);
 begin
-  Canceled := aCanceled;
-end;
-
-constructor THelpandmanualCommand.Create(AOwner: TComponent);
-begin
-  inherited Create(AOwner);
-  FCaption := EnglishText(@stdHelpandmanualCaption);
-  FProjectPath := '';
-  FOutputfile := '';
-  FOutputOpt := 0;
-  HelpManualVersion := 0; // Major Version of Help & Manual
-end;
-
-destructor THelpandmanualCommand.Destroy;
-begin
-  inherited Destroy;
-end;
-
-function THelpandmanualCommand.EditItem: WordBool;
-begin
-  Result := DlgEditHelpandmanualModule(Self);
-end;
-
-function THelpandmanualCommand.ExecuteItem: WordBool;
-begin
-  Result := False;
-  Canceled := False;
-  if not Canceled then
-    Result := RunBatchfile;
-end;
-
-function THelpandmanualCommand.MeasureItem(Handle: Integer; BriefView: WordBool): Integer;
-var
-  Canvas: TCanvas;
-begin
-  Canvas := TCanvas.Create;
-  try
-    Canvas.Handle := Handle;
-    Result := 3;
-    Canvas.Font.Style := [fsBold];
-    Result := Result + Canvas.TextHeight(FCaption) + 2;
-    Canvas.Font.Style := [];
-    Result := Result + Canvas.TextHeight(stdProjectPath) + 2;
-    Result := Result + Canvas.TextHeight(stdOutputfile) + 2;    
-  finally
-    Canvas.Free;
-  end;
-end;
-
-function THelpandmanualCommand.DrawItem(Handle: Integer; Left: Integer; Top: Integer; Right: Integer;
-  Bottom: Integer; Selected: WordBool; BriefView: WordBool; BkColor: OLE_COLOR): WordBool;
-var
-  Canvas: TCanvas;
-  aRect: TRect;
-  Offset: Integer;
-
-  procedure SetCanvasTextColor(Col: TColor);
-  begin
-    if Selected then
-      Canvas.Font.Color := clHighlightText
-    else
-      Canvas.Font.Color := Col;
-  end;
-
-begin
-  Result := False;
-
-  Canvas := TCanvas.Create;
-  try
-    Canvas.Handle := Handle;
-    aRect := Rect(Left, Top, Right, Bottom);
-
-    if Selected then
-    begin
-      Canvas.Brush.Color := clHighlight;
-      Canvas.FillRect(aRect);
-    end
-    else
-    begin
-      Canvas.Brush.Color := clWindow;
-      Canvas.FillRect(aRect);
-    end;
-
-    Offset := 2;
-    SetCanvasTextColor(clWindowText);
-    Canvas.Font.Style := [fsBold];
-    Canvas.TextOut(aRect.Left +iDefaultIndent, aRect.Top + Offset, TranslateCaption(FCaption));
-    Offset := Offset + Canvas.TextHeight(FCaption) + 2;
-    Canvas.Font.Style := [];
-    SetCanvasTextColor(clBlue);
-    Canvas.TextOut(aRect.Left +iDefaultIndent + 10, aRect.Top + Offset, stdProjectPath);
-    Canvas.Font.Style := [fsBold];
-    Canvas.TextOut(aRect.Left +iDefaultIndent + Canvas.TextWidth(stdProjectPath) + 2, aRect.Top + Offset, ProjectPath);
-    Offset := Offset + Canvas.TextHeight(stdProjectPath) + 2;
-    Canvas.Font.Style := [];
-    Canvas.TextOut(aRect.Left +iDefaultIndent + 10, aRect.Top + Offset, stdOutputfile);
-    Canvas.Font.Style := [fsBold];
-    Canvas.TextOut(aRect.Left +iDefaultIndent + Canvas.TextWidth(stdOutputfile) + 2, aRect.Top + Offset, Outputfile);
-  finally
-    Canvas.Free;
-  end;
-end;
-
-procedure THelpandmanualCommand.SetFilename(const Filename: WideString);
-begin
-  ProjectPath := Filename;
-end;
-
-function THelpandmanualCommand.Get_Caption: WideString;
-begin
-  Result := FCaption;
-end;
-
-procedure THelpandmanualCommand.Set_Caption(const Value: WideString);
-begin
-  FCaption := Value;
-end;
-
-function THelpandmanualCommand.RunBatchfile: Boolean;
-var F,O,P, appKey:String;
-
-  function GetExecName: string;
-  var
-    reg: TRegistry;
-  begin
-    Result := '';
-    reg := TRegistry.Create;
-    try
-      reg.RootKey := HKEY_CURRENT_USER;
-      if SameText( ExtractFileExt( ProjectPath), '.hm3') then
-      begin
-        if reg.OpenKey('\Software\EC\Help&Manual3', false) then
-        begin
-          Result := reg.ReadString('AppPath');
-          reg.CloseKey;
-          HelpManualVersion := 3;
-        end;
-      end;
-      if SameText( ExtractFileExt( ProjectPath), '.hm4') then
-      begin
-        if reg.OpenKey('Software\ECSOFTWARE\Help & Manual 4', false) then
-        begin
-          Result := reg.ReadString('AppPath');
-          reg.CloseKey;
-          HelpManualVersion := 4;
-        end;
-      end;
-      if SameText( ExtractFileExt( ProjectPath), '.hmxz') then
-      begin
-        appKey := MakeStudio.ApplicationRegKey+'\plugins\help_manual';
-        if reg.OpenKey(appKey, false) then
-        begin
-          Result := reg.ReadString('CompilerPath');
-          reg.CloseKey;
-          HelpManualVersion := 5;
-        end;
-      end;
-    finally
-      reg.Free;
-    end;
-  end;
-
-  function GetOpt: string;
-  begin
-    Result := '';
-    case OutputOpt of
-      0: Result := '/hlp';
-      1: Result := '/chm';
-      2: Result := '/htm';
-      3: Result := '/pdf';
-      4: Result := '/rtf';
-      5: Result := '/exe';
-    end;
-  end;
-
-begin
-  Result := True;
-
-  MakeStudio.LogMessage(stdBreak);
-  MakeStudio.LogMessage(stdStartingBatch);
-
-  if not FileExists( GetExecName) then
-  begin
-    MakeStudio.LogMessage('> Error: ' + stdErrNoHelpandmanualExec + ' :-(');
-    Result := False;
-    Exit;
-  end;
-
-  F := MakeStudio.Variables.ReplaceVarsInString( ProjectPath);
-  O := MakeStudio.Variables.ReplaceVarsInString( Outputfile);
-  if FileExists( F) then begin
-    if Length(O) > 0 then
-      P := '"' + F + '" ' + GetOpt + '="' + O + '"'
-    else
-      P := '"' + F + '" ' + GetOpt;
-
-    Result := MakeStudio.ExecCmdLine( GetExecName, P, ExtractFilePath( F), IExecCallback( self))=0;
-  end
-  else
-    MakeStudio.LogMessage( Format( stdeFileNotFound, [F]));
-end;
-
-function THelpandmanualCommand.Get_ParamValues(const ParamName: WideString): WideString;
-begin
-  Result := '';
-  if ParamName = stdcProjectPath then
-    Result := ProjectPath;
-  if ParamName = stdcOutputfile then
-    Result := Outputfile;
-  if ParamName = stdcOutputOpt then
-    Result := IntToStr(OutputOpt);
-end;
-
-procedure THelpandmanualCommand.Set_ParamValues(const ParamName: WideString; const Value: WideString);
-begin
-  if ParamName = stdcProjectPath then
-    ProjectPath := Value;
-  if ParamName = stdcOutputfile then
-    Outputfile := Value;
-  if ParamName = stdcOutputOpt then
-    OutputOpt := StrToInt(Value);
-end;
-
-function THelpandmanualCommand.Get_ParamNames(Index: Integer): WideString;
-begin
-  Result := '???';
-  case Index of
-    0: Result := stdcProjectPath;
-    1: Result := stdcOutputFile;
-    2: Result := stdcOutputOpt;
-  end;
-end;
-
-function THelpandmanualCommand.Get_ParamCount: Integer;
-begin
-  Result := 3;
+  ToolCanceled := aCanceled;
 end;
 
 function THelpandmanualCommandCallback.GetIdentifier: WideString;
 begin
   Result := IDHelpandmanualCommand;
-end;
-
-procedure THelpandmanualCommand.CaptureOutput(const Line: WideString;
-  var Aborted: WordBool);
-begin
-  Aborted := Canceled;
-  MakeStudio.LogMessage(Line);
 end;
 
 end.

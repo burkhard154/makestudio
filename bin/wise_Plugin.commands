@@ -1,0 +1,17 @@
+; Short names of the script format for the Wise plugin, see doc/plugins.md
+
+[wise]
+type=wise.wiseinstaller
+result=path of the setup, with several projects one path in each line
+main=ProjectsCount/Project#, paths
+output-dir=OutputDir, path
+options=Options, text
+program=ExecName, path
+help=Creates setups with the Wise Installation System (*.wse) or Wise for Windows Installer (*.wsi). Wise must be installed
+help.main=Project of Wise, several are possible
+help.output-dir=Folder for the setups. Without it, they stay beside the projects
+help.options=Additional options of the command line, for example /d_VERSION_=1.0
+help.program=Path of Wise32.exe. Without it, the installed version is used
+example=wise ["setup.wse"]
+example=  output-dir: "output"
+example=  result: SETUPFILE

@@ -1,0 +1,27 @@
+{
+  "format": 1,
+  "plugin": "Übersetzt Programme mit Trubus",
+  "commands": {
+    "build": {
+      "description": "Übersetzt ein Programm mit Trubus und erzeugt seine Sprachdateien",
+      "inputs": {
+        "GROUP": "Projektgruppe von Trubus (*.trgroup)",
+        "STRICT": "Offene Texte sind ein Fehler",
+        "READONLY": "Erzeugt nur die Sprachdateien, ändert sonst nichts und nutzt keinen Übersetzungsdienst",
+        "PUSH": "Sendet neue Übersetzungen an das gemeinsame Repository",
+        "REPORT": "Datei für den vollständigen Bericht (JSON) mit allen offenen Texten",
+        "SETTINGS": "Einstellungsdatei von Trubus. Leer: die Einstellungen des Benutzers",
+        "EXTENSIONS": "Erweiterungen von Trubus, die laufen dürfen, eine pro Zeile",
+        "PROGRAM": "Pfad von trubusc.exe. Leer: Das Programm wird gesucht"
+      },
+      "secrets": {
+        "AIKEY": "Schlüssel für die KI. Ohne Namen gilt hier der aus den Einstellungen von Trubus",
+        "DEEPLKEY": "Schlüssel für DeepL. Ohne Namen gilt hier der aus den Einstellungen von Trubus",
+        "AZUREKEY": "Schlüssel für Microsoft Translator. Ohne Namen gilt hier der aus den Einstellungen von Trubus"
+      },
+      "results": {
+        "RESULT": "JSON mit open (Anzahl der offenen Texte), languages und warnings"
+      }
+    }
+  }
+}
