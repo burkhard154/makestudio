@@ -35,10 +35,10 @@ interface
 
 uses
   Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms,
-  Dialogs, StdCtrls, Mask, JvExMask, JvToolEdit, msInternalCommands;
+  Dialogs, StdCtrls, Mask, JvExMask, JvToolEdit, msInternalCommands, msLanguage;
 
 type
-  TFormEditSaveLog = class(TForm)
+  TFormEditSaveLog = class(TLocalizedForm)
     btOk: TButton;
     btCancel: TButton;
     Label3: TLabel;

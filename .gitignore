@@ -73,3 +73,5 @@ modules/
 !/bin/*.commands
 !/bin/ai-guide.md
 !/bin/plugins/
+!/bin/locale/
+__pycache__/

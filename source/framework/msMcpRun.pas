@@ -26,7 +26,7 @@ uses
   System.SysUtils, System.Classes, System.JSON, System.IOUtils, System.StrUtils,
   System.Variants, Winapi.Windows, Vcl.Forms, Vcl.ExtCtrls, makestudio_TLB, msGlobals, msUtils,
   msProgram, msScriptFormat, msInputs, msSecrets, msDescribe, msApproval,
-  msApproveRun, msAiServices;
+  msApproveRun, msAiServices, msLanguage;
 
 resourcestring
   stdRunNoDesktop = 'The script was not started: there is no desktop where ' +
@@ -215,14 +215,25 @@ begin
   end;
 end;
 
-function AskUser(AFiles: TScriptFiles; const AText, AFolder: string;
+function AskUser(AFiles: TScriptFiles; const AFilename, AFolder: string;
   AStopper: TStopper): string;
+var
+  Answer: TApproval;
 begin
   if not HasDesktop then
     Exit(stdRunNoDesktop);
   TFile.WriteAllText(AFolder + RunWaitingFile, '');
   try
-    case DlgApproveRun(AFiles, AText, AStopper.IsStopped) of
+    // only the window is translated, the texts of the script are not
+    StartTranslation;
+    try
+      Answer := DlgApproveRun(AFiles, GetDescription(AFilename) +
+        CheckValues(AFilename, AFiles, Programhandler.InputValues),
+        AStopper.IsStopped);
+    finally
+      StopTranslation;
+    end;
+    case Answer of
       apOnce:
         Result := '';
       apAlways:
@@ -305,10 +316,10 @@ begin
       Programhandler.CheckSyntax;
     if IsOk then
     begin
-      Text := GetDescription(Filename) + CheckValues(Filename, Files,
-        Programhandler.InputValues);
+      // its messages are for the AI and stay English
+      CheckValues(Filename, Files, Programhandler.InputValues);
       if not IsAlwaysAllowed(Files) then
-        Error := AskUser(Files, Text, Folder, Stopper)
+        Error := AskUser(Files, Filename, Folder, Stopper)
       else if Stopper.IsStopped then
         Error := stdRunStopped;
       if Error = '' then

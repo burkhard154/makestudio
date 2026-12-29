@@ -43,10 +43,10 @@ interface
 uses
   Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs,
   ActnList, Menus, ImgList, ExtCtrls, StdCtrls, JvExControls, JvComponent,
-  JvEditorCommon, JvEditor, JvHLEditor, JvFindReplace, JvComponentBase;
+  JvEditorCommon, JvEditor, JvHLEditor, JvFindReplace, JvComponentBase, msLanguage;
 
 type
-  TFormMemo = class(TForm)
+  TFormMemo = class(TLocalizedForm)
     Panel8: TPanel;
     Panel1: TPanel;
     Button1: TButton;

@@ -43,10 +43,10 @@ uses
   Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms,
   Dialogs, JvComponent, JvDockControlForm, ComCtrls, msGlobals, msprogram,
   ImgList, msutils, jclStrings, JvComponentBase, JvEmbeddedForms,
-  System.ImageList;
+  System.ImageList, msLanguage;
 
 type
-  TFormCommands = class(TForm)
+  TFormCommands = class(TLocalizedForm)
     lvModules: TTreeView;
     ImageList1: TImageList;
     Link: TJvEmbeddedFormLink;

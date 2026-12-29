@@ -47,10 +47,10 @@ interface
 uses
   Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs,
   StdCtrls, ComCtrls, ToolWin, ExtCtrls, ImgList, Buttons, JvBaseDlg,
-  JvBrowseFolder, msGlobals, JvComponent, JclFileUtils, System.ImageList;
+  JvBrowseFolder, msGlobals, JvComponent, JclFileUtils, System.ImageList, msLanguage;
 
 type
-  TFormEditDirectories = class(TForm)
+  TFormEditDirectories = class(TLocalizedForm)
     Panel8: TPanel;
     Panel9: TPanel;
     ToolBar1: TToolBar;

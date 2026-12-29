@@ -43,10 +43,10 @@ uses
   Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms,
   Dialogs, Menus, JvMenus, ImgList, ActnList, StdCtrls, ComCtrls, ExtCtrls,
   JvComponent, JvDockControlForm, msprogram, msglobals,
-  JvEmbeddedForms, JvComponentBase, System.Actions;
+  JvEmbeddedForms, JvComponentBase, System.Actions, msLanguage;
 
 type
-  TFormLogbook = class(TForm)
+  TFormLogbook = class(TLocalizedForm)
     Panel1: TPanel;
     Splitter1: TSplitter;
     Panel2: TPanel;

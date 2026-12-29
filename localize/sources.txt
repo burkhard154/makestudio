@@ -1,0 +1,19 @@
+# Files whose texts are translated, relative to the folder source.
+# "!" excludes: what ms.exe writes stays English, other programs read it.
+framework/ms*.pas
+framework/ms*.dfm
+!framework/msAiConsole.pas
+!framework/msDescribe.pas
+!framework/msMcpRuns.pas
+!framework/msMcpServer.pas
+!framework/msMcpTools.pas
+!framework/msPluginConsole.pas
+!framework/msScheduleConsole.pas
+!framework/msScheduleMessage.pas
+!framework/msScheduledRun.pas
+!framework/msSecretConsole.pas
+!framework/msNotification.pas
+# old forms which are not used any more
+!framework/msFrmRunList.dfm
+!framework/msLogbookFrame.dfm
+!framework/msRunListFrame.dfm

@@ -44,10 +44,10 @@ interface
 
 uses
   Windows, SysUtils, Classes, Graphics, Forms, Controls, StdCtrls, Buttons,
-  ExtCtrls, JclFileUtils, JvComponent, JvBaseDlg, JvJVCLAboutForm, Vcl.Dialogs;
+  ExtCtrls, JclFileUtils, JvComponent, JvBaseDlg, JvJVCLAboutForm, Vcl.Dialogs, msLanguage;
 
 type
-  TAboutBox = class(TForm)
+  TAboutBox = class(TLocalizedForm)
     OKButton: TButton;
     Panel1: TPanel;
     Image1: TImage;

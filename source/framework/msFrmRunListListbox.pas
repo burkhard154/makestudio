@@ -45,10 +45,10 @@ uses
   Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms,
   Dialogs, msglobals, JvComponent, JvDragDrop, StdCtrls, ExtCtrls,
   msprogram, JvEmbeddedForms, ImgList, Menus, ActnList, msutils,
-  JvComponentBase;
+  JvComponentBase, msLanguage;
 
 type
-  TFormRunlistLisbox = class(TForm, IProgramNotification)
+  TFormRunlistLisbox = class(TLocalizedForm, IProgramNotification)
     Panel8: TPanel;
     ModuleListBox: TListBox;
     Link: TJvEmbeddedFormLink;
@@ -485,7 +485,7 @@ begin
   if not CanSaveResult(M) then
     Exit;
 
-  Text := Programhandler.GetResultText(M, IsKnown);
+  Text := TranslateText(Programhandler.GetResultText(M, IsKnown));
   if Text = '' then
     Text := stdSaveResultUnknown;
   Name := M.ResultVariable;

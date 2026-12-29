@@ -34,10 +34,10 @@ uses
   Variants, Types,
   {$ENDIF DELPHI6_UP}
   Classes, Graphics, Controls, Forms,
-  Dialogs, StdCtrls, ExtCtrls, ComCtrls, mshelpmerger;
+  Dialogs, StdCtrls, ExtCtrls, ComCtrls, mshelpmerger, msLanguage;
 
 type
-  TFormHelpmergerRun = class(TForm)
+  TFormHelpmergerRun = class(TLocalizedForm)
     Panel1: TPanel;
     Timer1: TTimer;
     edlog: TMemo;

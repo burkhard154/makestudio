@@ -127,7 +127,8 @@ implementation
 uses
   System.StrUtils, System.IOUtils, System.JSON, System.Variants,
   System.Generics.Collections, Winapi.Windows, msGlobals, msProgram, msInputs,
-  msScriptFormat, msCommandResult, msEditExternal, msApproval;
+  msScriptFormat, msCommandResult, msEditExternal, msApproval,
+  msLanguage;
 
 const
   stdcFilename = 'Filename';
@@ -138,6 +139,7 @@ const
 
   InputPrefix = 'MS_';
   ResultsName = 'RESULTS';
+  LanguageName = 'LANGUAGE';
   CodeVariable = 'MAKESTUDIO_CODE';
   FileVariable = 'MAKESTUDIO_FILE';
   StartVariable = 'MAKESTUDIO_START';
@@ -428,6 +430,8 @@ procedure TExternalCommand.Prepare(AEnvironment: TProcessEnvironment;
 var
   P: TNamePair;
 begin
+  // for messages of the program. An input with this name is more important
+  AEnvironment.SetValue(InputPrefix + LanguageName, GetProgramLanguage);
   // a program which was started by another one only gets its own inputs
   for P in Inputs do
     AEnvironment.SetValue(InputPrefix + P.Key,

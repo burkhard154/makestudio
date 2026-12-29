@@ -12,10 +12,10 @@ interface
 
 uses
   System.SysUtils, System.Classes, System.UITypes, Vcl.Controls, Vcl.Forms,
-  Vcl.StdCtrls, Vcl.Dialogs, msInputs;
+  Vcl.StdCtrls, Vcl.Dialogs, msInputs, msLanguage;
 
 type
-  TFormEditSecret = class(TForm)
+  TFormEditSecret = class(TLocalizedForm)
     lbVarname: TLabel;
     edVarname: TEdit;
     lbHint: TLabel;

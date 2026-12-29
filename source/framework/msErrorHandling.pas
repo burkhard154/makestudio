@@ -134,10 +134,13 @@ procedure AddErrorVariables(AVarhandler: TxVarHandler; const ACategory: string);
 procedure SetErrorVariables(AVarhandler: TxVarHandler;
   const AError: TProgramError);
 
-resourcestring
+// keywords of the scripts are not translated
+const
   stdTRYCaption = 'try';
   stdEXCEPTCaption = 'except';
   stdFINALLYCaption = 'finally';
+
+resourcestring
   stdRAISECaption = 'raise error';
   stdRAISEAgainCaption = 'raise error again';
   stdErrCommandFailed = 'Command "%s" failed';
@@ -355,7 +358,7 @@ begin
   if FErrorMessage = '' then
     Result := stdRAISEAgainCaption
   else
-    Result := FCaption + ' "' + FErrorMessage + '"';
+    Result := stdRAISECaption + ' "' + FErrorMessage + '"';
 end;
 
 function TRaiseCommand.Get_ParamValues(const ParamName: WideString): WideString;

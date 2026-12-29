@@ -36,10 +36,10 @@ interface
 uses
   Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms,
   Dialogs, StdCtrls, Mask, JvExMask, JvToolEdit, msProgram,
-  ShellApi, msGlobals;
+  ShellApi, msGlobals, msLanguage;
 
 type
-  TFormEditInclude = class(TForm)
+  TFormEditInclude = class(TLocalizedForm)
     btOk: TButton;
     btCancel: TButton;
     Label3: TLabel;

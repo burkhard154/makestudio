@@ -43,10 +43,10 @@ interface
 
 uses
   Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs,
-  StdCtrls, ExtCtrls;
+  StdCtrls, ExtCtrls, msLanguage;
 
 type
-  TFormKeywords = class(TForm)
+  TFormKeywords = class(TLocalizedForm)
     Panel1: TPanel;
     Panel2: TPanel;
     Panel3: TPanel;

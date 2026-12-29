@@ -12,10 +12,10 @@ interface
 
 uses
   System.SysUtils, System.Classes, System.UITypes, Vcl.Controls, Vcl.Forms,
-  Vcl.StdCtrls, Vcl.ComCtrls, Vcl.Dialogs, msScheduleControls;
+  Vcl.StdCtrls, Vcl.ComCtrls, Vcl.Dialogs, msScheduleControls, msLanguage;
 
 type
-  TFormEditErrorScript = class(TForm)
+  TFormEditErrorScript = class(TLocalizedForm)
     rbWindows: TRadioButton;
     rbScript: TRadioButton;
     edFilename: TEdit;

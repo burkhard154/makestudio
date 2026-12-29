@@ -12,10 +12,10 @@ interface
 
 uses
   System.SysUtils, System.Classes, System.UITypes, Vcl.Controls, Vcl.Forms,
-  Vcl.StdCtrls, Vcl.ExtCtrls, Vcl.Dialogs, SynEdit, msExternal;
+  Vcl.StdCtrls, Vcl.ExtCtrls, Vcl.Dialogs, SynEdit, msExternal, msLanguage;
 
 type
-  TFormEditExternal = class(TForm)
+  TFormEditExternal = class(TLocalizedForm)
     pnFile: TPanel;
     lbFilename: TLabel;
     edFilename: TEdit;

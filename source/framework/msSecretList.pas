@@ -12,10 +12,10 @@ interface
 
 uses
   System.SysUtils, System.Classes, System.UITypes, Vcl.Controls, Vcl.Forms,
-  Vcl.StdCtrls, Vcl.ComCtrls, Vcl.Dialogs;
+  Vcl.StdCtrls, Vcl.ComCtrls, Vcl.Dialogs, msLanguage;
 
 type
-  TFormSecretList = class(TForm)
+  TFormSecretList = class(TLocalizedForm)
     lbList: TLabel;
     lvSecrets: TListView;
     lbInfo: TLabel;

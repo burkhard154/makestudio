@@ -74,6 +74,7 @@ Source: "..\bin\makestudio.dll"; DestDir: "{app}"; Flags: ignoreversion overwrit
 Source: "..\bin\ms.exe"; DestDir: "{app}"; Flags: ignoreversion overwritereadonly; Components: GUI
 Source: "..\bin\ai-guide.md"; DestDir: "{app}"; Flags: ignoreversion overwritereadonly; Components: GUI
 Source: "..\bin\makestudio.kwd"; DestDir: "{app}"; Flags: ignoreversion overwritereadonly; Components: GUI
+Source: "..\bin\locale\*"; DestDir: "{app}\locale"; Flags: ignoreversion overwritereadonly recursesubdirs createallsubdirs; Components: GUI
 Source: "..\bin\jvcs_Plugin.jpl"; DestDir: "{app}"; Flags: ignoreversion overwritereadonly; Components: PLGJVCS
 Source: "..\bin\delphi32_Plugin.jpl"; DestDir: "{app}"; Flags: ignoreversion overwritereadonly; Components: PLGDELPHI32
 Source: "..\bin\delphi32_Plugin.commands"; DestDir: "{app}"; Flags: ignoreversion overwritereadonly; Components: PLGDELPHI32

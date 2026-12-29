@@ -903,12 +903,15 @@ procedure DrawGlyph(Canvas: TCanvas; X, Y: Integer; Glyph: Graphics.TBitmap);
 function CommandTypes: TCommandTypes;
 procedure SetVarhandlerReference(aVarhandler: TxVarhandler);
 
-resourcestring
+// keywords of the scripts are not translated
+const
   stdIFCaption = 'if';
   stdELSECaption = 'else';
   stdENDCaption = 'end';
   stdFORCaption = 'for';
   stdWHILECaption = 'while';
+
+resourcestring
   stdINCLUDECaption = 'Include';
   stdCOMMENTCaption = 'Comment';
   stbcEqual = '=';
@@ -950,7 +953,7 @@ resourcestring
   stdSearchPlugin = 'Do you want to search for it in the catalog?';
   stdSyntaxOK = 'Syntax check successful';
   stdErrIncludeStackOverflow =
-    'Too many recourse INCLUDE calls - Program aborded!';
+    'Too many recursive INCLUDE calls - program aborted!';
   stdErrIncludeFileNotFoud = 'Include file "%s" not found!';
   stdDoInclude = 'Include "%s"...';
   stdIncludeStarted = 'Include file "%s" started...';
@@ -965,7 +968,7 @@ uses
 {$ENDIF DELPHI5}
   msApproval, msEditIf, msEditFor, msEditWhile, msEditInclude,
   msEditComment, msProcess, msAskInputs,
-  System.UITypes, System.StrUtils, msUnattended;
+  System.UITypes, System.StrUtils, msUnattended, msLanguage;
 
 resourcestring
   StrErrorSettingParam = 'Error in "%s":Property=%s - %s';
@@ -1254,9 +1257,10 @@ var
   M: TCommandTypeItem;
 begin
   M := Add;
-  M.Name := CommandName;
-  M.Hint := CommandHint;
-  M.Category := CommandCategory;
+  // plugins register the English texts
+  M.Name := TranslateText(CommandName);
+  M.Hint := TranslateText(CommandHint);
+  M.Category := TranslateText(CommandCategory);
   if M.Category = '' then
     M.Category := stDefaultCategory;
   M.FileExtensions := DragDropFileExtensions;
@@ -1486,7 +1490,12 @@ end;
 procedure TCustomCommand.WriteToStringList(sl: TStringList);
 begin
   sl.Clear;
-  sl.Add(FillSpaces(ProgramLevel * 2 + 2) + stdcCaption + '=' + Caption);
+  BeginEnglish;
+  try
+    sl.Add(FillSpaces(ProgramLevel * 2 + 2) + stdcCaption + '=' + Caption);
+  finally
+    EndEnglish;
+  end;
   sl.Add(FillSpaces(ProgramLevel * 2 + 2) + stdcIgnore + '=' +
     BoolToStr(IsIgnored));
   // only written if it is set, so other scripts stay unchanged
@@ -1914,7 +1923,8 @@ begin
       Canvas.Font.Style := [fsBold];
     end;
 
-    Canvas.TextOut(TextRect.Left + 2, TextRect.Top + Offset, Caption);
+    Canvas.TextOut(TextRect.Left + 2, TextRect.Top + Offset,
+      TranslateText(Caption));
     if (not FProgram.BriefView) and (not IsIgnored) then
     begin
       Offset := Canvas.TextHeight(Caption) + 2;

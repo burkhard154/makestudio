@@ -36,10 +36,10 @@ interface
 
 uses
   Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms,
-  Dialogs, ComCtrls, ImgList, StdCtrls, ExtCtrls, msprogram;
+  Dialogs, ComCtrls, ImgList, StdCtrls, ExtCtrls, msprogram, msLanguage;
 
 type
-  TFormSelectCommandtypeByExt = class(TForm)
+  TFormSelectCommandtypeByExt = class(TLocalizedForm)
     Panel1: TPanel;
     Panel2: TPanel;
     btOk: TButton;

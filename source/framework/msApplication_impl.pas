@@ -110,10 +110,10 @@ implementation
 uses
   Classes, ComServ, Forms, msGlobals, msMain, msProgram,
   msUtils, msResources, msVarHandler, mshelp, msCommandResult, msErrorHandling, msSecrets,
-  msFrmSelectCommandTypeByExt;
+  msFrmSelectCommandTypeByExt, msLanguage;
 
 resourcestring
-  StrExcutionCanceled = 'Excution canceled!';
+  StrExcutionCanceled = 'Execution canceled!';
 
 constructor TJApplication.Create(AMakeKind: EMakeKind = mkGUI);
 begin
@@ -289,7 +289,7 @@ end;
 
 function TJApplication.Get_ApplicationLanguage: WideString; safecall;
 begin
-  Result := 'de';
+  Result := GetProgramLanguage;
 end;
 
 procedure TJApplication.OnCaptureLine(const Text: string);

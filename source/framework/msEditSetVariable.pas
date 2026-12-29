@@ -39,10 +39,10 @@ interface
 uses
   Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms,
   Dialogs, StdCtrls, msGlobals, msInternalCommands, ExtCtrls,
-  ComCtrls, Mask, JvExMask, JvToolEdit;
+  ComCtrls, Mask, JvExMask, JvToolEdit, msLanguage;
 
 type
-  TFormEditSetVariable = class(TForm)
+  TFormEditSetVariable = class(TLocalizedForm)
     btOk: TButton;
     btCancel: TButton;
     PageControl1: TPageControl;

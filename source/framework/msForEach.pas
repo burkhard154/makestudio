@@ -131,8 +131,11 @@ function TextToEntries(const AText: string): TArray<string>;
 function FindEntries(const AMask: string; AFolders, ASubfolders: Boolean)
   : TArray<string>;
 
-resourcestring
+const
+  // a keyword of the scripts is not translated
   stdFOREACHCaption = 'for each';
+
+resourcestring
   stdForEachFiles = 'files %s';
   stdForEachFolders = 'folders %s';
   stdForEachSubfolders = ' and subfolders';

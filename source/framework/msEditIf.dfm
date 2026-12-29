@@ -89,10 +89,10 @@ object FormEditIf: TFormEditIf
       '>='
       '<='
       '<>'
-      'Enth'#228'lt'
-      'Enth'#228'lt nicht'
-      'Datei existiert'
-      'Verzeichnis existiert')
+      'contains text'
+      'does not contain text'
+      'as file exists'
+      'as directory exists')
   end
   object btOk: TButton
     Left = 16

@@ -39,10 +39,10 @@ uses
   Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms,
   Dialogs, ImgList, ComCtrls, StdCtrls, ExtCtrls, ToolWin,
   JvComponent, JvDockControlForm, msVarhandler, msSecrets, msglobals,
-  JvComponentBase, JvEmbeddedForms, System.ImageList;
+  JvComponentBase, JvEmbeddedForms, System.ImageList, msLanguage;
 
 type
-  TFormVarlistInspect = class(TForm, IVarCallback)
+  TFormVarlistInspect = class(TLocalizedForm, IVarCallback)
     ImageList1: TImageList;
     JvDockClient: TJvDockClient;
     lvVars: TListView;

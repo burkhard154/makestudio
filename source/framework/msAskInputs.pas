@@ -16,7 +16,7 @@ interface
 uses
   System.SysUtils, System.Classes, System.Types, System.UITypes,
   Vcl.Controls, Vcl.Forms, Vcl.StdCtrls, Vcl.ExtCtrls, Vcl.Dialogs, msInputs, msProgram, msPluginCommand,
-  msPluginFolders;
+  msPluginFolders, msLanguage;
 
 type
   TInputField = record
@@ -25,7 +25,7 @@ type
     Original: string; // plugin command: parameter, empty = result
   end;
 
-  TFormAskInputs = class(TForm)
+  TFormAskInputs = class(TLocalizedForm)
     sbInputs: TScrollBox;
     pnButtons: TPanel;
     btStart: TButton;

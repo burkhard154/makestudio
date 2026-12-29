@@ -26,6 +26,7 @@ This product is made using RemObjects Pascal Script, which can be found at
 
 | Files | Used by | Author | License |
 |---|---|---|---|
+| `source/framework/gnugettext.pas` | Main program (translations) | Lars B. Dybdahl and others, [dxgettext](https://sourceforge.net/projects/dxgettext/), changed by Burkhard Schranz | BSD style, see the header of the file |
 | `source/plugins/pluginversion/unit*.pas` (in part) | Version resource plugin | Colin Wilson | MPL 1.1 |
 | `source/plugins/pluginversion/GIFImage.pas` | Version resource plugin | Anders Melander | "Conditions of use" in the release notes of the unit; not included here |
 | `source/plugins/pluginzip/Dll/DelZip*.dll` | ZIP plugin | DelphiZip | DelphiZip license (BSD style) |

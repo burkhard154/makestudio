@@ -13,12 +13,12 @@ interface
 uses
   Winapi.Windows, Winapi.Messages, System.SysUtils, System.Classes,
   System.UITypes, Vcl.Controls, Vcl.Forms, Vcl.StdCtrls, Vcl.ExtCtrls,
-  msApproval;
+  msApproval, msLanguage;
 
 type
   TApproval = (apNo, apOnce, apAlways, apTimeout, apStopped);
 
-  TFormApproveRun = class(TForm)
+  TFormApproveRun = class(TLocalizedForm)
     lbTitle: TLabel;
     lbPath: TLabel;
     edPath: TEdit;

@@ -3871,14 +3871,14 @@ object FormMain: TFormMain
   end
   object OpenDialog: TOpenDialog
     DefaultExt = 'dmk'
-    Filter = 'D-Make Dateien (*.dmk)|*.dmk'
+    Filter = 'D-Make Files (*.dmk)|*.dmk'
     Title = 'File open'
     Left = 128
     Top = 128
   end
   object SaveDialog: TSaveDialog
     DefaultExt = 'dmk'
-    Filter = 'D-Make Dateien (*.dmk)|*.dmk'
+    Filter = 'D-Make Files (*.dmk)|*.dmk'
     Options = [ofOverwritePrompt, ofHideReadOnly, ofEnableSizing]
     Title = 'File Save'
     Left = 160
@@ -4005,10 +4005,10 @@ object FormMain: TFormMain
     end
     object acCollapse: TAction
       Category = 'View'
-      Caption = 'Collaps all Commands'
+      Caption = 'Collapse all commands'
     end
     object acPrint: TAction
-      Caption = 'Drucken'
+      Caption = 'Print'
     end
     object acModulePath: TAction
       Category = 'Extra'
@@ -4028,7 +4028,7 @@ object FormMain: TFormMain
       Category = 'View'
       Caption = 'Show Preview'
       Checked = True
-      Hint = 'Shows or hides the details in the seqzence list'
+      Hint = 'Shows or hides the details in the sequence list'
       ImageIndex = 17
       OnExecute = acBriefViewExecute
     end
@@ -4356,6 +4356,9 @@ object FormMain: TFormMain
       end
       object AIAccess1: TMenuItem
         Action = acAIAccess
+      end
+      object mnLanguage: TMenuItem
+        Caption = 'Language'
       end
       object N8: TMenuItem
         Caption = '-'

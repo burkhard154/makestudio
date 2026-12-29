@@ -13,10 +13,10 @@ interface
 uses
   System.SysUtils, System.Classes, System.UITypes, Vcl.Controls, Vcl.Forms,
   Vcl.StdCtrls, Vcl.ComCtrls, Vcl.ExtCtrls, Vcl.Dialogs, msSchedule,
-  msScheduledRun;
+  msScheduledRun, msLanguage;
 
 type
-  TFormScheduleList = class(TForm)
+  TFormScheduleList = class(TLocalizedForm)
     lbList: TLabel;
     lvSchedules: TListView;
     lbDetails: TLabel;

@@ -1,0 +1,3513 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: Make Studio\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Language: de\n"
+
+#: framework/msForEach.pas
+msgid " (only new)"
+msgstr " (nur neue)"
+
+#: framework/msForEach.pas
+msgid " and subfolders"
+msgstr " und Unterordner"
+
+#: framework/msEditAiService.pas
+msgid " The model %s requires that they are kept for 30 days."
+msgstr " Das Modell %s verlangt, dass sie 30 Tage lang aufbewahrt werden."
+
+#: framework/msPluginList.pas
+msgid "\"%s\" %s was installed. Its commands are in the category \"%0:s\"."
+msgstr "„%s“ %s wurde installiert. Die Befehle stehen in der Kategorie „%0:s“."
+
+#: framework/msJson.pas
+msgid "\"%s\" does not exist, \"%s\" has no value \"%s\""
+msgstr "„%s“ ist nicht vorhanden, „%s“ hat keinen Wert „%s“"
+
+#: framework/msSchedule.pas
+msgid "\"%s\" is a password and cannot be given here. Store it with \"ms /secret set %s\""
+msgstr "„%s“ ist ein Passwort und kann hier nicht angegeben werden. Speichern mit \"ms /secret set %s\""
+
+#: framework/msScriptFormat.pas
+msgid "\"%s\" is expected"
+msgstr "\"%s\" wird erwartet"
+
+#: framework/msAiServices.pas
+msgid "\"%s\" is not a possible address of an AI service, for example https://example.com/v1"
+msgstr "„%s“ ist keine mögliche Adresse eines KI-Dienstes, zum Beispiel https://example.com/v1"
+
+#: framework/msAiFields.pas
+msgid "\"%s\" is not a possible name of a field. Letters, digits, \"-\" and \"_\" are possible"
+msgstr "„%s“ ist als Name eines Feldes nicht möglich. Erlaubt sind Buchstaben, Ziffern, \"-\" und \"_\""
+
+#: framework/msSecrets.pas
+msgid "\"%s\" is not a possible name of a password"
+msgstr "„%s“ ist kein möglicher Name für ein Passwort"
+
+#: framework/msPluginFolders.pas
+msgid "\"%s\" is not a possible name of a plugin or command. Only letters, digits, \"-\" and \"_\" are possible"
+msgstr "„%s“ ist kein möglicher Name für ein Plugin oder einen Befehl. Erlaubt sind nur Buchstaben, Ziffern, \"-\" und \"_\""
+
+#: framework/msFrmRunListListbox.pas
+#: framework/msInputs.pas
+msgid "\"%s\" is not a possible name of a variable"
+msgstr "„%s“ ist kein möglicher Name einer Variablen"
+
+#: framework/msAiServices.pas
+msgid "\"%s\" is not a possible name of an AI service. Letters, digits, \"-\" and \"_\" are possible"
+msgstr "„%s“ ist kein möglicher Name für einen KI-Dienst. Erlaubt sind Buchstaben, Ziffern, \"-\" und \"_\""
+
+#: framework/msSchedule.pas
+msgid "\"%s\" is not a time. An example is 06:00"
+msgstr "„%s“ ist keine Uhrzeit. Ein Beispiel ist 06:00"
+
+#: framework/msScriptFormat.pas
+msgid "\"%s\" is not possible here. Possible values: %s"
+msgstr "\"%s\" ist hier nicht möglich. Mögliche Werte: %s"
+
+#: framework/msSchedule.pas
+msgid "\"%s\" is not possible. Examples are 15m, 1h and 1d"
+msgstr "„%s“ ist nicht möglich. Beispiele sind 15m, 1h und 1d"
+
+#: framework/msForEach.pas
+msgid "\"%s\" is only possible together with \"only-new\""
+msgstr "\"%s\" ist nur zusammen mit \"only-new\" möglich"
+
+#: framework/msPluginList.pas
+msgid "\"%s\" was removed"
+msgstr "„%s“ wurde entfernt"
+
+#: framework/msScriptFormat.pas
+msgid "\"%s:\" does not belong to a command"
+msgstr "\"%s:\" gehört zu keinem Befehl"
+
+#: framework/msAiCommands.pas
+msgid "\"%s:\" must be a number from 1 to %d"
+msgstr "\"%s:\" muss eine Zahl von 1 bis %d sein"
+
+#: framework/msApproveRun.pas
+msgid "\"Always allow\" is not possible, because some files are only known during the run. They are not in the list."
+msgstr "„Immer erlauben“ ist nicht möglich, weil einige Dateien erst während des Laufs bekannt sind. Sie stehen nicht in der Liste."
+
+#: framework/msApproveRun.pas
+msgid "\"Always allow\" is valid for all values, until one of the files in the list changes. Data and programs which the script uses are not compared."
+msgstr "„Immer erlauben“ gilt für alle Werte, bis sich eine der Dateien in der Liste ändert. Daten und Programme, die das Skript verwendet, werden nicht verglichen."
+
+#: framework/msInputs.pas
+msgid "\"description\" and \"use\" must be at the beginning of the program"
+msgstr "\"description\" und \"use\" müssen am Anfang des Programms stehen"
+
+#: framework/msScriptFormat.pas
+msgid "\"end\" is missing"
+msgstr "\"end\" fehlt"
+
+#: framework/msScriptFormat.pas
+msgid "\"end\" without \"begin\""
+msgstr "\"end\" ohne \"begin\""
+
+#: framework/msAiFields.pas
+msgid "\"fields:\" is missing. One line per field, for example \"title: text\""
+msgstr "\"fields:\" fehlt. Je Feld eine Zeile, zum Beispiel \"title: text\""
+
+#: framework/msForEach.pas
+msgid "\"key\" is only possible with the entries of a variable"
+msgstr "\"key\" ist nur mit den Einträgen einer Variablen möglich"
+
+#: framework/msForEach.pas
+msgid "\"min-age\" is only possible with files"
+msgstr "\"min-age\" ist nur mit Dateien möglich"
+
+#: framework/msScriptFormat.pas
+msgid "\"on-error:\" can only be \"continue\""
+msgstr "\"on-error:\" kann nur \"continue\" sein"
+
+#: framework/msErrorHandling.pas
+msgid "\"raise error\" without a message is only allowed after \"except\""
+msgstr "\"raise error\" ohne Meldung ist nur nach \"except\" erlaubt"
+
+#: framework/msScriptFormat.pas
+msgid "\"true\" or \"false\" is expected instead of \"%s\""
+msgstr "Erwartet wird \"true\" oder \"false\" statt \"%s\""
+
+#: framework/msForEach.pas
+msgid "%d entries"
+msgstr "%d Einträge"
+
+#: framework/msForEach.pas
+msgid "%d entries do not exist any more and are forgotten"
+msgstr "%d Einträge gibt es nicht mehr, sie werden vergessen"
+
+#: framework/msForEach.pas
+msgid "%d of %d entries are new"
+msgstr "%d von %d Einträgen sind neu"
+
+#: framework/msForEach.pas
+msgid "%d of %d entries failed:"
+msgstr "%d von %d Einträgen fehlgeschlagen:"
+
+#: framework/msScheduleText.pas
+msgid "%d starts were missed"
+msgstr "%d Starts wurden verpasst"
+
+#: framework/msAiServiceList.pas
+#: framework/msScheduleControls.pas
+msgid "%s (default)"
+msgstr "%s (Standard)"
+
+#: framework/msExternal.pas
+msgid "%s (exit code %d)"
+msgstr "%s (Exitcode %d)"
+
+#: framework/msScriptFormat.pas
+msgid "%s, line %d: %s"
+msgstr "%s, Zeile %d: %s"
+
+#: framework/msAiClient.pas
+msgid "%s. Next attempt in %d s..."
+msgstr "%s. Nächster Versuch in %d s..."
+
+#: framework/msEditSetVariable.dfm
+msgid "%V1.%V2R%V3 Build %V4"
+msgstr "%V1.%V2R%V3 Build %V4"
+
+#: library.txt
+msgid "&Abort"
+msgstr "&Abbrechen"
+
+#: framework/msAiServiceList.dfm
+#: framework/msScheduleList.dfm
+#: framework/msSecretList.dfm
+msgid "&Add..."
+msgstr "&Hinzufügen..."
+
+#: framework/msEditAiService.dfm
+msgid "&Address"
+msgstr "A&dresse"
+
+#: library.txt
+msgid "&All"
+msgstr "&Alle"
+
+#: framework/msApproveRun.dfm
+msgid "&Always allow"
+msgstr "&Immer erlauben"
+
+#: framework/msEditExternal.dfm
+msgid "&Arguments, one per line"
+msgstr "&Argumente, je Zeile eines"
+
+#: framework/msEditSchedule.dfm
+msgid "&As set for all schedules"
+msgstr "Wie für &alle Zeitpläne festgelegt"
+
+#: framework/msFrmSelectCommandTypeByExt.dfm
+#: framework/mshelpmergerRun.dfm
+msgid "&Cancel"
+msgstr "&Abbrechen"
+
+#: framework/msPluginList.dfm
+msgid "&Catalog..."
+msgstr "&Katalog..."
+
+#: framework/msAiServiceList.dfm
+#: framework/msScheduleList.dfm
+#: framework/msSecretList.dfm
+msgid "&Change..."
+msgstr "Ä&ndern..."
+
+#: library.txt
+msgid "&Close"
+msgstr "&Schließen"
+
+#: framework/msEditExternal.dfm
+msgid "&Code"
+msgstr "&Code"
+
+#: framework/msMain.dfm
+msgid "&Commands"
+msgstr "&Befehle"
+
+#: framework/msEditInput.dfm
+msgid "&Default value"
+msgstr "&Vorgabewert"
+
+#: framework/msAskInputs.dfm
+msgid "&Default values"
+msgstr "&Vorgabewerte"
+
+#: framework/msSecretList.dfm
+msgid "&Delete"
+msgstr "&Löschen"
+
+#: framework/msApproveRun.dfm
+#: framework/msScheduleList.dfm
+msgid "&Details"
+msgstr "&Details"
+
+#: framework/msEditRun.dfm
+#: framework/msMain.dfm
+msgid "&Edit"
+msgstr "&Bearbeiten"
+
+#: framework/msMain.dfm
+msgid "&Extra"
+msgstr "&Extras"
+
+#: framework/msEditExternal.dfm
+#: framework/msMain.dfm
+msgid "&File"
+msgstr "&Datei"
+
+#: framework/msApproveRun.dfm
+msgid "&Files"
+msgstr "D&ateien"
+
+#: framework/msEditForEach.dfm
+msgid "&Forget all..."
+msgstr "&Vergessen..."
+
+#: framework/msMain.dfm
+#: library.txt
+msgid "&Help"
+msgstr "&Hilfe"
+
+#: framework/msPluginList.dfm
+msgid "&Homepage"
+msgstr "&Homepage"
+
+#: library.txt
+msgid "&Ignore"
+msgstr "&Ignorieren"
+
+#: framework/msEditErrorScript.dfm
+#: framework/msEditSchedule.dfm
+msgid "&Inputs"
+msgstr "&Eingaben"
+
+#: framework/msEditRun.dfm
+msgid "&Insert input or result..."
+msgstr "Eingabe oder Ergebnis ein&fügen..."
+
+#: framework/msPluginList.dfm
+#: framework/msPluginList.pas
+msgid "&Install"
+msgstr "&Installieren"
+
+#: framework/msEditAiService.dfm
+msgid "&Key"
+msgstr "&Schlüssel"
+
+#: framework/msEditAiService.dfm
+msgid "&Model"
+msgstr "&Modell"
+
+#: framework/msEditAi.dfm
+msgid "&Model (empty: of the service)"
+msgstr "&Modell (leer: das des Dienstes)"
+
+#: framework/msEditAiService.dfm
+#: framework/msStoreSecret.dfm
+msgid "&Name"
+msgstr "&Name"
+
+#: framework/msEditInput.dfm
+#: framework/msEditSecret.dfm
+msgid "&Name of the variable"
+msgstr "&Name der Variablen"
+
+#: library.txt
+msgid "&No"
+msgstr "&Nein"
+
+#: framework/msApprovalList.dfm
+msgid "&Offer the selected script as a tool of its own"
+msgstr "Das ausgewählte Skript als ei&genes Werkzeug anbieten"
+
+#: framework/msFrmSelectCommandTypeByExt.dfm
+#: framework/mshelpmergerWorkshopError.dfm
+msgid "&Ok"
+msgstr "&Ok"
+
+#: framework/msEditSchedule.dfm
+msgid "&On"
+msgstr "A&m"
+
+#: framework/msEditAi.dfm
+msgid "&Only the task"
+msgstr "&Nur die Aufgabe"
+
+#: framework/msStoreSecret.dfm
+msgid "&Password"
+msgstr "&Passwort"
+
+#: framework/msEditInput.dfm
+msgid "&Possible values, one per line. Empty: all values are possible"
+msgstr "&Mögliche Werte, je Zeile einer. Leer: alle Werte sind möglich"
+
+#: framework/msEditExternal.pas
+msgid "&PowerShell version"
+msgstr "&PowerShell-Version"
+
+#: framework/msEditAiService.dfm
+msgid "&Provider"
+msgstr "An&bieter"
+
+#: framework/msEditExternal.pas
+msgid "&Python version, at least (empty: any)"
+msgstr "&Python-Version, mindestens (leer: beliebig)"
+
+#: framework/msAiServiceList.dfm
+#: framework/msApprovalList.dfm
+#: framework/msPluginList.dfm
+#: framework/msScheduleList.dfm
+msgid "&Remove"
+msgstr "&Entfernen"
+
+#: framework/msEditRun.dfm
+msgid "&Results, one per line: NAME=variable of this program"
+msgstr "&Ergebnisse, je Zeile eines: NAME=Variable dieses Programms"
+
+#: framework/msEditExternal.dfm
+msgid "&Results, one per line: NAME=variable. The program writes them as JSON to the file in MS_RESULTS"
+msgstr "&Ergebnisse, je Zeile eines: NAME=Variable. Das Programm schreibt sie als JSON in die Datei in MS_RESULTS"
+
+#: framework/msEditAi.dfm
+msgid "&Results, one per line: TOKENS=variable or MODEL=variable"
+msgstr "&Ergebnisse, je Zeile eines: TOKENS=Variable oder MODEL=Variable"
+
+#: library.txt
+msgid "&Retry"
+msgstr "&Wiederholen"
+
+#: framework/msMain.dfm
+msgid "&Run"
+msgstr "Aus&führen"
+
+#: framework/msApproveRun.dfm
+msgid "&Run once"
+msgstr "&Einmal ausführen"
+
+#: framework/msApproveRun.dfm
+#: framework/msEditRun.dfm
+#: framework/msEditSchedule.dfm
+msgid "&Script"
+msgstr "&Skript"
+
+#: framework/msApprovalList.dfm
+msgid "&Scripts which AI tools can run without a question"
+msgstr "&Skripte, die KI-Werkzeuge ohne Rückfrage ausführen dürfen"
+
+#: framework/msScheduleList.dfm
+msgid "&Scripts which the Windows Task Scheduler starts"
+msgstr "&Skripte, die die Windows-Aufgabenplanung startet"
+
+#: framework/msPluginList.dfm
+msgid "&Search"
+msgstr "&Suchen"
+
+#: framework/msEditAi.dfm
+msgid "&Service (empty: default)"
+msgstr "&Dienst (leer: Standard)"
+
+#: framework/msEditAiService.dfm
+msgid "&Show key"
+msgstr "Schlüssel an&zeigen"
+
+#: framework/msStoreSecret.dfm
+msgid "&Show password"
+msgstr "Passwort an&zeigen"
+
+#: framework/msEditSecret.dfm
+msgid "&Store..."
+msgstr "&Speichern..."
+
+#: framework/msEditAi.dfm
+msgid "&Task, for example: Summarize this log in five sentences"
+msgstr "&Aufgabe, zum Beispiel: Fasse dieses Protokoll in fünf Sätzen zusammen"
+
+#: framework/msAiServiceList.dfm
+msgid "&Test"
+msgstr "&Testen"
+
+#: framework/msEditInput.dfm
+msgid "&Type"
+msgstr "&Typ"
+
+#: framework/msPluginList.pas
+msgid "&Update"
+msgstr "Akt&ualisieren"
+
+#: framework/msStoreSecret.dfm
+msgid "&User name"
+msgstr "&Benutzername"
+
+#: framework/msEditExternal.dfm
+msgid "&Version"
+msgstr "&Version"
+
+#: framework/msMain.dfm
+msgid "&View"
+msgstr "&Ansicht"
+
+#: library.txt
+msgid "&Yes"
+msgstr "&Ja"
+
+#: library.txt
+msgid "'%s' is not a valid floating point value"
+msgstr "„%s“ ist keine gültige Gleitkommazahl"
+
+#: library.txt
+msgid "'%s' is not a valid integer value"
+msgstr "„%s“ ist keine gültige ganze Zahl"
+
+#: framework/msMcpRun.pas
+msgid "(default)"
+msgstr "(Vorgabe)"
+
+#: framework/msVarHandler.pas
+msgid "(INTERNAL) Callback aborted!"
+msgstr "(INTERN) Rückruf abgebrochen!"
+
+#: framework/msForEach.pas
+#: framework/msPluginInstall.pas
+msgid "... and %d more"
+msgstr "... und %d weitere"
+
+#: framework/msSchedule.pas
+msgid "/only-approved is not possible, because some files are only known during the run: %s"
+msgstr "/only-approved ist nicht möglich, weil einige Dateien erst während des Laufs bekannt sind: %s"
+
+#: framework/msEditExternal.dfm
+msgid "5.1 (part of Windows)"
+msgstr "5.1 (Teil von Windows)"
+
+#: framework/msProgram.pas
+msgid "<<<<<< ERROR - Execution canceled! >>>>>>"
+msgstr "<<<<<< FEHLER - Ausführung abgebrochen! >>>>>>"
+
+#: framework/msProgram.pas
+msgid "<<<<<< Execution canceled! >>>>>>"
+msgstr "<<<<<< Ausführung abgebrochen! >>>>>>"
+
+#: framework/msProgram.pas
+msgid "<<<<<< Ready! >>>>>>"
+msgstr "<<<<<< Fertig! >>>>>>"
+
+#: framework/msScriptFormat.pas
+msgid "A list in [ ] is expected"
+msgstr "Eine Liste in [ ] wird erwartet"
+
+#: framework/msScriptFormat.pas
+msgid "A list is not possible here"
+msgstr "Eine Liste ist hier nicht möglich"
+
+#: framework/msUnattended.pas
+msgid "A message box cannot be closed, the run was ended: %s"
+msgstr "Ein Meldungsfenster lässt sich nicht schließen, der Lauf wurde beendet: %s"
+
+#: framework/msPluginList.pas
+msgid "A plugin can do everything you can do. Only install plugins from sources you trust."
+msgstr "Ein Plugin kann alles, was auch der angemeldete Benutzer kann. Nur Plugins aus vertrauenswürdigen Quellen installieren."
+
+#: framework/msApprovalList.dfm
+msgid "A script gets into this list with \"Always allow\", when an AI tool wants to run it. After a change to the script, Make Studio asks again. As a tool it has a name of its own, for example \"build_setup\". AI tools then find it without knowing Make Studio."
+msgstr "Ein Skript kommt mit „Immer erlauben“ in diese Liste, wenn ein KI-Werkzeug es ausführen will. Nach einer Änderung am Skript fragt Make Studio erneut. Als Werkzeug hat es einen eigenen Namen, zum Beispiel \"build_setup\". KI-Werkzeuge finden es dann, ohne Make Studio zu kennen."
+
+#: framework/msScriptFormat.pas
+msgid "A value is missing"
+msgstr "Ein Wert fehlt"
+
+#: framework/msScriptFormat.pas
+msgid "A whole number is expected instead of \"%s\""
+msgstr "Erwartet wird eine ganze Zahl statt \"%s\""
+
+#: framework/msEditSchedule.dfm
+msgid "a&t"
+msgstr "&um"
+
+#: framework/msInfo.dfm
+msgid "About"
+msgstr "Info"
+
+#: framework/msProgram.pas
+msgid "Abstract command"
+msgstr "Abstrakter Befehl"
+
+#: framework/msEditDirectories.dfm
+msgid "Actual Directory"
+msgstr "Aktuelles Verzeichnis"
+
+#: framework/msEditKeywordsForm.dfm
+#: framework/msFrmRunListListbox.dfm
+#: framework/msMain.dfm
+msgid "Add"
+msgstr "Hinzufügen"
+
+#: framework/msEditAiService.dfm
+msgid "Add AI service"
+msgstr "KI-Dienst hinzufügen"
+
+#: framework/msMain.dfm
+msgid "Add command"
+msgstr "Befehl hinzufügen"
+
+#: framework/msForEach.pas
+msgid "Add to list <%s>: %s"
+msgstr "Zu Liste <%s> hinzufügen: %s"
+
+#: framework/msEditForEach.dfm
+msgid "Add to the current entries"
+msgstr "Zu den vorhandenen Einträgen hinzufügen"
+
+#: framework/msEditSetVariable.dfm
+msgid "Add trailing backslash"
+msgstr "Backslash am Ende ergänzen"
+
+#: framework/msInternalCommands.pas
+msgid "Add trailing backslash to variable <%s>"
+msgstr "Backslash am Ende der Variablen <%s> ergänzen"
+
+#: framework/msInfo.dfm
+msgid "Additional information"
+msgstr "Weitere Informationen"
+
+#: framework/msAiServiceList.dfm
+msgid "Address"
+msgstr "Adresse"
+
+#: framework/msPluginList.pas
+msgid "Address or folder of the catalog, empty for the public one:"
+msgstr "Adresse oder Ordner des Katalogs, leer für den öffentlichen:"
+
+#: framework/msScheduleList.dfm
+msgid "After an &error..."
+msgstr "Bei &Fehler..."
+
+#: framework/msEditSchedule.dfm
+msgid "After an error"
+msgstr "Nach einem Fehler"
+
+#: framework/msEditErrorScript.dfm
+msgid "After an error of a scheduled script"
+msgstr "Nach einem Fehler eines geplanten Skripts"
+
+#: framework/msScheduleText.pas
+msgid "After an error: %s"
+msgstr "Nach einem Fehler: %s"
+
+#: framework/msScheduleText.pas
+msgid "after an error: %s"
+msgstr "nach einem Fehler: %s"
+
+#: framework/msScheduleText.pas
+msgid "After an error: notification of Windows"
+msgstr "Nach einem Fehler: Benachrichtigung von Windows"
+
+#: framework/msScheduleText.pas
+msgid "again every %s"
+msgstr "erneut alle %s"
+
+#: framework/msAiServiceList.dfm
+msgid "AI &services of this computer"
+msgstr "KI-&Dienste dieses Computers"
+
+#: framework/msApprovalList.dfm
+msgid "AI access"
+msgstr "KI-Zugriff"
+
+#: framework/msMain.dfm
+msgid "AI access..."
+msgstr "KI-Zugriff..."
+
+#: framework/msAiCommands.pas
+msgid "AI service \"%s\" (%s), model %s: sending %s%d characters..."
+msgstr "KI-Dienst „%s“ (%s), Modell %s: Senden von %s%d Zeichen..."
+
+#: framework/msAiServiceList.dfm
+msgid "AI services"
+msgstr "KI-Dienste"
+
+#: framework/msMain.dfm
+msgid "AI services..."
+msgstr "KI-Dienste..."
+
+#: framework/msApprovalList.dfm
+msgid "Allowed on"
+msgstr "Erlaubt am"
+
+#: framework/msApproveRun.dfm
+msgid "An AI tool wants to run this script. Do you allow it?"
+msgstr "Ein KI-Werkzeug möchte dieses Skript ausführen. Erlauben?"
+
+#: framework/msForEach.pas
+msgid "An entry contains a password and cannot be noted by \"only-new\""
+msgstr "Ein Eintrag enthält ein Passwort und kann von \"only-new\" nicht vermerkt werden"
+
+#: framework/msEditForEach.dfm
+msgid "An entry which was missing once is new when it comes back"
+msgstr "Ein Eintrag, der einmal gefehlt hat, ist neu, wenn er wiederkommt"
+
+#: framework/msAiCommands.pas
+msgid "Answer of the AI: %d characters. Tokens: %d input, %d output"
+msgstr "Antwort der KI: %d Zeichen. Token: %d Eingabe, %d Ausgabe"
+
+#: framework/msEditSetVariable.dfm
+msgid "Append on current value"
+msgstr "An den aktuellen Wert anhängen"
+
+#: framework/msResources.pas
+msgid "Application Interface could not be created"
+msgstr "Die Schnittstelle der Anwendung konnte nicht erzeugt werden"
+
+#: framework/msEditIf.dfm
+#: framework/msEditWhile.dfm
+#: framework/msProgram.pas
+msgid "as directory exists"
+msgstr "ist ein vorhandenes Verzeichnis"
+
+#: framework/msEditIf.dfm
+#: framework/msEditWhile.dfm
+#: framework/msProgram.pas
+msgid "as file exists"
+msgstr "ist eine vorhandene Datei"
+
+#: framework/msMain.pas
+msgid "As in Windows"
+msgstr "Wie in Windows"
+
+#: framework/msEditSchedule.dfm
+msgid "As set in the Task Scheduler of &Windows"
+msgstr "Wie in der Aufgabenplanung von &Windows festgelegt"
+
+#: framework/msEditAiService.pas
+msgid "As the provider calls it"
+msgstr "So wie der Anbieter es nennt"
+
+#: framework/msAiCommands.pas
+#: framework/msEditAi.dfm
+msgid "Ask AI"
+msgstr "KI fragen"
+
+#: framework/msPluginList.pas
+msgid "Author: %s"
+msgstr "Autor: %s"
+
+#: framework/msPluginList.dfm
+msgid "Available"
+msgstr "Verfügbar"
+
+#: framework/mshelpmergerRun.dfm
+msgid "Build Help System"
+msgstr "Hilfesystem erzeugen"
+
+#: framework/msEditErrorScript.dfm
+#: framework/msEditSchedule.dfm
+msgid "C&hange..."
+msgstr "Ä&ndern..."
+
+#: framework/msEditSecret.dfm
+#: framework/msStoreSecret.dfm
+msgid "Can be empty"
+msgstr "Kann leer sein"
+
+#: framework/msAiServiceList.pas
+#: framework/msAskInputs.dfm
+#: framework/msEditAi.dfm
+#: framework/msEditAiService.dfm
+#: framework/msEditComment.dfm
+#: framework/msEditDirectories.dfm
+#: framework/msEditErrorScript.dfm
+#: framework/msEditExternal.dfm
+#: framework/msEditFor.dfm
+#: framework/msEditForEach.dfm
+#: framework/msEditHead.dfm
+#: framework/msEditIf.dfm
+#: framework/msEditInclude.dfm
+#: framework/msEditInput.dfm
+#: framework/msEditKeywordsForm.dfm
+#: framework/msEditRaise.dfm
+#: framework/msEditRun.dfm
+#: framework/msEditSaveLog.dfm
+#: framework/msEditSchedule.dfm
+#: framework/msEditSecret.dfm
+#: framework/msEditSetVariable.dfm
+#: framework/msEditWhile.dfm
+#: framework/msRunListEdit.dfm
+#: framework/msStoreSecret.dfm
+#: library.txt
+msgid "Cancel"
+msgstr "Abbrechen"
+
+#: library.txt
+msgid "Cannot create file \"%s\". %s"
+msgstr "Datei „%s“ kann nicht erzeugt werden. %s"
+
+#: framework/msProgram.pas
+msgid "Cannot edit base object"
+msgstr "Das Basisobjekt kann nicht bearbeitet werden"
+
+#: framework/msProgram.pas
+msgid "Cannot execute base object"
+msgstr "Das Basisobjekt kann nicht ausgeführt werden"
+
+#: library.txt
+msgid "Cannot open file \"%s\". %s"
+msgstr "Datei „%s“ kann nicht geöffnet werden. %s"
+
+#: framework/msPluginList.pas
+msgid "Catalog"
+msgstr "Katalog"
+
+#: framework/msVarListInspect.dfm
+msgid "Category"
+msgstr "Kategorie"
+
+#: framework/msEditKeywordsForm.dfm
+msgid "Change"
+msgstr "Ändern"
+
+#: framework/msEditAiService.pas
+msgid "Change AI service"
+msgstr "KI-Dienst ändern"
+
+#: framework/msApprovalList.pas
+msgid "Changed, asks again"
+msgstr "Geändert, fragt erneut"
+
+#: framework/mshelpmerger.pas
+msgid "Chapter %s created"
+msgstr "Kapitel %s erzeugt"
+
+#: framework/msMain.dfm
+msgid "Checks the syntax of the sequence"
+msgstr "Prüft die Syntax des Ablaufs"
+
+#: framework/msResources.pas
+msgid "Classname = %s"
+msgstr "Klassenname = %s"
+
+#: framework/msEditAiService.dfm
+msgid "Claude"
+msgstr "Claude"
+
+#: framework/msFrmLogbook.dfm
+msgid "Clear logbook"
+msgstr "Protokoll leeren"
+
+#: framework/msFrmLogbook.dfm
+msgid "Clears the logbook"
+msgstr "Leert das Protokoll"
+
+#: framework/msAiServiceList.dfm
+#: framework/msApprovalList.dfm
+#: framework/msPluginList.dfm
+#: framework/msScheduleList.dfm
+#: framework/msSecretList.dfm
+#: framework/mshelpmergerRun.pas
+msgid "Close"
+msgstr "Schließen"
+
+#: framework/msMain.dfm
+msgid "Collapse all commands"
+msgstr "Alle Befehle einklappen"
+
+#: framework/msFrmSelectCommandTypeByExt.dfm
+msgid "Command"
+msgstr "Befehl"
+
+#: framework/msProgram.pas
+msgid "Command \"%s\" did not return a result"
+msgstr "Der Befehl „%s“ hat kein Ergebnis geliefert"
+
+#: framework/msErrorHandling.pas
+msgid "Command \"%s\" failed"
+msgstr "Befehl „%s“ fehlgeschlagen"
+
+#: framework/msErrorHandling.pas
+msgid "Command \"%s\" failed (exit code %d)"
+msgstr "Befehl „%s“ fehlgeschlagen (Exitcode %d)"
+
+#: framework/msProgram.pas
+msgid "Command not registered: "
+msgstr "Befehl nicht registriert: "
+
+#: framework/msFrmCommands.dfm
+#: framework/msMain.dfm
+msgid "Commands"
+msgstr "Befehle"
+
+#: framework/msPluginList.pas
+msgid "Commands: %s"
+msgstr "Befehle: %s"
+
+#: framework/msEditComment.dfm
+#: framework/msFrmSelectCommandTypeByExt.dfm
+#: framework/msProgram.pas
+#: framework/msVarListInspect.dfm
+msgid "Comment"
+msgstr "Kommentar"
+
+#: framework/msScriptFormat.pas
+msgid "Comments are not possible inside of a list"
+msgstr "Innerhalb einer Liste sind keine Kommentare möglich"
+
+#: framework/msEditSetVariable.dfm
+msgid "Common"
+msgstr "Allgemein"
+
+#: framework/msInfo.dfm
+msgid "Company:"
+msgstr "Firma:"
+
+#: framework/mshelpmerger.pas
+msgid "Compiling .chm file"
+msgstr ".chm-Datei wird übersetzt"
+
+#: framework/msEditIf.dfm
+#: framework/msEditWhile.dfm
+msgid "Condition"
+msgstr "Bedingung"
+
+#: library.txt
+msgid "Confirm"
+msgstr "Bestätigen"
+
+#: framework/msEditIf.dfm
+#: framework/msEditWhile.dfm
+#: framework/msProgram.pas
+msgid "contains text"
+msgstr "enthält Text"
+
+#: framework/msProgram.pas
+msgid "Continue with \"%s\" in line %d"
+msgstr "Weiter mit \"%s\" in Zeile %d"
+
+#: framework/msEditForEach.dfm
+msgid "Continue with the next entry after an error, fail at the end"
+msgstr "Nach einem Fehler mit dem nächsten Eintrag weitermachen, am Ende fehlschlagen"
+
+#: framework/msForEach.pas
+msgid "Continue with the next entry of \"for each %s\""
+msgstr "Weiter mit dem nächsten Eintrag von \"for each %s\""
+
+#: framework/msFrmRunListListbox.dfm
+#: framework/msMain.dfm
+#: framework/msScriptView.pas
+msgid "Copy"
+msgstr "Kopieren"
+
+#: framework/msFrmLogbook.dfm
+msgid "Copy selected text to clipboard"
+msgstr "Kopiert den markierten Text in die Zwischenablage"
+
+#: framework/msFrmLogbook.dfm
+msgid "Copy selection"
+msgstr "Markierung kopieren"
+
+#: framework/msMain.dfm
+msgid "Copy to Clipboard"
+msgstr "In die Zwischenablage kopieren"
+
+#: framework/msResources.pas
+msgid ""
+"Copyright (c) Burkhard Schranz\n"
+"Released under the MIT License, some files under the MPL 1.1\n"
+"https://github.com/burkhard154/makestudio"
+msgstr ""
+"Copyright (c) Burkhard Schranz\n"
+"Veröffentlicht unter der MIT-Lizenz, einige Dateien unter der MPL 1.1\n"
+"https://github.com/burkhard154/makestudio"
+
+#: framework/msInfo.dfm
+msgid "Copyright:"
+msgstr "Copyright:"
+
+#: framework/msMain.dfm
+msgid "Create new file"
+msgstr "Neue Datei anlegen"
+
+#: framework/msInfo.dfm
+msgid "Credits"
+msgstr "Mitwirkende"
+
+#: framework/msInfo.dfm
+msgid ""
+"Credits to:\n"
+"\n"
+"FreeVCS / JVCS\n"
+"http://www.freevcs.de/\n"
+"http://jedivcs.sourceforge.net/\n"
+msgstr ""
+"Dank an:\n"
+"\n"
+"FreeVCS / JVCS\n"
+"http://www.freevcs.de/\n"
+"http://jedivcs.sourceforge.net/\n"
+
+#: framework/msEditFor.dfm
+#: framework/msEditIf.dfm
+#: framework/msEditSetVariable.dfm
+#: framework/msEditWhile.dfm
+msgid "Current Value"
+msgstr "Aktueller Wert"
+
+#: framework/msFrmRunListListbox.dfm
+#: framework/msMain.dfm
+msgid "Cut"
+msgstr "Ausschneiden"
+
+#: framework/msEditInput.dfm
+#: framework/msEditSecret.dfm
+msgid "D&escription"
+msgstr "&Beschreibung"
+
+#: framework/msMain.dfm
+msgid "D-Make Files (*.dmk)|*.dmk"
+msgstr "D-Make-Dateien (*.dmk)|*.dmk"
+
+#: framework/msResources.pas
+msgid "D-Make Files (*.dmk)|*.dmk|Make Studio Files (*.jmk;*.ms)|*.jmk;*.ms"
+msgstr "D-Make-Dateien (*.dmk)|*.dmk|Make-Studio-Dateien (*.jmk;*.ms)|*.jmk;*.ms"
+
+#: framework/msEditSetVariable.dfm
+msgid "Data type"
+msgstr "Datentyp"
+
+#: framework/msEditSetVariable.dfm
+msgid "Date, Time"
+msgstr "Datum, Zeit"
+
+#: framework/msEditSetVariable.dfm
+msgid "Date-Time format"
+msgstr "Format für Datum und Zeit"
+
+#: framework/msEditErrorScript.dfm
+#: framework/msEditSchedule.dfm
+msgid "days"
+msgstr "Tage"
+
+#: framework/msMain.dfm
+msgid "Debug next"
+msgstr "Einzelschritt"
+
+#: framework/msScriptFormat.pas
+msgid "Decimal numbers must be written in quotes: %s"
+msgstr "Dezimalzahlen müssen in Anführungszeichen stehen: %s"
+
+#: framework/msEditSetVariable.dfm
+msgid "Decrement"
+msgstr "Verringern"
+
+#: framework/msInternalCommands.pas
+msgid "Decrement variable <%s>"
+msgstr "Variable <%s> verringern"
+
+#: framework/msProgram.pas
+#: framework/msVarHandler.pas
+msgid "Default"
+msgstr "Standard"
+
+#: framework/msEditKeywordsForm.dfm
+#: framework/msFrmRunListListbox.dfm
+#: framework/msMain.dfm
+#: framework/mshelpmerger.pas
+msgid "Delete"
+msgstr "Löschen"
+
+#: framework/msEditForEach.pas
+msgid "Delete \"%s\"? In the next run all entries are new."
+msgstr "„%s“ löschen? Beim nächsten Lauf sind alle Einträge neu."
+
+#: framework/msMain.dfm
+msgid "Delete Command"
+msgstr "Befehl löschen"
+
+#: framework/msMain.dfm
+msgid "Delete Selection"
+msgstr "Auswahl löschen"
+
+#: framework/msSecretList.pas
+msgid "Delete the password \"%s\"? Programs which need it can no longer run."
+msgstr "Das Passwort „%s“ löschen? Programme, die es brauchen, laufen dann nicht mehr."
+
+#: framework/msMain.dfm
+msgid "Deletes all selected Items"
+msgstr "Löscht alle ausgewählten Einträge"
+
+#: framework/msEditHead.dfm
+#: framework/msInputs.pas
+#: framework/msPluginList.dfm
+msgid "Description"
+msgstr "Beschreibung"
+
+#: framework/msInfo.dfm
+msgid "Description:"
+msgstr "Beschreibung:"
+
+#: framework/msEditDirectories.dfm
+msgid "Directories"
+msgstr "Verzeichnisse"
+
+#: framework/msApproveRun.dfm
+msgid "Do not run"
+msgstr "Nicht ausführen"
+
+#: framework/msMain.pas
+msgid "Do you want to replace \"%s\" with the placeholder %%%s%%?"
+msgstr "„%s“ durch den Platzhalter %%%s%% ersetzen?"
+
+#: framework/msResources.pas
+msgid "Do you want to save your changes?"
+msgstr "Änderungen speichern?"
+
+#: framework/msProgram.pas
+msgid "Do you want to search for it in the catalog?"
+msgstr "Im Katalog danach suchen?"
+
+#: framework/msEditIf.dfm
+#: framework/msEditWhile.dfm
+#: framework/msProgram.pas
+msgid "does not contain text"
+msgstr "enthält Text nicht"
+
+#: framework/msEditErrorScript.dfm
+#: framework/msEditSchedule.dfm
+msgid "E&dit"
+msgstr "&Bearbeiten"
+
+#: framework/msEditSchedule.dfm
+msgid "E&very"
+msgstr "Al&le"
+
+#: framework/msEditInclude.dfm
+msgid "Edit"
+msgstr "Bearbeiten"
+
+#: framework/msMain.dfm
+msgid "Edit Command"
+msgstr "Befehl bearbeiten"
+
+#: framework/msEditDirectories.dfm
+#: framework/msMain.dfm
+msgid "Edit Directories"
+msgstr "Verzeichnisse bearbeiten"
+
+#: framework/msMain.dfm
+msgid "Edit Item"
+msgstr "Eintrag bearbeiten"
+
+#: framework/msFrmLogbook.dfm
+msgid "Edit Keywords"
+msgstr "Schlüsselwörter bearbeiten"
+
+#: framework/msEditAiService.dfm
+msgid "Empty"
+msgstr "Leer"
+
+#: framework/msEditAiService.pas
+msgid "Empty: %s"
+msgstr "Leer: %s"
+
+#: framework/msEditSecret.dfm
+#: framework/msEditSecret.pas
+msgid "Empty: name of the variable"
+msgstr "Leer: Name der Variablen"
+
+#: framework/msEditSecret.pas
+msgid "Empty: only if the caller names one"
+msgstr "Leer: nur, wenn der Aufrufer eines nennt"
+
+#: framework/msEditAiService.pas
+msgid "Empty: the stored one is kept"
+msgstr "Leer: der gespeicherte bleibt erhalten"
+
+#: framework/msEditSchedule.dfm
+msgid "End the script a&fter"
+msgstr "Skript beenden na&ch"
+
+#: framework/msEditFor.dfm
+msgid "End value"
+msgstr "Endwert"
+
+#: framework/msEditForEach.pas
+msgid "Enter a whole number of seconds, 0 for all files."
+msgstr "Bitte eine ganze Zahl von Sekunden eingeben, 0 für alle Dateien."
+
+#: framework/msEditForEach.pas
+msgid "Enter the file in which the processed entries are noted, for example in.done"
+msgstr "Bitte die Datei eingeben, in der die verarbeiteten Einträge vermerkt werden, zum Beispiel in.done"
+
+#: framework/msEditAiService.pas
+msgid "Enter the key again. The stored one is only for the former address."
+msgstr "Bitte den Schlüssel erneut eingeben. Der gespeicherte gilt nur für die bisherige Adresse."
+
+#: framework/msEditAiService.pas
+msgid "Enter the key. You create it in your account at the provider."
+msgstr "Bitte den Schlüssel eingeben. Er wird im Konto beim Anbieter erzeugt."
+
+#: framework/msEditAi.pas
+#: framework/msEditExternal.pas
+msgid "Enter the name of the file."
+msgstr "Bitte den Namen der Datei eingeben."
+
+#: framework/msEditErrorScript.pas
+#: framework/msEditRun.pas
+#: framework/msEditSchedule.pas
+msgid "Enter the name of the script."
+msgstr "Bitte den Namen des Skripts eingeben."
+
+#: framework/msEditForEach.pas
+msgid "Enter the name of the variable for the current entry."
+msgstr "Bitte den Namen der Variablen für den aktuellen Eintrag eingeben."
+
+#: framework/msEditForEach.pas
+msgid "Enter the name of the variable for the list."
+msgstr "Bitte den Namen der Variablen für die Liste eingeben."
+
+#: framework/msEditForEach.pas
+msgid "Enter the path, for example C:\\Projects\\*.dpr"
+msgstr "Bitte den Pfad eingeben, zum Beispiel C:\\Projects\\*.dpr"
+
+#: framework/msEditSchedule.pas
+msgid "Enter the script for the message."
+msgstr "Bitte das Skript für die Meldung eingeben."
+
+#: framework/msEditAi.pas
+msgid "Enter the text, or choose \"Only the task\"."
+msgstr "Bitte den Text eingeben oder „Nur die Aufgabe“ wählen."
+
+#: framework/msAiServiceList.pas
+msgid "environment"
+msgstr "Umgebung"
+
+#: framework/mshelpmerger.pas
+#: library.txt
+msgid "Error"
+msgstr "Fehler"
+
+#: framework/msResources.pas
+msgid "Error adding the command \"%s\""
+msgstr "Fehler beim Hinzufügen des Befehls „%s“"
+
+#: framework/msEditRaise.dfm
+msgid "Error code"
+msgstr "Fehlercode"
+
+#: framework/msProgram.pas
+msgid "Error in \"%s\":Property=%s - %s"
+msgstr "Fehler in „%s“: Eigenschaft=%s - %s"
+
+#: framework/msScheduleList.pas
+msgid "error: %s"
+msgstr "Fehler: %s"
+
+#: framework/msResources.pas
+msgid "ERROR: Variable \"%s\" could not be set to \"%s\"!"
+msgstr "FEHLER: Die Variable „%s“ konnte nicht auf \"%s\" gesetzt werden!"
+
+#: framework/msProgram.pas
+msgid "errors are ignored"
+msgstr "Fehler werden ignoriert"
+
+#: framework/msEditSetVariable.dfm
+msgid ""
+"Examples\n"
+"\n"
+"YY = 05...; YYYY = 2005...\n"
+"MM = 01; MMMM = January\n"
+"HH_MM_SS = 12_30_59...; "
+msgstr ""
+"Beispiele\n"
+"\n"
+"YY = 05...; YYYY = 2005...\n"
+"MM = 01; MMMM = Januar\n"
+"HH_MM_SS = 12_30_59...; "
+
+#: framework/msEditSetVariable.dfm
+msgid "Executables (*.exe;*.dll)|*.exe;*.dll"
+msgstr "Programme (*.exe;*.dll)|*.exe;*.dll"
+
+#: framework/msMain.dfm
+msgid "Execute the sequence"
+msgstr "Führt den Ablauf aus"
+
+#: framework/msMain.dfm
+msgid "Executes starting at the selected command"
+msgstr "Führt den Ablauf ab dem ausgewählten Befehl aus"
+
+#: framework/msMain.dfm
+msgid "Executes the next command"
+msgstr "Führt den nächsten Befehl aus"
+
+#: framework/msApplication_impl.pas
+msgid "Execution canceled!"
+msgstr "Ausführung abgebrochen!"
+
+#: framework/msMain.dfm
+msgid "Exit"
+msgstr "Beenden"
+
+#: framework/msMain.dfm
+msgid "Exit the program"
+msgstr "Beendet das Programm"
+
+#: framework/msMain.dfm
+msgid "Expand all commands"
+msgstr "Alle Befehle ausklappen"
+
+#: framework/msScriptFormat.pas
+msgid "Expected: \"source\" -> \"target\""
+msgstr "Erwartet wird: \"Quelle\" -> \"Ziel\""
+
+#: framework/msScriptFormat.pas
+msgid "Expected: name of a variable, list in [ ], files(\"...\") or folders(\"...\")"
+msgstr "Erwartet wird: Name einer Variablen, Liste in [ ], files(\"...\") oder folders(\"...\")"
+
+#: framework/msEditRun.pas
+msgid "Expected: NAME=%s instead of \"%s\""
+msgstr "Erwartet wird NAME=%s statt „%s“"
+
+#: framework/msAiCommands.pas
+msgid "Extract with AI"
+msgstr "Mit KI auslesen"
+
+#: framework/msEditAi.dfm
+msgid "Fiel&ds, one per line: \"kind: error | question\", \"urgent: yes/no\", \"summary: text, one sentence\""
+msgstr "&Felder, je Zeile eines: \"kind: error | question\", \"urgent: yes/no\", \"summary: text, one sentence\""
+
+#: framework/msAiFields.pas
+msgid "Field \"%s\": expected is a name and \"text\", \"number\", \"yes/no\" or the allowed values, for example \"kind: error | question\". An explanation follows after a comma"
+msgstr "Feld „%s“: Erwartet wird ein Name und \"text\", \"number\", \"yes/no\" oder die erlaubten Werte, zum Beispiel \"kind: error | question\". Nach einem Komma folgt eine Erklärung"
+
+#: framework/msAiFields.pas
+msgid "Field \"%s\": the value \"%s\" is given twice"
+msgstr "Feld „%s“: Der Wert „%s“ ist doppelt angegeben"
+
+#: framework/msEditInput.dfm
+msgid "File"
+msgstr "Datei"
+
+#: framework/msAiFiles.pas
+#: framework/msExternal.pas
+msgid "File \"%s\" not found"
+msgstr "Datei „%s“ nicht gefunden"
+
+#: framework/msInfo.dfm
+msgid "File date:"
+msgstr "Dateidatum:"
+
+#: framework/msApprovalList.pas
+msgid "File is missing"
+msgstr "Datei fehlt"
+
+#: framework/msMain.dfm
+msgid "File open"
+msgstr "Datei öffnen"
+
+#: framework/msMain.dfm
+msgid "File Save"
+msgstr "Datei speichern"
+
+#: framework/msMain.dfm
+msgid "File save"
+msgstr "Datei speichern"
+
+#: framework/msEditSetVariable.dfm
+msgid "File Version"
+msgstr "Dateiversion"
+
+#: framework/msInfo.dfm
+msgid "File version:"
+msgstr "Dateiversion:"
+
+#: framework/msEditInclude.dfm
+#: framework/msEditSaveLog.dfm
+#: framework/msEditSetVariable.dfm
+msgid "Filename"
+msgstr "Dateiname"
+
+#: framework/msEditForEach.dfm
+msgid "Files"
+msgstr "Dateien"
+
+#: framework/msForEach.pas
+msgid "files %s"
+msgstr "Dateien %s"
+
+#: framework/msPluginInstall.pas
+msgid "Files of the plugin \"%s\" were changed or added in %s:"
+msgstr "Dateien des Plugins „%s“ wurden geändert oder hinzugefügt in %s:"
+
+#: framework/msApproveRun.pas
+msgid "Files which are only known during the run:"
+msgstr "Dateien, die erst während des Laufs bekannt sind:"
+
+#: framework/msRunListEdit.dfm
+msgid "Find"
+msgstr "Suchen"
+
+#: framework/msRunListEdit.dfm
+msgid "Find and Replace"
+msgstr "Suchen und Ersetzen"
+
+#: framework/msEditSetVariable.dfm
+msgid "Floating Point"
+msgstr "Gleitkommazahl"
+
+#: framework/msApprovalList.dfm
+#: framework/msEditInput.dfm
+msgid "Folder"
+msgstr "Ordner"
+
+#: framework/msEditHead.pas
+msgid "Folder of the plugin"
+msgstr "Ordner des Plugins"
+
+#: framework/msPluginList.pas
+msgid "Folder: %s"
+msgstr "Ordner: %s"
+
+#: framework/msEditForEach.dfm
+msgid "Folders"
+msgstr "Ordner"
+
+#: framework/msForEach.pas
+msgid "folders %s"
+msgstr "Ordner %s"
+
+#: framework/msEditFor.dfm
+msgid "For"
+msgstr "For"
+
+#: framework/msEditForEach.dfm
+msgid "For each"
+msgstr "For each"
+
+#: framework/msForEach.pas
+msgid "for each %s: %d entries"
+msgstr "for each %s: %d Einträge"
+
+#: framework/msEditSetVariable.dfm
+msgid "Format"
+msgstr "Format"
+
+#: framework/msScriptFormat.pas
+msgid "Format %d is newer than this version of Make Studio supports"
+msgstr "Format %d ist neuer, als diese Version von Make Studio unterstützt"
+
+#: framework/msFrmLogbook.dfm
+msgid "Found keywords"
+msgstr "Gefundene Schlüsselwörter"
+
+#: framework/msEditSchedule.dfm
+msgid "Fri"
+msgstr "Fr"
+
+#: framework/msVarHandler.pas
+msgid "Generated automatically"
+msgstr "Automatisch erzeugt"
+
+#: framework/msEditSetVariable.dfm
+msgid "Get file version"
+msgstr "Dateiversion lesen"
+
+#: framework/msVarHandler.pas
+msgid "GetVarOLEInfo - No interface supported"
+msgstr "GetVarOLEInfo - Keine Schnittstelle unterstützt"
+
+#: framework/msMain.dfm
+msgid "Help"
+msgstr "Hilfe"
+
+#: framework/msMain.dfm
+msgid "Help Content"
+msgstr "Hilfethemen"
+
+#: framework/mshelpmergerWorkshopError.dfm
+msgid "Help Error"
+msgstr "Fehler der Hilfe"
+
+#: framework/mshelpmerger.pas
+msgid "Help file %s merged"
+msgstr "Hilfedatei %s eingefügt"
+
+#: framework/mshelpmerger.pas
+msgid "Help file successfully created..."
+msgstr "Hilfedatei erfolgreich erzeugt..."
+
+#: framework/mshelpmerger.pas
+msgid "HHC.EXE"
+msgstr "HHC.EXE"
+
+#: framework/msEditErrorScript.dfm
+#: framework/msEditSchedule.dfm
+msgid "hours"
+msgstr "Stunden"
+
+#: framework/mshelpmerger.pas
+msgid "HTML File"
+msgstr "HTML-Datei"
+
+#: framework/mshelpmergerWorkshopError.dfm
+msgid "Html Help Workshop"
+msgstr "Html Help Workshop"
+
+#: framework/mshelpmergerWorkshopError.dfm
+msgid "HTML Help Workshop Download"
+msgstr "HTML Help Workshop herunterladen"
+
+#: framework/msEditAiService.dfm
+msgid "http://localhost:11434/v1"
+msgstr "http://localhost:11434/v1"
+
+#: framework/msEditRun.dfm
+msgid "I&nputs, one per line: NAME=value"
+msgstr "E&ingaben, je Zeile eine: NAME=Wert"
+
+#: framework/msEditExternal.dfm
+msgid "I&nputs, one per line: NAME=value. The program gets them as environment variables MS_NAME"
+msgstr "E&ingaben, je Zeile eine: NAME=Wert. Das Programm bekommt sie als Umgebungsvariablen MS_NAME"
+
+#: framework/msEditIf.dfm
+msgid "IF"
+msgstr "IF"
+
+#: framework/msEditHead.pas
+msgid "If the program is a command of a plugin, the text is shown in its dialog."
+msgstr "Ist das Programm ein Befehl eines Plugins, erscheint der Text in dessen Dialog."
+
+#: framework/mshelpmerger.pas
+msgid "Ignore"
+msgstr "Ignorieren"
+
+#: framework/msFrmRunListListbox.dfm
+msgid "Ignore errors"
+msgstr "Fehler ignorieren"
+
+#: framework/msProgram.pas
+#: framework/msResources.pas
+msgid "Include"
+msgstr "Einbinden"
+
+#: framework/msProgram.pas
+msgid "Include \"%s\"..."
+msgstr "„%s“ einbinden..."
+
+#: framework/msFrmRunListListbox.dfm
+msgid "Include File"
+msgstr "Datei einbinden"
+
+#: framework/msProgram.pas
+msgid "Include file \"%s\" not found!"
+msgstr "Eingebundene Datei „%s“ nicht gefunden!"
+
+#: framework/msProgram.pas
+msgid "Include file \"%s\" started..."
+msgstr "Eingebundene Datei „%s“ gestartet..."
+
+#: framework/msEditInclude.dfm
+msgid "Include File..."
+msgstr "Datei einbinden..."
+
+#: framework/msPluginList.pas
+msgid "included"
+msgstr "enthalten"
+
+#: framework/msEditSetVariable.dfm
+msgid "Increment"
+msgstr "Erhöhen"
+
+#: framework/msInternalCommands.pas
+msgid "Increment variable <%s>"
+msgstr "Variable <%s> erhöhen"
+
+#: framework/msMain.dfm
+msgid "Info..."
+msgstr "Info..."
+
+#: library.txt
+msgid "Information"
+msgstr "Information"
+
+#: framework/msEditInput.dfm
+#: framework/msInputs.pas
+msgid "Input"
+msgstr "Eingabe"
+
+#: framework/msInputs.pas
+msgid "Input \"%s\" = \"%s\""
+msgstr "Eingabe „%s“ = \"%s\""
+
+#: framework/msInputs.pas
+msgid "Input \"%s\": \"%s\" is not possible here. Possible values: %s"
+msgstr "Eingabe „%s“: \"%s\" ist hier nicht möglich. Mögliche Werte: %s"
+
+#: framework/msInputs.pas
+msgid "Input \"%s\": \"true\" or \"false\" is expected instead of \"%s\""
+msgstr "Eingabe „%s“: Erwartet wird \"true\" oder \"false\" statt \"%s\""
+
+#: framework/msInputs.pas
+msgid "Input \"%s\": a whole number is expected instead of \"%s\""
+msgstr "Eingabe „%s“: Erwartet wird eine ganze Zahl statt \"%s\""
+
+#: framework/msInputs.pas
+msgid "Input \"%s\": unknown type \"%s\""
+msgstr "Eingabe „%s“: unbekannter Typ \"%s\""
+
+#: framework/msEditRun.pas
+msgid "Input %s"
+msgstr "Eingabe %s"
+
+#: framework/msEditRun.pas
+msgid "Input %s (required)"
+msgstr "Eingabe %s (erforderlich)"
+
+#: framework/msAskInputs.dfm
+msgid "Inputs of the program"
+msgstr "Eingaben des Programms"
+
+#: framework/msInputs.pas
+msgid "Inputs, results and secrets must be at the beginning of the program"
+msgstr "Eingaben, Ergebnisse und Passwörter müssen am Anfang des Programms stehen"
+
+#: framework/msMcpRun.pas
+msgid "Inputs:"
+msgstr "Eingaben:"
+
+#: framework/msPluginList.dfm
+msgid "Installed"
+msgstr "Installiert"
+
+#: framework/msMain.dfm
+msgid "Installs, updates and removes plugins"
+msgstr "Installiert, aktualisiert und entfernt Plugins"
+
+#: framework/msProgram.pas
+msgid "Insufficient number of End-instructions in the sequence!"
+msgstr "Zu wenige End-Anweisungen im Ablauf!"
+
+#: framework/msEditSetVariable.dfm
+msgid "Integer"
+msgstr "Ganze Zahl"
+
+#: framework/msScheduleList.pas
+msgid "is running"
+msgstr "läuft gerade"
+
+#: framework/msPluginCatalog.pas
+msgid "It is not a catalog of plugins"
+msgstr "Es ist kein Katalog von Plugins"
+
+#: framework/msPluginInstall.pas
+msgid "It is too large"
+msgstr "Es ist zu groß"
+
+#: framework/msPluginCatalog.pas
+msgid "It needs a newer version of Make Studio"
+msgstr "Es braucht eine neuere Version von Make Studio"
+
+#: framework/msResources.pas
+msgid "It was built for 32 bit. Make Studio 5 needs a plugin for 64 bit, build it again for Win64, x64 or AnyCPU"
+msgstr "Es wurde für 32 Bit gebaut. Make Studio 5 braucht ein Plugin für 64 Bit, es muss für Win64, x64 oder AnyCPU neu gebaut werden"
+
+#: framework/msMain.dfm
+msgid "Item down"
+msgstr "Nach unten"
+
+#: framework/msMain.dfm
+msgid "Item up"
+msgstr "Nach oben"
+
+#: framework/msEditForEach.dfm
+msgid "JSON: recognize an entry by this value"
+msgstr "JSON: einen Eintrag an diesem Wert erkennen"
+
+#: framework/msInfo.dfm
+msgid "JVCL..."
+msgstr "JVCL..."
+
+#: framework/msEditRun.pas
+msgid "Keep the settings anyway?"
+msgstr "Einstellungen trotzdem übernehmen?"
+
+#: framework/msAiServiceList.dfm
+msgid "Key"
+msgstr "Schlüssel"
+
+#: framework/msEditKeywordsForm.dfm
+msgid "Keyword"
+msgstr "Schlüsselwort"
+
+#: framework/msEditKeywordsForm.dfm
+#: framework/msFrmLogbook.dfm
+msgid "Keywords"
+msgstr "Schlüsselwörter"
+
+#: framework/msMain.dfm
+msgid "Language"
+msgstr "Sprache"
+
+#: framework/msScheduleText.pas
+msgid "last run %s: error: %s"
+msgstr "letzter Lauf %s: Fehler: %s"
+
+#: framework/msScheduleText.pas
+msgid "last run %s: successful"
+msgstr "letzter Lauf %s: erfolgreich"
+
+#: framework/msScheduleText.pas
+msgid "last run %s: was ended"
+msgstr "letzter Lauf %s: wurde beendet"
+
+#: framework/msScheduleList.dfm
+msgid "Last start"
+msgstr "Letzter Start"
+
+#: framework/msScheduleText.pas
+msgid "last start %s: Windows could not start it (0x%x)"
+msgstr "letzter Start %s: Windows konnte es nicht starten (0x%x)"
+
+#: framework/msPluginList.pas
+msgid "License: %s"
+msgstr "Lizenz: %s"
+
+#: framework/msProgram.pas
+#: framework/msScriptFormat.pas
+msgid "Line %d: %s"
+msgstr "Zeile %d: %s"
+
+#: framework/msEditForEach.dfm
+msgid "Lines of a variable"
+msgstr "Zeilen einer Variablen"
+
+#: framework/msEditForEach.pas
+msgid "List, one entry per line"
+msgstr "Liste, je Zeile ein Eintrag"
+
+#: framework/msEditForEach.dfm
+msgid "List, one entry per line. Quotes keep spaces: \" a \", empty entry: \"\""
+msgstr "Liste, je Zeile ein Eintrag. Mit Leerzeichen: \" a \", leerer Eintrag: \"\""
+
+#: framework/msInfo.dfm
+msgid "Loaded Plugins"
+msgstr "Geladene Plugins"
+
+#: framework/msResources.pas
+msgid ""
+"Loaded Plugins:\n"
+"-----------------"
+msgstr ""
+"Geladene Plugins:\n"
+"-----------------"
+
+#: framework/msPluginList.pas
+msgid "Loading \"%s\"..."
+msgstr "Laden von „%s“..."
+
+#: framework/msResources.pas
+msgid "Loading Plugin %s..."
+msgstr "Laden des Plugins %s..."
+
+#: framework/msPluginList.pas
+msgid "Loading the catalog..."
+msgstr "Laden des Katalogs..."
+
+#: framework/msFrmLogbook.dfm
+#: framework/msMain.dfm
+msgid "Logbook"
+msgstr "Protokoll"
+
+#: framework/msApproveRun.dfm
+#: framework/msResources.pas
+msgid "Make Studio"
+msgstr "Make Studio"
+
+#: framework/msResources.pas
+msgid "Make Studio Files (*.jmk)|*.jmk|Readable Scripts (*.ms)|*.ms"
+msgstr "Make-Studio-Dateien (*.jmk)|*.jmk|Lesbare Skripte (*.ms)|*.ms"
+
+#: framework/msResources.pas
+msgid "Make Studio Files (*.jmk;*.ms)|*.jmk;*.ms"
+msgstr "Make-Studio-Dateien (*.jmk;*.ms)|*.jmk;*.ms"
+
+#: framework/msEditAi.dfm
+msgid "Max. &characters"
+msgstr "Max. &Zeichen"
+
+#: framework/msEditRaise.dfm
+msgid "Message"
+msgstr "Meldung"
+
+#: framework/msScheduleText.pas
+msgid "message \"%s\" was sent"
+msgstr "Meldung „%s“ wurde gesendet"
+
+#: framework/msEditErrorScript.dfm
+#: framework/msEditSchedule.dfm
+msgid "minutes"
+msgstr "Minuten"
+
+#: framework/msAiServiceList.pas
+#: framework/msScheduleControls.pas
+msgid "missing"
+msgstr "fehlt"
+
+#: framework/msResources.pas
+msgid "Missing DLL-Function %s in Module %s"
+msgstr "Fehlende DLL-Funktion %s im Modul %s"
+
+#: framework/msInputs.pas
+msgid "Missing input: %s"
+msgstr "Fehlende Eingabe: %s"
+
+#: framework/msInputs.pas
+msgid "Missing password: %s. Store it with \"ms /secret set <name>\""
+msgstr "Fehlendes Passwort: %s. Speichern mit \"ms /secret set <name>\""
+
+#: framework/msAiServiceList.dfm
+msgid "Model"
+msgstr "Modell"
+
+#: framework/msEditSchedule.dfm
+msgid "Mon"
+msgstr "Mo"
+
+#: framework/msMain.dfm
+msgid "Moves the command down"
+msgstr "Verschiebt den Befehl nach unten"
+
+#: framework/msMain.dfm
+msgid "Moves the command up"
+msgstr "Verschiebt den Befehl nach oben"
+
+#: library.txt
+msgid "N&o to All"
+msgstr "N&ein, alle"
+
+#: framework/msAiServiceList.dfm
+#: framework/msEditErrorScript.dfm
+#: framework/msEditSchedule.dfm
+#: framework/msPluginList.dfm
+#: framework/msSecretList.dfm
+#: framework/msVarListInspect.dfm
+msgid "Name"
+msgstr "Name"
+
+#: framework/msEditSecret.dfm
+msgid "Name of the stored &password"
+msgstr "Name des gespeicherten &Passworts"
+
+#: framework/msAskInputs.pas
+msgid "Name of the stored password"
+msgstr "Name des gespeicherten Passworts"
+
+#: framework/msResources.pas
+msgid "Necessary Plugin %s could not be loaded!"
+msgstr "Das nötige Plugin %s konnte nicht geladen werden!"
+
+#: framework/msStoreSecret.pas
+msgid "needs the password \"%s\", which is not stored yet. Windows stores it encrypted for your user, so you only enter it once."
+msgstr "braucht das Passwort „%s“, das noch nicht gespeichert ist. Windows speichert es verschlüsselt für den angemeldeten Benutzer, die Eingabe ist also nur einmal nötig."
+
+#: framework/msPluginList.pas
+msgid "Needs: %s"
+msgstr "Braucht: %s"
+
+#: framework/msMain.dfm
+msgid "New"
+msgstr "Neu"
+
+#: framework/msApplication_impl.pas
+msgid "New "
+msgstr "Neu "
+
+#: framework/msEditDirectories.dfm
+msgid "New Directory"
+msgstr "Neues Verzeichnis"
+
+#: framework/msEditSchedule.pas
+msgid "New schedule"
+msgstr "Neuer Zeitplan"
+
+#: framework/msEditSetVariable.dfm
+msgid "New Value"
+msgstr "Neuer Wert"
+
+#: framework/msScheduleList.dfm
+msgid "Next start"
+msgstr "Nächster Start"
+
+#: framework/msScheduleText.pas
+msgid "next start %s"
+msgstr "nächster Start %s"
+
+#: framework/msAiServices.pas
+msgid "No AI service is set up on this computer, see Extra / AI services or \"ms /ai\""
+msgstr "Auf diesem Computer ist kein KI-Dienst eingerichtet, siehe Extras / KI-Dienste oder \"ms /ai\""
+
+#: framework/msAiServices.pas
+msgid "No AI service is the default. Choose one with Extra / AI services or \"ms /ai default <name>\", or name it in the script with \"service:\""
+msgstr "Kein KI-Dienst ist der Standard. Einen auswählen mit Extras / KI-Dienste oder \"ms /ai default <name>\", oder ihn im Skript mit \"service:\" nennen"
+
+#: framework/msProgram.pas
+msgid "No belonging IF-instruction for \"else\"!"
+msgstr "Zu \"else\" gehört keine IF-Anweisung!"
+
+#: framework/msProgram.pas
+msgid "No belonging TRY-instruction for \"%s\"!"
+msgstr "Zu \"%s\" gehört keine TRY-Anweisung!"
+
+#: framework/msScheduleText.pas
+msgid "no next start"
+msgstr "kein nächster Start"
+
+#: framework/msPluginList.pas
+msgid "No plugin matches the search"
+msgstr "Kein Plugin passt zur Suche"
+
+#: framework/msAiClient.pas
+msgid "no reason given"
+msgstr "kein Grund angegeben"
+
+#: framework/msResources.pas
+msgid "No return value for function"
+msgstr "Kein Rückgabewert der Funktion"
+
+#: framework/msUnattended.pas
+msgid "Nobody is there to answer this message: %s"
+msgstr "Niemand ist da, um diese Meldung zu beantworten: %s"
+
+#: framework/msEditSetVariable.dfm
+msgid "None"
+msgstr "Keine"
+
+#: framework/msScheduleList.pas
+#: framework/msScheduleText.pas
+msgid "not started yet"
+msgstr "noch nicht gestartet"
+
+#: framework/msAiServiceList.dfm
+msgid "Nothing is sent without a service. Programs which do not name a service use the default. The key is in the Windows Credential Manager. It is only sent to the address of its service."
+msgstr "Ohne Dienst wird nichts gesendet. Programme, die keinen Dienst nennen, verwenden den Standard. Der Schlüssel liegt in der Windows-Anmeldeinformationsverwaltung. Er wird nur an die Adresse seines Dienstes gesendet."
+
+#: framework/msEditForEach.pas
+msgid "Number of entries of a variable"
+msgstr "Anzahl der Einträge einer Variablen"
+
+#: framework/msInfo.dfm
+#: library.txt
+msgid "OK"
+msgstr "OK"
+
+#: framework/msAskInputs.pas
+#: framework/msEditAi.dfm
+#: framework/msEditAiService.dfm
+#: framework/msEditComment.dfm
+#: framework/msEditDirectories.dfm
+#: framework/msEditErrorScript.dfm
+#: framework/msEditExternal.dfm
+#: framework/msEditFor.dfm
+#: framework/msEditForEach.dfm
+#: framework/msEditHead.dfm
+#: framework/msEditIf.dfm
+#: framework/msEditInclude.dfm
+#: framework/msEditInput.dfm
+#: framework/msEditKeywordsForm.dfm
+#: framework/msEditRaise.dfm
+#: framework/msEditRun.dfm
+#: framework/msEditSaveLog.dfm
+#: framework/msEditSchedule.dfm
+#: framework/msEditSecret.dfm
+#: framework/msEditSetVariable.dfm
+#: framework/msEditWhile.dfm
+#: framework/msRunListEdit.dfm
+#: framework/msStoreSecret.dfm
+msgid "Ok"
+msgstr "Ok"
+
+#: framework/msAiCommands.pas
+msgid "Only \"text:\" or \"file:\" is possible, not both"
+msgstr "Nur \"text:\" oder \"file:\" ist möglich, nicht beides"
+
+#: framework/msScheduleText.pas
+msgid "only approved"
+msgstr "nur freigegeben"
+
+#: framework/msEditForEach.dfm
+msgid "Only new entries. Those already processed are noted in this file:"
+msgstr "Nur neue Einträge. Die schon verarbeiteten werden in dieser Datei vermerkt:"
+
+#: framework/msEditErrorScript.dfm
+#: framework/msEditSchedule.dfm
+msgid "Only start as long as the script is not &changed"
+msgstr "Nur starten, solange das Skript nicht &geändert wurde"
+
+#: framework/msEditSecret.dfm
+msgid "Op&tional, the variable is empty if the password is missing"
+msgstr "&Optional, die Variable ist leer, wenn das Passwort fehlt"
+
+#: framework/msMain.dfm
+msgid "Open"
+msgstr "Öffnen"
+
+#: framework/msMain.dfm
+msgid "Open Logbook Folder"
+msgstr "Protokollordner öffnen"
+
+#: framework/msEditAiService.dfm
+msgid "OpenAI"
+msgstr "OpenAI"
+
+#: framework/msMain.dfm
+msgid "Opens the logbook folder from \"All Users\\Application Data\""
+msgstr "Öffnet den Protokollordner in „All Users\\Application Data“"
+
+#: framework/msEditSetVariable.dfm
+msgid "Operation"
+msgstr "Operation"
+
+#: framework/msEditSchedule.dfm
+msgid "Options"
+msgstr "Optionen"
+
+#: framework/msEditAiService.dfm
+msgid "Other or local, with the interface of OpenAI (for example Ollama)"
+msgstr "Anderer oder lokal, mit der Schnittstelle von OpenAI (zum Beispiel Ollama)"
+
+#: framework/msEditAiService.dfm
+msgid "Other, with the interface of Claude"
+msgstr "Anderer, mit der Schnittstelle von Claude"
+
+#: framework/msMain.dfm
+msgid "Output"
+msgstr "Ausgabe"
+
+#: framework/msSecretList.dfm
+msgid "Passwords"
+msgstr "Passwörter"
+
+#: framework/msMain.dfm
+msgid "Passwords..."
+msgstr "Passwörter..."
+
+#: framework/msFrmRunListListbox.dfm
+#: framework/msMain.dfm
+msgid "Paste"
+msgstr "Einfügen"
+
+#: framework/msMain.dfm
+msgid "Paste from Clipboard"
+msgstr "Aus der Zwischenablage einfügen"
+
+#: framework/msAiFiles.pas
+msgid "PDF document, %d KB"
+msgstr "PDF-Dokument, %d KB"
+
+#: framework/msAiFiles.pas
+msgid "picture, %d KB"
+msgstr "Bild, %d KB"
+
+#: framework/msEditSetVariable.dfm
+msgid ""
+"Place holders\n"
+"\n"
+"%V1 = Main version\n"
+"%V2 = Second version\n"
+"%V3 = Release\n"
+"%V4 = Build"
+msgstr ""
+"Platzhalter\n"
+"\n"
+"%V1 = Hauptversion\n"
+"%V2 = Nebenversion\n"
+"%V3 = Release\n"
+"%V4 = Build"
+
+#: framework/msMain.pas
+msgid "Please save the script first!"
+msgstr "Bitte zuerst das Skript speichern!"
+
+#: framework/mshelpmerger.pas
+msgid "Please wait..."
+msgstr "Bitte warten..."
+
+#: framework/msScriptFormat.pas
+msgid "Plugin \"%s\" is not installed (command \"%s\"). Available ones: Extra / Plugins or \"ms /plugin search\""
+msgstr "Das Plugin „%s“ ist nicht installiert (Befehl \"%s\"). Verfügbare zeigt Extras / Plugins oder \"ms /plugin search\""
+
+#: framework/msResources.pas
+msgid "Plugin %s could not be loaded"
+msgstr "Das Plugin %s konnte nicht geladen werden"
+
+#: framework/msPluginList.dfm
+msgid "Plugins"
+msgstr "Plugins"
+
+#: framework/msResources.pas
+msgid "Plugins already registered!"
+msgstr "Die Plugins sind schon registriert!"
+
+#: framework/msMain.dfm
+msgid "Plugins..."
+msgstr "Plugins..."
+
+#: framework/msExternal.pas
+msgid "PowerShell"
+msgstr "PowerShell"
+
+#: framework/msExternal.pas
+msgid "PowerShell 7 not found"
+msgstr "PowerShell 7 nicht gefunden"
+
+#: framework/msExternal.pas
+msgid "PowerShell file"
+msgstr "PowerShell-Datei"
+
+#: framework/msMain.dfm
+msgid "Print"
+msgstr "Drucken"
+
+#: framework/msEditAiService.dfm
+msgid "Privacy"
+msgstr "Datenschutz"
+
+#: framework/msEditForEach.pas
+msgid "Processed entries (*.done)|*.done|All files (*.*)|*.*"
+msgstr "Verarbeitete Einträge (*.done)|*.done|Alle Dateien (*.*)|*.*"
+
+#: framework/msInfo.dfm
+msgid "Product name:"
+msgstr "Produktname:"
+
+#: framework/msEditExternal.dfm
+#: framework/msExternal.pas
+msgid "Program"
+msgstr "Programm"
+
+#: framework/msExternal.pas
+msgid "Program \"%s\" not found. Batch files and commands of the command prompt need the command \"batch\""
+msgstr "Programm „%s“ nicht gefunden. Batchdateien und Befehle der Eingabeaufforderung brauchen den Befehl \"batch\""
+
+#: framework/msExternal.pas
+msgid "Program \"%s\" started..."
+msgstr "Programm „%s“ gestartet..."
+
+#: framework/msProgram.pas
+msgid "Program control"
+msgstr "Programmsteuerung"
+
+#: framework/msSecretList.dfm
+msgid "Programs read a password with the command \"Secret\". The passwords are in the Windows Credential Manager and only belong to your user."
+msgstr "Programme lesen ein Passwort mit dem Befehl „Passwort“. Die Passwörter liegen in der Windows-Anmeldeinformationsverwaltung und gehören nur dem angemeldeten Benutzer."
+
+#: framework/msStoreSecret.pas
+msgid "Programs use the password by its name. Windows stores it encrypted for your user on this computer."
+msgstr "Programme verwenden das Passwort über seinen Namen. Windows speichert es verschlüsselt für den angemeldeten Benutzer auf diesem Computer."
+
+#: framework/msEditAiService.dfm
+msgid "Programs use this name"
+msgstr "So heißt er in Programmen"
+
+#: framework/msEditAiService.pas
+msgid "Programs with \"Ask AI\" and \"Extract with AI\" send their task and text to this address. How long they are kept there depends on the provider and your contract."
+msgstr "Programme mit „KI fragen“ und „Mit KI auslesen“ senden ihre Aufgabe und ihren Text an diese Adresse. Wie lange sie dort aufbewahrt werden, hängt vom Anbieter und vom Vertrag ab."
+
+#: framework/msMain.dfm
+msgid "Project Maker"
+msgstr "Project Maker"
+
+#: framework/msFrmRunListListbox.dfm
+msgid "Properties"
+msgstr "Eigenschaften"
+
+#: framework/msAiServiceList.dfm
+msgid "Protects against a mistake in a loop"
+msgstr "Schützt vor einem Fehler in einer Schleife"
+
+#: framework/msExternal.pas
+msgid "Python"
+msgstr "Python"
+
+#: framework/msExternal.pas
+msgid "Python %s (%s)"
+msgstr "Python %s (%s)"
+
+#: framework/msExternal.pas
+msgid "Python %s or later is needed. Found: %s"
+msgstr "Python %s oder neuer ist nötig. Gefunden: %s"
+
+#: framework/msExternal.pas
+msgid "Python file"
+msgstr "Python-Datei"
+
+#: framework/msExternal.pas
+msgid "Python not found. It can be installed from python.org"
+msgstr "Python nicht gefunden. Es kann von python.org installiert werden"
+
+#: framework/msEditRaise.dfm
+msgid "Raise error"
+msgstr "Fehler auslösen"
+
+#: framework/msErrorHandling.pas
+msgid "raise error"
+msgstr "Fehler auslösen"
+
+#: framework/msErrorHandling.pas
+msgid "raise error again"
+msgstr "Fehler erneut auslösen"
+
+#: framework/msAiServiceList.dfm
+msgid "Re&quests in one run at most"
+msgstr "Max. &Anfragen in einem Lauf"
+
+#: framework/msInternalCommands.pas
+msgid "Read date/time into variable <%s>"
+msgstr "Datum/Zeit in Variable <%s> lesen"
+
+#: framework/msInternalCommands.pas
+msgid "Read version information into variable <%s>"
+msgstr "Versionsangaben in Variable <%s> lesen"
+
+#: framework/msMain.dfm
+msgid "Readable Script"
+msgstr "Lesbares Skript"
+
+#: framework/msMcpRun.pas
+msgid "Reads these passwords: "
+msgstr "Liest diese Passwörter: "
+
+#: framework/msAiServiceList.pas
+msgid "Remove the AI service \"%s\" and its key? Programs which need it can no longer run."
+msgstr "Den KI-Dienst „%s“ und seinen Schlüssel entfernen? Programme, die ihn brauchen, laufen dann nicht mehr."
+
+#: framework/msPluginList.pas
+msgid "Remove the plugin \"%s\"? Programs which use it can no longer run."
+msgstr "Das Plugin „%s“ entfernen? Programme, die es verwenden, laufen dann nicht mehr."
+
+#: framework/msScheduleList.pas
+msgid "Remove the schedule for \"%s\"? The script itself is not deleted."
+msgstr "Den Zeitplan für „%s“ entfernen? Das Skript selbst wird nicht gelöscht."
+
+#: framework/msEditSetVariable.dfm
+msgid "Remove trailing Backslash"
+msgstr "Backslash am Ende entfernen"
+
+#: framework/msInternalCommands.pas
+msgid "Remove trailing backslash from variable <%s>"
+msgstr "Backslash am Ende der Variablen <%s> entfernen"
+
+#: framework/msEditDirectories.dfm
+msgid "Replace Subdirectories"
+msgstr "Unterverzeichnisse ersetzen"
+
+#: framework/msEditSetVariable.dfm
+msgid "Replace variables (%VAR%) on execute"
+msgstr "Variablen (%VAR%) beim Ausführen ersetzen"
+
+#: framework/msMain.dfm
+msgid "Replace with ActiveScriptDir"
+msgstr "Durch ActiveScriptDir ersetzen"
+
+#: framework/msMain.dfm
+msgid "Replace..."
+msgstr "Ersetzen..."
+
+#: framework/msEditErrorScript.dfm
+#: framework/msEditSchedule.dfm
+msgid "Report the same error a&gain after"
+msgstr "Selben &Fehler erneut melden nach"
+
+#: framework/msEditInput.pas
+#: framework/msInputs.pas
+#: framework/msScheduleList.dfm
+msgid "Result"
+msgstr "Ergebnis"
+
+#: framework/msRun.pas
+msgid "Result \"%s\" saved in variable \"%s\" = \"%s\""
+msgstr "Ergebnis „%s“ gespeichert in Variable „%s“ = \"%s\""
+
+#: framework/msEditRun.pas
+#: framework/msPluginFolders.pas
+msgid "Result %s"
+msgstr "Ergebnis %s"
+
+#: framework/msProgram.pas
+msgid "Result saved in %s"
+msgstr "Ergebnis gespeichert in %s"
+
+#: framework/msProgram.pas
+msgid "result: %s"
+msgstr "Ergebnis: %s"
+
+#: framework/msAskInputs.pas
+msgid "Results: enter the names of the variables in which they are saved."
+msgstr "Ergebnisse: die Namen der Variablen eingeben, in denen sie gespeichert werden."
+
+#: framework/msMain.dfm
+msgid "Run"
+msgstr "Ausführen"
+
+#: framework/msMain.dfm
+msgid "Run from selected command"
+msgstr "Ab ausgewähltem Befehl ausführen"
+
+#: framework/msEditRun.dfm
+#: framework/msRun.pas
+msgid "Run script"
+msgstr "Skript ausführen"
+
+#: framework/msScheduleText.pas
+msgid "running since %s"
+msgstr "läuft seit %s"
+
+#: framework/msEditAi.dfm
+msgid "Sa&ve the answer as (optional)"
+msgstr "Antwort &speichern unter (optional)"
+
+#: framework/msEditSchedule.dfm
+msgid "Sat"
+msgstr "Sa"
+
+#: framework/msEditDirectories.dfm
+#: framework/msMain.dfm
+msgid "Save"
+msgstr "Speichern"
+
+#: framework/msMain.dfm
+msgid "Save as Debug Desktop"
+msgstr "Als Debug-Desktop speichern"
+
+#: framework/msMain.dfm
+msgid "Save as Default Desktop"
+msgstr "Als Standard-Desktop speichern"
+
+#: framework/msMain.dfm
+msgid "Save as Runtime Desktop"
+msgstr "Als Laufzeit-Desktop speichern"
+
+#: framework/msMain.dfm
+msgid "Save as..."
+msgstr "Speichern unter..."
+
+#: framework/msFrmLogbook.dfm
+#: framework/msResources.pas
+msgid "Save logbook"
+msgstr "Protokoll speichern"
+
+#: framework/msEditSaveLog.dfm
+msgid "Save logbook as..."
+msgstr "Protokoll speichern unter..."
+
+#: framework/msResources.pas
+msgid "Save logbook in \"%s\"..."
+msgstr "Protokoll speichern in „%s“..."
+
+#: framework/msFrmRunListListbox.pas
+msgid "Save result"
+msgstr "Ergebnis speichern"
+
+#: framework/msFrmRunListListbox.dfm
+msgid "Save result..."
+msgstr "Ergebnis speichern..."
+
+#: framework/msMain.dfm
+msgid "Save the file as"
+msgstr "Datei speichern unter"
+
+#: framework/msAiCommands.pas
+msgid "Saved as \"%s\""
+msgstr "Gespeichert als „%s“"
+
+#: framework/msFrmLogbook.dfm
+msgid "Saves the logbook"
+msgstr "Speichert das Protokoll"
+
+#: framework/msEditSchedule.dfm
+msgid "Schedu&le is active"
+msgstr "Zeitplan ist akti&v"
+
+#: framework/msEditSchedule.dfm
+#: framework/msScheduleList.dfm
+msgid "Schedule"
+msgstr "Zeitplan"
+
+#: framework/msMain.dfm
+msgid "Schedule..."
+msgstr "Zeitplan..."
+
+#: framework/msApprovalList.dfm
+#: framework/msScheduleList.dfm
+msgid "Script"
+msgstr "Skript"
+
+#: framework/msRun.pas
+msgid "Script \"%s\" finished"
+msgstr "Skript „%s“ beendet"
+
+#: framework/msRun.pas
+msgid "Script \"%s\" not found!"
+msgstr "Skript „%s“ nicht gefunden!"
+
+#: framework/msRun.pas
+msgid "Script \"%s\" started..."
+msgstr "Skript „%s“ gestartet..."
+
+#: framework/msEditForEach.dfm
+msgid "Search in subfolders too"
+msgstr "Auch in Unterordnern suchen"
+
+#: framework/msEditSecret.dfm
+#: framework/msInputs.pas
+msgid "Secret"
+msgstr "Passwort"
+
+#: framework/msInputs.pas
+msgid "Secret \"%s\": no password, it is optional"
+msgstr "Passwort „%s“: nicht vorhanden, es ist optional"
+
+#: framework/msInputs.pas
+msgid "Secret \"%s\": password \"%s\""
+msgstr "Passwort „%s“: gespeichertes Passwort „%s“"
+
+#: framework/msInputs.pas
+msgid "Secret \"%s\": password \"%s\" from the environment variable %s"
+msgstr "Passwort „%s“: Passwort „%s“ aus der Umgebungsvariablen %s"
+
+#: framework/msFrmRunListListbox.pas
+msgid "see the help of the plugin"
+msgstr "siehe Hilfe des Plugins"
+
+#: framework/msMain.dfm
+#: framework/msScriptView.pas
+msgid "Select all"
+msgstr "Alles auswählen"
+
+#: framework/msEditSchedule.pas
+msgid "Select at least one day."
+msgstr "Bitte mindestens einen Tag auswählen."
+
+#: framework/msFrmSelectCommandTypeByExt.dfm
+msgid "Select Command Type"
+msgstr "Befehlsart auswählen"
+
+#: framework/msAskInputs.pas
+msgid "Select file"
+msgstr "Datei auswählen"
+
+#: framework/msAskInputs.pas
+#: framework/msEditHead.pas
+msgid "Select folder"
+msgstr "Ordner auswählen"
+
+#: framework/msEditForEach.pas
+msgid "Select the variable which contains the entries."
+msgstr "Bitte die Variable auswählen, die die Einträge enthält."
+
+#: framework/msMain.dfm
+msgid "Selects all Items"
+msgstr "Wählt alle Einträge aus"
+
+#: framework/msMcpRun.pas
+msgid "Sends texts to the AI service "
+msgstr "Sendet Texte an den KI-Dienst "
+
+#: framework/msFrmRunListListbox.dfm
+msgid "Sequence"
+msgstr "Ablauf"
+
+#: framework/msRunListEdit.dfm
+msgid "Sequence (as Text)"
+msgstr "Ablauf (als Text)"
+
+#: framework/msMain.dfm
+msgid "Sequence Text Editor"
+msgstr "Texteditor für den Ablauf"
+
+#: framework/msScheduleControls.pas
+msgid "set by Make Studio"
+msgstr "von Make Studio festgelegt"
+
+#: framework/msEditForEach.pas
+#: framework/msForEach.pas
+msgid "Set list"
+msgstr "Liste setzen"
+
+#: framework/msForEach.pas
+msgid "Set list <%s> = %s"
+msgstr "Liste <%s> setzen = %s"
+
+#: framework/msEditSetVariable.dfm
+msgid "Set Variable"
+msgstr "Variable setzen"
+
+#: framework/msResources.pas
+msgid "Set variable"
+msgstr "Variable setzen"
+
+#: framework/msInternalCommands.pas
+msgid "Set variable <%s> = %s"
+msgstr "Variable <%s> setzen = %s"
+
+#: framework/msForEach.pas
+msgid "Set variable <%s> = number of entries in <%s>"
+msgstr "Variable <%s> setzen = Anzahl der Einträge in <%s>"
+
+#: framework/msEditSetVariable.dfm
+msgid "Set variable as"
+msgstr "Variable setzen als"
+
+#: framework/msMain.dfm
+msgid "Sets up AI services for the commands of programs"
+msgstr "Richtet KI-Dienste für die Befehle der Programme ein"
+
+#: framework/msScheduleList.dfm
+msgid "Show &log"
+msgstr "&Protokoll"
+
+#: framework/msEditErrorScript.dfm
+msgid "Show a &notification of Windows"
+msgstr "Eine Benachrichtigung von &Windows anzeigen"
+
+#: framework/msMain.dfm
+msgid "Show Preview"
+msgstr "Vorschau anzeigen"
+
+#: framework/msMain.dfm
+msgid "Shows all variables"
+msgstr "Zeigt alle Variablen"
+
+#: framework/msMain.dfm
+msgid "Shows or hides the details in the sequence list"
+msgstr "Zeigt oder verbirgt die Details in der Ablaufliste"
+
+#: framework/msMain.dfm
+msgid "Shows the command list"
+msgstr "Zeigt die Befehlsliste"
+
+#: framework/msMain.dfm
+msgid "Shows the logbook"
+msgstr "Zeigt das Protokoll"
+
+#: framework/msMain.dfm
+msgid "Shows the program in the readable format next to the list"
+msgstr "Zeigt das Programm neben der Liste im lesbaren Format"
+
+#: framework/msMain.dfm
+msgid "Shows the scripts which AI tools can always run"
+msgstr "Zeigt die Skripte, die KI-Werkzeuge immer ausführen dürfen"
+
+#: framework/msMain.dfm
+msgid "Shows the Sequence in text format"
+msgstr "Zeigt den Ablauf als Text"
+
+#: framework/msMain.dfm
+msgid "Shows the stored passwords"
+msgstr "Zeigt die gespeicherten Passwörter"
+
+#: framework/msEditForEach.dfm
+msgid "Skip files changed within the last seconds:"
+msgstr "Dateien erst ab diesem Alter in Sekunden:"
+
+#: framework/msForEach.pas
+msgid "Skipped, the file is still being written: %s"
+msgstr "Übersprungen, die Datei wird noch geschrieben: %s"
+
+#: framework/msAskInputs.dfm
+#: framework/msEditSchedule.dfm
+msgid "Start"
+msgstr "Start"
+
+#: framework/msScheduleList.dfm
+msgid "Start &now"
+msgstr "&Jetzt starten"
+
+#: framework/msEditErrorScript.dfm
+msgid "Start this &script, for example to send a mail"
+msgstr "Dieses &Skript starten, zum Beispiel für eine E-Mail"
+
+#: framework/msEditSchedule.dfm
+msgid "Start this scri&pt"
+msgstr "Dieses Skript s&tarten"
+
+#: framework/msEditFor.dfm
+msgid "Start value"
+msgstr "Startwert"
+
+#: framework/mshelpmerger.pas
+msgid "Starting Compiler"
+msgstr "Compiler wird gestartet"
+
+#: framework/msMain.dfm
+msgid "Starts programs at certain times"
+msgstr "Startet Programme zu bestimmten Zeiten"
+
+#: framework/msApproveRun.pas
+msgid "Starts these programs:"
+msgstr "Startet diese Programme:"
+
+#: framework/msApprovalList.dfm
+msgid "State"
+msgstr "Zustand"
+
+#: framework/msMain.dfm
+msgid "Stop"
+msgstr "Anhalten"
+
+#: framework/msMain.dfm
+msgid "Stops a running sequence"
+msgstr "Hält einen laufenden Ablauf an"
+
+#: framework/msStoreSecret.dfm
+msgid "Store password"
+msgstr "Passwort speichern"
+
+#: framework/msAiServiceList.pas
+msgid "stored"
+msgstr "gespeichert"
+
+#: framework/msSecretList.dfm
+msgid "Stored &passwords"
+msgstr "Gespeicherte &Passwörter"
+
+#: framework/msScheduleList.pas
+msgid "successful"
+msgstr "erfolgreich"
+
+#: framework/msEditSchedule.dfm
+msgid "Sun"
+msgstr "So"
+
+#: framework/msMain.dfm
+msgid "Switch active/passive"
+msgstr "Aktiv/inaktiv umschalten"
+
+#: framework/msScheduleList.pas
+#: framework/msScheduleText.pas
+msgid "switched off"
+msgstr "ausgeschaltet"
+
+#: framework/msMain.dfm
+msgid "Syntax Check"
+msgstr "Syntaxprüfung"
+
+#: framework/msProgram.pas
+msgid "Syntax check successful"
+msgstr "Syntaxprüfung erfolgreich"
+
+#: framework/msResources.pas
+msgid "Syntax: ms <filename>"
+msgstr "Syntax: ms <Dateiname>"
+
+#: framework/msResources.pas
+msgid "System"
+msgstr "System"
+
+#: framework/msEditAi.dfm
+msgid "T&imeout (s)"
+msgstr "Ze&itlimit (s)"
+
+#: framework/msEditInput.dfm
+#: framework/msEditSetVariable.dfm
+msgid "Text"
+msgstr "Text"
+
+#: framework/msFrmLogbook.dfm
+msgid "Text files (*.txt)|*.txt"
+msgstr "Textdateien (*.txt)|*.txt"
+
+#: framework/msScriptFormat.pas
+msgid "Text must be written in double quotes: %s"
+msgstr "Text muss in doppelten Anführungszeichen stehen: %s"
+
+#: framework/msEditInput.dfm
+msgid "Text with several lines"
+msgstr "Text mit mehreren Zeilen"
+
+#: framework/msEditAi.pas
+msgid "Texts, PDF, pictures|*.txt;*.log;*.csv;*.md;*.json;*.xml;*.pdf;*.jpg;*.jpeg;*.png;*.gif;*.webp"
+msgstr "Texte, PDF, Bilder|*.txt;*.log;*.csv;*.md;*.json;*.xml;*.pdf;*.jpg;*.jpeg;*.png;*.gif;*.webp"
+
+#: framework/msPluginCatalog.pas
+msgid "The address \"%s\" is not possible. It must begin with https:// or be a file or folder"
+msgstr "Die Adresse „%s“ ist nicht möglich. Sie muss mit https:// beginnen oder eine Datei oder ein Ordner sein"
+
+#: framework/msAiServices.pas
+msgid "The address \"%s\" must begin with https://. Without encryption only this computer and the own network are possible"
+msgstr "Die Adresse „%s“ muss mit https:// beginnen. Ohne Verschlüsselung sind nur dieser Computer und das eigene Netzwerk möglich"
+
+#: framework/msAiClient.pas
+msgid "The AI did not finish the answer: %s"
+msgstr "Die KI hat die Antwort nicht beendet: %s"
+
+#: framework/msAiClient.pas
+msgid "The AI refused the request: %s"
+msgstr "Die KI hat die Anfrage abgelehnt: %s"
+
+#: framework/msAiClient.pas
+msgid "The AI service \"%s\" cannot be reached: %s"
+msgstr "Der KI-Dienst „%s“ ist nicht erreichbar: %s"
+
+#: framework/msAiClient.pas
+msgid "The AI service \"%s\" did not answer within %d s"
+msgstr "Der KI-Dienst „%s“ hat nicht innerhalb von %d s geantwortet"
+
+#: framework/msAiClient.pas
+msgid "The AI service \"%s\" does not accept the key (%d): %s"
+msgstr "Der KI-Dienst „%s“ akzeptiert den Schlüssel nicht (%d): %s"
+
+#: framework/msEditAiService.pas
+msgid "The AI service \"%s\" is already set up. Replace it?"
+msgstr "Der KI-Dienst „%s“ ist schon eingerichtet. Ersetzen?"
+
+#: framework/msAiServices.pas
+msgid "The AI service \"%s\" is not set up on this computer, see Extra / AI services or \"ms /ai\""
+msgstr "Der KI-Dienst „%s“ ist auf diesem Computer nicht eingerichtet, siehe Extras / KI-Dienste oder \"ms /ai\""
+
+#: framework/msAiClient.pas
+msgid "The AI service \"%s\" reports an error (%d): %s"
+msgstr "Der KI-Dienst „%s“ meldet einen Fehler (%d): %s"
+
+#: framework/msAiClient.pas
+msgid "The AI service \"%s\" reports an error: %s"
+msgstr "Der KI-Dienst „%s“ meldet einen Fehler: %s"
+
+#: framework/msAiServices.pas
+msgid "The AI services cannot be read from \"%s\": %s"
+msgstr "Die KI-Dienste können nicht aus „%s“ gelesen werden: %s"
+
+#: framework/msAiCommands.pas
+msgid "The answer is from the model %s"
+msgstr "Die Antwort stammt vom Modell %s"
+
+#: framework/msAiCommands.pas
+msgid "The answer is not used. Add \"result:\""
+msgstr "Die Antwort wird nicht verwendet. \"result:\" ergänzen"
+
+#: framework/msAiCommands.pas
+msgid "The answer is not used. Add \"result:\" or \"save-as:\""
+msgstr "Die Antwort wird nicht verwendet. \"result:\" oder \"save-as:\" ergänzen"
+
+#: framework/msAiFields.pas
+msgid "The answer of the AI contains a wrong value for the field \"%s\""
+msgstr "Die Antwort der KI enthält einen falschen Wert für das Feld „%s“"
+
+#: framework/msAiFields.pas
+msgid "The answer of the AI does not contain the field \"%s\""
+msgstr "Die Antwort der KI enthält das Feld „%s“ nicht"
+
+#: framework/msAiClient.pas
+msgid "The answer of the AI does not match \"fields:\""
+msgstr "Die Antwort der KI passt nicht zu \"fields:\""
+
+#: framework/msAiClient.pas
+msgid "The answer of the AI is empty"
+msgstr "Die Antwort der KI ist leer"
+
+#: framework/msAiFields.pas
+msgid "The answer of the AI is not the expected JSON"
+msgstr "Die Antwort der KI ist nicht das erwartete JSON"
+
+#: framework/msAiClient.pas
+msgid "The answer of the AI is too long and was cut off"
+msgstr "Die Antwort der KI ist zu lang und wurde abgeschnitten"
+
+#: framework/msAiClient.pas
+msgid "The answer of the AI service \"%s\" cannot be read. Is the address correct?"
+msgstr "Die Antwort des KI-Dienstes „%s“ ist nicht lesbar. Stimmt die Adresse?"
+
+#: framework/msAiClient.pas
+msgid "The answer of the AI service \"%s\" ended too early"
+msgstr "Die Antwort des KI-Dienstes „%s“ hat zu früh geendet"
+
+#: framework/msPluginCatalog.pas
+msgid "The catalog \"%s\" cannot be read: %s"
+msgstr "Der Katalog „%s“ kann nicht gelesen werden: %s"
+
+#: framework/msPluginList.pas
+msgid "The catalog does not contain a plugin"
+msgstr "Der Katalog enthält kein Plugin"
+
+#: framework/msPluginList.pas
+msgid "The catalog is set by the environment variable %s: %s"
+msgstr "Der Katalog ist durch die Umgebungsvariable %s festgelegt: %s"
+
+#: framework/msPluginCatalog.pas
+msgid "The checksum is wrong. The file is damaged or was changed"
+msgstr "Die Prüfsumme ist falsch. Die Datei ist beschädigt oder wurde verändert"
+
+#: framework/msScriptFormat.pas
+msgid "The closing \"]\" of the list is missing"
+msgstr "Die schließende \"]\" der Liste fehlt"
+
+#: framework/msScriptFormat.pas
+msgid "The closing %s of the text is missing"
+msgstr "Das schließende %s des Textes fehlt"
+
+#: framework/msScriptFormat.pas
+msgid "The closing quote is missing"
+msgstr "Das schließende Anführungszeichen fehlt"
+
+#: framework/msScriptFormat.pas
+msgid "The command \"%s\" cannot be written in this format"
+msgstr "Der Befehl „%s“ lässt sich in diesem Format nicht schreiben"
+
+#: framework/msScriptFormat.pas
+msgid "The command \"%s\" contains line breaks, the old format does not support them"
+msgstr "Der Befehl „%s“ enthält Zeilenumbrüche, das alte Format unterstützt sie nicht"
+
+#: framework/msScriptFormat.pas
+msgid "The command \"%s\" has no main value"
+msgstr "Der Befehl „%s“ hat keinen Hauptwert"
+
+#: framework/msScriptFormat.pas
+msgid "The command \"%s\" has no result"
+msgstr "Der Befehl „%s“ hat kein Ergebnis"
+
+#: framework/msPluginCommand.pas
+msgid "The command does not use a password \"%s\""
+msgstr "Der Befehl verwendet kein Passwort „%s“"
+
+#: framework/msAiCommands.pas
+msgid "The command has no result \"%s\". Possible: TOKENS, MODEL"
+msgstr "Der Befehl hat kein Ergebnis „%s“. Möglich sind TOKENS und MODEL"
+
+#: framework/msEditAiService.dfm
+msgid "The commands \"Ask AI\" and \"Extract with AI\" use this service. You need an account at the provider, or a program on this computer."
+msgstr "Die Befehle „KI fragen“ und „Mit KI auslesen“ verwenden diesen Dienst. Nötig ist ein Konto beim Anbieter oder ein Programm auf diesem Computer."
+
+#: framework/msAiFiles.pas
+msgid "The document \"%s\" is too large. Possible are %d MB"
+msgstr "Das Dokument „%s“ ist zu groß. Möglich sind %d MB"
+
+#: framework/msPluginCatalog.pas
+msgid "The entry \"%s\" is incorrect (%s)"
+msgstr "Der Eintrag „%s“ ist nicht richtig (%s)"
+
+#: framework/msForEach.pas
+msgid "The entry has no value \"%s\": %s"
+msgstr "Der Eintrag hat keinen Wert „%s“: %s"
+
+#: framework/msProgram.pas
+msgid "The error is ignored"
+msgstr "Der Fehler wird ignoriert"
+
+#: framework/msAiFields.pas
+msgid "The field \"%s\" is given twice"
+msgstr "Das Feld „%s“ ist doppelt angegeben"
+
+#: framework/msScriptFormat.pas
+msgid "The file \"%s\" already exists"
+msgstr "Die Datei „%s“ ist schon vorhanden"
+
+#: framework/msEditForEach.pas
+msgid "The file \"%s\" cannot be deleted."
+msgstr "Die Datei „%s“ kann nicht gelöscht werden."
+
+#: framework/msApproval.pas
+msgid "The file \"%s\" cannot be locked: %s"
+msgstr "Die Datei „%s“ kann nicht gesperrt werden: %s"
+
+#: framework/msSchedule.pas
+msgid "The file \"%s\" does not exist"
+msgstr "Die Datei „%s“ ist nicht vorhanden"
+
+#: framework/msAiFiles.pas
+msgid "The file \"%s\" is larger than \"max-size:\" allows (%d characters)"
+msgstr "Die Datei „%s“ ist größer, als \"max-size:\" erlaubt (%d Zeichen)"
+
+#: framework/msAiFiles.pas
+msgid "The file \"%s\" is neither a text file nor a PDF document or a picture (JPEG, PNG, GIF, WebP)"
+msgstr "Die Datei „%s“ ist weder eine Textdatei noch ein PDF-Dokument oder Bild (JPEG, PNG, GIF, WebP)"
+
+#: framework/msScriptFormat.pas
+msgid "The file \"%s\" is not valid UTF-8"
+msgstr "Die Datei „%s“ ist kein gültiges UTF-8"
+
+#: framework/msProcessed.pas
+msgid "The file \"%s\" of only-new cannot be opened: %s"
+msgstr "Die Datei „%s“ von only-new kann nicht geöffnet werden: %s"
+
+#: framework/msProcessed.pas
+msgid "The file \"%s\" of only-new is damaged in line %d"
+msgstr "Die Datei „%s“ von only-new ist in Zeile %d beschädigt"
+
+#: framework/msProcessed.pas
+msgid "The file \"%s\" of only-new is in use. The script is probably running a second time"
+msgstr "Die Datei „%s“ von only-new ist in Benutzung. Vermutlich läuft das Skript ein zweites Mal"
+
+#: framework/msApproval.pas
+msgid "The file \"%s\" was not part of the approval"
+msgstr "Die Datei „%s“ war nicht Teil der Freigabe"
+
+#: framework/msProcessed.pas
+msgid "The file \"%s\" was not written by only-new"
+msgstr "Die Datei „%s“ wurde nicht von only-new geschrieben"
+
+#: framework/msScheduleText.pas
+msgid "the file does not exist any more"
+msgstr "die Datei gibt es nicht mehr"
+
+#: framework/msPluginCatalog.pas
+msgid "The file is larger than %d MB"
+msgstr "Die Datei ist größer als %d MB"
+
+#: framework/msPluginInstall.pas
+msgid "The file name \"%s\" is not possible"
+msgstr "Der Dateiname „%s“ ist nicht möglich"
+
+#: framework/msScriptFormat.pas
+msgid "The first line must be \"makestudio %d\""
+msgstr "Die erste Zeile muss \"makestudio %d\" sein"
+
+#: framework/msPluginFolders.pas
+msgid "The folder \"%s\" does not contain a script (*.ms)"
+msgstr "Der Ordner „%s“ enthält kein Skript (*.ms)"
+
+#: framework/msAiCommands.pas
+#: framework/msForEach.pas
+#: framework/msPluginFolders.pas
+msgid "The folder \"%s\" does not exist"
+msgstr "Der Ordner „%s“ ist nicht vorhanden"
+
+#: framework/msPluginInstall.pas
+msgid "The folder %s cannot be changed. Is a file in it still in use? (%s)"
+msgstr "Der Ordner %s kann nicht geändert werden. Ist eine Datei darin noch in Benutzung? (%s)"
+
+#: framework/msPluginInstall.pas
+msgid "The folder %s was not installed from a catalog. Delete it yourself if you do not need it any more"
+msgstr "Der Ordner %s wurde nicht aus einem Katalog installiert. Er lässt sich von Hand löschen, wenn er nicht mehr gebraucht wird"
+
+#: framework/mshelpmerger.pas
+msgid "The help compiler HHC.EXE could not be found!"
+msgstr "Der Hilfe-Compiler HHC.EXE wurde nicht gefunden!"
+
+#: framework/mshelpmergerWorkshopError.dfm
+msgid ""
+"The help system cannot be compiled because the \n"
+"Microsoft HTML Help Workshop could not be found.\n"
+"\n"
+"You first have to install the HTML Help Workshop and\n"
+"then restart the program.\n"
+"\n"
+"To download the HTML Help Workshop follow the link below. If you get a message saying you already a more recent version on your computer, ignore it and continue."
+msgstr ""
+"Das Hilfesystem kann nicht übersetzt werden, weil der \n"
+"Microsoft HTML Help Workshop nicht gefunden wurde.\n"
+"\n"
+"Zuerst den HTML Help Workshop installieren und\n"
+"dann das Programm neu starten.\n"
+"\n"
+"Der folgende Link führt zum Download. Eine Meldung, dass auf dem Computer schon eine neuere Version vorhanden ist, kann ignoriert werden."
+
+#: framework/mshelpmergerRun.pas
+msgid "The help system has been modified and will be recompiled..."
+msgstr "Das Hilfesystem wurde geändert und wird neu übersetzt..."
+
+#: framework/msRun.pas
+#: framework/msSchedule.pas
+msgid "The input \"%s\" is given twice"
+msgstr "Die Eingabe „%s“ ist doppelt angegeben"
+
+#: framework/msMcpRun.pas
+#: framework/msSchedule.pas
+msgid "The input \"%s\" is missing"
+msgstr "Die Eingabe „%s“ fehlt"
+
+#: framework/msInputs.pas
+msgid "The input, result or secret \"%s\" is described twice"
+msgstr "Eingabe, Ergebnis oder Passwort „%s“ ist doppelt beschrieben"
+
+#: framework/msAiServices.pas
+msgid "The key contains characters which are not possible"
+msgstr "Der Schlüssel enthält Zeichen, die nicht möglich sind"
+
+#: framework/msAiServices.pas
+msgid "The key of the AI service \"%s\" is missing. Store it with Extra / AI services or \"ms /ai add %0:s\""
+msgstr "Der Schlüssel des KI-Dienstes „%s“ fehlt. Speichern mit Extras / KI-Dienste oder \"ms /ai add %0:s\""
+
+#: framework/msMain.pas
+msgid "The language is used after the next start of Make Studio."
+msgstr "Die Sprache gilt ab dem nächsten Start von Make Studio."
+
+#: framework/msAiServices.pas
+msgid "The limit must be a number from 1 to %d"
+msgstr "Die Grenze muss eine Zahl von 1 bis %d sein"
+
+#: framework/msAiCommands.pas
+msgid "The limit of %d AI requests per run is reached. Extra / AI services or \"ms /ai limit <number>\" changes it"
+msgstr "Die Grenze von %d KI-Anfragen je Lauf ist erreicht. Mit Extras / KI-Dienste oder \"ms /ai limit <number>\" lässt sie sich ändern"
+
+#: framework/msScriptFormat.pas
+msgid "The line must be indented at least as far as the closing quotes"
+msgstr "Die Zeile muss mindestens so weit eingerückt sein wie die schließenden Anführungszeichen"
+
+#: framework/msApproval.pas
+msgid "The list of the allowed scripts is in use: %s"
+msgstr "Die Liste der erlaubten Skripte ist in Benutzung: %s"
+
+#: framework/msScheduleText.pas
+msgid "the message about it failed: %s"
+msgstr "die Meldung darüber ist fehlgeschlagen: %s"
+
+#: framework/msPluginFolders.pas
+msgid "The name \"%s\" is already used by commands of Make Studio"
+msgstr "Der Name „%s“ wird schon von Befehlen von Make Studio verwendet"
+
+#: framework/msExternal.pas
+msgid "The name \"%s\" is not possible for an input"
+msgstr "Der Name „%s“ ist für eine Eingabe nicht möglich"
+
+#: framework/msPluginFolders.pas
+msgid "The name \"%s\" is not possible for an input or a password, \"%s:\" is a setting of every command"
+msgstr "Der Name „%s“ ist für eine Eingabe oder ein Passwort nicht möglich, \"%s:\" ist eine Einstellung jedes Befehls"
+
+#: framework/msScriptFormat.pas
+msgid "The name of a variable is expected"
+msgstr "Der Name einer Variablen wird erwartet"
+
+#: framework/msPluginFolders.pas
+msgid "The names \"%s\" and \"%s\" would become the same parameter"
+msgstr "Aus den Namen „%s“ und „%s“ würde derselbe Parameter"
+
+#: framework/msPluginCatalog.pas
+msgid "The package of the plugin \"%s\" cannot be loaded: %s"
+msgstr "Das Paket des Plugins „%s“ kann nicht geladen werden: %s"
+
+#: framework/msPluginInstall.pas
+msgid "The package of the plugin \"%s\" is incorrect: %s"
+msgstr "Das Paket des Plugins „%s“ ist nicht richtig: %s"
+
+#: framework/msScriptFormat.pas
+msgid "The parameter \"%s\" is given twice"
+msgstr "Der Parameter \"%s\" ist doppelt angegeben"
+
+#: framework/msSecrets.pas
+msgid "The password \"%s\" cannot be read: %s"
+msgstr "Das Passwort „%s“ kann nicht gelesen werden: %s"
+
+#: framework/msStoreSecret.pas
+msgid "The password \"%s\" is already stored. Replace it?"
+msgstr "Das Passwort „%s“ ist schon gespeichert. Ersetzen?"
+
+#: framework/msSecrets.pas
+msgid "The password \"%s\" is not stored"
+msgstr "Das Passwort „%s“ ist nicht gespeichert"
+
+#: framework/msEditSecret.pas
+msgid "The password \"%s\" is not stored yet. It is not part of the program, every user stores it once."
+msgstr "Das Passwort „%s“ ist noch nicht gespeichert. Es ist nicht Teil des Programms, jeder Benutzer speichert es einmal."
+
+#: framework/msMcpRun.pas
+msgid "The password \"%s\" is not stored. The user can store it with \"ms /secret set\" or in the editor with Extra / Passwords"
+msgstr "Das Passwort „%s“ ist nicht gespeichert. Der Benutzer kann es mit \"ms /secret set\" oder im Editor mit Extras / Passwörter speichern"
+
+#: framework/msSchedule.pas
+msgid "The password \"%s\" is not stored. Use \"ms /secret set %0:s\""
+msgstr "Das Passwort „%s“ ist nicht gespeichert. Speichern mit \"ms /secret set %0:s\""
+
+#: framework/msEditSecret.pas
+msgid "The password \"%s\" is stored for your user. It is not part of the program, every user stores it once."
+msgstr "Das Passwort „%s“ ist für diesen Benutzer gespeichert. Es ist nicht Teil des Programms, jeder Benutzer speichert es einmal."
+
+#: framework/msInputs.pas
+msgid "The password \"%s\" is very short. Everything that looks like it is replaced in the logbook too"
+msgstr "Das Passwort „%s“ ist sehr kurz. Alles, was genauso aussieht, wird im Protokoll ebenfalls ersetzt"
+
+#: framework/msSecrets.pas
+msgid "The password is empty"
+msgstr "Das Passwort ist leer"
+
+#: framework/msSecrets.pas
+msgid "The password is too long, %d characters are possible"
+msgstr "Das Passwort ist zu lang, %d Zeichen sind möglich"
+
+#: framework/msEditSecret.pas
+msgid "The password itself is not part of the program. Every user stores it once."
+msgstr "Das Passwort selbst ist nicht Teil des Programms. Jeder Benutzer speichert es einmal."
+
+#: framework/msScriptFormat.pas
+msgid "The password must not be in the script. Write \"secret %s from\" and the name of the stored password"
+msgstr "Das Passwort darf nicht im Skript stehen. Richtig ist \"secret %s from\" und der Name des gespeicherten Passworts"
+
+#: framework/msSchedule.pas
+msgid "The path \"%s\" cannot be used here because of %% or $("
+msgstr "Der Pfad „%s“ kann hier wegen %% oder $( nicht verwendet werden"
+
+#: framework/msAiFiles.pas
+msgid "The picture \"%s\" is too large. Possible are %d MB"
+msgstr "Das Bild „%s“ ist zu groß. Möglich sind %d MB"
+
+#: framework/msPluginInstall.pas
+msgid "The plugin \"%s\" does not work with this version of Make Studio: %s"
+msgstr "Das Plugin „%s“ funktioniert mit dieser Version von Make Studio nicht: %s"
+
+#: framework/msScriptFormat.pas
+msgid "The plugin \"%s\" has no command \"%s\""
+msgstr "Das Plugin „%s“ hat keinen Befehl \"%s\""
+
+#: framework/msScriptFormat.pas
+msgid "The plugin \"%s\" is already used"
+msgstr "Das Plugin „%s“ wird schon verwendet"
+
+#: framework/msPluginCatalog.pas
+msgid "The plugin \"%s\" is in it twice"
+msgstr "Das Plugin „%s“ ist doppelt enthalten"
+
+#: framework/msPluginFolders.pas
+msgid "The plugin \"%s\" is installed twice, \"%s\" is not used"
+msgstr "Das Plugin „%s“ ist doppelt installiert, „%s“ wird nicht verwendet"
+
+#: framework/msPluginInstall.pas
+msgid "The plugin \"%s\" is not installed"
+msgstr "Das Plugin „%s“ ist nicht installiert"
+
+#: framework/msPluginInstall.pas
+msgid "The plugin \"%s\" is part of Make Studio"
+msgstr "Das Plugin „%s“ gehört zu Make Studio"
+
+#: framework/msExternal.pas
+msgid "The PowerShell version must be 5 or 7"
+msgstr "Die PowerShell-Version muss 5 oder 7 sein"
+
+#: framework/msProcess.pas
+msgid "The program \"%s\" cannot be started: %s"
+msgstr "Das Programm „%s“ kann nicht gestartet werden: %s"
+
+#: framework/msExternal.pas
+msgid "The program did not return the result \"%s\""
+msgstr "Das Programm hat das Ergebnis „%s“ nicht geliefert"
+
+#: framework/msInputs.pas
+msgid "The program did not set the result \"%s\""
+msgstr "Das Programm hat das Ergebnis „%s“ nicht gesetzt"
+
+#: framework/msExternal.pas
+msgid "The program did not write its results to the file in the environment variable MS_RESULTS"
+msgstr "Das Programm hat seine Ergebnisse nicht in die Datei in der Umgebungsvariablen MS_RESULTS geschrieben"
+
+#: framework/msExternal.pas
+msgid "The program ended with an error"
+msgstr "Das Programm wurde mit einem Fehler beendet"
+
+#: framework/msProgram.pas
+msgid "The program has syntax errors"
+msgstr "Das Programm hat Syntaxfehler"
+
+#: framework/msEditInput.pas
+msgid "The program must set this variable"
+msgstr "Das Programm muss diese Variable setzen"
+
+#: framework/msExternal.pas
+msgid "The Python version \"%s\" is not valid, for example 3.10"
+msgstr "Die Python-Version „%s“ ist nicht gültig, zum Beispiel 3.10"
+
+#: framework/msInputs.pas
+msgid "The result \"%s\" contains a password"
+msgstr "Das Ergebnis „%s“ enthält ein Passwort"
+
+#: framework/msExternal.pas
+msgid "The result \"%s\" is given twice"
+msgstr "Das Ergebnis „%s“ ist doppelt angegeben"
+
+#: framework/msCommandResult.pas
+msgid "The result must be a text, a number or a logical value"
+msgstr "Das Ergebnis muss ein Text, eine Zahl oder ein logischer Wert sein"
+
+#: framework/msExternal.pas
+msgid "The results of the program are not a JSON object"
+msgstr "Die Ergebnisse des Programms sind kein JSON-Objekt"
+
+#: framework/msEditErrorScript.dfm
+msgid "The same error is only reported once. When the script works again, there is one more message. A schedule can also have a script of its own."
+msgstr "Derselbe Fehler wird nur einmal gemeldet. Wenn das Skript wieder funktioniert, gibt es noch eine Meldung. Ein Zeitplan kann auch ein eigenes Skript haben."
+
+#: framework/msRun.pas
+msgid "The script \"%s\" does not describe a result \"%s\""
+msgstr "Das Skript „%s“ beschreibt kein Ergebnis „%s“"
+
+#: framework/msEditRun.pas
+#: framework/msScheduleControls.pas
+msgid "The script \"%s\" does not exist."
+msgstr "Das Skript „%s“ ist nicht vorhanden."
+
+#: framework/msApproval.pas
+msgid "The script cannot be a tool: AI tools only accept inputs with up to 64 letters without accents, digits, \"_\", \"-\" and \".\", not \"%s\""
+msgstr "Das Skript kann kein Werkzeug sein: KI-Werkzeuge nehmen nur Eingaben mit bis zu 64 Buchstaben ohne Akzente, Ziffern, \"_\", \"-\" und \".\" an, nicht „%s“"
+
+#: framework/msEditRun.pas
+msgid "The script does not describe any other inputs or results."
+msgstr "Das Skript beschreibt keine weiteren Eingaben oder Ergebnisse."
+
+#: framework/msMcpRun.pas
+msgid "The script was not started: the user did not allow it"
+msgstr "Das Skript wurde nicht gestartet: Der Benutzer hat es nicht erlaubt"
+
+#: framework/msMcpRun.pas
+msgid "The script was not started: the user did not answer"
+msgstr "Das Skript wurde nicht gestartet: Der Benutzer hat nicht geantwortet"
+
+#: framework/msMcpRun.pas
+msgid "The script was not started: there is no desktop where the user could allow it"
+msgstr "Das Skript wurde nicht gestartet: Es gibt keinen Desktop, auf dem der Benutzer es erlauben könnte"
+
+#: framework/msMcpRun.pas
+msgid "The script was stopped"
+msgstr "Das Skript wurde angehalten"
+
+#: framework/msEditHead.pas
+msgid "The scripts in this folder can be used as commands. Relative paths start at the folder of the program. Variables are not possible."
+msgstr "Die Skripte in diesem Ordner lassen sich als Befehle verwenden. Relative Pfade beginnen beim Ordner des Programms. Variablen sind nicht möglich."
+
+#: framework/msPluginCatalog.pas
+msgid "The server answers %d %s"
+msgstr "Der Server antwortet mit %d %s"
+
+#: framework/msPluginCatalog.pas
+msgid "The server forwards too often"
+msgstr "Der Server leitet zu oft weiter"
+
+#: framework/msAiServices.pas
+msgid "The service \"%s\" needs the name of a model"
+msgstr "Der Dienst „%s“ braucht den Namen eines Modells"
+
+#: framework/msAiServiceList.pas
+msgid "The service \"%s\" works. Model: %s"
+msgstr "Der Dienst „%s“ funktioniert. Modell: %s"
+
+#: framework/msStoreSecret.pas
+msgid "The stored password is not shown. If you do not enter a new one, only the user name is changed."
+msgstr "Das gespeicherte Passwort wird nicht angezeigt. Ohne neue Eingabe wird nur der Benutzername geändert."
+
+#: framework/msEditAi.dfm
+msgid "The task and the data are sent to the AI service. Save the answer in a variable with \"Save result...\" in the context menu of the command. The answer can be wrong, so check it before it is used."
+msgstr "Die Aufgabe und die Daten werden an den KI-Dienst gesendet. Die Antwort lässt sich mit „Ergebnis speichern...“ im Kontextmenü des Befehls in einer Variablen speichern. Die Antwort kann falsch sein, deshalb vor der Verwendung prüfen."
+
+#: framework/msAiCommands.pas
+msgid "The task for the AI is missing"
+msgstr "Die Aufgabe für die KI fehlt"
+
+#: framework/msEditAi.dfm
+msgid "The text can contain several entries, the result is a &list"
+msgstr "Der Text kann mehrere Einträge enthalten, das Ergebnis ist eine &Liste"
+
+#: framework/msAiCommands.pas
+msgid "The text for the AI contains a password. Nothing was sent"
+msgstr "Der Text für die KI enthält ein Passwort. Es wurde nichts gesendet"
+
+#: framework/msAiCommands.pas
+msgid "The text has %d characters, \"max-size:\" allows %d"
+msgstr "Der Text hat %d Zeichen, \"max-size:\" erlaubt %d"
+
+#: framework/msAiClient.pas
+msgid "The text is too long for the model"
+msgstr "Der Text ist zu lang für das Modell"
+
+#: framework/msSchedule.pas
+msgid "The time between two starts can be 1 minute to 30 days"
+msgstr "Der Abstand zwischen zwei Starts kann 1 Minute bis 30 Tage betragen"
+
+#: framework/msSchedule.pas
+msgid "The time limit can be 1 minute to 30 days"
+msgstr "Das Zeitlimit kann 1 Minute bis 30 Tage betragen"
+
+#: framework/msSchedule.pas
+msgid "The time until the same error is reported again can be 1 minute to 30 days"
+msgstr "Die Zeit, bis derselbe Fehler erneut gemeldet wird, kann 1 Minute bis 30 Tage betragen"
+
+#: framework/msSchedule.pas
+msgid "The value of \"%s\" cannot be used here: quotes, several lines, $( and %%NAME%% are not possible. Write it into a script which starts this one with \"run\""
+msgstr "Der Wert von „%s“ kann hier nicht verwendet werden: Anführungszeichen, mehrere Zeilen, $( und %%NAME%% sind nicht möglich. Er gehört in ein Skript, das dieses hier mit \"run\" startet"
+
+#: framework/msProcess.pas
+msgid "The value of \"%s\" contains a null character"
+msgstr "Der Wert von „%s“ enthält ein Nullzeichen"
+
+#: framework/msForEach.pas
+msgid "The variable \"%s\" does not exist"
+msgstr "Die Variable „%s“ ist nicht vorhanden"
+
+#: framework/msEditForEach.pas
+msgid "There are no processed entries, the file \"%s\" does not exist."
+msgstr "Es gibt keine verarbeiteten Einträge, die Datei „%s“ ist nicht vorhanden."
+
+#: framework/msEditSchedule.pas
+msgid "There is already a schedule for this script. Replace it?"
+msgstr "Für dieses Skript gibt es schon einen Zeitplan. Ersetzen?"
+
+#: framework/msSchedule.pas
+msgid "There is no schedule for \"%s\""
+msgstr "Für „%s“ gibt es keinen Zeitplan"
+
+#: framework/msAiCommands.pas
+msgid "There is nothing to send, the text is empty"
+msgstr "Es gibt nichts zu senden, der Text ist leer"
+
+#: framework/msPluginList.pas
+msgid "They will be lost. Continue?"
+msgstr "Sie gehen verloren. Fortfahren?"
+
+#: framework/msResources.pas
+msgid "This item has no function"
+msgstr "Dieser Eintrag hat keine Funktion"
+
+#: framework/msStoreSecret.pas
+msgid "This program"
+msgstr "Dieses Programm"
+
+#: framework/msEditSchedule.dfm
+msgid "Thu"
+msgstr "Do"
+
+#: framework/msScheduleText.pas
+msgid "time limit %s"
+msgstr "Zeitlimit %s"
+
+#: framework/msMain.dfm
+msgid "Toggle Breakpoint"
+msgstr "Haltepunkt umschalten"
+
+#: framework/msMain.dfm
+msgid "Toggles the breakpoint at the selected item"
+msgstr "Schaltet den Haltepunkt am ausgewählten Eintrag um"
+
+#: framework/msProgram.pas
+msgid "Too many ELSE-instructions!"
+msgstr "Zu viele ELSE-Anweisungen!"
+
+#: framework/msProgram.pas
+msgid "Too many End-Instructions in the sequence!"
+msgstr "Zu viele End-Anweisungen im Ablauf!"
+
+#: framework/msProgram.pas
+msgid "Too many recursive INCLUDE calls - program aborted!"
+msgstr "Zu viele verschachtelte INCLUDE-Aufrufe - Programm abgebrochen!"
+
+#: framework/msApprovalList.dfm
+msgid "Tool"
+msgstr "Werkzeug"
+
+#: framework/msEditInput.dfm
+msgid "true or false"
+msgstr "true oder false"
+
+#: framework/msProgram.pas
+msgid "TRY-instruction without \"except\" or \"finally\"!"
+msgstr "TRY-Anweisung ohne \"except\" oder \"finally\"!"
+
+#: framework/msEditSchedule.dfm
+msgid "Tue"
+msgstr "Di"
+
+#: framework/msScriptFormat.pas
+msgid "Unexpected text: %s"
+msgstr "Unerwarteter Text: %s"
+
+#: framework/msMcpRun.pas
+#: framework/msSchedule.pas
+msgid "Unknown input \"%s\""
+msgstr "Unbekannte Eingabe „%s“"
+
+#: framework/msInputs.pas
+msgid "Unknown input \"%s\". Possible inputs: %s"
+msgstr "Unbekannte Eingabe „%s“. Mögliche Eingaben: %s"
+
+#: framework/msInputs.pas
+msgid "Unknown input \"%s\". The program does not describe any inputs"
+msgstr "Unbekannte Eingabe „%s“. Das Programm beschreibt keine Eingaben"
+
+#: framework/msScriptFormat.pas
+msgid "Unknown operator \"%s\""
+msgstr "Unbekannter Operator \"%s\""
+
+#: framework/msScriptFormat.pas
+msgid "Unknown parameter \"%s\" of the command \"%s\""
+msgstr "Unbekannter Parameter \"%s\" des Befehls \"%s\""
+
+#: framework/msPluginList.dfm
+msgid "Update &all"
+msgstr "&Alle erneuern"
+
+#: framework/msPluginList.pas
+msgid "Updates available: %d"
+msgstr "Verfügbare Updates: %d"
+
+#: framework/msAiServiceList.dfm
+msgid "Use as &default"
+msgstr "Als &Standard"
+
+#: framework/msEditForEach.dfm
+#: framework/msEditInput.dfm
+#: framework/msEditSecret.dfm
+msgid "Use it in the commands as %NAME%"
+msgstr "In den Befehlen als %NAME% verwenden"
+
+#: framework/msInputs.pas
+msgid "Use plugin"
+msgstr "Plugin verwenden"
+
+#: framework/msSecretList.dfm
+msgid "User name"
+msgstr "Benutzername"
+
+#: framework/msApprovalList.pas
+msgid "Valid"
+msgstr "Gültig"
+
+#: framework/msEditErrorScript.dfm
+#: framework/msEditHead.dfm
+#: framework/msEditIf.dfm
+#: framework/msEditSchedule.dfm
+#: framework/msEditWhile.dfm
+#: framework/msVarListInspect.dfm
+msgid "Value"
+msgstr "Wert"
+
+#: framework/msEditRun.pas
+msgid "value"
+msgstr "Wert"
+
+#: framework/msEditFor.dfm
+#: framework/msEditIf.dfm
+#: framework/msEditSetVariable.dfm
+#: framework/msEditWhile.dfm
+msgid "Variable"
+msgstr "Variable"
+
+#: framework/msEditRun.pas
+msgid "variable"
+msgstr "Variable"
+
+#: framework/msResources.pas
+msgid "Variable \"%s\" set to \"%s\"..."
+msgstr "Variable „%s“ auf \"%s\" gesetzt..."
+
+#: framework/msForEach.pas
+msgid "Variable \"%s\": %d entries"
+msgstr "Variable „%s“: %d Einträge"
+
+#: framework/msEditSecret.dfm
+msgid "Variable for the &user name"
+msgstr "Variable für den Ben&utzernamen"
+
+#: framework/msEditForEach.dfm
+msgid "Variable for the current entry"
+msgstr "Variable für den aktuellen Eintrag"
+
+#: framework/msEditForEach.pas
+msgid "Variable for the list"
+msgstr "Variable für die Liste"
+
+#: framework/msFrmRunListListbox.pas
+msgid "Variable for the result (%s). Empty: do not save it"
+msgstr "Variable für das Ergebnis (%s). Leer: nicht speichern"
+
+#: framework/msVarHandler.pas
+msgid "Variable manager"
+msgstr "Variablenverwaltung"
+
+#: framework/msMain.dfm
+#: framework/msVarListInspect.dfm
+msgid "Variables"
+msgstr "Variablen"
+
+#: framework/msScriptFormat.pas
+msgid "Variables are not possible here: %s"
+msgstr "Variablen sind hier nicht möglich: %s"
+
+#: framework/msEditRaise.dfm
+msgid "Variables can be used, for example %ErrorMessage%. Leave the message empty after \"except\" to raise the current error again."
+msgstr "Variablen sind möglich, zum Beispiel %ErrorMessage%. Nach \"except\" die Meldung leer lassen, um den aktuellen Fehler erneut auszulösen."
+
+#: framework/msInfo.dfm
+msgid "Version"
+msgstr "Version"
+
+#: framework/msAiServiceList.pas
+msgid "Waiting for the answer of \"%s\"..."
+msgstr "Warten auf die Antwort von „%s“..."
+
+#: library.txt
+msgid "Warning"
+msgstr "Warnung"
+
+#: framework/msScheduleList.pas
+msgid "was ended"
+msgstr "wurde beendet"
+
+#: framework/msEditSchedule.dfm
+msgid "Wed"
+msgstr "Mi"
+
+#: framework/msResources.pas
+msgid "Welcome to optiMEAS Make Studio Help"
+msgstr "Willkommen bei der Hilfe von optiMEAS Make Studio"
+
+#: framework/msEditHead.pas
+msgid "What does this program do?"
+msgstr "Was macht dieses Programm?"
+
+#: framework/msScheduleList.dfm
+msgid "When"
+msgstr "Wann"
+
+#: framework/msSchedule.pas
+msgid "When? Possible are \"every 15m\", \"every 1h at 06:00\", \"every 1d at 06:00\" and \"weekly mon,fri at 06:00\""
+msgstr "Wann? Möglich sind \"every 15m\", \"every 1h at 06:00\", \"every 1d at 06:00\" und \"weekly mon,fri at 06:00\""
+
+#: framework/msEditWhile.dfm
+msgid "While"
+msgstr "While"
+
+#: framework/msEditInput.dfm
+msgid "Whole number"
+msgstr "Ganze Zahl"
+
+#: framework/msEditForEach.dfm
+msgid "Wildcards are possible, for example C:\\Projects\\*.dpr"
+msgstr "Platzhalter sind möglich, zum Beispiel C:\\Projects\\*.dpr"
+
+#: framework/msScheduleList.pas
+msgid "Windows could not start it"
+msgstr "Windows konnte es nicht starten"
+
+#: framework/msEditAi.dfm
+msgid "With this &file: text, PDF or picture"
+msgstr "Mit dieser Datei (Te&xt, PDF oder Bild)"
+
+#: framework/msEditAi.dfm
+msgid "With this te&xt"
+msgstr "Mit diesem &Text"
+
+#: framework/msPluginList.pas
+msgid "yes"
+msgstr "ja"
+
+#: library.txt
+msgid "Yes to &All"
+msgstr "Ja, &alle"
+
+#: framework/msEditSetVariable.dfm
+msgid "Yes/No"
+msgstr "Ja/Nein"
+
+#: framework/msFrmSelectCommandTypeByExt.dfm
+msgid ""
+"You have dropped the file \n"
+"\"%s\"\n"
+"\n"
+"The file extension is associated with more than one possible commands. \n"
+"Please select the command you want to assign it to.\n"
+msgstr ""
+"Abgelegte Datei: \n"
+"\"%s\"\n"
+"\n"
+"Zur Dateiendung passen mehrere Befehle. \n"
+"Bitte den Befehl auswählen, dem sie zugeordnet werden soll.\n"
+
+#: framework/msEditSetVariable.dfm
+msgid "YYYY-MM-DD HH:MM:SS"
+msgstr "YYYY-MM-DD HH:MM:SS"

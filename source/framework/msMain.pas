@@ -69,12 +69,12 @@ uses
   JvEmbeddedForms, JvDockSupportProc, JvMRUManager, JvAppStorage,
   JvAppRegistryStorage, JvFormPlacement, JvXPCore, JvExExtCtrls, JvControlBar,
   JvDockTree, mshelp, mshelpmerger, JvToolBar, JvComponentBase,
-  JclStrings, System.Actions, System.ImageList, msScriptView;
+  JclStrings, System.Actions, System.ImageList, msScriptView, msLanguage;
 
 type
   TDefaultDockProc = procedure of object;
 
-  TFormMain = class(TForm, IProgramNotification)
+  TFormMain = class(TLocalizedForm, IProgramNotification)
     ImageList1: TImageList;
     OpenDialog: TOpenDialog;
     SaveDialog: TSaveDialog;
@@ -135,6 +135,7 @@ type
     Plugins1: TMenuItem;
     acAIAccess: TAction;
     AIAccess1: TMenuItem;
+    mnLanguage: TMenuItem;
     acAIServices: TAction;
     AIServices1: TMenuItem;
     Schedule1: TMenuItem;
@@ -276,6 +277,8 @@ type
     FFilledCommands: Integer; // number of commands in the menus
     FScriptView: TScriptView;
     FScriptSplitter: TSplitter;
+    procedure FillLanguages;
+    procedure LanguageClick(Sender: TObject);
     procedure CreateScriptView;
     procedure ShowScriptView(AVisible: Boolean);
     procedure ScriptViewSelectCommand(Sender: TObject; AIndex: Integer);
@@ -338,6 +341,14 @@ uses
   msSecretList, msPluginList, msApprovalList, msScheduleList, msAiServiceList,
   System.Math;
 
+resourcestring
+  stdMainReplaceDir = 'Do you want to replace "%s" with the placeholder ' +
+    '%%%s%%?';
+  stdMainSaveFirst = 'Please save the script first!';
+  stdMainWindowsLanguage = 'As in Windows';
+  stdMainLanguageRestart = 'The language is used after the next start of ' +
+    'Make Studio.';
+
 const
   // stored settings
   ScriptViewVisible = 'FormMain\ScriptViewVisible';
@@ -364,6 +375,7 @@ begin
   Actionhandler.ActionList := ActionList1;
   Actionhandler.PluginMenu := Extra1;
   Caption := stCaption;
+  FillLanguages;
 
   OpenDialog.Filter := rsOpenFileFilter;
   OpenDialog.DefaultExt := Copy(ProgramDefaultExt, 2);
@@ -889,6 +901,39 @@ begin
   DlgAiServiceList;
 end;
 
+// Each language is shown by its own name
+procedure TFormMain.FillLanguages;
+
+  procedure AddItem(const ACaption, ALanguage: string);
+  var
+    Item: TMenuItem;
+  begin
+    Item := TMenuItem.Create(Self);
+    Item.Caption := ACaption;
+    Item.Hint := ALanguage;
+    Item.RadioItem := True;
+    Item.Checked := SameText(ALanguage, GetSelectedLanguage);
+    Item.OnClick := LanguageClick;
+    mnLanguage.Add(Item);
+  end;
+
+var
+  Language: string;
+begin
+  AddItem(stdMainWindowsLanguage, '');
+  for Language in GetAvailableLanguages do
+    AddItem(GetLanguageName(Language), Language);
+end;
+
+procedure TFormMain.LanguageClick(Sender: TObject);
+begin
+  if TMenuItem(Sender).Checked then
+    Exit;
+  SetSelectedLanguage(TMenuItem(Sender).Hint);
+  TMenuItem(Sender).Checked := True;
+  MessageDlg(stdMainLanguageRestart, mtInformation, [mbOK], 0);
+end;
+
 procedure TFormMain.acPluginsExecute(Sender: TObject);
 begin
   if DlgPluginList then
@@ -1306,7 +1351,7 @@ begin
 
     if ActiveDir <> '' then
     begin
-      if MessageDlg(Format('Do you want to replace "%s" with the placeholder %%%s%%?', [ActiveDir, stdcActiveScriptDir]), mtConfirmation,
+      if MessageDlg(Format(stdMainReplaceDir, [ActiveDir, stdcActiveScriptDir]), mtConfirmation,
         [mbYes,mbNo], 0) = mrYes then
       begin
 
@@ -1326,7 +1371,7 @@ begin
       end;
     end
     else
-      MessageDlg('Please save the script first!', mtError, [mbOK], 0);
+      MessageDlg(stdMainSaveFirst, mtError, [mbOK], 0);
   end;
 end;
 

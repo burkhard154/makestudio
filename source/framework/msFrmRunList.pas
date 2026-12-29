@@ -4,10 +4,10 @@ interface
 
 uses
   Windows, Messages, SysUtils, Variants, Classes, Graphics, Controls, Forms,
-  Dialogs;
+  Dialogs, msLanguage;
 
 type
-  TFormRunlistLisbox = class(TForm)
+  TFormRunlistLisbox = class(TLocalizedForm)
   private
     { Private-Deklarationen }
   public

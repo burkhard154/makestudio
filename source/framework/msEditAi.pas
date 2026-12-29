@@ -12,10 +12,10 @@ interface
 
 uses
   System.SysUtils, System.Classes, System.UITypes, Vcl.Controls, Vcl.Forms,
-  Vcl.StdCtrls, Vcl.ExtCtrls, Vcl.Dialogs, msAiCommands;
+  Vcl.StdCtrls, Vcl.ExtCtrls, Vcl.Dialogs, msAiCommands, msLanguage;
 
 type
-  TFormEditAi = class(TForm)
+  TFormEditAi = class(TLocalizedForm)
     pnTask: TPanel;
     lbTask: TLabel;
     mmTask: TMemo;

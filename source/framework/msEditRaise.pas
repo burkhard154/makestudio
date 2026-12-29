@@ -12,10 +12,10 @@ interface
 
 uses
   System.SysUtils, System.Classes, Vcl.Controls, Vcl.Forms, Vcl.StdCtrls,
-  msErrorHandling;
+  msErrorHandling, msLanguage;
 
 type
-  TFormEditRaise = class(TForm)
+  TFormEditRaise = class(TLocalizedForm)
     lbMessage: TLabel;
     edMessage: TEdit;
     lbHint: TLabel;

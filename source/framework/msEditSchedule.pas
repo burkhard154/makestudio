@@ -13,10 +13,10 @@ interface
 uses
   System.SysUtils, System.Classes, System.UITypes, Vcl.Controls, Vcl.Forms,
   Vcl.StdCtrls, Vcl.ComCtrls, Vcl.ExtCtrls, Vcl.Dialogs, msSchedule,
-  msScheduleControls;
+  msScheduleControls, msLanguage;
 
 type
-  TFormEditSchedule = class(TForm)
+  TFormEditSchedule = class(TLocalizedForm)
     pnTime: TPanel;
     lbFilename: TLabel;
     edFilename: TEdit;

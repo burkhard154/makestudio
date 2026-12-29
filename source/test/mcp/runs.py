@@ -9,6 +9,7 @@ os.environ["LOCALAPPDATA"] = os.path.join(root, "local")
 sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "ai"))
 import service
 ai = service.start()  # behaves like an AI service
+os.environ["MAKESTUDIO_LANGUAGE"] = "en"
 os.environ["MAKESTUDIO_AI_SERVICE"] = "test"
 os.environ["MAKESTUDIO_AI_ADDRESS"] = f"http://127.0.0.1:{ai.server_port}/v1"
 os.environ["MAKESTUDIO_AI_MODEL"] = "small"
@@ -455,6 +456,19 @@ s.modern = False
 s.request("initialize", {"protocolVersion": "2025-06-18", "capabilities": {},
                          "clientInfo": {"name": "t", "version": "1"}})
 check("old protocol", silent("whole.ms")["success"])
+s.close()
+
+# --- another language: only the window is translated, not the script
+os.environ["MAKESTUDIO_LANGUAGE"] = "de"
+s = Server(d)
+r, w = run("hello.ms", "Nicht ausf\u00fchren", NAME="x")
+check("denied, German window", r["started"] is False and "did not allow" in r["error"]["message"], r)
+check("German window", "Eingaben:" in w.all and "NAME = x" in w.all and "COUNT = 1 (Vorgabe)" in w.all
+      and "Hello %NAME%" in w.all, w.all)
+r, w = run("hello.ms", "Einmal ausf\u00fchren", NAME="World")
+check("the run is English", r["success"] and "Hello World" in r["log"] and "Ready!" in r["log"], r)
+r = s.call("run_script", path="hello.ms")[2]
+check("messages are English", 'The input "NAME" is missing' in r["error"]["message"], r)
 s.close()
 
 for _ in range(10):

@@ -34,10 +34,10 @@ uses
   Variants, Types,
   {$ENDIF DELPHI6_UP}
   Classes, Graphics, Controls, Forms,
-  Dialogs, StdCtrls, ShellApi, JvExControls, JvLinkLabel;
+  Dialogs, StdCtrls, ShellApi, JvExControls, JvLinkLabel, msLanguage;
 
 type
-  TFormHelpWorkshopError = class(TForm)
+  TFormHelpWorkshopError = class(TLocalizedForm)
     GroupBox1: TGroupBox;
     StaticText1: TStaticText;
     btOk: TButton;

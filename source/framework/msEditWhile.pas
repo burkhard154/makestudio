@@ -37,10 +37,10 @@ interface
 
 uses
   Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms,
-  Dialogs, StdCtrls, msGlobals, msProgram;
+  Dialogs, StdCtrls, msGlobals, msProgram, msLanguage;
 
 type
-  TFormEditWhile = class(TForm)
+  TFormEditWhile = class(TLocalizedForm)
     cbVars: TComboBox;
     Label1: TLabel;
     edValue: TEdit;

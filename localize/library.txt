@@ -1,0 +1,21 @@
+# Texts of the Delphi libraries which the user sees, \n is a line break
+&Yes
+&No
+OK
+Cancel
+&Help
+&Abort
+&Retry
+&Ignore
+&All
+N&o to All
+Yes to &All
+&Close
+Warning
+Error
+Information
+Confirm
+Cannot open file "%s". %s
+Cannot create file "%s". %s
+'%s' is not a valid integer value
+'%s' is not a valid floating point value

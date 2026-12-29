@@ -21,7 +21,7 @@ object FormEditWhile: TFormEditWhile
     Top = 56
     Width = 60
     Height = 13
-    Caption = 'Current Wert'
+    Caption = 'Current Value'
   end
   object lbContent: TLabel
     Left = 16
@@ -89,10 +89,10 @@ object FormEditWhile: TFormEditWhile
       '>='
       '<='
       '<>'
-      'Enth'#228'lt'
-      'Enth'#228'lt nicht'
-      'Datei existiert'
-      'Verzeichnis existiert')
+      'contains text'
+      'does not contain text'
+      'as file exists'
+      'as directory exists')
   end
   object btOk: TButton
     Left = 16

@@ -97,9 +97,9 @@ object FrameLogbook: TFrameLogbook
   end
   object SaveDialog1: TSaveDialog
     DefaultExt = 'txt'
-    Filter = 'Textdateien (*.txt)|*.txt'
+    Filter = 'Text files (*.txt)|*.txt'
     Options = [ofOverwritePrompt, ofHideReadOnly, ofEnableSizing]
-    Title = 'Compilermeldungen speichern'
+    Title = 'Save logbook'
     Left = 8
     Top = 72
   end

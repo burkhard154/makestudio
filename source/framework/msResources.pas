@@ -59,7 +59,7 @@ resourcestring
   stErrAddCommand = 'Error adding the command "%s"';
 
 
-  stNoEdit    = 'This Item has not functionality';
+  stNoEdit    = 'This item has no function';
   stdSetVariableCaption = 'Set variable';
   stdSaveLogCaption = 'Save logbook';
   stdIncludeCaption = 'Include';
@@ -75,7 +75,7 @@ resourcestring
 
   stdCmdLoadedPlugins = 'Loaded Plugins:'#10#13+
                         '-----------------' ;
-  stdCmdLineHelp = 'Syntax: ms <Dateiname>';
+  stdCmdLineHelp = 'Syntax: ms <filename>';
   stdCmdLineCopyright =
     'Copyright (c) Burkhard Schranz'#13#10 +
     'Released under the MIT License, some files under the MPL 1.1'#13#10 +

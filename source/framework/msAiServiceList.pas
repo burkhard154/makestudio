@@ -12,10 +12,10 @@ interface
 
 uses
   System.SysUtils, System.Classes, System.UITypes, Vcl.Controls, Vcl.Forms,
-  Vcl.StdCtrls, Vcl.ComCtrls, Vcl.Dialogs, msAiServices;
+  Vcl.StdCtrls, Vcl.ComCtrls, Vcl.Dialogs, msAiServices, msLanguage;
 
 type
-  TFormAiServiceList = class(TForm)
+  TFormAiServiceList = class(TLocalizedForm)
     lbList: TLabel;
     lvServices: TListView;
     btAdd: TButton;

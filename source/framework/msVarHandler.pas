@@ -48,7 +48,7 @@ uses
 const
   stcVarTextDelimiter = '%';
 
-resourcestring
+  // values and types which a script can see are not translated
   stvDefaultVarname = 'Variable';
   stvvarEmpty    = 'Empty';
   stvvarNull     = 'Null';
@@ -81,6 +81,7 @@ resourcestring
   stvvarFalse    = 'False';
   stvvarAll      = 'All';
 
+resourcestring
   stverrNoInterface = 'GetVarOLEInfo - No interface supported';
   stverrCallback = '(INTERNAL) Callback aborted!';
   stverrAddedDefault = 'Generated automatically';

@@ -12,10 +12,10 @@ interface
 
 uses
   System.SysUtils, System.Classes, System.UITypes, Vcl.Controls, Vcl.Forms,
-  Vcl.StdCtrls, Vcl.Dialogs, msForEach;
+  Vcl.StdCtrls, Vcl.Dialogs, msForEach, msLanguage;
 
 type
-  TFormEditForEach = class(TForm)
+  TFormEditForEach = class(TLocalizedForm)
     lbVarname: TLabel;
     cbVarname: TComboBox;
     lbHint: TLabel;

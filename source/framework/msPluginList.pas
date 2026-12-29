@@ -13,7 +13,7 @@ interface
 
 uses
   System.SysUtils, System.Classes, System.UITypes, Vcl.Controls, Vcl.Forms,
-  Vcl.StdCtrls, Vcl.ComCtrls, Vcl.Dialogs, msPluginCatalog, msPluginInstall;
+  Vcl.StdCtrls, Vcl.ComCtrls, Vcl.Dialogs, msPluginCatalog, msPluginInstall, msLanguage;
 
 type
   // One line of the list
@@ -34,7 +34,7 @@ type
     procedure Close;
   end;
 
-  TFormPluginList = class(TForm)
+  TFormPluginList = class(TLocalizedForm)
     lbSearch: TLabel;
     edSearch: TEdit;
     lvPlugins: TListView;

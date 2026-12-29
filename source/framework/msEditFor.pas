@@ -38,10 +38,10 @@ interface
 
 uses
   Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms,
-  Dialogs, StdCtrls, Mask, JvExMask, JvSpin, msProgram, msGlobals;
+  Dialogs, StdCtrls, Mask, JvExMask, JvSpin, msProgram, msGlobals, msLanguage;
 
 type
-  TFormEditFor = class(TForm)
+  TFormEditFor = class(TLocalizedForm)
     btOk: TButton;
     btCancel: TButton;
     lbContent: TLabel;

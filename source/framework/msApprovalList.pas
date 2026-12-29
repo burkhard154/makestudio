@@ -12,10 +12,10 @@ interface
 
 uses
   System.SysUtils, System.Classes, System.UITypes, Vcl.Controls, Vcl.Forms,
-  Vcl.StdCtrls, Vcl.ComCtrls;
+  Vcl.StdCtrls, Vcl.ComCtrls, msLanguage;
 
 type
-  TFormApprovalList = class(TForm)
+  TFormApprovalList = class(TLocalizedForm)
     lbList: TLabel;
     lvScripts: TListView;
     lbInfo: TLabel;

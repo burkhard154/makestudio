@@ -41,7 +41,7 @@ interface
 
 uses
   Windows, Classes, SysUtils, Forms, ActnList, Menus, makestudio_TLB,
-  Graphics, Dialogs, JclFileUtils;
+  Graphics, Dialogs, JclFileUtils, msLanguage;
 
 const
   JVMENUPATHSEPARATOR = '\';
@@ -162,6 +162,8 @@ begin
         m1 := MainMenu.Items;
         for I := 0 to sl.Count - 1 do
         begin
+          // plugins give the English names, with or without "&"
+          sl[I] := TranslateMenu(sl[I]);
           m2 := nil;
 
           for K := 0 to m1.Count - 1 do
@@ -226,8 +228,8 @@ begin
     ac.ImageIndex := ImgIndex;
     ac.OnExecute := OnExecute;
     ac.Name := AName;
-    ac.Caption := ExtractFileName(ACaption);
-    ac.Hint := AHint;
+    ac.Caption := TranslateMenu(ExtractFileName(ACaption));
+    ac.Hint := TranslateText(AHint);
     ac.Tag := Length(FExternalActions) - 1;
     ac.ActionList := FActionList;
 

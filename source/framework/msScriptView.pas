@@ -103,6 +103,10 @@ implementation
 uses
   Winapi.Windows, System.Math, Vcl.Forms, Vcl.Menus, msGlobals, msScriptFormat;
 
+resourcestring
+  stdScriptCopy = 'Copy';
+  stdScriptSelectAll = 'Select all';
+
 const
   SelectedColor = $00FCEBD9; // light blue
   PositionColor = $00C8F0C8; // light green
@@ -332,8 +336,8 @@ begin
   FEditor.Gutter.ShowLineNumbers := True;
   FEditor.RightEdge := 0;
   FEditor.PopupMenu := TPopupMenu.Create(Self);
-  AddItem('Copy', CopyClick);
-  AddItem('Select all', SelectAllClick);
+  AddItem(stdScriptCopy, CopyClick);
+  AddItem(stdScriptSelectAll, SelectAllClick);
   FEditor.OnStatusChange := EditorStatusChange;
   FEditor.OnSpecialLineColors := EditorLineColors;
 
