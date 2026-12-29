@@ -325,10 +325,6 @@ msgstr "Wie für &alle Zeitpläne festgelegt"
 #: plugins/plugindialogs/dialogs_EditMsgBoxModule.dfm
 #: plugins/plugineasybackup/EasyBackup_SelectFilesForm.dfm
 #: plugins/pluginhelpandmanual/helpandmanual_EditHelpandmanualModule.dfm
-#: plugins/pluginjvcs/jvcs_DlgSelectJVCSModule.dfm
-#: plugins/pluginjvcs/jvcs_DlgSelectJVCSProject.dfm
-#: plugins/pluginjvcs/jvcs_EditJVCSInOutModule.dfm
-#: plugins/pluginjvcs/jvcs_EditJVCSSyncModule.dfm
 #: plugins/pluginpassolo/passolo_EditPassoloModule.dfm
 #: plugins/pluginpscript/pscript_PScriptEdit.dfm
 #: plugins/pluginutils/utils_EditBatchInternal.dfm
@@ -496,10 +492,6 @@ msgstr "Das ausgewählte Skript als ei&genes Werkzeug anbieten"
 #: plugins/plugindialogs/dialogs_EditMsgBoxModule.dfm
 #: plugins/plugineasybackup/EasyBackup_SelectFilesForm.dfm
 #: plugins/pluginhelpandmanual/helpandmanual_EditHelpandmanualModule.dfm
-#: plugins/pluginjvcs/jvcs_DlgSelectJVCSModule.dfm
-#: plugins/pluginjvcs/jvcs_DlgSelectJVCSProject.dfm
-#: plugins/pluginjvcs/jvcs_EditJVCSInOutModule.dfm
-#: plugins/pluginjvcs/jvcs_EditJVCSSyncModule.dfm
 #: plugins/pluginpassolo/passolo_EditPassoloModule.dfm
 #: plugins/pluginpscript/pscript_PScriptEdit.dfm
 #: plugins/pluginutils/utils_EditBatchInternal.dfm
@@ -701,10 +693,6 @@ msgstr "<<<<<< Fertig! >>>>>>"
 msgid "<more...>"
 msgstr "<weitere...>"
 
-#: plugins/pluginjvcs/jvcs_Vars.pas
-msgid "<User defined>"
-msgstr "<Benutzerdefiniert>"
-
 #: framework/msTour.pas
 msgid ""
 "A command from a DLL has names like \"dialogs.msgbox\" and \"ReturnValue\", which only its developer knows. The .commands file next to the DLL gives them short names, so that the text of a program is easy to read. It also contains the explanations which an AI tool reads.\n"
@@ -748,15 +736,6 @@ msgstr ""
 "Ein Programm ist eine Liste von Befehlen. Make Studio führt sie von oben nach unten aus.\n"
 "\n"
 "Links stehen die verfügbaren Befehle. In der Mitte steht Ihr Programm. Daneben sehen Sie dasselbe Programm als Text, so wird es gespeichert. Unten steht die Ausgabe."
-
-#: plugins/pluginjvcs/jvcs_EditJVCSInOutModule.pas
-#: plugins/pluginjvcs/jvcs_EditJVCSSyncModule.pas
-msgid ""
-"A project can only be selected after the login settings have been saved.\n"
-"Save the settings now?"
-msgstr ""
-"Ein Projekt lässt sich erst auswählen, wenn die Anmeldedaten gespeichert sind.\n"
-"Jetzt speichern?"
 
 #: framework/msApprovalList.dfm
 msgid "A script gets into this list with \"Always allow\", when an AI tool wants to run it. After a change to the script, Make Studio asks again. As a tool it has a name of its own, for example \"build_setup\". AI tools then find it without knowing Make Studio."
@@ -802,7 +781,6 @@ msgstr "Aktion"
 #: plugins/plugineasybackup/EasyBackup_Actions.dfm
 #: plugins/pluginhelpandmanual/helpandmanual_Actions.dfm
 #: plugins/plugininnosetup/innosetup_Actions.dfm
-#: plugins/pluginjvcs/jvcs_Actions.dfm
 #: plugins/pluginnsis/nsis_Actions.dfm
 #: plugins/pluginpassolo/passolo_Actions.dfm
 #: plugins/pluginpscript/pscript_Actions.dfm
@@ -1296,14 +1274,6 @@ msgstr "Delphi-Version prüfen"
 msgid "Check if Delphi Version <%s> exists"
 msgstr "Prüfen, ob es die Delphi-Version <%s> gibt"
 
-#: plugins/pluginjvcs/jvcs_EditJVCSInOutModule.dfm
-msgid "Check in..."
-msgstr "Einchecken..."
-
-#: plugins/pluginjvcs/jvcs_EditJVCSInOutModule.dfm
-msgid "Check out..."
-msgstr "Auschecken..."
-
 #: plugins/plugindelphi32/delphi32_Vars.pas
 msgid "Checking Delphi Version: %s"
 msgstr "Delphi-Version wird geprüft: %s"
@@ -1395,8 +1365,6 @@ msgstr "Befehle: %s"
 #: framework/msFrmSelectCommandTypeByExt.dfm
 #: framework/msProgram.pas
 #: framework/msVarListInspect.dfm
-#: plugins/pluginjvcs/jvcs_DlgSelectJVCSModule.dfm
-#: plugins/pluginjvcs/jvcs_DlgSelectJVCSProject.dfm
 msgid "Comment"
 msgstr "Kommentar"
 
@@ -1724,7 +1692,6 @@ msgstr "Package deinstallieren"
 #: framework/mshelpmerger.pas
 #: plugins/plugineasybackup/EasyBackup_EditModule.dfm
 #: plugins/plugineasybackup/EasyBackup_Vars.pas
-#: plugins/pluginjvcs/jvcs_EditJVCSSyncModule.dfm
 msgid "Delete"
 msgstr "Löschen"
 
@@ -1743,10 +1710,6 @@ msgstr "Befehl löschen"
 #: plugins/plugindelphi32/delphi32_Vars.pas
 msgid "Delete DCP Package File"
 msgstr "DCP-Datei löschen"
-
-#: plugins/pluginjvcs/jvcs_EditJVCSInOutModule.dfm
-msgid "Delete Item"
-msgstr "Eintrag löschen"
 
 #: framework/msMain.dfm
 msgid "Delete Selection"
@@ -2097,14 +2060,6 @@ msgstr "Fehler beim Ausführen der Batchdatei (Exitcode %d)"
 #: plugins/pluginutils/utils_Vars.pas
 msgid "Error executing batch file!"
 msgstr "Fehler beim Ausführen der Batchdatei!"
-
-#: plugins/pluginjvcs/jvcs_Vars.pas
-msgid ""
-"Error executing Jvcs.exe:\n"
-"%s"
-msgstr ""
-"Fehler beim Ausführen von Jvcs.exe:\n"
-"%s"
 
 #: plugins/pluginpscript/pscript_PScriptCommand.pas
 msgid "Error executing Pascal Script..."
@@ -2631,10 +2586,6 @@ msgstr "E&ingaben, je Zeile eine: NAME=Wert"
 msgid "I&nputs, one per line: NAME=value. The program gets them as environment variables MS_NAME"
 msgstr "E&ingaben, je Zeile eine: NAME=Wert. Das Programm bekommt sie als Umgebungsvariablen MS_NAME"
 
-#: plugins/pluginjvcs/jvcs_EditJVCSInOutModule.dfm
-msgid "ID"
-msgstr "ID"
-
 #: framework/msEditIf.dfm
 msgid "IF"
 msgstr "IF"
@@ -2656,10 +2607,6 @@ msgstr "Ignorieren"
 #: framework/msFrmRunListListbox.dfm
 msgid "Ignore errors"
 msgstr "Fehler ignorieren"
-
-#: plugins/pluginjvcs/jvcs_Vars.pas
-msgid "IN"
-msgstr "IN"
 
 #: plugins/plugindelphi32/delphi_AddComponentFolder.dfm
 msgid ""
@@ -2932,42 +2879,6 @@ msgstr "Nur übersetzen"
 msgid "JVCL..."
 msgstr "JVCL..."
 
-#: plugins/pluginjvcs/jvcs_Vars.pas
-msgid "JVCS Check in or out"
-msgstr "JVCS ein- oder auschecken"
-
-#: plugins/pluginjvcs/jvcs_EditJVCSInOutModule.dfm
-msgid "JVCS Check In/Check Out"
-msgstr "JVCS einchecken/auschecken"
-
-#: plugins/pluginjvcs/jvcs_Vars.pas
-msgid "JVCS Label Projects - Label \"%s\""
-msgstr "JVCS: Projekte kennzeichnen - Label „%s“"
-
-#: plugins/pluginjvcs/jvcs_Vars.pas
-msgid "JVCS Module"
-msgstr "JVCS-Modul"
-
-#: plugins/pluginjvcs/jvcs_Vars.pas
-msgid "JVCS Project Operation"
-msgstr "JVCS-Projekt"
-
-#: plugins/pluginjvcs/jvcs_EditJVCSSyncModule.dfm
-msgid "JVCS Synchronization"
-msgstr "JVCS-Abgleich"
-
-#: plugins/pluginjvcs/jvcs_Vars.pas
-msgid "JVCS Synchronize Labeled Projects - Label \"%s\""
-msgstr "JVCS: gekennzeichnete Projekte abgleichen - Label „%s“"
-
-#: plugins/pluginjvcs/jvcs_Vars.pas
-msgid "JVCS Synchronize Projects"
-msgstr "JVCS: Projekte abgleichen"
-
-#: plugins/pluginjvcs/jvcs_Vars.pas
-msgid "JVCS Version: "
-msgstr "JVCS-Version: "
-
 #: framework/msEditRun.pas
 msgid "Keep the settings anyway?"
 msgstr "Einstellungen trotzdem übernehmen?"
@@ -3083,10 +2994,6 @@ msgstr "Lokalisierung"
 #: plugins/plugineasybackup/EasyBackup_EditModule.dfm
 msgid "Logbook"
 msgstr "Protokoll"
-
-#: plugins/pluginjvcs/jvcs_Vars.pas
-msgid "Login not successful!"
-msgstr "Die Anmeldung ist fehlgeschlagen!"
 
 #: framework/msTour.pas
 msgid "Look behind it"
@@ -3205,19 +3112,9 @@ msgstr "Fehlendes Passwort: %s. Speichern mit \"ms /secret set <name>\""
 msgid "Model"
 msgstr "Modell"
 
-#: plugins/pluginjvcs/jvcs_DlgSelectJVCSModule.dfm
-#: plugins/pluginjvcs/jvcs_EditJVCSInOutModule.dfm
 #: plugins/pluginwise/wise_EditWiseModule.dfm
 msgid "Module"
 msgstr "Modul"
-
-#: plugins/pluginjvcs/jvcs_Vars.pas
-msgid "Modules"
-msgstr "Module"
-
-#: plugins/pluginjvcs/jvcs_EditJVCSInOutModule.dfm
-msgid "Modules to check in or out"
-msgstr "Module zum Ein- oder Auschecken"
 
 #: framework/msEditSchedule.dfm
 msgid "Mon"
@@ -3493,7 +3390,6 @@ msgstr "OK"
 #: plugins/pluginemail/emailsettings.dfm
 #: plugins/pluginhelpandmanual/helpandmanual_Actiontest.dfm
 #: plugins/plugininnosetup/innosetup_InnoSetupProjectEdit.dfm
-#: plugins/pluginjvcs/jvcs_Actiontest.dfm
 #: plugins/pluginmsbuild/PluginMsBuildactiontest.dfm
 #: plugins/pluginmsbuild/PluginMsBuildedit.dfm
 #: plugins/pluginnsis/nsis_nsisProjectEdit.dfm
@@ -3582,7 +3478,6 @@ msgid "Opens the logbook folder from \"All Users\\Application Data\""
 msgstr "Öffnet den Protokollordner in „All Users\\Application Data“"
 
 #: framework/msEditSetVariable.dfm
-#: plugins/pluginjvcs/jvcs_EditJVCSSyncModule.dfm
 msgid "Operation"
 msgstr "Operation"
 
@@ -3606,10 +3501,6 @@ msgstr "Anderer oder lokal, mit der Schnittstelle von OpenAI (zum Beispiel Ollam
 #: framework/msEditAiService.dfm
 msgid "Other, with the interface of Claude"
 msgstr "Anderer, mit der Schnittstelle von Claude"
-
-#: plugins/pluginjvcs/jvcs_Vars.pas
-msgid "OUT"
-msgstr "OUT"
 
 #: framework/msMain.dfm
 msgid "Output"
@@ -3727,11 +3618,6 @@ msgstr "Passolo-Projektdatei:"
 msgid "Passolo Project Files (*.lpu)|*.lpu"
 msgstr "Passolo-Projekte (*.lpu)|*.lpu"
 
-#: plugins/pluginjvcs/jvcs_EditJVCSInOutModule.dfm
-#: plugins/pluginjvcs/jvcs_EditJVCSSyncModule.dfm
-msgid "Password"
-msgstr "Passwort"
-
 #: framework/msSecretList.dfm
 msgid "Passwords"
 msgstr "Passwörter"
@@ -3825,11 +3711,6 @@ msgstr "Die Plugins sind schon registriert!"
 msgid "Plugins..."
 msgstr "Plugins..."
 
-#: plugins/pluginjvcs/jvcs_EditJVCSInOutModule.dfm
-#: plugins/pluginjvcs/jvcs_EditJVCSSyncModule.dfm
-msgid "Port"
-msgstr "Port"
-
 #: framework/msExternal.pas
 msgid "PowerShell"
 msgstr "PowerShell"
@@ -3917,12 +3798,6 @@ msgstr "So heißt er in Programmen"
 msgid "Programs with \"Ask AI\" and \"Extract with AI\" send their task and text to this address. How long they are kept there depends on the provider and your contract."
 msgstr "Programme mit „KI fragen“ und „Mit KI auslesen“ senden ihre Aufgabe und ihren Text an diese Adresse. Wie lange sie dort aufbewahrt werden, hängt vom Anbieter und vom Vertrag ab."
 
-#: plugins/pluginjvcs/jvcs_DlgSelectJVCSModule.dfm
-#: plugins/pluginjvcs/jvcs_DlgSelectJVCSProject.dfm
-#: plugins/pluginjvcs/jvcs_EditJVCSInOutModule.dfm
-msgid "Project"
-msgstr "Projekt"
-
 #: plugins/pluginhelpandmanual/helpandmanual_EditHelpandmanualModule.dfm
 #: plugins/plugininnosetup/innosetup_Vars.pas
 #: plugins/pluginnsis/nsis_Vars.pas
@@ -3933,25 +3808,9 @@ msgstr "Projektdatei"
 msgid "Project files"
 msgstr "Projektdateien"
 
-#: plugins/pluginjvcs/jvcs_EditJVCSSyncModule.dfm
-msgid "Project Label"
-msgstr "Projektlabel"
-
 #: framework/msMain.dfm
 msgid "Project Maker"
 msgstr "Project Maker"
-
-#: plugins/pluginjvcs/jvcs_Vars.pas
-msgid "Projects"
-msgstr "Projekte"
-
-#: plugins/pluginjvcs/jvcs_EditJVCSSyncModule.dfm
-msgid "Projects to synchronize"
-msgstr "Projekte zum Abgleichen"
-
-#: plugins/pluginjvcs/jvcs_EditJVCSSyncModule.dfm
-msgid "Projects..."
-msgstr "Projekte..."
 
 #: framework/msFrmRunListListbox.dfm
 msgid "Properties"
@@ -3980,10 +3839,6 @@ msgstr "Python-Datei"
 #: framework/msExternal.pas
 msgid "Python not found. It can be installed from python.org"
 msgstr "Python nicht gefunden. Es kann von python.org installiert werden"
-
-#: plugins/pluginjvcs/jvcs_Vars.pas
-msgid "Query projects..."
-msgstr "Projekte werden abgefragt..."
 
 #: plugins/plugindialogs/dialogs_EditMsgBoxModule.dfm
 #: plugins/plugindialogs/dialogs_Vars.pas
@@ -4529,14 +4384,6 @@ msgstr "Datei auswählen"
 msgid "Select folder"
 msgstr "Ordner auswählen"
 
-#: plugins/pluginjvcs/jvcs_DlgSelectJVCSModule.dfm
-msgid "Select Modules"
-msgstr "Module auswählen"
-
-#: plugins/pluginjvcs/jvcs_DlgSelectJVCSProject.dfm
-msgid "Select Projects"
-msgstr "Projekte auswählen"
-
 #: plugins/plugineasybackup/EasyBackup_SelectFilesForm.dfm
 msgid "Select the files"
 msgstr "Dateien auswählen"
@@ -4603,15 +4450,6 @@ msgstr "Ablauf (als Text)"
 msgid "Sequence Text Editor"
 msgstr "Texteditor für den Ablauf"
 
-#: plugins/pluginjvcs/jvcs_EditJVCSInOutModule.dfm
-#: plugins/pluginjvcs/jvcs_EditJVCSSyncModule.dfm
-msgid "Server"
-msgstr "Server"
-
-#: plugins/pluginjvcs/jvcs_Vars.pas
-msgid "Server %s on Port %d, username %s"
-msgstr "Server %s an Port %d, Benutzer %s"
-
 #: plugins/plugindelphi32/delphi32_Vars.pas
 msgid "Server %s registered"
 msgstr "Server %s registriert"
@@ -4649,10 +4487,6 @@ msgstr "Liste setzen"
 #: framework/msForEach.pas
 msgid "Set list <%s> = %s"
 msgstr "Liste <%s> setzen = %s"
-
-#: plugins/pluginjvcs/jvcs_EditJVCSSyncModule.dfm
-msgid "Set project label"
-msgstr "Projektlabel setzen"
 
 #: plugins/pluginversion/resources_Vars.pas
 msgid "Set to:"
@@ -4945,10 +4779,6 @@ msgstr "ausgeschaltet"
 msgid "Synchronization"
 msgstr "Abgleich"
 
-#: plugins/pluginjvcs/jvcs_EditJVCSSyncModule.dfm
-msgid "Synchronization and Labeling"
-msgstr "Abgleichen und kennzeichnen"
-
 #: plugins/plugineasybackup/EasyBackup_Vars.pas
 msgid "Synchronization started"
 msgstr "Abgleich gestartet"
@@ -4956,14 +4786,6 @@ msgstr "Abgleich gestartet"
 #: plugins/plugineasybackup/EasyBackup_EditModule.dfm
 msgid "Synchronize (Compare files in backup with source files)"
 msgstr "Abgleichen (Dateien der Sicherung mit den Quelldateien vergleichen)"
-
-#: plugins/pluginjvcs/jvcs_EditJVCSSyncModule.dfm
-msgid "Synchronize labeled project version"
-msgstr "Gekennzeichnete Projektversion abgleichen"
-
-#: plugins/pluginjvcs/jvcs_EditJVCSSyncModule.dfm
-msgid "Synchronize latest project version"
-msgstr "Neueste Projektversion abgleichen"
 
 #: framework/msMain.dfm
 msgid "Syntax Check"
@@ -5015,7 +4837,6 @@ msgstr "Testen"
 #: plugins/plugindialogs/dialogs_Actiontest.dfm
 #: plugins/plugineasybackup/EasyBackup_Actiontest.dfm
 #: plugins/pluginhelpandmanual/helpandmanual_Actiontest.dfm
-#: plugins/pluginjvcs/jvcs_Actiontest.dfm
 #: plugins/pluginpassolo/passolo_Actiontest.dfm
 #: plugins/pluginutils/utils_Actionedit.dfm
 #: plugins/pluginwise/wise_Actiontest.dfm
@@ -5957,11 +5778,6 @@ msgstr "Die Variable benutzen"
 msgid "Used by all \"Send email\" commands. Windows stores the password encrypted for your user."
 msgstr "Gilt für alle Befehle „E-Mail senden“. Windows speichert das Passwort verschlüsselt für den angemeldeten Benutzer."
 
-#: plugins/pluginjvcs/jvcs_EditJVCSInOutModule.dfm
-#: plugins/pluginjvcs/jvcs_EditJVCSSyncModule.dfm
-msgid "User"
-msgstr "Benutzer"
-
 #: framework/msSecretList.dfm
 msgid "User name"
 msgstr "Benutzername"
@@ -6054,10 +5870,6 @@ msgstr "Version"
 #: plugins/pluginversion/resources_Vars.pas
 msgid "Version changed from %d.%d.%d.%d to %d.%d.%d.%d.."
 msgstr "Version geändert von %d.%d.%d.%d auf %d.%d.%d.%d.."
-
-#: plugins/pluginjvcs/jvcs_Vars.pas
-msgid "Version Control"
-msgstr "Versionsverwaltung"
 
 #: plugins/pluginversion/resourcesEditMultipleVersionResourceEdit.dfm
 #: plugins/pluginversion/resources_Edit.dfm

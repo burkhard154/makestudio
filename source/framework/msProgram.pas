@@ -1788,8 +1788,21 @@ begin
 end;
 
 function TCommand.Run: Boolean;
+var
+  S: string;
 begin
   Result := False;
+  // only in old files, scripts are checked before they start
+  if FUnknownLines <> nil then
+  begin
+    if FUnknownIdentifier.Contains('.') then
+      S := MissingPluginText(nil, FUnknownIdentifier)
+    else
+      S := stdErrCommandNotFound + FUnknownIdentifier;
+    SetCommandError(0, S);
+    DoLogbookMessage(S);
+    Exit;
+  end;
   if FCommand <> nil then
     Result := FCommand.ExecuteItem;
   if FCommand2 <> nil then

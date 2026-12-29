@@ -68,8 +68,8 @@ $tests = @(
   @('plugin new name', '/plugin new', 'a.b', 1, $output, '*a.b*'),
   @('plugin new, name is used', '/plugin new', 'MakeStudio\plugins\http', 1, $output, '*http*'),
   @('draft', '/plugin commands', 'wise_Plugin.jpl draft.commands', 0, $output, '*draft.commands was created*'),
-  @('draft, command fails', '/plugin commands', 'jvcs_Plugin', 1, $output, '*jvcs.* cannot be created*'),
   @('convert', '/convert', "`"$dir\main.ms`" main.jmk", 0, { $exit }, '0'),
+  @('old format, removed plugin', 'removed.jmk', '', 1, { "$($r.error.message)|$($r.error.line)|$out" }, 'Plugin "jvcs" is not installed*|5|*Plugin "jvcs" is not installed*'),
   @('plugin usage', '/plugin', 'something', 1, $output, '*Usage*')
 )
 # need the files of the tests above

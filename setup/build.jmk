@@ -127,16 +127,6 @@ begin Delphi32.Module
   AllPlattforms=False
 end
 begin Delphi32.Module
-  Caption=Compile Delphi File (jvcs_Plugin.dpr)
-  Ignore=0
-  Filename=%BASEPATH%\source\plugins\pluginjvcs\jvcs_Plugin.dpr
-  Action=8
-  CompilerSwitch=-B -V- -N%BASEPATH%\lib
-  OutputDir=%BASEPATH%\bin
-  SearchPathCount=0
-  AllPlattforms=False
-end
-begin Delphi32.Module
   Caption=Compile Delphi File (passolo_Plugin.dpr)
   Ignore=0
   Filename=%BASEPATH%\source\plugins\pluginpassolo\passolo_Plugin.dpr

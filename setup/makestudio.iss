@@ -43,7 +43,6 @@ RegisterFor_Product_Version_IDE=Register for %1 IDE
 [Components]
 Name: GUI; Description: Framework; Types: FULL CUSTOM
 Name: PLGDELPHI32; Description: Delphi 32 Plugin; Types: FULL CUSTOM
-Name: PLGJVCS; Description: JVCS Plugin; Types: FULL CUSTOM
 Name: PLGUTILS; Description: Utilities Plugin; Types: FULL CUSTOM
 Name: PLGWISE; Description: Wise Installer Plugin; Types: FULL CUSTOM
 Name: PLGPASSOLO; Description: Passolo Localization Plugin; Types: FULL CUSTOM
@@ -75,7 +74,6 @@ Source: "..\bin\ms.exe"; DestDir: "{app}"; Flags: ignoreversion overwritereadonl
 Source: "..\bin\ai-guide.md"; DestDir: "{app}"; Flags: ignoreversion overwritereadonly; Components: GUI
 Source: "..\bin\makestudio.kwd"; DestDir: "{app}"; Flags: ignoreversion overwritereadonly; Components: GUI
 Source: "..\bin\locale\*"; DestDir: "{app}\locale"; Flags: ignoreversion overwritereadonly recursesubdirs createallsubdirs; Components: GUI
-Source: "..\bin\jvcs_Plugin.jpl"; DestDir: "{app}"; Flags: ignoreversion overwritereadonly; Components: PLGJVCS
 Source: "..\bin\delphi32_Plugin.jpl"; DestDir: "{app}"; Flags: ignoreversion overwritereadonly; Components: PLGDELPHI32
 Source: "..\bin\delphi32_Plugin.commands"; DestDir: "{app}"; Flags: ignoreversion overwritereadonly; Components: PLGDELPHI32
 Source: "..\bin\EasyBackup_Plugin.jpl"; DestDir: "{app}"; Flags: ignoreversion overwritereadonly; Components: PLGEASYBACKUP
@@ -135,8 +133,6 @@ Source: "..\doc\help\plugins\helpandmanual_Plugin.chm"; DestDir: "{app}\Help"; F
 Source: "..\doc\help\plugins\helpandmanual_Plugin.txt"; DestDir: "{app}\Help"; Flags: ignoreversion overwritereadonly; Components: PLGHELPMAN
 Source: "..\doc\help\plugins\innosetup_Plugin.chm"; DestDir: "{app}\Help"; Flags: ignoreversion overwritereadonly; Components: PLGINNOSETUP
 Source: "..\doc\help\plugins\innosetup_Plugin.txt"; DestDir: "{app}\Help"; Flags: ignoreversion overwritereadonly; Components: PLGINNOSETUP
-Source: "..\doc\help\plugins\jvcs_Plugin.chm"; DestDir: "{app}\Help"; Flags: ignoreversion overwritereadonly; Components: PLGJVCS
-Source: "..\doc\help\plugins\jvcs_Plugin.txt"; DestDir: "{app}\Help"; Flags: ignoreversion overwritereadonly; Components: PLGJVCS
 Source: "..\doc\help\plugins\msbuild_plugin.chm"; DestDir: "{app}\Help"; Flags: ignoreversion overwritereadonly; Components: PLGMSBUILD
 Source: "..\doc\help\plugins\msbuild_plugin.txt"; DestDir: "{app}\Help"; Flags: ignoreversion overwritereadonly; Components: PLGMSBUILD
 Source: "..\doc\help\plugins\nsis_Plugin.chm"; DestDir: "{app}\Help"; Flags: ignoreversion overwritereadonly; Components: PLGNSIS

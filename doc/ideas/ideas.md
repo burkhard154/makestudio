@@ -78,7 +78,7 @@ More important than a nice report: finding the cause if something fails.
 | Plugin | Suggestion | Reason |
 |---|---|---|
 | Wise | remove | not used any more |
-| JVCS | remove | replaced by Git |
+| JVCS | removed | replaced by Git |
 | Help & Manual | remove | help is now written in HTML |
 | Passolo | remove | would have to be updated, no longer used |
 | NSIS | keep | still widely used, for example by electron-builder |

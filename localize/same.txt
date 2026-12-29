@@ -46,9 +46,7 @@ Extra\Delphi\
 Extra\Version\
 Html Help (.chm)
 Inno Setup <%s>
-Jedi VCS
 JvDirectoryEdit1
-Jvcs.exe (*.exe)|*.exe
 Label6
 LangDir: %s
 LibDir: %s
@@ -80,5 +78,4 @@ iOSDevice 64 bit
 iOSDevice32
 iOSDevice64
 iOSSimulator
-jvcs.exe ...
 lbFile

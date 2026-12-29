@@ -3,6 +3,7 @@
 Make Studio 5 is only available as a 64-bit program. Most scripts of version 4 run without a change. This is different:
 
 - **Plugins** of version 4 have 32 bit and cannot be loaded. The log says so. Build them again: Delphi with the platform Win64, C# for `AnyCPU` or `x64`.
+- **JVCS plugin:** it was removed, use Git instead. An old script (`.jmk`) with one of its commands still opens, and stops with a message when it reaches the command. Passive commands do not matter.
 - **Batch commands** use the 64-bit programs of Windows. `System32` is the real folder, and `Sysnative` does not exist. Programs with 32 bit are in `SysWOW64`.
 - **Environment variables:** `%ProgramFiles%` is `C:\Program Files`. The folder for programs with 32 bit is `%ProgramFiles(x86)%`.
 - **Registry:** Pascal Script reads and writes the 64-bit part of `HKEY_LOCAL_MACHINE\Software`. The values of 32-bit programs are in `Software\WOW6432Node`. The Delphi commands look there themselves.

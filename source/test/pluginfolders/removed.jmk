@@ -1,0 +1,9 @@
+begin jvcsmak.setvariable
+  Caption=x
+  Ignore=1
+end
+begin jvcs.sync
+  Caption=JVCS Synchronize Projects
+  Ignore=0
+  LabelName=abc
+end
