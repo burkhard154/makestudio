@@ -18,7 +18,7 @@ var
 
 resourcestring
   struPluginName = 'Passolo Plugin';
-  struPluginAuthor = 'Jeremy Dünow (jeremy.duenow@optimeas.de)';
+  struPluginAuthor = 'Burkhard Schranz (burkhard.schranz@optimeas.de)';
   struPluginHint = 'Plugin for Passolo Localizer';
   stdCategory = 'Localization';
 
