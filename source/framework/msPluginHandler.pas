@@ -102,6 +102,7 @@ type
     FRegistered: Boolean;
     FKind: TMakeStudioPluginKind;
     FAppInterface: IJApplication;
+    FFirstCommand, FCommandCount: Integer;
 
     function GetVersionInfo: string;
     function GetPluginClassName: string;
@@ -131,6 +132,9 @@ type
     property Kind: TMakeStudioPluginKind read FKind write FKind;
     property Registered: Boolean read FRegistered write FRegistered;
     property Filename: string read FFilename write FFilename;
+    // its commands in CommandTypes
+    property FirstCommand: Integer read FFirstCommand;
+    property CommandCount: Integer read FCommandCount;
   end;
 
 //Plugin List
@@ -184,7 +188,7 @@ type
 implementation
 
 uses
-  msApplication_impl, msResources, msUtils, System.Types, System.UITypes;
+  msApplication_impl, msProgram, msResources, msUtils, System.Types, System.UITypes;
 
 type
   Exception = SysUtils.Exception;
@@ -230,6 +234,7 @@ var
   proc: TMakeStudioDLLRegisterPluginProc;
 begin
   Result := -1;
+  FFirstCommand := CommandTypes.Count;
   try
     if Kind = pkWin32DLL then
     begin
@@ -259,6 +264,7 @@ begin
   except
     on E: Exception do AddLog(E.Message);
   end;
+  FCommandCount := CommandTypes.Count - FFirstCommand;
 end;
 
 function TMakeStudioPlugin.UnregisterPlugin: Integer;

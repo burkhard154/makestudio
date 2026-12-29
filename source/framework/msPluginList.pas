@@ -46,6 +46,7 @@ type
     btUpdateAll: TButton;
     btHomepage: TButton;
     btCatalog: TButton;
+    btNew: TButton;
     btClose: TButton;
     procedure FormCreate(Sender: TObject);
     procedure FormDestroy(Sender: TObject);
@@ -61,6 +62,7 @@ type
     procedure btUpdateAllClick(Sender: TObject);
     procedure btHomepageClick(Sender: TObject);
     procedure btCatalogClick(Sender: TObject);
+    procedure btNewClick(Sender: TObject);
   private
     FLink: IFormLink;
     FCatalog: TCatalog;
@@ -68,6 +70,7 @@ type
     FRows: TArray<TPluginRow>;
     FIsBusy: Boolean;
     FIsChanged: Boolean;
+    FCreated: string;
     FWaiting: TArray<TCatalogEntry>; // to be installed
     procedure LoadList;
     procedure CatalogLoaded(const ACatalog: TCatalog; const AError: string);
@@ -81,8 +84,9 @@ type
     procedure UpdateControls;
   end;
 
-// Returns True if plugins were installed, updated or removed
-function DlgPluginList(const ASearch: string = ''): Boolean;
+// Returns True if plugins were installed, updated, removed or created.
+// ACreated: folder of a new plugin
+function DlgPluginList(const ASearch: string; out ACreated: string): Boolean;
 
 implementation
 
@@ -90,7 +94,7 @@ implementation
 
 uses
   System.Math, System.StrUtils, Winapi.Windows, Winapi.ShellAPI,
-  msPluginFolders, msScriptFormat;
+  msPluginFolders, msScriptFormat, msEditNewPlugin;
 
 resourcestring
   stdPluginsLoading = 'Loading the catalog...';
@@ -130,7 +134,7 @@ type
     procedure Close;
   end;
 
-function DlgPluginList(const ASearch: string): Boolean;
+function DlgPluginList(const ASearch: string; out ACreated: string): Boolean;
 var
   Form: TFormPluginList;
 begin
@@ -139,6 +143,7 @@ begin
     Form.edSearch.Text := ASearch;
     Form.ShowModal;
     Result := Form.FIsChanged;
+    ACreated := Form.FCreated;
   finally
     Form.Free;
   end;
@@ -444,6 +449,7 @@ begin
   btRemove.Enabled := not FIsBusy and Row.CanRemove;
   btHomepage.Enabled := Row.Entry.Homepage <> '';
   btCatalog.Enabled := not FIsBusy;
+  btNew.Enabled := not FIsBusy or (FWaiting = nil);
   HasUpdates := False;
   for Other in FRows do
     HasUpdates := HasUpdates or Other.CanUpdate;
@@ -622,6 +628,16 @@ begin
   if GetSelected(Row) and (Row.Entry.Homepage <> '') then
     ShellExecute(Handle, 'open', PChar(Row.Entry.Homepage), nil, nil,
       SW_SHOWNORMAL);
+end;
+
+// Closes the list, the main window shows the new plugin
+procedure TFormPluginList.btNewClick(Sender: TObject);
+begin
+  FCreated := DlgNewPlugin;
+  if FCreated = '' then
+    Exit;
+  FIsChanged := True;
+  ModalResult := mrOk;
 end;
 
 procedure TFormPluginList.btCatalogClick(Sender: TObject);

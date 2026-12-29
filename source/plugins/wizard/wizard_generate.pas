@@ -98,6 +98,29 @@ begin
   CreateTemplateSourceFromRessource(AIdent, AFilename, AParameters);
 end;
 
+// Names and explanations for scripts. Not a source file: texts as they are
+procedure CreateCommands(const AFilename: string; AParameters: TStrings);
+var
+  Parameters: TStringList;
+  Name: string;
+begin
+  Parameters := TStringList.Create;
+  try
+    Parameters.Assign(AParameters);
+    Name := MakeValidIdent(Parameters.Values['PLUGINIDENTIFIER']);
+    Parameters.Values['PLUGINIDENTIFIER'] := Name;
+    Parameters.Values['SHORTNAME'] := LowerCase(Name + '.' +
+      Parameters.Values['COMMANDIDENTIFIER']);
+    // "|" separates several captions. BoolToStr like the other blocks
+    Name := Trim(Parameters.Values['COMMANDNAME']);
+    Parameters.Values['BLOCKCAPTION'] := BoolToStr((Name <> '') and
+      not Name.Contains('|'));
+    CreateTarget(sRESID_COMMANDS, AFilename, Parameters);
+  finally
+    Parameters.Free;
+  end;
+end;
+
 procedure CreateDelphiPlugin(const AFolder: string; AParameters: TStrings);
 var
   Parameters: TStringList;
@@ -144,6 +167,7 @@ begin
     Parameters.Values['USEMODULE'] := GetUses(sModulePas, '');
     CreateUnit(sRESID_DPR_PLUGIN, sPluginDpr);
     CreateUnit(sRESID_DPROJ_PLUGIN, sPluginDproj);
+    CreateCommands(Folder + Prefix + sPluginCommands, AParameters);
   finally
     Parameters.Free;
   end;
@@ -162,6 +186,7 @@ begin
     CreateTarget(sRESID_DFM_EDIT, ChangeFileExt(AEditFile, '.dfm'),
       Parameters);
     CreateTarget(sRESID_PAS_MODULE, AModuleFile, Parameters);
+    CreateCommands(ChangeFileExt(AModuleFile, sCommandsExt), AParameters);
   finally
     Parameters.Free;
   end;
@@ -181,6 +206,7 @@ begin
     CreateTarget(sRESID_CS_PLUGIN, Folder + Prefix + sPluginCs, Parameters);
     CreateTarget(sRESID_CS_COMMAND, Folder + Prefix + sModuleCs, Parameters);
     CreateTarget(sRESID_CS_INTERFACES, Folder + sInterfacesCs, Parameters);
+    CreateCommands(Folder + Prefix + sPluginCommands, AParameters);
   finally
     Parameters.Free;
   end;
@@ -193,6 +219,7 @@ begin
   Parameters := PrepareParameters(AParameters, True);
   try
     CreateTarget(sRESID_CS_COMMAND, AFilename, Parameters);
+    CreateCommands(ChangeFileExt(AFilename, sCommandsExt), AParameters);
   finally
     Parameters.Free;
   end;

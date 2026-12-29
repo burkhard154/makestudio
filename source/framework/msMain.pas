@@ -69,7 +69,7 @@ uses
   JvEmbeddedForms, JvDockSupportProc, JvMRUManager, JvAppStorage,
   JvAppRegistryStorage, JvFormPlacement, JvXPCore, JvExExtCtrls, JvControlBar,
   JvDockTree, mshelp, mshelpmerger, JvToolBar, JvComponentBase,
-  JclStrings, System.Actions, System.ImageList, msScriptView, msLanguage;
+  JclStrings, System.Actions, System.ImageList, msScriptView, msLanguage, msTour;
 
 type
   TDefaultDockProc = procedure of object;
@@ -179,6 +179,8 @@ type
     JvDragDrop1: TJvDragDrop;
     acHelp: TAction;
     Help1: TMenuItem;
+    acTour: TAction;
+    Introduction1: TMenuItem;
     JvToolBar1: TJvToolBar;
     ToolButton24: TToolButton;
     ToolButton25: TToolButton;
@@ -226,6 +228,7 @@ type
     Replace1: TMenuItem;
     N1: TMenuItem;
     procedure acHelpExecute(Sender: TObject);
+    procedure acTourExecute(Sender: TObject);
     procedure JvDragDrop1Drop(Sender: TObject; Pos: TPoint; Value: TStrings);
     procedure acDebugCurrentExecute(Sender: TObject);
     procedure acDebugNextExecute(Sender: TObject);
@@ -277,6 +280,11 @@ type
     FFilledCommands: Integer; // number of commands in the menus
     FScriptView: TScriptView;
     FScriptSplitter: TSplitter;
+    FTour: TFormTour;
+    FTourSplitter: TSplitter;
+    procedure ShowTour;
+    procedure TourAction(AAction: TTourAction; const AFilename: string);
+    procedure TourHide(Sender: TObject);
     procedure FillLanguages;
     procedure LanguageClick(Sender: TObject);
     procedure CreateScriptView;
@@ -339,7 +347,7 @@ uses
   msfrmLogbook, msfrmCommands, msfrmRunListListbox, Contnrs,
   msFrmSelectCommandTypeByExt, msScriptFormat, msAskInputs, msStoreSecret,
   msSecretList, msPluginList, msApprovalList, msScheduleList, msAiServiceList,
-  msLanguageSettings,
+  msLanguageSettings, msNewPlugin,
   System.Math;
 
 resourcestring
@@ -512,6 +520,8 @@ begin
 end;
 
 function TFormMain.LoadProgram(const AFilename: string): Boolean;
+var
+  Created: string;
 begin
   Result := Programhandler.LoadFromFile(AFilename);
   // a script can need several plugins
@@ -520,7 +530,7 @@ begin
     if (MessageDlg(AFilename + sLineBreak + sLineBreak +
       Programhandler.LoadError + sLineBreak + sLineBreak + stdSearchPlugin,
       mtError, [mbYes, mbNo], 0) <> mrYes) or
-      not DlgPluginList(Programhandler.MissingPlugin) then
+      not DlgPluginList(Programhandler.MissingPlugin, Created) then
       Exit;
     UpdatePlugins;
     Result := Programhandler.LoadFromFile(AFilename);
@@ -592,7 +602,9 @@ begin
       if FindCmdLineSwitch('e', ['-', '/'], True) then
         Forms.Application.Terminate;
     end;
-  end;
+  end
+  else if not WasTourShown then
+    ShowTour;
 end;
 
 procedure TFormMain.acLogbookExecute(Sender: TObject);
@@ -936,14 +948,24 @@ begin
 end;
 
 procedure TFormMain.acPluginsExecute(Sender: TObject);
+var
+  Created: string;
 begin
-  if DlgPluginList then
+  if DlgPluginList('', Created) then
   begin
     UpdatePlugins;
     Programhandler.CreateUnknownCommands;
     // the description of a command can have changed
     Programhandler.Refresh;
     UpdateCaption;
+  end;
+  if Created <> '' then
+  begin
+    if FTour <> nil then
+      FTour.PluginCreated(Created);
+    // the test shows how the new command is used
+    if CheckOpenModified and LoadProgram(PluginTestFile(Created)) then
+      JvMRUManager.Add(PluginTestFile(Created), 0);
   end;
 end;
 
@@ -1190,6 +1212,10 @@ begin
   UpdateActionList;
   acModulePath.Enabled := False; // !!! does not work yet
 
+  if FTour <> nil then
+    FTour.ProgramFinished(Programhandler.Filename,
+      not Programhandler.LastError.IsEmpty);
+
   Forms.Application.ProcessMessages;
 end;
 
@@ -1324,6 +1350,61 @@ begin
         li.Free;
       end;
     end;
+  end;
+end;
+
+procedure TFormMain.acTourExecute(Sender: TObject);
+begin
+  if (FTour <> nil) and FTour.Visible then
+    TourHide(nil)
+  else
+    ShowTour;
+end;
+
+procedure TFormMain.ShowTour;
+begin
+  if FTour = nil then
+  begin
+    FTour := TFormTour.Create(Self);
+    FTour.OnAction := TourAction;
+    FTour.OnHide := TourHide;
+    FTour.Parent := Self;
+    FTour.Align := alRight;
+    FTourSplitter := TSplitter.Create(Self);
+    FTourSplitter.Parent := Self;
+    FTourSplitter.Align := alRight;
+    FTourSplitter.Width := Splitter1.Width;
+    FTourSplitter.MinSize := FTour.Width * 3 div 4;
+    FTourSplitter.ResizeStyle := rsUpdate;
+  end;
+  FTour.Show;
+  FTourSplitter.Show;
+  FTourSplitter.Left := FTour.Left - 1; // next to it
+  acTour.Checked := True;
+  SetTourShown;
+end;
+
+procedure TFormMain.TourHide(Sender: TObject);
+begin
+  FTourSplitter.Hide;
+  FTour.Hide;
+  acTour.Checked := False;
+end;
+
+procedure TFormMain.TourAction(AAction: TTourAction; const AFilename: string);
+begin
+  case AAction of
+    taNew:
+      acNew.Execute;
+    taRun:
+      acRun.Execute;
+    taSave:
+      acSave.Execute;
+    taPlugins:
+      acPlugins.Execute;
+    taOpenTest, taOpenCommand:
+      if CheckOpenModified then
+        LoadProgram(AFilename);
   end;
 end;
 

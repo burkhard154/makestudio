@@ -3,6 +3,7 @@
 framework/ms*.pas
 framework/ms*.dfm
 !framework/msAiConsole.pas
+!framework/msCommandDraft.pas
 !framework/msDescribe.pas
 !framework/msMcpRuns.pas
 !framework/msMcpServer.pas

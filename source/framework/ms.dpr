@@ -461,6 +461,7 @@ begin
       Writeln('ms /ai    AI services for ai.ask and ai.extract');
       Writeln('ms /plugin new <folder> [/python]    create a plugin');
       Writeln('ms /plugin check <folder | name>');
+      Writeln('ms /plugin commands <DLL plugin> [<file>]    draft of the names for scripts');
       Writeln('ms /plugin list');
       Writeln('ms /plugin search [<text>]    plugins of the catalog');
       Writeln('ms /plugin install <name>');

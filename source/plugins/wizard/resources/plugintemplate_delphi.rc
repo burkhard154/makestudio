@@ -9,3 +9,4 @@ DFM_EDIT RCDATA template_Edit.dfm
 PAS_MODULE RCDATA template_Module.pas
 PAS_VARS RCDATA template_Vars.pas
 PAS_TLB RCDATA ..\..\..\framework\makestudio_TLB.pas
+COMMANDS_FILE RCDATA template_commands.commands

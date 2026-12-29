@@ -266,6 +266,13 @@
         <DCCReference Include="msAiServiceList.pas">
             <Form>FormAiServiceList</Form>
         </DCCReference>
+        <DCCReference Include="msNewPlugin.pas"/>
+        <DCCReference Include="msEditNewPlugin.pas">
+            <Form>FormNewPlugin</Form>
+        </DCCReference>
+        <DCCReference Include="msTour.pas">
+            <Form>FormTour</Form>
+        </DCCReference>
         <DCCReference Include="msEditAiService.pas">
             <Form>FormEditAiService</Form>
         </DCCReference>

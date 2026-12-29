@@ -4180,6 +4180,12 @@ object FormMain: TFormMain
       ImageIndex = 61
       OnExecute = acHelpExecute
     end
+    object acTour: TAction
+      Category = 'Help'
+      Caption = 'Introduction'
+      Hint = 'Shows step by step how Make Studio works'
+      OnExecute = acTourExecute
+    end
     object acComment: TAction
       Category = 'Edit'
       Caption = 'Switch active/passive'
@@ -4366,6 +4372,9 @@ object FormMain: TFormMain
     end
     object mnHelp: TMenuItem
       Caption = '&Help'
+      object Introduction1: TMenuItem
+        Action = acTour
+      end
       object Help1: TMenuItem
         Action = acHelp
       end

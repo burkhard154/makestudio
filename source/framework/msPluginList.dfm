@@ -143,6 +143,15 @@ object FormPluginList: TFormPluginList
     TabOrder = 6
     OnClick = btCatalogClick
   end
+  object btNew: TButton
+    Left = 442
+    Top = 432
+    Width = 95
+    Height = 25
+    Caption = 'Ne&w plugin...'
+    TabOrder = 7
+    OnClick = btNewClick
+  end
   object btClose: TButton
     Left = 549
     Top = 432
@@ -151,6 +160,6 @@ object FormPluginList: TFormPluginList
     Caption = 'Close'
     Cancel = True
     ModalResult = 2
-    TabOrder = 7
+    TabOrder = 8
   end
 end

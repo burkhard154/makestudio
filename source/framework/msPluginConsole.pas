@@ -18,15 +18,17 @@ implementation
 uses
   System.SysUtils, System.StrUtils, JclAnsiStrings, makestudio_TLB, msGlobals, msProgram,
   msUtils, msInputs, msScriptFormat, msPluginFolders, msDescribe,
-  msPluginCatalog, msPluginInstall;
+  msPluginCatalog, msPluginInstall, msNewPlugin, msCommandDraft;
 
 resourcestring
   stdPluginCreated = 'The plugin "%s" was created in %s';
+  stdPluginDraft = 'The file %s was created. It describes: %s' + sLineBreak +
+    'Check the names and types, add the explanations, and copy it next to ' +
+    'the plugin';
   stdPluginNext = 'Test:  ms "%0:s\test\test.ms"' + sLineBreak +
     'Check: ms /plugin check "%0:s"' + sLineBreak +
     'Use:   use "%0:s"' + sLineBreak +
     'Or copy the folder to %1:s';
-  stdPluginExists = 'The folder "%s" already exists';
   stdPluginNone = 'No plugins are installed. Possible folders:';
   stdPluginUnknown = 'There is no folder "%0:s", and no plugin "%0:s" is ' +
     'installed';
@@ -36,6 +38,7 @@ resourcestring
   stdPluginParameters = 'Usage:' + sLineBreak +
     'ms /plugin new <folder> [/python | /powershell]' + sLineBreak +
     'ms /plugin check <folder | name>' + sLineBreak + 'ms /plugin list' +
+    sLineBreak + 'ms /plugin commands <plugin with a DLL> [<file>]' +
     sLineBreak + 'ms /plugin search [<text>]' + sLineBreak +
     'ms /plugin install <name> [/force]' + sLineBreak +
     'ms /plugin update [<name>] [/force]' + sLineBreak +
@@ -54,83 +57,6 @@ resourcestring
   stdPluginNeeds = 'Needs: %s';
   stdPluginForce = 'Add /force to do it anyway. The changes will be lost';
 
-// Files of a new plugin. The names of the command and of the plugin are
-// inserted with Format, except into the code
-const
-  CommandFile = 'makestudio 5'#13#10 +
-    #13#10 +
-    'description "Counts the lines of a text file"'#13#10 +
-    'input FILE'#13#10 +
-    '  description: "Text file"'#13#10 +
-    '  type: file'#13#10 +
-    'input SKIP_EMPTY = false'#13#10 +
-    '  description: "Do not count empty lines"'#13#10 +
-    'result LINES'#13#10 +
-    '  description: "Number of lines"'#13#10 +
-    #13#10 +
-    '%0:s-file "count-lines.%1:s"'#13#10 +
-    '  inputs: ['#13#10 +
-    '    "FILE" -> "%%FILE%%"'#13#10 +
-    '    "SKIP_EMPTY" -> "%%SKIP_EMPTY%%"'#13#10 +
-    '  ]'#13#10 +
-    '  results: ["LINES" -> "LINES"]'#13#10;
-
-  TestFile = 'makestudio 5'#13#10 +
-    #13#10 +
-    '# Start it with: ms test.ms'#13#10 +
-    'use ".."'#13#10 +
-    #13#10 +
-    '%0:s.count-lines "lines.txt"'#13#10 +
-    '  skip-empty: true'#13#10 +
-    '  result: LINES'#13#10 +
-    'if LINES <> "2"'#13#10 +
-    '  raise "2 lines are expected instead of %%LINES%%"'#13#10 +
-    'end'#13#10;
-
-  ReadmeFile = '# %0:s'#13#10 +
-    #13#10 +
-    'Plugin for Make Studio. Every script (`*.ms`) in this folder is a command:'#13#10 +
-    #13#10 +
-    '```'#13#10 +
-    'use "path\%0:s"'#13#10 +
-    #13#10 +
-    '%0:s.count-lines "readme.txt"'#13#10 +
-    '  skip-empty: true'#13#10 +
-    '  result: LINES'#13#10 +
-    '```'#13#10 +
-    #13#10 +
-    '`use` is not needed if the folder is installed in `%%APPDATA%%\MakeStudio\plugins`.'#13#10 +
-    #13#10 +
-    '- Test: `ms test\test.ms`'#13#10 +
-    '- Check: `ms /plugin check .`'#13#10 +
-    '- Guide: https://github.com/burkhard154/makestudio/blob/master/doc/plugins.md'#13#10;
-
-  PowerShellFile = '# The inputs are variables which begin with MS_'#13#10 +
-    '$lines = @([IO.File]::ReadAllLines($env:MS_FILE))'#13#10 +
-    'if ($env:MS_SKIP_EMPTY -eq ''true'') {'#13#10 +
-    '  $lines = @($lines | Where-Object { $_.Trim() })'#13#10 +
-    '}'#13#10 +
-    'Write-Output "$($lines.Count) lines"'#13#10 +
-    #13#10 +
-    '# The results are written to the file MS_RESULTS as JSON'#13#10 +
-    '@{ LINES = $lines.Count } | ConvertTo-Json | Set-Content $env:MS_RESULTS'#13#10;
-
-  PythonFile = 'import json'#13#10 +
-    'import os'#13#10 +
-    #13#10 +
-    '# The inputs are variables which begin with MS_'#13#10 +
-    'with open(os.environ["MS_FILE"], encoding="utf-8") as file:'#13#10 +
-    '    lines = file.read().splitlines()'#13#10 +
-    'if os.environ["MS_SKIP_EMPTY"].lower() == "true":'#13#10 +
-    '    lines = [line for line in lines if line.strip()]'#13#10 +
-    'print(len(lines), "lines")'#13#10 +
-    #13#10 +
-    '# The results are written to the file MS_RESULTS as JSON'#13#10 +
-    'with open(os.environ["MS_RESULTS"], "w", encoding="utf-8") as file:'#13#10 +
-    '    json.dump({"LINES": len(lines)}, file)'#13#10;
-
-  LinesFile = 'one'#13#10#13#10'two'#13#10;
-
 procedure Print(const AText: string);
 begin
   Writeln(StrAnsiToOem(AnsiString(AText)));
@@ -138,25 +64,10 @@ end;
 
 procedure NewPlugin(const AFolder: string; AIsPython: Boolean);
 var
-  Folder, Name, Extension, Language: string;
+  Folder: string;
 begin
-  Folder := ExcludeTrailingPathDelimiter(ExpandFileName(AFolder));
-  Name := ExtractFileName(Folder);
-  CheckPluginName(Name);
-  if DirectoryExists(Folder) or FileExists(Folder) then
-    raise Exception.CreateFmt(stdPluginExists, [Folder]);
-  if not ForceDirectories(Folder + '\test') then
-    RaiseLastOSError;
-  Extension := IfThen(AIsPython, 'py', 'ps1');
-  Language := IfThen(AIsPython, 'python', 'powershell');
-  SaveScriptText(Format(CommandFile, [Language, Extension]),
-    Folder + '\count-lines.ms');
-  SaveScriptText(IfThen(AIsPython, PythonFile, PowerShellFile),
-    Folder + '\count-lines.' + Extension);
-  SaveScriptText(Format(ReadmeFile, [Name]), Folder + '\README.md');
-  SaveScriptText(Format(TestFile, [Name]), Folder + '\test\test.ms');
-  SaveScriptText(LinesFile, Folder + '\test\lines.txt');
-  Print(Format(stdPluginCreated, [Name, Folder]));
+  Folder := CreatePlugin(AFolder, AIsPython);
+  Print(Format(stdPluginCreated, [ExtractFileName(Folder), Folder]));
   Print(Format(stdPluginNext, [AFolder, UserPluginsFolder]));
 end;
 
@@ -392,6 +303,26 @@ begin
   Result := 1;
 end;
 
+// Descriptions for the commands of a DLL
+procedure CreateDraft(const APlugin, ATarget: string);
+var
+  Filename: string;
+  Names: TArray<string>;
+begin
+  InitGlobals(mkCommandLine);
+  try
+    InitializeApplication;
+    try
+      Filename := SaveCommandDraft(APlugin, ATarget, Names);
+    finally
+      FinalizeApplication;
+    end;
+  finally
+    FreeGlobals;
+  end;
+  Print(Format(stdPluginDraft, [Filename, string.Join(', ', Names)]));
+end;
+
 function RunPluginCommand: Integer;
 var
   Command, Name: string;
@@ -414,6 +345,8 @@ begin
     NewPlugin(ParamStr(3), SameText(ParamStr(4), '/python'))
   else if SameText(Command, 'check') and (ParamCount = 3) then
     Result := Ord(not CheckPlugin(ParamStr(3)))
+  else if SameText(Command, 'commands') and (ParamCount in [3, 4]) then
+    CreateDraft(ParamStr(3), ParamStr(4))
   else if SameText(Command, 'list') and (ParamCount = 2) then
     ListPlugins
   else if SameText(Command, 'search') and (Count <= 3) and not IsForced then

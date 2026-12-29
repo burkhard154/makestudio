@@ -1,0 +1,901 @@
+(*-----------------------------------------------------------------------------
+Make Studio - https://github.com/burkhard154/makestudio
+Copyright (c) 2026 Burkhard Schranz
+Released under the MIT License, see LICENSE.
+
+Introduction for new users: a panel next to the program. Its steps are done in the
+real program, the panel notices when a step is finished.
+-----------------------------------------------------------------------------*)
+
+unit msTour;
+
+interface
+
+uses
+  System.SysUtils, System.Classes, System.Types, Vcl.Controls, Vcl.Forms,
+  Vcl.StdCtrls, Vcl.ExtCtrls, Vcl.Graphics, msLanguage;
+
+type
+  TTourAction = (taNone, taNew, taRun, taSave, taPlugins, taOpenTest,
+    taOpenCommand);
+  TTourActionEvent = procedure(AAction: TTourAction; const AFilename: string)
+    of object;
+  TTourCheck = (tcNone, tcEmpty, tcMessage, tcRun, tcChanged, tcVariable,
+    tcRunVariable, tcSaved, tcPluginDialog, tcPluginList, tcPluginCreated,
+    tcOwnDialog, tcCommandOpen, tcTextChanged, tcTestRun);
+  TTourChapter = (tcFirst, tcSources, tcPlugin);
+
+  TTourStep = record
+    Chapter: TTourChapter;
+    Title, Text, Task, Code: string;
+    Action: TTourAction;
+    Check: TTourCheck;
+    HasTable: Boolean;
+  end;
+
+  TFormTour = class(TLocalizedForm)
+    lbHead: TLabel;
+    btHide: TButton;
+    sbPage: TScrollBox;
+    lbTitle: TLabel;
+    lbText: TLabel;
+    lbCode: TLabel;
+    lbTaskHead: TLabel;
+    lbTask: TLabel;
+    btAction: TButton;
+    lbDone: TLabel;
+    btBack: TButton;
+    btNext: TButton;
+    btOverview: TButton;
+    Timer: TTimer;
+    procedure FormCreate(Sender: TObject);
+    procedure FormResize(Sender: TObject);
+    procedure btHideClick(Sender: TObject);
+    procedure btBackClick(Sender: TObject);
+    procedure btNextClick(Sender: TObject);
+    procedure btOverviewClick(Sender: TObject);
+    procedure btActionClick(Sender: TObject);
+    procedure TimerTimer(Sender: TObject);
+  private
+    FSteps: TArray<TTourStep>;
+    FIndex: Integer; // -1: overview
+    FIsDone: Boolean;
+    FText: string; // program at the beginning of the step
+    FRuns, FRunsBefore: Integer; // without an error
+    FLastRun: string; // file
+    FPluginFolder: string;
+    FChapters: array [TTourChapter] of TButton;
+    FMarks: array [TTourChapter] of TLabel;
+    FCells: TArray<TLabel>;
+    FOnAction: TTourActionEvent;
+    FOnHide: TNotifyEvent;
+    procedure AddSteps;
+    procedure CreateOverview;
+    procedure ChapterClick(Sender: TObject);
+    procedure ShowStep(AIndex: Integer);
+    procedure FillTable;
+    procedure Arrange;
+    procedure UpdateState;
+    function CheckStep: Boolean;
+    function IsChapterDone(AChapter: TTourChapter): Boolean;
+    function ActionFile: string;
+  public
+    procedure GoToChapter(AChapter: TTourChapter);
+    // The main window reports what the panel cannot see
+    procedure ProgramFinished(const AFilename: string; AHasError: Boolean);
+    procedure PluginCreated(const AFolder: string);
+    property Steps: TArray<TTourStep> read FSteps;
+    property Index: Integer read FIndex write ShowStep;
+    property IsDone: Boolean read FIsDone;
+    property OnAction: TTourActionEvent read FOnAction write FOnAction;
+    property OnHide: TNotifyEvent read FOnHide write FOnHide;
+  end;
+
+// False: never started before
+function WasTourShown: Boolean;
+procedure SetTourShown;
+
+implementation
+
+{$R *.dfm}
+
+uses
+  Winapi.Windows, System.StrUtils, System.Win.Registry, msGlobals, msProgram,
+  msUtils, msScriptFormat, msAskInputs, msPluginList, msNewPlugin,
+  msResources;
+
+resourcestring
+  stdTourOverviewTitle = 'Welcome to Make Studio';
+  stdTourOverviewText =
+    'Make Studio does work which has to be repeated: it runs a list of ' +
+    'commands, from starting a program to sending an e-mail.'#13#10#13#10 +
+    'This introduction shows how it works. You do the steps yourself in the ' +
+    'program next to it. Choose a chapter:';
+  stdTourOverviewHint =
+    'You can close the introduction at any time. It is in the menu Help.';
+  stdTourChapterFirst = 'Your first program';
+  stdTourChapterSources = 'Where the commands come from';
+  stdTourChapterPlugin = 'Create your own plugin';
+  stdTourStep = 'Step %d of %d';
+  stdTourDone = 'Done';
+  stdTourOpen = 'Not done yet';
+  stdTourNext = '&Next >';
+  stdTourFinish = '&Finish';
+  stdTourActionNew = 'New program';
+  stdTourActionRun = 'Run';
+  stdTourActionSave = 'Save...';
+  stdTourActionPlugins = 'Open the list of plugins';
+  stdTourActionTest = 'Open the test program';
+  stdTourActionCommand = 'Open the command';
+  stdTourTable =
+    '|Plugin with a DLL|External plugin' + '~' +
+    'Settings|in the code of the DLL|input, secret and result in the .ms file' + '~' +
+    'Dialog|drawn by the developer|built by Make Studio' + '~' +
+    'Translation|in the DLL|lang\de.json' + '~' +
+    'Name in a program|.commands file|folder and file name' + '~' +
+    'Explanation for the AI|.commands file|description in the .ms file' + '~' +
+    'Developer needs|Delphi, C# or C++|any language, or none';
+  stdTourEmptyTitle =
+    'An empty program';
+  stdTourEmptyText =
+    'A program is a list of commands. Make Studio runs them from top ' +
+    'to bottom.'#13#10#13#10 +
+    'On the left are the commands which are available. In the middle ' +
+    'is your program. Next to it you see the same program as text, ' +
+    'this is what gets saved. At the bottom is the output.';
+  stdTourEmptyTask =
+    'Start with an empty program: menu File / New.';
+  stdTourMessageTitle =
+    'Insert a command';
+  stdTourMessageText =
+    'Every command has a dialog with its settings. It opens when you ' +
+    'insert the command.';
+  stdTourMessageTask =
+    'Double-click "Messagebox" in the category "Dialogs" on the left. ' +
+    'Enter a text, for example "Hello", and press Ok.';
+  stdTourRunTitle =
+    'Run the program';
+  stdTourRunText =
+    'The command which is running is marked in the list. The output ' +
+    'at the bottom shows what happened, also if there is an error.';
+  stdTourRunTask =
+    'Press F9 and close the message with OK.';
+  stdTourChangeTitle =
+    'Change a command';
+  stdTourChangeText =
+    'The dialog is always available. Watch the text of the program ' +
+    'while you do it: it changes together with the list.';
+  stdTourChangeTask =
+    'Double-click the message in your program and change its text.';
+  stdTourVariableTitle =
+    'Remember a value';
+  stdTourVariableText =
+    'A variable is a name for a value which you use in several ' +
+    'places, for example a version or a folder.'#13#10#13#10 +
+    'New commands are inserted below the selected one. The variable ' +
+    'must be set before the message, so it has to move up.';
+  stdTourVariableTask =
+    'Double-click "Set variable" in the category "System" on the ' +
+    'left. Enter NAME as the variable and your name as the new ' +
+    'value. Then click the new command in your program and move it ' +
+    'above the message with Ctrl+Up.';
+  stdTourUseVariableTitle =
+    'Use the variable';
+  stdTourUseVariableText =
+    '%NAME% in a text is replaced by the value when the program runs. ' +
+    'This works in almost all settings of all commands.';
+  stdTourUseVariableTask =
+    'Change the text of the message to "Hello %NAME%" and run the ' +
+    'program with F9.';
+  stdTourSaveTitle =
+    'Save the program';
+  stdTourSaveText =
+    'Programs are saved as readable text with the extension .ms. You ' +
+    'can open such a file in any editor, compare versions and show ' +
+    'it to a colleague.'#13#10#13#10 +
+    'Files with the extension .jmk are the format of earlier ' +
+    'versions. Make Studio still opens them.';
+  stdTourSaveTask =
+    'Save the program with Ctrl+S in a folder of your choice.';
+  stdTourThreeTitle =
+    'Three sources';
+  stdTourThreeText =
+    'The commands on the left come from three places:'#13#10#13#10 +
+    '1. Built in: variables, conditions, loops, errors, starting ' +
+    'programs, AI. They are always there.'#13#10#13#10 +
+    '2. Plugins with a DLL: messages, ZIP, e-mail, Delphi, Inno Setup ' +
+    'and others. A developer programs them, for example in Delphi, C# ' +
+    'or C++. The files are in the program folder (*.jpl).'#13#10#13#10 +
+    '3. External plugins, also called extensions: a folder with ' +
+    'scripts, no DLL. The folder is the category, every script in it ' +
+    'is a command. "http" and "github" are such plugins.';
+  stdTourDialogsTitle =
+    'Where the dialogs come from';
+  stdTourDialogsText =
+    'With a DLL, the developer draws the dialog. The settings are in ' +
+    'the code of the DLL.'#13#10#13#10 +
+    'With an external plugin nobody draws a dialog. Make Studio ' +
+    'builds it from the lines "input", "secret" and "result" at the ' +
+    'beginning of the script: one line, one field.';
+  stdTourDialogsTask =
+    'Double-click "download" in the category "http" on the left, ' +
+    'and compare the dialog with these lines. Close it with Cancel.';
+  stdTourCompareTitle =
+    'The two kinds compared';
+  stdTourCompareText =
+    'Both kinds look the same in a program. The difference is where ' +
+    'the information about a command is.';
+  stdTourCommandsTitle =
+    'What is a .commands file?';
+  stdTourCommandsText =
+    'A command from a DLL has names like "dialogs.msgbox" and ' +
+    '"ReturnValue", which only its developer knows. The .commands ' +
+    'file next to the DLL gives them short names, so that the text of ' +
+    'a program is easy to read. It also contains the explanations ' +
+    'which an AI tool reads.'#13#10#13#10 +
+    'It has nothing to do with the dialog. Without this file the ' +
+    'command works too, but with the original names and without ' +
+    '"result:".'#13#10#13#10 +
+    'The developer of the DLL writes it. The code wizard in the menu ' +
+    'Extra creates one for a new plugin, and "ms /plugin commands" ' +
+    'writes a draft for an existing DLL. An external plugin does not ' +
+    'need it, everything is in the script.';
+  stdTourCatalogTitle =
+    'The catalog';
+  stdTourCatalogText =
+    'The catalog is a list of external plugins on the internet, ' +
+    'together with their files. Make Studio loads it when you open ' +
+    'the dialog.'#13#10#13#10 +
+    'You select a plugin there and install it. Its folder is then ' +
+    'copied to your computer, and its commands appear on the left. ' +
+    'You can also use a catalog of your company, it is just a folder ' +
+    'or a web address.';
+  stdTourCatalogTask =
+    'Open the list with the menu Extra / Plugins..., look at a plugin ' +
+    'and close the list again.';
+  stdTourWhatTitle =
+    'What you will build';
+  stdTourWhatText =
+    'In this chapter you create an external plugin of your own: the ' +
+    'command "textfile.count-lines". It counts the lines of a text ' +
+    'file.'#13#10#13#10 +
+    'The work is done by PowerShell or Python. You do not have to ' +
+    'know these languages for this chapter, the example already ' +
+    'works.'#13#10#13#10 +
+    'The plugin consists of these files:';
+  stdTourWhatCode =
+    'textfile\'#13#10 +
+    '  count-lines.ms    the command: its fields'#13#10 +
+    '  count-lines.ps1   the work'#13#10 +
+    '  README.md         explanation for others'#13#10 +
+    '  test\'#13#10 +
+    '    test.ms         tries the command'#13#10 +
+    '    lines.txt       data for the test';
+  stdTourCreateTitle =
+    'Create the plugin';
+  stdTourCreateText =
+    'The new plugin is saved in the folder for your plugins. Every ' +
+    'program can use it from there.';
+  stdTourCreateTask =
+    'Open the menu Extra / Plugins..., press "New plugin...", keep ' +
+    'the name "textfile" and press "Create".';
+  stdTourUseTitle =
+    'Use the new command';
+  stdTourUseText =
+    'Make Studio has opened the test program of the plugin. It uses ' +
+    'the new command like any other one. The command is also in the ' +
+    'list on the left, in the category with the name of your plugin.';
+  stdTourUseTask =
+    'Double-click the command "textfile.count-lines" in the test ' +
+    'program. Look at the dialog, nobody has drawn it. Then close it.';
+  stdTourLookTitle =
+    'Look behind it';
+  stdTourLookText =
+    'The command itself is a program too. The lines at the beginning ' +
+    'describe it: "description", "input" and "result". Below them is ' +
+    'what it does: it starts the PowerShell file and passes the ' +
+    'values on.';
+  stdTourLookTask =
+    'Open the command and compare its text with the dialog you have ' +
+    'just seen.';
+  stdTourEditTitle =
+    'Change it';
+  stdTourEditText =
+    'Now make it your own. Every change to these lines changes the ' +
+    'dialog.';
+  stdTourEditTask =
+    'Double-click the first command "Description" in the list, change ' +
+    'the text and save with Ctrl+S.';
+  stdTourSeeTitle =
+    'See the change';
+  stdTourSeeText =
+    'You do not have to build or install anything. Make Studio reads ' +
+    'the script again.';
+  stdTourSeeTask =
+    'Open the test program again and double-click ' +
+    '"textfile.count-lines". Your text is at the top of the dialog.';
+  stdTourTestTitle =
+    'Test it';
+  stdTourTestText =
+    'The test counts the lines of a small file and stops with an ' +
+    'error if the number is wrong. Run it after every change.';
+  stdTourTestTask =
+    'Run the test program with F9. There must not be an error.';
+  stdTourNextTitle =
+    'How to go on';
+  stdTourNextText =
+    'For a command of your own, change the lines "input" and "result" ' +
+    'and the PowerShell or Python file. A second .ms file in the ' +
+    'folder is a second command.'#13#10#13#10 +
+    'To pass the plugin on, copy its folder. Others put it into their ' +
+    'plugin folder, or next to their program and use it with the ' +
+    'command "use". A plugin for everybody belongs into the catalog.'#13#10#13#10 +
+    '"ms /plugin check" finds mistakes in a plugin. The file ' +
+    '"plugins.md" in the documentation describes everything, also ' +
+    'translations.';
+
+const
+  ShownValue = 'TourShown';
+  DoneValue = 'TourDone';
+  PluginValue = 'TourPlugin';
+  IdMessage = 'dialogs.msgbox';
+  IdSetVariable = 'jvcsmak.setvariable';
+  ChapterIds: array [TTourChapter] of string = ('first', 'sources', 'plugin');
+  ColumnCount = 3;
+
+{ Settings }
+
+function ReadSetting(const AName: string): string;
+var
+  Reg: TRegistry;
+begin
+  Result := '';
+  Reg := TRegistry.Create(KEY_READ);
+  try
+    Reg.RootKey := HKEY_CURRENT_USER;
+    if Reg.OpenKeyReadOnly(GetMakeStudioBaseRegistryKey) and
+      (Reg.GetDataType(AName) = rdString) then
+      Result := Reg.ReadString(AName);
+  finally
+    Reg.Free;
+  end;
+end;
+
+procedure WriteSetting(const AName, AValue: string);
+var
+  Reg: TRegistry;
+begin
+  Reg := TRegistry.Create;
+  try
+    Reg.RootKey := HKEY_CURRENT_USER;
+    if Reg.OpenKey(GetMakeStudioBaseRegistryKey, True) then
+      Reg.WriteString(AName, AValue);
+  finally
+    Reg.Free;
+  end;
+end;
+
+function WasTourShown: Boolean;
+begin
+  Result := ReadSetting(ShownValue) <> '';
+end;
+
+procedure SetTourShown;
+begin
+  WriteSetting(ShownValue, '1');
+end;
+
+{ Program }
+
+function FindCommand(const AIdentifier: string): Integer;
+begin
+  for Result := 0 to Programhandler.Count - 1 do
+    if SameText(Programhandler.Items[Result].Identifier, AIdentifier) then
+      Exit;
+  Result := -1;
+end;
+
+function ReadParam(AIndex: Integer; const AName: string): string;
+begin
+  Result := '';
+  if AIndex >= 0 then
+    Result := Programhandler.Items[AIndex].GetParam(AName);
+end;
+
+function GetProgramText: string;
+var
+  Lines: TStringList;
+begin
+  Lines := TStringList.Create;
+  try
+    Programhandler.SaveToStrings(Lines);
+    Result := Lines.Text;
+  finally
+    Lines.Free;
+  end;
+end;
+
+// A variable is set before the first message
+function HasVariable: Boolean;
+var
+  I: Integer;
+begin
+  I := FindCommand(IdSetVariable);
+  Result := (I >= 0) and (I < FindCommand(IdMessage)) and
+    (Trim(ReadParam(I, 'Varname')) <> '');
+end;
+
+function UsesVariable: Boolean;
+begin
+  Result := HasVariable and ContainsText(ReadParam(FindCommand(IdMessage),
+    'Text'), '%' + Trim(ReadParam(FindCommand(IdSetVariable), 'Varname'))
+    + '%');
+end;
+
+{ TFormTour }
+
+procedure TFormTour.FormCreate(Sender: TObject);
+begin
+  FPluginFolder := ReadSetting(PluginValue);
+  AddSteps;
+  CreateOverview;
+  ShowStep(-1);
+end;
+
+procedure TFormTour.AddSteps;
+
+  procedure Add(AChapter: TTourChapter; const ATitle, AText, ATask,
+    ACode: string; AAction: TTourAction; ACheck: TTourCheck;
+    AHasTable: Boolean = False);
+  var
+    Step: TTourStep;
+  begin
+    Step.Chapter := AChapter;
+    Step.Title := ATitle;
+    Step.Text := AText;
+    Step.Task := ATask;
+    Step.Code := ACode;
+    Step.Action := AAction;
+    Step.Check := ACheck;
+    Step.HasTable := AHasTable;
+    FSteps := FSteps + [Step];
+  end;
+
+begin
+  Add(tcFirst, stdTourEmptyTitle, stdTourEmptyText, stdTourEmptyTask,
+    '',
+    taNew, tcEmpty);
+  Add(tcFirst, stdTourMessageTitle, stdTourMessageText, stdTourMessageTask,
+    '',
+    taNone, tcMessage);
+  Add(tcFirst, stdTourRunTitle, stdTourRunText, stdTourRunTask,
+    '',
+    taRun, tcRun);
+  Add(tcFirst, stdTourChangeTitle, stdTourChangeText, stdTourChangeTask,
+    '',
+    taNone, tcChanged);
+  Add(tcFirst, stdTourVariableTitle, stdTourVariableText, stdTourVariableTask,
+    '',
+    taNone, tcVariable);
+  Add(tcFirst, stdTourUseVariableTitle, stdTourUseVariableText, stdTourUseVariableTask,
+    'set NAME = "Anna"'#13#10 +
+    'message "Hello %NAME%"',
+    taRun, tcRunVariable);
+  Add(tcFirst, stdTourSaveTitle, stdTourSaveText, stdTourSaveTask,
+    '',
+    taSave, tcSaved);
+  Add(tcSources, stdTourThreeTitle, stdTourThreeText, '',
+    '',
+    taNone, tcNone);
+  Add(tcSources, stdTourDialogsTitle, stdTourDialogsText, stdTourDialogsTask,
+    'description "Saves the content of a web address in a file"'#13#10 +
+    ''#13#10 +
+    'input URL'#13#10 +
+    '  description: "Address, http:// or https://"'#13#10 +
+    'input TIMEOUT = 60'#13#10 +
+    '  description: "Seconds without an answer"'#13#10 +
+    'result SIZE'#13#10 +
+    '  description: "Bytes"',
+    taNone, tcPluginDialog);
+  Add(tcSources, stdTourCompareTitle, stdTourCompareText, '',
+    '',
+    taNone, tcNone, True);
+  Add(tcSources, stdTourCommandsTitle, stdTourCommandsText, '',
+    '[message]'#13#10 +
+    'type=dialogs.msgbox'#13#10 +
+    'main=Text, text'#13#10 +
+    'variable=ReturnValue, text'#13#10 +
+    'help=Shows a message',
+    taNone, tcNone);
+  Add(tcSources, stdTourCatalogTitle, stdTourCatalogText, stdTourCatalogTask,
+    '',
+    taPlugins, tcPluginList);
+  Add(tcPlugin, stdTourWhatTitle, stdTourWhatText, '',
+    stdTourWhatCode,
+    taNone, tcNone);
+  Add(tcPlugin, stdTourCreateTitle, stdTourCreateText, stdTourCreateTask,
+    '',
+    taPlugins, tcPluginCreated);
+  Add(tcPlugin, stdTourUseTitle, stdTourUseText, stdTourUseTask,
+    '',
+    taOpenTest, tcOwnDialog);
+  Add(tcPlugin, stdTourLookTitle, stdTourLookText, stdTourLookTask,
+    'description "Counts the lines of a text file"'#13#10 +
+    ''#13#10 +
+    'input FILE type: file'#13#10 +
+    '  description: "Text file"'#13#10 +
+    'result LINES'#13#10 +
+    '  description: "Number of lines"',
+    taOpenCommand, tcCommandOpen);
+  Add(tcPlugin, stdTourEditTitle, stdTourEditText, stdTourEditTask,
+    '',
+    taOpenCommand, tcTextChanged);
+  Add(tcPlugin, stdTourSeeTitle, stdTourSeeText, stdTourSeeTask,
+    '',
+    taOpenTest, tcOwnDialog);
+  Add(tcPlugin, stdTourTestTitle, stdTourTestText, stdTourTestTask,
+    '',
+    taRun, tcTestRun);
+  Add(tcPlugin, stdTourNextTitle, stdTourNextText, '',
+    'ms /plugin check textfile',
+    taNone, tcNone);
+end;
+
+procedure TFormTour.CreateOverview;
+const
+  Captions: array [TTourChapter] of PResStringRec = (@stdTourChapterFirst,
+    @stdTourChapterSources, @stdTourChapterPlugin);
+var
+  C: TTourChapter;
+begin
+  for C := Low(C) to High(C) do
+  begin
+    FChapters[C] := TButton.Create(Self);
+    FChapters[C].Parent := sbPage;
+    FChapters[C].Caption := Format('&%d  %s', [Ord(C) + 1,
+      LoadResString(Captions[C])]);
+    FChapters[C].Tag := Ord(C);
+    FChapters[C].OnClick := ChapterClick;
+    FMarks[C] := TLabel.Create(Self);
+    FMarks[C].Parent := sbPage;
+    FMarks[C].Font.Color := lbDone.Font.Color;
+    FMarks[C].Caption := #$2713;
+  end;
+end;
+
+procedure TFormTour.ChapterClick(Sender: TObject);
+begin
+  GoToChapter(TTourChapter(TButton(Sender).Tag));
+end;
+
+procedure TFormTour.GoToChapter(AChapter: TTourChapter);
+var
+  I: Integer;
+begin
+  for I := 0 to High(FSteps) do
+    if FSteps[I].Chapter = AChapter then
+    begin
+      ShowStep(I);
+      Exit;
+    end;
+end;
+
+function TFormTour.IsChapterDone(AChapter: TTourChapter): Boolean;
+begin
+  Result := MatchStr(ChapterIds[AChapter], ReadSetting(DoneValue).Split([',']));
+end;
+
+procedure TFormTour.ShowStep(AIndex: Integer);
+const
+  Actions: array [TTourAction] of PResStringRec = (nil, @stdTourActionNew,
+    @stdTourActionRun, @stdTourActionSave, @stdTourActionPlugins,
+    @stdTourActionTest, @stdTourActionCommand);
+var
+  Step: TTourStep;
+  C: TTourChapter;
+  I, First, Last: Integer;
+begin
+  FIndex := AIndex;
+  FIsDone := False;
+  FText := GetProgramText;
+  FRunsBefore := FRuns;
+  for C := Low(C) to High(C) do
+  begin
+    FChapters[C].Visible := FIndex < 0;
+    FMarks[C].Visible := (FIndex < 0) and IsChapterDone(C);
+  end;
+  btBack.Visible := FIndex >= 0;
+  btNext.Visible := FIndex >= 0;
+  btOverview.Visible := FIndex >= 0;
+  if FIndex < 0 then
+  begin
+    Step := Default (TTourStep);
+    lbHead.Caption := Caption;
+    Step.Title := stdTourOverviewTitle;
+    Step.Text := stdTourOverviewText;
+    Step.Task := stdTourOverviewHint;
+  end
+  else
+  begin
+    Step := FSteps[FIndex];
+    First := FIndex;
+    while (First > 0) and (FSteps[First - 1].Chapter = Step.Chapter) do
+      Dec(First);
+    Last := FIndex;
+    while (Last < High(FSteps)) and (FSteps[Last + 1].Chapter = Step.Chapter) do
+      Inc(Last);
+    lbHead.Caption := Format(stdTourStep, [FIndex - First + 1,
+      Last - First + 1]);
+    btBack.Enabled := FIndex > First;
+    btNext.Caption := IfThen(FIndex = Last, stdTourFinish, stdTourNext);
+  end;
+  lbTitle.Caption := Step.Title;
+  lbText.Caption := Step.Text;
+  lbCode.Caption := Step.Code;
+  lbCode.Visible := Step.Code <> '';
+  lbTask.Caption := Step.Task;
+  lbTask.Visible := Step.Task <> '';
+  lbTaskHead.Visible := lbTask.Visible and (FIndex >= 0);
+  btAction.Visible := Step.Action <> taNone;
+  if btAction.Visible then
+    btAction.Caption := LoadResString(Actions[Step.Action]);
+  lbDone.Visible := Step.Check <> tcNone;
+  for I := 0 to High(FCells) do
+    FCells[I].Free;
+  FCells := nil;
+  if Step.HasTable then
+    FillTable;
+  sbPage.VertScrollBar.Position := 0;
+  UpdateState;
+  Arrange;
+end;
+
+procedure TFormTour.FillTable;
+var
+  Row, Text: string;
+  Cell: TLabel;
+begin
+  for Row in string(stdTourTable).Split(['~']) do
+    for Text in Row.Split(['|']) do
+    begin
+      Cell := TLabel.Create(Self);
+      Cell.Parent := sbPage;
+      Cell.AutoSize := False;
+      Cell.WordWrap := True;
+      Cell.ShowAccelChar := False;
+      Cell.Caption := Text;
+      if (Length(FCells) < ColumnCount) or (Length(FCells) mod ColumnCount = 0)
+      then
+        Cell.Font.Style := [fsBold];
+      FCells := FCells + [Cell];
+    end;
+end;
+
+// The height of every text depends on the language and the width of the panel
+procedure TFormTour.Arrange;
+var
+  Y, Margin, Gap, W, ColumnWidth, RowHeight, I, X: Integer;
+  C: TTourChapter;
+
+  procedure Place(ALabel: TLabel; ALeft, AWidth: Integer);
+  var
+    R: TRect;
+    Flags: Cardinal;
+  begin
+    R := Rect(0, 0, AWidth, 0);
+    Canvas.Font := ALabel.Font;
+    Flags := DT_CALCRECT or DT_WORDBREAK or DT_NOPREFIX;
+    DrawText(Canvas.Handle, PChar(ALabel.Caption), -1, R, Flags);
+    ALabel.SetBounds(ALeft, Y, AWidth, R.Bottom);
+  end;
+
+begin
+  if FSteps = nil then
+    Exit;
+  Margin := ScaleValue(16);
+  Gap := ScaleValue(12);
+  // there is always enough space for the scroll bar
+  W := sbPage.Width - 2 * Margin - GetSystemMetrics(SM_CXVSCROLL);
+  if W < ScaleValue(100) then
+    Exit;
+  sbPage.DisableAlign;
+  try
+    Y := ScaleValue(8) - sbPage.VertScrollBar.Position;
+    Place(lbTitle, Margin, W);
+    Inc(Y, lbTitle.Height + Gap);
+    Place(lbText, Margin, W);
+    Inc(Y, lbText.Height + Gap);
+    if FIndex < 0 then
+      for C := Low(C) to High(C) do
+      begin
+        FChapters[C].SetBounds(Margin, Y, W - ScaleValue(24), ScaleValue(33));
+        FMarks[C].SetBounds(Margin + W - ScaleValue(16), Y + ScaleValue(9),
+          ScaleValue(16), ScaleValue(16));
+        Inc(Y, ScaleValue(33) + ScaleValue(8));
+      end;
+    if FCells <> nil then
+    begin
+      ColumnWidth := (W - 2 * ScaleValue(8)) div ColumnCount;
+      RowHeight := 0;
+      for I := 0 to High(FCells) do
+      begin
+        X := Margin + (I mod ColumnCount) * (ColumnWidth + ScaleValue(8));
+        Place(FCells[I], X, ColumnWidth);
+        if FCells[I].Height > RowHeight then
+          RowHeight := FCells[I].Height;
+        if I mod ColumnCount = ColumnCount - 1 then
+        begin
+          Inc(Y, RowHeight + ScaleValue(8));
+          RowHeight := 0;
+        end;
+      end;
+      Inc(Y, Gap);
+    end;
+    if lbCode.Visible then
+    begin
+      Place(lbCode, Margin, W);
+      Inc(Y, lbCode.Height + Gap);
+    end;
+    if lbTaskHead.Visible then
+    begin
+      Place(lbTaskHead, Margin, W);
+      Inc(Y, lbTaskHead.Height + ScaleValue(4));
+    end;
+    if lbTask.Visible then
+    begin
+      Place(lbTask, Margin, W);
+      Inc(Y, lbTask.Height + Gap);
+    end;
+    if btAction.Visible then
+    begin
+      btAction.SetBounds(Margin, Y, ScaleValue(180), ScaleValue(25));
+      Inc(Y, btAction.Height + Gap);
+    end;
+    Place(lbDone, Margin, W);
+  finally
+    sbPage.EnableAlign;
+  end;
+end;
+
+procedure TFormTour.FormResize(Sender: TObject);
+begin
+  Arrange;
+end;
+
+function TFormTour.CheckStep: Boolean;
+var
+  IsRunFinished: Boolean;
+begin
+  Result := False;
+  IsRunFinished := FRuns > FRunsBefore;
+  case FSteps[FIndex].Check of
+    tcEmpty:
+      Result := (Programhandler.Count = 0) and (Programhandler.Filename = '');
+    tcMessage:
+      Result := ReadParam(FindCommand(IdMessage), 'Text') <> '';
+    tcRun:
+      Result := IsRunFinished and (FindCommand(IdMessage) >= 0);
+    tcChanged:
+      Result := (ReadParam(FindCommand(IdMessage), 'Text') <> '') and
+        (GetProgramText <> FText);
+    tcVariable:
+      Result := HasVariable;
+    tcRunVariable:
+      Result := IsRunFinished and UsesVariable;
+    tcSaved:
+      Result := IsScriptFilename(Programhandler.Filename) and
+        not Programhandler.Modified and FileExists(Programhandler.Filename);
+    tcPluginDialog:
+      Result := Screen.ActiveForm is TFormAskInputs;
+    tcPluginList:
+      Result := Screen.ActiveForm is TFormPluginList;
+    tcPluginCreated:
+      Result := DirectoryExists(FPluginFolder);
+    tcOwnDialog:
+      Result := (Screen.ActiveForm is TFormAskInputs) and
+        SameText(Programhandler.Filename, PluginTestFile(FPluginFolder));
+    tcCommandOpen:
+      Result := SameText(Programhandler.Filename,
+        PluginCommandFile(FPluginFolder));
+    tcTextChanged:
+      Result := (FPluginFolder <> '') and not HasExampleText(FPluginFolder);
+    tcTestRun:
+      Result := IsRunFinished and SameText(FLastRun,
+        PluginTestFile(FPluginFolder));
+  end;
+end;
+
+procedure TFormTour.UpdateState;
+begin
+  if FIndex < 0 then
+    Exit;
+  FIsDone := FIsDone or CheckStep;
+  if FIsDone then
+    lbDone.Caption := #$2713' ' + stdTourDone
+  else
+    lbDone.Caption := stdTourOpen;
+  if FIsDone then
+    lbDone.Font.Color := clGreen
+  else
+    lbDone.Font.Color := clGrayText;
+  btAction.Enabled := not Programhandler.IsRun and
+    (not(FSteps[FIndex].Action in [taOpenTest, taOpenCommand]) or
+    FileExists(ActionFile));
+end;
+
+// Windows and changes of the program are noticed without the main window
+procedure TFormTour.TimerTimer(Sender: TObject);
+begin
+  if Visible then
+    UpdateState;
+end;
+
+function TFormTour.ActionFile: string;
+begin
+  Result := '';
+  if (FIndex < 0) or (FPluginFolder = '') then
+    Exit;
+  case FSteps[FIndex].Action of
+    taOpenTest:
+      Result := PluginTestFile(FPluginFolder);
+    taOpenCommand:
+      Result := PluginCommandFile(FPluginFolder);
+  end;
+end;
+
+procedure TFormTour.btActionClick(Sender: TObject);
+begin
+  if Assigned(FOnAction) then
+    FOnAction(FSteps[FIndex].Action, ActionFile);
+end;
+
+procedure TFormTour.btBackClick(Sender: TObject);
+begin
+  ShowStep(FIndex - 1);
+end;
+
+procedure TFormTour.btNextClick(Sender: TObject);
+var
+  C: TTourChapter;
+begin
+  C := FSteps[FIndex].Chapter;
+  if (FIndex < High(FSteps)) and (FSteps[FIndex + 1].Chapter = C) then
+    ShowStep(FIndex + 1)
+  else
+  begin
+    if not IsChapterDone(C) then
+      WriteSetting(DoneValue, (ReadSetting(DoneValue) + ',' + ChapterIds[C])
+        .TrimLeft([',']));
+    ShowStep(-1);
+  end;
+end;
+
+procedure TFormTour.btOverviewClick(Sender: TObject);
+begin
+  ShowStep(-1);
+end;
+
+procedure TFormTour.btHideClick(Sender: TObject);
+begin
+  if Assigned(FOnHide) then
+    FOnHide(Self);
+end;
+
+procedure TFormTour.ProgramFinished(const AFilename: string;
+  AHasError: Boolean);
+begin
+  if AHasError then
+    Exit;
+  Inc(FRuns);
+  FLastRun := AFilename;
+  UpdateState;
+end;
+
+procedure TFormTour.PluginCreated(const AFolder: string);
+begin
+  FPluginFolder := AFolder;
+  WriteSetting(PluginValue, AFolder);
+  UpdateState;
+end;
+
+end.

@@ -66,6 +66,9 @@ $tests = @(
   @('plugin new', '/plugin new', 'ps', 0, $output, '*was created*'),
   @('plugin new python', '/plugin new', 'py /python', 0, $output, '*was created*'),
   @('plugin new name', '/plugin new', 'a.b', 1, $output, '*a.b*'),
+  @('plugin new, name is used', '/plugin new', 'MakeStudio\plugins\http', 1, $output, '*http*'),
+  @('draft', '/plugin commands', 'wise_Plugin.jpl draft.commands', 0, $output, '*draft.commands was created*'),
+  @('draft, command fails', '/plugin commands', 'jvcs_Plugin', 1, $output, '*jvcs.* cannot be created*'),
   @('convert', '/convert', "`"$dir\main.ms`" main.jmk", 0, { $exit }, '0'),
   @('plugin usage', '/plugin', 'something', 1, $output, '*Usage*')
 )

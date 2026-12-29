@@ -17,6 +17,8 @@
 <li><b>C++</b>: there is no wizard, but an example in the folder <code>source/examples/cpp</code> of the repository.</li>
 </ul>
 <p>In a script the new command is called <code>&lt;ID&gt;.&lt;command&gt;</code>. If you select <b>Add a sample setting</b>, it also shows how to use variables, return a result and report an error.</p>
+<h2><a name="commands"></a>Names in scripts</h2>
+<p>The text file <code>&lt;plugin&gt;.commands</code> next to the DLL gives the commands and their parameters short names, for example <code>message</code> instead of <code>dialogs.msgbox</code>, and explains them. The wizard creates it. For an existing plugin <code>ms.exe /plugin commands &lt;plugin&gt;</code> writes a draft, which you check and complete. Without the file the commands work as well, with their original names. The dialog of a command is not affected, it is part of the DLL. The format is described in <code>doc/plugins.md</code> of the repository.</p>
 <h2>Exported functions</h2>
 <table>
 <tr><th>Function</th><th>Purpose</th></tr>

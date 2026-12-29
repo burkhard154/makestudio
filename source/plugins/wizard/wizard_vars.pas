@@ -58,6 +58,10 @@ const
 
   sPluginDproj = 'plugin.dproj';
 
+  // both
+  sPluginCommands = 'plugin.commands';
+  sCommandsExt = '.commands';
+
   // C#
   sPluginCsproj = 'plugin.csproj';
   sPluginCs = 'plugin.cs';
@@ -65,6 +69,7 @@ const
   sInterfacesCs = 'MakeStudio.cs';
 
   // ressource ID's
+  sRESID_COMMANDS = 'COMMANDS_FILE';
   sRESID_CSPROJ_PLUGIN = 'CSPROJ_PLUGIN';
   sRESID_CS_PLUGIN = 'CS_PLUGIN';
   sRESID_CS_COMMAND = 'CS_COMMAND';

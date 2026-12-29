@@ -1,0 +1,22 @@
+; How the command looks in a script (*.ms). Copy this file together with the
+; plugin into the program folder of Make Studio. "doc/plugins.md" in the
+; repository of Make Studio describes the format.
+
+[%SHORTNAME%]
+type=%PLUGINIDENTIFIER%.%COMMANDIDENTIFIER%
+{$IFDEF BLOCKCAPTION}
+caption=%COMMANDNAME%
+{$ENDIF BLOCKCAPTION}
+{$IFDEF BLOCKSAMPLEVAR}
+main=%SAMPLEVARNAME%, text
+{$ENDIF BLOCKSAMPLEVAR}
+help=Explain here what the command does
+{$IFDEF BLOCKSAMPLEVAR}
+help.main=Explain here what the value means
+result=The value
+example=%SHORTNAME% "value"
+example=  result: NAME
+{$ENDIF BLOCKSAMPLEVAR}
+{$IFNDEF BLOCKSAMPLEVAR}
+example=%SHORTNAME%
+{$ENDIF BLOCKSAMPLEVAR}

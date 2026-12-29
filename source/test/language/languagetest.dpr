@@ -32,17 +32,17 @@ uses
   msAiServiceList, msApprovalList, msApproveRun, msAskInputs, msEditAi,
   msEditAiService, msEditComment, msEditDirectories, msEditErrorScript,
   msEditExternal, msEditFor, msEditForEach, msEditHead, msEditIf,
-  msEditInclude, msEditInput, msEditKeywordsForm, msEditRaise, msEditRun,
+  msEditInclude, msEditInput, msEditKeywordsForm, msEditNewPlugin, msEditRaise, msEditRun,
   msEditSaveLog, msEditSchedule, msEditSecret, msEditSetVariable, msEditWhile,
   msFrmCommands, msFrmLogbook, msFrmSelectCommandTypeByExt, msInfo, msMain,
-  msPluginList, msRunListEdit, msScheduleList, msSecretList, msStoreSecret,
+  msPluginList, msRunListEdit, msScheduleList, msTour, msSecretList, msStoreSecret,
   msVarListInspect, mshelpmergerRun, mshelpmergerWorkshopError;
 
 type
   THackControl = class(TControl);
 
 const
-  Forms: array [0 .. 32] of TFormClass = (TFormAiServiceList,
+  Forms: array [0 .. 34] of TFormClass = (TFormAiServiceList,
     TFormApprovalList, TFormApproveRun, TFormAskInputs, TFormEditAi,
     TFormEditAiService, TFormEditComment, TFormEditDirectories,
     TFormEditErrorScript, TFormEditExternal, TFormEditFor, TFormEditForEach,
@@ -51,7 +51,7 @@ const
     TFormEditSecret, TFormEditSetVariable, TFormEditWhile,
     TFormSelectCommandtypeByExt, TAboutBox, TFormPluginList, TFormMemo,
     TFormScheduleList, TFormSecretList, TFormStoreSecret,
-    TFormHelpmergerRun, TFormHelpWorkshopError);
+    TFormHelpmergerRun, TFormHelpWorkshopError, TFormNewPlugin, TFormTour);
   TestKey = 'Software\makestudio-languagetest';
 
 procedure AddLogLine(S: string);

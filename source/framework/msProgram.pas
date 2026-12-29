@@ -629,6 +629,10 @@ type
 
     // property Command: ICommand read FCommand;
     property CommandItem: TCommandTypeItem read FCommandItem;
+    // The settings, whichever interface the command has
+    function GetParamNames: TArray<string>;
+    function GetParam(const AName: string): string;
+    procedure SetParam(const AName, AValue: string);
 
     property Identifier;
   end;
@@ -1598,6 +1602,36 @@ begin
 
   if (FCommand = nil) and (FCommand2 = nil) then
     FCommandItem := nil;
+end;
+
+function TCommand.GetParamNames: TArray<string>;
+var
+  I: Integer;
+begin
+  Result := nil;
+  if FCommand2 <> nil then
+    for I := 0 to FCommand2.ParamCount - 1 do
+      Result := Result + [string(FCommand2.ParamNames[I])]
+  else if FCommand <> nil then
+    for I := 0 to FCommand.ParamCount - 1 do
+      Result := Result + [string(FCommand.ParamNames[I])];
+end;
+
+function TCommand.GetParam(const AName: string): string;
+begin
+  Result := '';
+  if FCommand2 <> nil then
+    Result := FCommand2.ParamValues[AName]
+  else if FCommand <> nil then
+    Result := FCommand.ParamValues[AName];
+end;
+
+procedure TCommand.SetParam(const AName, AValue: string);
+begin
+  if FCommand2 <> nil then
+    FCommand2.ParamValues[AName] := AValue
+  else if FCommand <> nil then
+    FCommand.ParamValues[AName] := AValue;
 end;
 
 constructor TCommand.CreateUnknown(const AIdentifier: string;

@@ -16,7 +16,7 @@ try {
   Copy-Item $Ms "$temp\bin\ms.exe"
   $out = (& $Test $temp 2>&1) -join "`n"
   Check 'create' ($LASTEXITCODE -eq 0)
-  $rest = Get-ChildItem $temp -Recurse -Include *.pas, *.dfm, *.dpr, *.dproj, *.cs, *.csproj |
+  $rest = Get-ChildItem $temp -Recurse -Include *.pas, *.dfm, *.dpr, *.dproj, *.cs, *.csproj, *.commands |
     Select-String '%[A-Z]+%|BLOCK[A-Z]+' | Where-Object Line -notmatch '%NAME%'
   $out = $rest -join "`n"
   Check 'all parameters are replaced' (-not $rest)
@@ -48,6 +48,36 @@ try {
   # small: without a result, the message contains the caption
   Check 'Delphi caption' ($r.results.DCAPTION -match 'My caption')
   Check 'C# caption' ($r.results.CCAPTION -match 'My caption')
+
+  # descriptions: a draft from the DLL, then the files of the wizard
+  function Short($name) {
+    $script:out = (& "$temp\bin\ms.exe" "$PSScriptRoot\commands.ms" /result "$temp\result.json" 2>&1) -join "`n"
+    Check "$name exit code" ($LASTEXITCODE -eq 0)
+    $r = Get-Content "$temp\result.json" -Raw -ErrorAction Ignore | ConvertFrom-Json
+    Check "$name result" ($r.results.D -ceq 'a b' -and $r.results.C -ceq 'a b')
+  }
+  $plugins = [ordered]@{ dfull = 'dfullplugin'; dsmall = 'dsmallplugin.jpl'; cfull = 'jpl.plugin.cfull'; csmall = 'jpl.plugin.csmall.dll' }
+  $drafts = @($plugins.Keys | ForEach-Object { "$temp\draft-$_.commands" })
+  foreach ($name in $plugins.Keys) {
+    $draft = "$temp\draft-$name.commands"
+    $out = (& "$temp\bin\ms.exe" /plugin commands $plugins[$name] $draft 2>&1) -join "`n"
+    Check "$name draft" ($LASTEXITCODE -eq 0 -and $out -match "$name\.count")
+  }
+  $out = Get-Content $drafts[0] -Raw
+  Check 'draft parameter' ($out -match '(?m)^main=TestEntry, text\r?$' -and $out -match "(?m)^caption=It's `"new`"\r?$")
+  $out = (& "$temp\bin\ms.exe" /plugin commands dfullplugin $drafts[0] 2>&1) -join "`n"
+  Check 'draft is not overwritten' ($LASTEXITCODE -eq 1 -and $out -match 'already exists')
+  $out = (& "$temp\bin\ms.exe" /plugin commands missing 2>&1) -join "`n"
+  Check 'draft of a missing plugin' ($LASTEXITCODE -eq 1 -and $out -match 'dfullplugin.jpl')
+  foreach ($draft in $drafts) {
+    (Get-Content $draft) -replace '^;(help|result=|example=)', '$1' | Set-Content "$temp\bin\$(Split-Path $draft -Leaf)" -Encoding utf8
+  }
+  Short 'draft'
+  $out = (& "$temp\bin\ms.exe" /plugin commands dfullplugin "$temp\x.commands" 2>&1) -join "`n"
+  Check 'nothing to describe' ($LASTEXITCODE -eq 1 -and $out -match 'already have a description')
+  Remove-Item "$temp\bin\*.commands"
+  Copy-Item "$temp\*\*plugin.commands" "$temp\bin"
+  Short 'wizard file'
 } finally { Remove-Item $temp -Recurse -Force -ErrorAction Ignore }
 "$script:failed failed"
 exit [int]($script:failed -gt 0)
