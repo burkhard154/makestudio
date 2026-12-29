@@ -38,10 +38,10 @@ interface
 uses
   Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms,
   Dialogs, utils_FileCopy, StdCtrls, Mask, JvToolEdit, ComCtrls,
-  ExtCtrls, JvExMask;
+  ExtCtrls, JvExMask, msLanguage;
 
 type
-  TFormCopyFilesEdit = class(TForm)
+  TFormCopyFilesEdit = class(TLocalizedForm)
     Panel1: TPanel;
     lvFiles: TListView;
     Panel2: TPanel;

@@ -26,7 +26,7 @@ var
 resourcestring
   struPluginName   = 'Email-Plugin';
   struPluginAuthor = 'Steffen Hornig';
-  struPluginHint   = 'Plugin zum verschicken von Emails.';
+  struPluginHint   = 'Plugin for sending emails';
   stCategory       = 'Network';
   StrPasswordMissing = 'The password of the mail server is not stored. Enter it in the menu "Extra / Network / Email".';
   StrPasswordNotMoved = 'The password of the mail server cannot be moved from the registry to Windows: ';

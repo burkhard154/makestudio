@@ -81,7 +81,7 @@ type
 implementation
 
 resourcestring
-  StrInvalidVersionstring = '%s: Version "%s" ist nicht gültig!';
+  StrInvalidVersionstring = '%s: Version "%s" is not valid!';
 
 constructor TCustomVersionInfo.Create(Filename: String);
 begin

@@ -39,10 +39,10 @@ interface
 uses
   Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms,
   Dialogs, Buttons, StdCtrls, ExtCtrls, JvBaseDlg, utils_MkDir,
-  JvComponent, Mask, JvExMask, JvToolEdit, JclFileUtils;
+  JvComponent, Mask, JvExMask, JvToolEdit, JclFileUtils, msLanguage;
 
 type
-  TFormMkdirModuleEdit = class(TForm)
+  TFormMkdirModuleEdit = class(TLocalizedForm)
     btnCancel: TButton;
     btnOk: TButton;
     Label1: TLabel;

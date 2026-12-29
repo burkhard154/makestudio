@@ -144,7 +144,7 @@ object FormSelectBDSEnvironment: TFormSelectBDSEnvironment
     Margins.Top = 5
     Margins.Right = 5
     Margins.Bottom = 5
-    Caption = 'Actual Delphi Version'
+    Caption = 'Current Delphi Version'
     TabOrder = 3
     object cbVer: TJvImageComboBox
       Left = 24
@@ -302,7 +302,7 @@ object FormSelectBDSEnvironment: TFormSelectBDSEnvironment
           Brush.Style = bsClear
           ImageIndex = 4
           Indent = 0
-          Text = 'Delphi 12 Athen'
+          Text = 'Delphi 12 Athens'
         end
         item
           Brush.Style = bsClear

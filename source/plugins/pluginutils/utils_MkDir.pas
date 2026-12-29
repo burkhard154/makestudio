@@ -41,7 +41,7 @@ interface
 
 uses
   ComObj, ActiveX, StdVCL, Graphics, makestudio_TLB,
-  Classes, Windows, Dialogs, Controls, SysUtils, Forms;
+  Classes, Windows, Dialogs, Controls, SysUtils, Forms, msLanguage;
 
 type
   TMkDirModule = class(TComponent, ICommand)
@@ -110,7 +110,7 @@ end;
 constructor TMkDirModule.Create(AOwner: TComponent);
 begin
   inherited Create(AOwner);
-  FCaption := stdMkdirCaption;
+  FCaption := EnglishText(@stdMkdirCaption);
   Projects := TStringList.Create;
 end;
 
@@ -216,7 +216,7 @@ begin
 
     Canvas.Font.Style := [fsBold];
     SetCanvasTextColor(clWindowText);
-    Canvas.TextOut(aRect.Left + aRect.Left + 2, aRect.Top + Offset, FCaption);
+    Canvas.TextOut(aRect.Left + aRect.Left + 2, aRect.Top + Offset, TranslateCaption(FCaption));
     Offset := Offset + Canvas.TextHeight(FCaption) + 2;
 
     if not BriefView then

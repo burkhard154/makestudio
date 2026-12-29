@@ -40,7 +40,7 @@ interface
 
 uses
   ComObj, ActiveX, StdVCL, Graphics, makestudio_TLB,
-  Classes, Windows, Dialogs, Controls, SysUtils, Forms;
+  Classes, Windows, Dialogs, Controls, SysUtils, Forms, msLanguage;
 
 type
   TCopyFilesModule = class(TComponent, ICommand)
@@ -105,7 +105,7 @@ end;
 constructor TCopyFilesModule.Create(AOwner: TComponent);
 begin
   inherited Create(AOwner);
-  FCaption := stdCopyFilesCaption;
+  FCaption := EnglishText(@stdCopyFilesCaption);
   FSourceFiles := TStringList.Create;
   FTargetFiles := TStringList.Create;
 end;
@@ -219,7 +219,7 @@ begin
 
     Canvas.Font.Style := [fsBold];
     SetCanvasTextColor(clWindowText);
-    Canvas.TextOut(aRect.Left + 2, aRect.Top + Offset, FCaption);
+    Canvas.TextOut(aRect.Left + 2, aRect.Top + Offset, TranslateCaption(FCaption));
     Offset := Offset + Canvas.TextHeight(FCaption) + 2;
 
     if not BriefView then

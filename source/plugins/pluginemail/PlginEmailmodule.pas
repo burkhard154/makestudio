@@ -90,7 +90,7 @@ uses
   ComServ, msPluginErrors, PlginEmailVars, PlginEmailEdit, IdMessage, IdEMailAddress;
 
 resourcestring
-  StrEmailSent = 'Email successful sent to ';
+  StrEmailSent = 'Email successfully sent to ';
   StrStartSendingEmail = 'Start sending email...';
 
 function TPluginSendemailCallback.CreateCommand: IDispatch;

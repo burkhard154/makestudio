@@ -37,10 +37,10 @@ interface
 uses
   Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms,
   Dialogs, ExtCtrls, JvExExtCtrls, JvNetscapeSplitter, ImgList, StdCtrls,
-  ComCtrls, JclStrings, jvcs_utils;
+  ComCtrls, JclStrings, jvcs_utils, msLanguage;
 
 type
-  TFormSelectJVCSModule = class(TForm)
+  TFormSelectJVCSModule = class(TLocalizedForm)
     Panel1: TPanel;
     lvModules: TListView;
     Panel2: TPanel;

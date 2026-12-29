@@ -37,10 +37,10 @@ interface
 uses
   Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms,
   Dialogs, ImgList, StdCtrls, ComCtrls, ExtCtrls, ToolWin,
-  Grids, EasyBackup_FormCopy, Contnrs;
+  Grids, EasyBackup_FormCopy, Contnrs, msLanguage;
 
 type
-  TFormSelectFiles = class(TForm)
+  TFormSelectFiles = class(TLocalizedForm)
     ToolBar1: TToolBar;
     Panel1: TPanel;
     Panel2: TPanel;

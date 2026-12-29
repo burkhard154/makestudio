@@ -34,10 +34,10 @@ interface
 uses
   Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms,
   Dialogs, StdCtrls, JvExControls, JvComponent, JvEditorCommon, JvEditor,
-  JvExStdCtrls, JvEdit, Mask, JvExMask, JvToolEdit;
+  JvExStdCtrls, JvEdit, Mask, JvExMask, JvToolEdit, msLanguage;
 
 type
-  TFormEditbrcc32Command = class(TForm)
+  TFormEditbrcc32Command = class(TLocalizedForm)
     Label1: TLabel;
     Button1: TButton;
     Button2: TButton;

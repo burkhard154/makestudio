@@ -31,7 +31,7 @@ object FormSelectDelphiVersion: TFormSelectDelphiVersion
     Margins.Right = 5
     Margins.Bottom = 5
     Anchors = [akLeft, akTop, akBottom]
-    Caption = 'Aktuelle Delphi Version'
+    Caption = 'Current Delphi Version'
     TabOrder = 0
     object cbVer: TJvImageComboBox
       Left = 24

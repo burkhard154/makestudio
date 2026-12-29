@@ -33,10 +33,10 @@ interface
 
 uses
   Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms,
-  Dialogs, StdCtrls, delphi32_SpecialSettingsCommand, delphi32_Vars;
+  Dialogs, StdCtrls, delphi32_SpecialSettingsCommand, delphi32_Vars, msLanguage;
 
 type
-  TFormEditSpecialSettingsParams = class(TForm)
+  TFormEditSpecialSettingsParams = class(TLocalizedForm)
     Button1: TButton;
     Button2: TButton;
     cbOperation: TComboBox;
@@ -67,7 +67,7 @@ begin
 
   cbOperation.Clear;
   for k:=otBPLDir to High( stGetVarActions) do
-    cbOperation.Items.Add( stGetVarActions[ k]);
+    cbOperation.Items.Add(TranslateText(stGetVarActions[ k]));
 end;
 
 end.

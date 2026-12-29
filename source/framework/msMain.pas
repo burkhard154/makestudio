@@ -339,6 +339,7 @@ uses
   msfrmLogbook, msfrmCommands, msfrmRunListListbox, Contnrs,
   msFrmSelectCommandTypeByExt, msScriptFormat, msAskInputs, msStoreSecret,
   msSecretList, msPluginList, msApprovalList, msScheduleList, msAiServiceList,
+  msLanguageSettings,
   System.Math;
 
 resourcestring

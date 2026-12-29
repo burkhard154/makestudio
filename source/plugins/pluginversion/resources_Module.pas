@@ -41,7 +41,7 @@ interface
 
 uses
   ComObj, ActiveX, StdVCL, Graphics, makestudio_TLB,
-  Classes, Windows, Dialogs, Controls, SysUtils;
+  Classes, Windows, Dialogs, Controls, SysUtils, msLanguage;
 
 type
   TPluginVersionsresourcenndern = class(TComponent, ICommand2)
@@ -126,7 +126,7 @@ end;
 constructor TPluginVersionsresourcenndern.Create(AOwner: TComponent);
 begin
   inherited Create(AOwner);
-  FCaption := strVersionCommandCaption;
+  FCaption := EnglishText(@strVersionCommandCaption);
   FFileVersionKey := 'FileVersion';
   FIncreaseType := 3;
   FIncreaseSet := 1;
@@ -239,7 +239,7 @@ begin
 
     Canvas.Font.Style := [fsBold];
     SetCanvasTextColor(clWindowText);
-    Canvas.TextOut(aRect.Left + iDefaultIndent, aRect.Top + Offset, FCaption);
+    Canvas.TextOut(aRect.Left + iDefaultIndent, aRect.Top + Offset, TranslateCaption(FCaption));
     Offset := Offset + Canvas.TextHeight(FCaption) + 2;
 
     if not BriefView then

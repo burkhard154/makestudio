@@ -43,7 +43,7 @@ interface
 
 uses
   ComObj, ActiveX, StdVCL, Graphics, makestudio_TLB,
-  Classes, Windows, Dialogs, Controls, SysUtils, Forms, JclFileUtils;
+  Classes, Windows, Dialogs, Controls, SysUtils, Forms, JclFileUtils, msLanguage;
 
 type
   TBatchType = ( batExternal, batInternal);
@@ -285,8 +285,8 @@ end;
 function TBatchModule.Get_Caption: WideString;
 begin
   case BatchType of
-    batExternal : Result := stdBatchFileCaption + ' - ' + ExtractFilename(BatchFile);
-    batInternal : Result := stdBatchFileInternalCaption;
+    batExternal : Result := EnglishText(@stdBatchFileCaption) + ' - ' + ExtractFilename(BatchFile);
+    batInternal : Result := EnglishText(@stdBatchFileInternalCaption);
     else
       Result := '????';
   end;

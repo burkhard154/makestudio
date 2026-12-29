@@ -29,10 +29,10 @@ interface
 
 uses
   Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms,
-  Dialogs, StdCtrls, Mask, JvExMask, JvToolEdit, zip_utils, zip_vars, ExtCtrls;
+  Dialogs, StdCtrls, Mask, JvExMask, JvToolEdit, zip_utils, zip_vars, ExtCtrls, msLanguage;
 
 type
-  TFormEditZipCommand = class(TForm)
+  TFormEditZipCommand = class(TLocalizedForm)
     Label1: TLabel;
     Button1: TButton;
     Button2: TButton;
@@ -68,7 +68,7 @@ var i:TZIPAction;
 begin
   cbAction.Clear;
   for i:=Low( TZIPAction) to High( TZIPAction) do
-    cbAction.Items.Add( ZipActionStrings[ i]);
+    cbAction.Items.Add(TranslateText(ZipActionStrings[ i]));
 end;
 
 procedure TFormEditZipCommand.cbActionChange(Sender: TObject);

@@ -37,10 +37,10 @@ interface
 uses
   Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms,
   Dialogs, ImgList, StdCtrls, JvListComb, delphi32_Vars, delphi32_Utils,
-  JvExStdCtrls, JvCombobox, System.ImageList;
+  JvExStdCtrls, JvCombobox, System.ImageList, msLanguage;
 
 type
-  TFormSelectDelphiVersion = class(TForm)
+  TFormSelectDelphiVersion = class(TLocalizedForm)
     GroupBox1: TGroupBox;
     cbVer: TJvImageComboBox;
     Button1: TButton;

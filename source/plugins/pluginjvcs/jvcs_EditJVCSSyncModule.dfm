@@ -3,7 +3,7 @@ object FormJVCSSyncEdit: TFormJVCSSyncEdit
   Top = 157
   Width = 341
   Height = 586
-  Caption = 'JVCS-Sync Modul'
+  Caption = 'JVCS Synchronization'
   Color = clBtnFace
   Constraints.MinHeight = 480
   Constraints.MinWidth = 340

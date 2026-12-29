@@ -11,6 +11,8 @@ uses
   PluginMsBuildactions in 'PluginMsBuildactions.pas' {FormActions},
   PluginMsBuildactiontest in 'PluginMsBuildactiontest.pas' {FormActionTest},
   ActiveX,
+  gnugettext in '..\..\framework\gnugettext.pas',
+  msLanguage in '..\..\framework\msLanguage.pas',
   makestudio_TLB in '..\..\framework\makestudio_TLB.pas',
   msPluginErrors in '..\..\framework\msPluginErrors.pas';
 
@@ -93,6 +95,10 @@ begin
       //Additional Info
       MakeStudio.AddAdditionalInfo(struPluginHint);
       LoadFromRegistry;
+
+      // The names above stay English, Make Studio translates them.
+      // Everything which is shown from now on is translated
+      StartTranslation(LanguageDomain, (MakeStudio as IJApplication2).ApplicationLanguage);
     except
     end;
   end;

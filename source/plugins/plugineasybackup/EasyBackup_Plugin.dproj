@@ -87,6 +87,8 @@
         <DelphiCompile Include="$(MainSource)">
             <MainSource>MainSource</MainSource>
         </DelphiCompile>
+        <DCCReference Include="..\..\framework\gnugettext.pas"/>
+        <DCCReference Include="..\..\framework\msLanguage.pas"/>
         <DCCReference Include="EasyBackup_Actions.pas">
             <Form>Form3</Form>
         </DCCReference>

@@ -43,7 +43,7 @@ interface
 uses
   ComObj, ActiveX, StdVCL, Graphics, makestudio_TLB, delphi32_Vars,
   Classes, Windows, Dialogs, Controls, SysUtils, Forms, Registry, JclFileUtils,
-  IniFiles;
+  IniFiles, msLanguage;
 
 type
   TDelphi32Module = class(TComponent, ICommand, IExecCallback)
@@ -153,7 +153,7 @@ end;
 constructor TDelphi32Module.Create(AOwner: TComponent);
 begin
   inherited Create(AOwner);
-  FCaption := stdStandardModuleCaption;
+  FCaption := EnglishText(@stdStandardModuleCaption);
   FFilename := '';
   DMakAction := dmaNone;
   CompilerSwitch := '';
@@ -316,7 +316,7 @@ begin
     Offset := 2;
     SetCanvasTextColor(clWindowText);
     Canvas.Font.Style := [fsBold];
-    Canvas.TextOut(aRect.Left + iDefaultIndent, aRect.Top + Offset, Caption);
+    Canvas.TextOut(aRect.Left + iDefaultIndent, aRect.Top + Offset, TranslateCaption(Caption));
     Offset := Offset + Canvas.TextHeight(Caption) + 2;
     if not BriefView then
     begin
@@ -1574,13 +1574,13 @@ begin
 
   // read search path from HKLM
   S := ReadRegStringLM(GetDelphiRootKey + GetLibraryKey, stdcSearchPath, '');
-  MakeStudio.LogMessage('Lese Path=' + GetDelphiRootKey + GetLibraryKey + '; Value=' + stdcSearchPath);
+  MakeStudio.LogMessage('Reading path=' + GetDelphiRootKey + GetLibraryKey + '; Value=' + stdcSearchPath);
   MakeStudio.LogMessage('Result=' + S);
 
   XUTILSROOTKEY := HKEY_CURRENT_USER;
 
   MakeStudio.LogMessage('Key=HKEY_CURRENT_USER');
-  MakeStudio.LogMessage('Schreibe Path=' + GetDelphiRootKey + GetLibraryKey + '; Value=' + stdcSearchPath);
+  MakeStudio.LogMessage('Writing path=' + GetDelphiRootKey + GetLibraryKey + '; Value=' + stdcSearchPath);
   MakeStudio.LogMessage('Result=' + S);
 
   // write search path to HKCU

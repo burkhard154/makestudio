@@ -20,7 +20,7 @@ object FormActionTest: TFormActionTest
     Top = 24
     Width = 154
     Height = 13
-    Caption = 'Path of MSBuild programm:'
+    Caption = 'Path of the MSBuild program:'
     Font.Charset = DEFAULT_CHARSET
     Font.Color = clWindowText
     Font.Height = -11

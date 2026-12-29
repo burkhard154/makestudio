@@ -17,3 +17,18 @@ framework/ms*.dfm
 !framework/msFrmRunList.dfm
 !framework/msLogbookFrame.dfm
 !framework/msRunListFrame.dfm
+
+plugins/plugin*/*.pas
+plugins/plugin*/*.dpr
+plugins/plugin*/*.dfm
+# not part of the setup, or not used
+!plugins/plugincvs/*
+!plugins/plugindelphinet/*
+!plugins/plugindotnetframework/*
+!plugins/*/*_JVCSMakPlugin.dpr
+# old code which is not used, or which nobody sees
+!plugins/pluginversion/unit*.pas
+!plugins/pluginversion/GIFImage.pas
+!plugins/pluginversion/SE*
+# list of the switches of the Delphi compiler
+!plugins/plugindelphi32/delphi32_CompilerSwitch.dfm

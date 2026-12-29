@@ -119,7 +119,7 @@ resourcestring
   StrBreak = '****************************************************';
   StrNoFolderToExtract = 'No folder to extract...';
   StrExtractingTo = 'Extracting to: ';
-  StrNoFolderToZip = 'ERROR: No Folder to ZIP spezified!';
+  StrNoFolderToZip = 'ERROR: No folder to zip specified!';
   StrAddingFolderRecourse = 'Adding Folder (recourse): ';
   StrAddingFolder = 'Adding Folder: ';
   StrErrorDeletingZipFile = 'Error deleting ZIP file: ';

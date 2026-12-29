@@ -6,6 +6,8 @@ from ctypes import wintypes
 root = os.path.realpath(tempfile.mkdtemp())
 os.environ["APPDATA"] = os.path.join(root, "roaming")
 os.environ["LOCALAPPDATA"] = os.path.join(root, "local")
+# the names of the buttons, whatever the language of Windows is
+os.environ["MAKESTUDIO_LANGUAGE"] = "en"
 
 from client import META, Server, check, finish, atoms
 from window import Window

@@ -4,10 +4,10 @@ interface
 
 uses
   Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms,
-  Dialogs, StdCtrls;
+  Dialogs, StdCtrls, msLanguage;
 
 type
-  TFormEmailSettings = class(TForm)
+  TFormEmailSettings = class(TLocalizedForm)
     cxLabel2: TLabel;
     cxLabel4: TLabel;
     cxLabel3: TLabel;

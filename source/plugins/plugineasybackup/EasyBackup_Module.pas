@@ -41,7 +41,7 @@ interface
 uses
   ComObj, ActiveX, StdVCL, Graphics, makestudio_TLB,
   Classes, Windows, Dialogs, Controls,
-  EasyBackup_Vars, Registry, Forms, SysUtils;
+  EasyBackup_Vars, Registry, Forms, SysUtils, msLanguage;
 
 type
   TEasyBackupCommand = class(TComponent, ICommand)
@@ -120,7 +120,7 @@ end;
 constructor TEasyBackupCommand.Create(AOwner: TComponent);
 begin
   inherited Create(AOwner);
-  FCaption := stdEasyBackupCaption;
+  FCaption := EnglishText(@stdEasyBackupCaption);
   SourceDirs := TStringList.Create;
   FBackupDelete := False;
   FBackupCopy := False;
@@ -240,7 +240,7 @@ begin
 
     Canvas.Font.Style := [fsBold];
     SetCanvasTextColor(clWindowText);
-    Canvas.TextOut(aRect.Left +iDefaultIndent, aRect.Top + Offset, FCaption);
+    Canvas.TextOut(aRect.Left +iDefaultIndent, aRect.Top + Offset, TranslateCaption(FCaption));
     Offset := Offset + Canvas.TextHeight(FCaption) + 2;
 
     Canvas.Font.Style := [];

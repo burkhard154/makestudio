@@ -37,7 +37,7 @@ interface
 uses
   ComObj, ActiveX, StdVCL, Graphics, makestudio_TLB,
   Classes, Windows, Dialogs, Controls, SysUtils, JclSysInfo,
-  ShellAPI, JclRegistry, JclFileUtils;
+  ShellAPI, JclRegistry, JclFileUtils, msLanguage;
 
 type
   TBrcc32Command = class(TComponent, ICommand2, IExecCallback)
@@ -202,7 +202,7 @@ end;
 
 function TBrcc32Command.Get_Caption: WideString;
 begin
-  Result := Format(strBRCC32File, [FRCFile]);
+  Result := Format(EnglishText(@strBRCC32File), [FRCFile]);
 end;
 
 procedure TBrcc32Command.Set_Caption(const Value: WideString);

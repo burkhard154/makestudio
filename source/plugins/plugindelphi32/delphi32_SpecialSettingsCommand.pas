@@ -41,7 +41,7 @@ interface
 uses
   ComObj, ActiveX, StdVCL, Graphics, makestudio_TLB,
   Classes, Windows, Dialogs, Controls, SysUtils, TypInfo,
-  delphi32_Vars, delphi32_utils;
+  delphi32_Vars, delphi32_utils, msLanguage;
 
 {**** Sample Code to register this command *******
 var
@@ -215,7 +215,7 @@ end;
 
 function TPluginSpecialSettings.Get_Caption: WideString;
 begin
-  Result := Format( stdSetSpecialSettingsVarCaption, [ Variable, stGetVarActions[ Operation]]);
+  Result := Format( EnglishText(@stdSetSpecialSettingsVarCaption), [ Variable, stGetVarActions[ Operation]]);
 end;
 
 procedure TPluginSpecialSettings.Set_Caption(const Value: WideString);

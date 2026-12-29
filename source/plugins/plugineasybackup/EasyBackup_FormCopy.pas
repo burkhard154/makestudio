@@ -37,7 +37,7 @@ interface
 uses
   Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms,
   Dialogs, StdCtrls, ComCtrls, ExtCtrls, Contnrs, makestudio_TLB, EasyBackup_Vars,
-  EasyBackup_Utils, JclFileUtils;
+  EasyBackup_Utils, JclFileUtils, msLanguage;
 
 type
   TSyncronizeOption = (soDelete, soCopy, soIgnore, soCopyAge);
@@ -49,7 +49,7 @@ type
     CopyOption: TSyncronizeOption;
   end;
 
-  TFormDoCopy = class(TForm)
+  TFormDoCopy = class(TLocalizedForm)
     Animate1: TAnimate;
     Label1: TLabel;
     Label3: TLabel;

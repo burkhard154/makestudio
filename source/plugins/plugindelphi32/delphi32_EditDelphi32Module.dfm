@@ -91,7 +91,7 @@ object FormEditModule: TFormEditModule
       Top = 180
       Width = 35
       Height = 33
-      Hint = 'Nachschlagen'
+      Hint = 'Browse'
       Margins.Left = 5
       Margins.Top = 5
       Margins.Right = 5
@@ -970,10 +970,10 @@ object FormEditModule: TFormEditModule
   end
   object OpenDialog: TOpenDialog
     DefaultExt = '*.*'
-    Filter = 
-      'Alle Dateien (*.*)|*.*|Delphi Dateien (*.dpr;*.dpk)|*.dpr;*.dpk|' +
-      'Batch Dateien (*.bat)|*.bat|COM Libraries (*.dll;*.ocx)|*.dll;*.' +
-      'ocx|COM Server (*.exe)|*.exe'
+    Filter =
+      'All files (*.*)|*.*|Delphi files (*.dpr;*.dpk)|*.dpr;*.dpk|Batch files' +
+      ' (*.bat)|*.bat|COM libraries (*.dll;*.ocx)|*.dll;*.ocx|COM servers' +
+      ' (*.exe)|*.exe'
     Left = 80
     Top = 281
   end

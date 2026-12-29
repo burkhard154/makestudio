@@ -37,10 +37,10 @@ interface
 uses
   Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms,
   Dialogs, StdCtrls, Mask, JvToolEdit, JvExMask, JclFileUtils, ImgList,
-  JvExStdCtrls, JvCombobox, JvListComb, delphi32_vars, JvMaskEdit, System.ImageList;
+  JvExStdCtrls, JvCombobox, JvListComb, delphi32_vars, JvMaskEdit, System.ImageList, msLanguage;
 
 type
-  TFormSelectBDSEnvironment = class(TForm)
+  TFormSelectBDSEnvironment = class(TLocalizedForm)
     Memo: TMemo;
     Button1: TButton;
     Button2: TButton;

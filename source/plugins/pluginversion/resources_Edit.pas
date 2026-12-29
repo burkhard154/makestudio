@@ -36,10 +36,10 @@ interface
 
 uses
   Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms,
-  Dialogs, StdCtrls, ExtCtrls, Mask, JvExMask, JvToolEdit, ComCtrls;
+  Dialogs, StdCtrls, ExtCtrls, Mask, JvExMask, JvToolEdit, ComCtrls, msLanguage;
 
 type
-  TFormEditParams = class(TForm)
+  TFormEditParams = class(TLocalizedForm)
     Button1: TButton;
     Button2: TButton;
     edFilename: TJvFilenameEdit;

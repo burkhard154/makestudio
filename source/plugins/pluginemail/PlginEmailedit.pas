@@ -4,10 +4,10 @@ interface
 
 uses
   Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms,
-  Dialogs, StdCtrls, Vcl.Buttons, IdMessage, IdEMailAddress;
+  Dialogs, StdCtrls, Vcl.Buttons, IdMessage, IdEMailAddress, msLanguage;
 
 type
-  TFormEditSendemail = class(TForm)
+  TFormEditSendemail = class(TLocalizedForm)
     Button1: TButton;
     Button2: TButton;
     tbSubject: TEdit;
@@ -71,7 +71,7 @@ begin
     _IdSMTP1.Connect;
     _IdSMTP1.Send(_IdMessage1);
 
-    MessageDlg('Email successful sent!', mtInformation, [mbOK], 0);
+    MessageDlg('Email successfully sent!', mtInformation, [mbOK], 0);
   finally
     _IdSMTP1.Disconnect;
   end;

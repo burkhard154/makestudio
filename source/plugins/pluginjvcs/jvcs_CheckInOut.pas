@@ -49,7 +49,7 @@ uses
   ComObj, ActiveX, StdVCL, Graphics, makestudio_TLB,
   Classes, Windows, Dialogs, Controls,
   jvcs_Vars, Registry, Forms, SysUtils, JclSysInfo, JclFileUtils,
-  JclSysUtils, jvcs_Utils, JclStrings;
+  JclSysUtils, jvcs_Utils, JclStrings, msLanguage;
 
 type
   TJVCSInOutCommand = class(TComponent, ICommand, IExecCallback)
@@ -121,7 +121,7 @@ end;
 constructor TJVCSInOutCommand.Create(AOwner: TComponent);
 begin
   inherited Create(AOwner);
-  FCaption := stdJVCSInOutCaption;
+  FCaption := EnglishText(@stdJVCSInOutCaption);
   GetLastUsedIdentityEx( FUsername, FServer, FPassword, FPort);
   FModules := TStringList.Create;
 end;
@@ -233,7 +233,7 @@ begin
       Offset := 2;
       SetCanvasTextColor(clWindowText);
       Canvas.Font.Style := [fsBold];
-      Canvas.TextOut(aRect.Left +iDefaultIndent, aRect.Top + Offset, FCaption);
+      Canvas.TextOut(aRect.Left +iDefaultIndent, aRect.Top + Offset, TranslateCaption(FCaption));
       Offset := Offset + Canvas.TextHeight(FCaption) + 2;
       Canvas.Font.Style := [];
       SetCanvasTextColor(clBlue);

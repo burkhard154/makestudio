@@ -37,10 +37,10 @@ uses
   Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms,
   Dialogs, StdCtrls, ImgList, JvExStdCtrls, JvCombobox, JvListComb,
   JvExControls, JvComponent, JvSpeedButton, ExtCtrls, dialogs_MsgBox, Mask,
-  JvExMask, JvToolEdit, dialogs_Vars, dialogs_tools, TypInfo;
+  JvExMask, JvToolEdit, dialogs_Vars, dialogs_tools, TypInfo, msLanguage;
 
 type
-  TFormMsgBoxModuleEdit = class(TForm)
+  TFormMsgBoxModuleEdit = class(TLocalizedForm)
     cmbSymbols: TJvImageComboBox;
     ImageList1: TImageList;
     cmbReturnValue: TComboBox;

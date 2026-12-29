@@ -37,10 +37,10 @@ interface
 
 uses
   Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms,
-  Dialogs, StdCtrls, Mask, JvToolEdit, utils_RunBatch, JvExMask, ExtCtrls;
+  Dialogs, StdCtrls, Mask, JvToolEdit, utils_RunBatch, JvExMask, ExtCtrls, msLanguage;
 
 type
-  TFormEditBatchModule = class(TForm)
+  TFormEditBatchModule = class(TLocalizedForm)
     Panel1: TPanel;
     Button1: TButton;
     Button2: TButton;

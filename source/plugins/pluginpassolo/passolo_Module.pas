@@ -42,7 +42,7 @@ interface
 uses
   ComObj, ActiveX, StdVCL, Graphics, makestudio_TLB,
   Classes, Windows, Dialogs, Controls,
-  passolo_Vars, Registry, Forms, SysUtils;
+  passolo_Vars, Registry, Forms, SysUtils, msLanguage;
 
 type
   TPassoloCommand = class(TComponent, ICommand, IExecCallback)
@@ -107,7 +107,7 @@ end;
 constructor TPassoloCommand.Create(AOwner: TComponent);
 begin
   inherited Create(AOwner);
-  FCaption := stdPassoloCaption;
+  FCaption := EnglishText(@stdPassoloCaption);
   FProjectPath := '';
 end;
 
@@ -185,7 +185,7 @@ begin
     Offset := 2;
     SetCanvasTextColor(clWindowText);
     Canvas.Font.Style := [fsBold];
-    Canvas.TextOut(aRect.Left +iDefaultIndent, aRect.Top + Offset, FCaption);
+    Canvas.TextOut(aRect.Left +iDefaultIndent, aRect.Top + Offset, TranslateCaption(FCaption));
     Offset := Offset + Canvas.TextHeight(FCaption) + 2;
     if BriefView then  begin
       Canvas.Font.Style := [];

@@ -76,7 +76,7 @@ object FormEditZipCommand: TFormEditZipCommand
     Height = 21
     AddQuotes = False
     DefaultExt = 'zip'
-    Filter = 'ZIPl files (*.zip)|*.zip|All files (*.*)|*.*'
+    Filter = 'Zip files (*.zip)|*.zip|All files (*.*)|*.*'
     DialogOptions = []
     TabOrder = 3
     Text = ''

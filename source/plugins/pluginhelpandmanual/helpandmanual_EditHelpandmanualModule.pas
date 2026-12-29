@@ -40,10 +40,10 @@ uses
   Dialogs, StdCtrls, JvToolEdit, Mask, JvExMask, ExtCtrls, ImgList,
   JvExStdCtrls, JvCombobox, JvListComb, JclFileUtils, helpandmanual_Module,
 
-  helpandmanual_Vars;
+  helpandmanual_Vars, msLanguage;
 
 type
-  TFormHelpandmanualModuleEdit = class(TForm)
+  TFormHelpandmanualModuleEdit = class(TLocalizedForm)
     Panel3: TPanel;
     Label1: TLabel;
     edtInput: TJvFilenameEdit;

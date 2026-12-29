@@ -38,7 +38,7 @@ interface
 
 uses
   ComObj, ActiveX, StdVCL, Graphics, makestudio_TLB,
-  Classes, Windows, Dialogs, Controls, SysUtils;
+  Classes, Windows, Dialogs, Controls, SysUtils, msLanguage;
 
 {**** Sample Code to register this command *******
 var
@@ -219,7 +219,7 @@ end;
 
 function TPluginPScript.Get_Caption: WideString;
 begin
-  Result := stCommandCaption;
+  Result := EnglishText(@stCommandCaption);
 end;
 
 procedure TPluginPScript.Set_Caption(const Value: WideString);

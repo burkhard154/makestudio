@@ -44,10 +44,10 @@ interface
 
 uses
   Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs,
-  StdCtrls, ComCtrls, ImgList, ExtCtrls, jvcs_Module, jvcs_utils;
+  StdCtrls, ComCtrls, ImgList, ExtCtrls, jvcs_Module, jvcs_utils, msLanguage;
 
 type
-  TFormSelectJVCSProject = class(TForm)
+  TFormSelectJVCSProject = class(TLocalizedForm)
     Panel1: TPanel;
     Panel2: TPanel;
     ImageList1: TImageList;

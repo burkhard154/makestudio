@@ -41,10 +41,10 @@ uses
   StdCtrls, ComCtrls, uPSComponent_COM, uPSComponent_StdCtrls,
   uPSComponent_Forms, uPSComponent_Default, uPSComponent_Controls, uPSComponent,
   uPSDebugger, ExtCtrls, ImgList, JvExExtCtrls, JvNetscapeSplitter, ActnList,
-  ToolWin, JvMenus, pscript_Vars, PSTypInfo;
+  ToolWin, JvMenus, pscript_Vars, PSTypInfo, msLanguage;
 
 type
-  TFormEditScriptParams = class(TForm)
+  TFormEditScriptParams = class(TLocalizedForm)
     pashighlighter: TSynPasSyn;
     SaveDialog1: TSaveDialog;
     OpenDialog1: TOpenDialog;

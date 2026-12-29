@@ -40,7 +40,7 @@ interface
 uses
   ComObj, ActiveX, StdVCL, Graphics, makestudio_TLB,
   Classes, Windows, Dialogs, Controls, SysUtils,
-  delphi32_Vars, delphi_EditSelectDelphiPlatform, delphi32_utils;
+  delphi32_Vars, delphi_EditSelectDelphiPlatform, delphi32_utils, msLanguage;
 
 type
   TPluginSelectDelphiPlatform = class(TComponent, ICommand2)
@@ -137,7 +137,7 @@ end;
 constructor TPluginSelectDelphiPlatform.Create(AOwner: TComponent);
 begin
   inherited Create(AOwner);
-  FCaption := StrSelectDelphiPlatfom;
+  FCaption := EnglishText(@StrSelectDelphiPlatfom);
   FPlatform := dpWin32;
 end;
 

@@ -135,6 +135,7 @@
         </DCCReference>
         <DCCReference Include="gnugettext.pas"/>
         <DCCReference Include="msLanguage.pas"/>
+        <DCCReference Include="msLanguageSettings.pas"/>
         <DCCReference Include="msUtils.pas"/>
         <DCCReference Include="makestudio_TLB.pas"/>
         <DCCReference Include="msPluginHandler.pas"/>

@@ -46,7 +46,7 @@ object FormEditNSISProjectParams: TFormEditNSISProjectParams
     Width = 75
     Height = 25
     Cancel = True
-    Caption = 'Abbrechen'
+    Caption = 'Cancel'
     ModalResult = 2
     TabOrder = 1
   end
@@ -78,7 +78,7 @@ object FormEditNSISProjectParams: TFormEditNSISProjectParams
   object btEdit: TButton
     Left = 320
     Top = 96
-    Width = 89
+    Width = 121
     Height = 25
     Caption = 'Edit Project...'
     TabOrder = 5

@@ -3,7 +3,7 @@ object FormSelectFiles: TFormSelectFiles
   Top = 172
   Width = 487
   Height = 481
-  Caption = 'Dateien manuell bearbeiten'
+  Caption = 'Select the files'
   Color = clBtnFace
   Font.Charset = DEFAULT_CHARSET
   Font.Color = clWindowText
@@ -85,7 +85,7 @@ object FormSelectFiles: TFormSelectFiles
         Top = 8
         Width = 75
         Height = 25
-        Caption = '&Abbrechen'
+        Caption = '&Cancel'
         TabOrder = 1
         OnClick = Button2Click
       end
@@ -149,10 +149,9 @@ object FormSelectFiles: TFormSelectFiles
         Height = 79
         Align = alClient
         Caption = 
-          'The follwing list shows all files which exist only in the backup' +
-          ' directory.'#13#10'Please decide how to handle these files.'#13#10'There the' +
-          ' possibilitiy to handle these files with a) do not touch b) copy' +
-          ' to the source directory c) delete them'
+          'The following list shows all files which only exist in the backup' +
+          ' directory.'#13#10'Please decide what to do with them:'#13#10'a) leave them alone, b) copy' +
+          ' them to the source directory, c) delete them'
         Font.Charset = DEFAULT_CHARSET
         Font.Color = clWindowText
         Font.Height = -11

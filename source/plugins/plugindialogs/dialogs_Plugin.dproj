@@ -103,6 +103,8 @@
         <DelphiCompile Include="$(MainSource)">
             <MainSource>MainSource</MainSource>
         </DelphiCompile>
+        <DCCReference Include="..\..\framework\gnugettext.pas"/>
+        <DCCReference Include="..\..\framework\msLanguage.pas"/>
         <DCCReference Include="dialogs_Vars.pas"/>
         <DCCReference Include="dialogs_Actions.pas">
             <Form>Form3</Form>

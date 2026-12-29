@@ -85,8 +85,8 @@ resourcestring
   stdOutputDir = 'Output directory: ';
   stdSearchDirs = 'Searchpath%d: ';
   stccfgFileNotFound = 'WARNING: Configuration file %s not found';
-  stdUNRegisteringServer = 'UNREGISTER von %s';
-  stdRegisteringServer = 'REGISTER von %s';
+  stdUNRegisteringServer = 'UNREGISTER of %s';
+  stdRegisteringServer = 'REGISTER of %s';
   stdServerRegistered = 'Server %s registered';
   stdServerUNRegistered = 'Server %s released';
   stdPackageRegistered = 'Package %s registered';
@@ -99,31 +99,6 @@ resourcestring
   stdStartingBatch = 'Bat started';
   stdMovingFiles = 'Files are moved';
   stdForceDirectories = 'Directories are created';
-  stdver5 = 'Delphi 5.0';
-  stdver6 = 'Delphi 6.0';
-  stdver7 = 'Delphi 7.0';
-  stdver2005 = 'Delphi 2005';
-  stdver2006 = 'Delphi 2006';
-  stdver2007 = 'Delphi 2007';
-  stdver2009 = 'Delphi 2009';
-  stdver2010 = 'Delphi 2010';
-  stdverXE = 'Delphi XE';
-  stdverXE2 = 'Delphi XE2';
-  stdverXE3 = 'Delphi XE3';
-  stdverXE4 = 'Delphi XE4';
-  stdverXE5 = 'Delphi XE5';
-  stdverXE6 = 'Delphi XE6';
-  stdverXE7 = 'Delphi XE7';
-  stdverXE8 = 'Delphi XE8';
-  stdverD10S = 'Delphi 10 Seattle';
-  stdverD101B = 'Delphi 10.1 Berlin';
-  stdverD102T = 'Delphi 10.2 Tokyo';
-  stdverD103R = 'Delphi 10.3 Rio';
-  stdverD104S = 'Delphi 10.4 Sydney';
-  stdverD11A  = 'Delphi 11 Alexandria';
-  stdverD12A  = 'Delphi 12 Athens';
-  stdverD13  = 'Delphi 13 Florence';
-  stdverUnknown = 'Delphi Version not supported';
   stdverSet = 'Delphi Version selected: ';
   stdverSetErr = 'Delphi Version %s not selected';
   stderrNoDelphi = 'ERROR: Selected Delphi Version seems not to be installed?';
@@ -167,7 +142,7 @@ resourcestring
   stdPackageDCPNotDeleted = 'Fatal: Package DCP %s not deleted';
   stdDependingDCPNotDeleted = 'Warning: DCP file for %s not found';
 
-  stdActualDelphiVersion = 'Actual Delphi Version: %s';
+  stdActualDelphiVersion = 'Current Delphi Version: %s';
   stdRootDirectory = 'Root directory: %s';
   stdBPLDirectory = 'BPL directory: %s';
   stdDCPDirectory = 'DCP directory: %s';
@@ -181,13 +156,13 @@ resourcestring
 
   stdBPLNotInSearchPath = 'BPL Path for Delphi Version "%s" is not in Windows search path'#10#13 +
     'Do you want to edit the settings?';
-  stdBPLSearchpathIgnore = 'This will ignore all other failtures with path settings!';
+  stdBPLSearchpathIgnore = 'This will ignore all other errors with path settings!';
   stdBPLPathNotExists = 'BPL Path for Delphi Version "%s" does not exist.'#10#13 + 'Do you want to create it?';
   stdPlatformWin32 = 'Windows 32 bit';
   stdPlatformWin64 = 'Windows 64 bit';
   stdPlatformOSX32 = 'MacOS X 32 bit';
   stdPlatformOSX64 = 'MacOS X 64 bit';
-  stdPlatformIOSDevice = 'iOSDevice (depricated, only for Delphi Versions < 10.1 Berlin)';
+  stdPlatformIOSDevice = 'iOSDevice (deprecated, only for Delphi versions < 10.1 Berlin)';
   stdPlatformIOSDevice32 = 'iOSDevice 32 bit';
   stdPlatformIOSDevice64 = 'iOSDevice 64 bit';
   stdPlatformIOSSimulator = 'iOSSimulator';
@@ -197,6 +172,32 @@ resourcestring
 
 
 const
+  // They are in the variable DelphiVersion, so they are the same in every language
+  stdver5 = 'Delphi 5.0';
+  stdver6 = 'Delphi 6.0';
+  stdver7 = 'Delphi 7.0';
+  stdver2005 = 'Delphi 2005';
+  stdver2006 = 'Delphi 2006';
+  stdver2007 = 'Delphi 2007';
+  stdver2009 = 'Delphi 2009';
+  stdver2010 = 'Delphi 2010';
+  stdverXE = 'Delphi XE';
+  stdverXE2 = 'Delphi XE2';
+  stdverXE3 = 'Delphi XE3';
+  stdverXE4 = 'Delphi XE4';
+  stdverXE5 = 'Delphi XE5';
+  stdverXE6 = 'Delphi XE6';
+  stdverXE7 = 'Delphi XE7';
+  stdverXE8 = 'Delphi XE8';
+  stdverD10S = 'Delphi 10 Seattle';
+  stdverD101B = 'Delphi 10.1 Berlin';
+  stdverD102T = 'Delphi 10.2 Tokyo';
+  stdverD103R = 'Delphi 10.3 Rio';
+  stdverD104S = 'Delphi 10.4 Sydney';
+  stdverD11A  = 'Delphi 11 Alexandria';
+  stdverD12A  = 'Delphi 12 Athens';
+  stdverD13  = 'Delphi 13 Florence';
+  stdverUnknown = 'Delphi Version not supported';
   stdcFilename = 'Filename';
   stdcDMakAction = 'Action';
   stdcCompilerSwitch = 'CompilerSwitch';

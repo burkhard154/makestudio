@@ -144,17 +144,17 @@ object FormMsgBoxModuleEdit: TFormMsgBoxModuleEdit
       item
         ImageIndex = 1
         Indent = 0
-        Text = 'Frage'
+        Text = 'Question'
       end
       item
         ImageIndex = 2
         Indent = 0
-        Text = 'Warnung'
+        Text = 'Warning'
       end
       item
         ImageIndex = 3
         Indent = 0
-        Text = 'Fehler'
+        Text = 'Error'
       end>
     ItemIndex = 0
     ButtonStyle = fsLighter
@@ -196,7 +196,7 @@ object FormMsgBoxModuleEdit: TFormMsgBoxModuleEdit
     Height = 17
     BevelOuter = bvNone
     BorderStyle = bsSingle
-    Caption = 'Inhalt'
+    Caption = 'Content'
     Color = clGray
     Font.Charset = ANSI_CHARSET
     Font.Color = clWhite

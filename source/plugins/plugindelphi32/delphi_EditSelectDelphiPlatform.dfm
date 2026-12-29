@@ -104,7 +104,7 @@ object FormEditSelectDelphiPlatform: TFormEditSelectDelphiPlatform
         Brush.Style = bsClear
         ImageIndex = 4
         Indent = 0
-        Text = 'iOSDevice (depricated for < Delphi 10.1 Berlin)'
+        Text = 'iOSDevice (deprecated, for < Delphi 10.1 Berlin)'
       end
       item
         Brush.Style = bsClear

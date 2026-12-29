@@ -55,6 +55,7 @@ uses
   msEditKeywordsForm in 'msEditKeywordsForm.pas' {FormKeywords},
   gnugettext in 'gnugettext.pas',
   msLanguage in 'msLanguage.pas',
+  msLanguageSettings in 'msLanguageSettings.pas',
   msUtils in 'msUtils.pas',
   makestudio_TLB in 'makestudio_TLB.pas',
   msPluginHandler in 'msPluginHandler.pas',
@@ -141,7 +142,7 @@ begin
     Halt(RunScheduled);
 
   Forms.Application.Initialize;
-  StartTranslation;
+  StartUserLanguage;
 
   InitGlobals;
 

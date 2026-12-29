@@ -35,10 +35,10 @@ interface
 uses
   Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms,
   Dialogs, StdCtrls, JvExControls, JvComponent, JvSpeedButton, ExtCtrls, dialogs_Vars,
-  dialogs_tools, dialogs_InputBox, dialogs_dlgInput;
+  dialogs_tools, dialogs_InputBox, dialogs_dlgInput, msLanguage;
 
 type
-  TFormInputBoxModuleEdit = class(TForm)
+  TFormInputBoxModuleEdit = class(TLocalizedForm)
     Panel3: TPanel;
     Label2: TLabel;
     edtText: TMemo;

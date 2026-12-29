@@ -92,6 +92,24 @@ def resource_strings(text):
             i += 1
 
 
+def registered_names(text):
+    """The names and hints of commands which a plugin registers, and captions,
+    if they are not resource strings"""
+    t = tokens(text) + [('w', '')] * 3
+    for i, (kind, word) in enumerate(t):
+        if kind == 'w' and word.lower().endswith('.addcommandtype'):
+            while t[i] not in (('w', ';'), ('w', '')):
+                i += 1
+                if t[i][0] == 's' and ' ' in t[i][1]:
+                    yield 'AddCommandType', t[i][1]
+        elif kind == 'w' and word == 'FCaption' and t[i + 1:i + 3] == [('w', ':'), ('w', '=')] \
+                and t[i + 3][0] == 's' and t[i + 4] == ('w', ';'):
+            yield 'FCaption', t[i + 3][1]
+        elif kind == 's' and word.lower().startswith(('extra\\', '&extra\\')):
+            for part in word.split('\\'):  # the path of a menu item
+                yield 'menu', part
+
+
 def form_texts(text):
     """The texts of a .dfm in the text format."""
     objects, t, i = [], tokens(text) + [('w', '')] * 4, 0
@@ -164,9 +182,15 @@ def collect():
                 raise ValueError(f'{place} is not in the text format')
             values = form_texts(text)
         else:
-            values = resource_strings(text)
+            values = [*resource_strings(text), *registered_names(text)]
         for key, value in values:
+            # name, author and description of a plugin are shown in English
+            if key.startswith('struPlugin'):
+                continue
             add(value, f'{place}: {key}')
+    with open(os.path.join(HERE, 'same.txt'), encoding='utf-8') as f:
+        for line in f:
+            result.pop(line.rstrip('\r\n'), None)
     with open(os.path.join(HERE, 'library.txt'), encoding='utf-8') as f:
         for line in f:
             if line.strip() and not line.startswith('#'):
@@ -230,11 +254,16 @@ def mo_data(items):
 
 
 def placeholders(text):
-    """%s in their order, %0:s with the number"""
-    found = re.findall(r'%(?:\d+:)?-?\d*(?:\.\d+)?[a-zA-Z]\b|%%', text)
-    if any(':' in p for p in found):
-        return sorted(found)
-    return found
+    """Which argument is shown in which format. "%s" after "%1:s" is argument 2"""
+    found, following = [], 0
+    for m in re.finditer(r'%(?:(\d+):)?(-?\d*(?:\.\d+)?[a-zA-Z])|%%', text):
+        if m[2]:
+            number = int(m[1]) if m[1] else following
+            following = number + 1
+            found.append((number, m[2].lower()))
+        else:
+            found.append((-1, '%'))
+    return sorted(found)
 
 
 def problems(key, value):

@@ -38,10 +38,10 @@ interface
 uses
   Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, wise_Module,
   Dialogs, StdCtrls, ExtCtrls, Buttons, JvBaseDlg, JvBrowseFolder,
-  JvComponent, JvToolEdit, JclFileUtils, Mask, JvExMask;
+  JvComponent, JvToolEdit, JclFileUtils, Mask, JvExMask, msLanguage;
 
 type
-  TFormWiseModuleEdit = class(TForm)
+  TFormWiseModuleEdit = class(TLocalizedForm)
     Panel1: TPanel;
     Button1: TButton;
     Button2: TButton;

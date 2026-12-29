@@ -39,7 +39,7 @@ interface
 uses
   ComObj, ActiveX, StdVCL, Graphics, makestudio_TLB,
   Classes, Windows, Dialogs, Controls, TypInfo,
-  dialogs_Vars, Registry, Forms, SysUtils, dialogs_tools;
+  dialogs_Vars, Registry, Forms, SysUtils, dialogs_tools, msLanguage;
 
 type
   TMsgBoxCommand = class(TComponent, ICommand)
@@ -108,7 +108,7 @@ end;
 constructor TMsgBoxCommand.Create(AOwner: TComponent);
 begin
   inherited Create(AOwner);
-  FCaption := stdMsgBoxCaption;
+  FCaption := EnglishText(@stdMsgBoxCaption);
   FText := '';
   FButtons := [mbOk];
   FStyle := 0;
@@ -187,7 +187,7 @@ begin
     Offset := 2;
     SetCanvasTextColor(clWindowText);
     Canvas.Font.Style := [fsBold];
-    Canvas.TextOut(aRect.Left +iDefaultIndent, aRect.Top + Offset, FCaption);
+    Canvas.TextOut(aRect.Left +iDefaultIndent, aRect.Top + Offset, TranslateCaption(FCaption));
     
     case FStyle of
       1: Canvas.Draw(aRect.Left +iDefaultIndent + Canvas.TextWidth(FCaption) + 3, aRect.Top + 1, Form3.Image1.Picture.Graphic);

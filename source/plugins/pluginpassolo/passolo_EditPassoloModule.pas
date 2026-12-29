@@ -37,10 +37,10 @@ interface
 
 uses
   Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, passolo_Module,
-  Dialogs, ExtCtrls, StdCtrls, Buttons, Mask, JvExMask, JvToolEdit;
+  Dialogs, ExtCtrls, StdCtrls, Buttons, Mask, JvExMask, JvToolEdit, msLanguage;
 
 type
-  TFormPassoloModuleEdit = class(TForm)
+  TFormPassoloModuleEdit = class(TLocalizedForm)
     Panel1: TPanel;
     Panel2: TPanel;
     Panel3: TPanel;

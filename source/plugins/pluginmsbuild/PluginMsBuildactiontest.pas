@@ -4,10 +4,10 @@ interface
 
 uses
   Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms,
-  Dialogs, StdCtrls, Vcl.Mask, JvExMask, JvToolEdit;
+  Dialogs, StdCtrls, Vcl.Mask, JvExMask, JvToolEdit, msLanguage;
 
 type
-  TFormActionTest = class(TForm)
+  TFormActionTest = class(TLocalizedForm)
     Label1: TLabel;
     tbMSBuildExe: TJvFilenameEdit;
     Button1: TButton;
@@ -23,7 +23,7 @@ var
   FormActionTest: TFormActionTest;
 
 resourcestring
-  StrMSBuildFileNotFound = 'Datei existiert nicht! Bitte eine MSBuild.exe Datei auswählen.';
+  StrMSBuildFileNotFound = 'The file does not exist. Select an MSBuild.exe.';
 
 implementation
 

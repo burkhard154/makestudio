@@ -39,7 +39,7 @@ interface
 uses
   ComObj, ActiveX, StdVCL, Graphics, makestudio_TLB,
   Classes, Windows, Dialogs, Controls,
-  helpandmanual_Vars, Registry, Forms, SysUtils;
+  helpandmanual_Vars, Registry, Forms, SysUtils, msLanguage;
 
 type
   THelpandmanualCommand = class(TComponent, ICommand, IExecCallback)
@@ -110,7 +110,7 @@ end;
 constructor THelpandmanualCommand.Create(AOwner: TComponent);
 begin
   inherited Create(AOwner);
-  FCaption := stdHelpandmanualCaption;
+  FCaption := EnglishText(@stdHelpandmanualCaption);
   FProjectPath := '';
   FOutputfile := '';
   FOutputOpt := 0;
@@ -190,7 +190,7 @@ begin
     Offset := 2;
     SetCanvasTextColor(clWindowText);
     Canvas.Font.Style := [fsBold];
-    Canvas.TextOut(aRect.Left +iDefaultIndent, aRect.Top + Offset, FCaption);
+    Canvas.TextOut(aRect.Left +iDefaultIndent, aRect.Top + Offset, TranslateCaption(FCaption));
     Offset := Offset + Canvas.TextHeight(FCaption) + 2;
     Canvas.Font.Style := [];
     SetCanvasTextColor(clBlue);

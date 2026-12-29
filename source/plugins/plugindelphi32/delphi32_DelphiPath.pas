@@ -44,10 +44,10 @@ uses
   Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs,
   Registry, ImgList, ComCtrls, ToolWin, StdCtrls, ExtCtrls, delphi32_Utils,
   JvBaseDlg, JvBrowseFolder, Menus, JvComponent, JvComponentBase, delphi32_vars,
-  System.ImageList;
+  System.ImageList, msLanguage;
 
 type
-  TFormSearchPathDelphi = class(TForm)
+  TFormSearchPathDelphi = class(TLocalizedForm)
     Panel1: TPanel;
     Button1: TButton;
     Button2: TButton;

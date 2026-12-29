@@ -39,7 +39,7 @@ interface
 
 uses
   ComObj, ActiveX, StdVCL, Graphics, makestudio_TLB,
-  Classes, Windows, Dialogs, Controls, SysUtils, delphi32_Vars, delphi32_Utils;
+  Classes, Windows, Dialogs, Controls, SysUtils, delphi32_Vars, delphi32_Utils, msLanguage;
 
 {**** Sample Code to register this command *******
 var
@@ -134,7 +134,7 @@ end;
 constructor TPluginDelphi32CheckVersion.Create(AOwner: TComponent);
 begin
   inherited Create(AOwner);
-  FCaption := stdCheckVersionCaption;
+  FCaption := EnglishText(@stdCheckVersionCaption);
   Variable := 'DelphiVersion';
   Version := dver5;
 end;

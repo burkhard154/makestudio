@@ -51,18 +51,18 @@ resourcestring
   stdBreak = '****************************************************************';
 
 resourcestring
-  stdWiseCaption            = 'Wise Installationsprojekt';
-  stdOutputDir              = 'Ausgabeverzeichnis:';
-  stdProjects               = 'Wise Installer Projektdatei(n)';
-  stdStartingBatch          = 'Wise starten...';
-  stdMovingFiles            = 'Dateien kopieren...'; 
-  stdDefaultPath            = 'C:\Programme\Wise InstallBuilder 8.1\WISE32.EXE';
+  stdWiseCaption            = 'Wise installation project';
+  stdOutputDir              = 'Output directory:';
+  stdProjects               = 'Wise Installer project files';
+  stdStartingBatch          = 'Starting Wise...';
+  stdMovingFiles            = 'Copying files...'; 
 
-  stdErrNoWiseExec          = 'Wise Installer Programmdatei nicht gefunden';
-  stdErrNoProjects          = 'Kein(e) Wise Installationsprojekt(e) eingetragen';
+  stdErrNoWiseExec          = 'Wise Installer program file not found';
+  stdErrNoProjects          = 'No Wise installation project entered';
   stdCategory = 'Installation';
 
 const
+  stdDefaultPath            = 'C:\Programme\Wise InstallBuilder 8.1\WISE32.EXE';
   stdcExecPath              = 'ExecName';
   stdcOutputDir             = 'OutputDir';
   stdcProjectCount          = 'ProjectsCount';

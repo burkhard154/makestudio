@@ -39,10 +39,10 @@ uses
   Dialogs, StdCtrls, Menus, ExtCtrls, ComCtrls,
   ActnList, ImgList, ToolWin,
   JvBaseDlg, JvBrowseFolder, Mask, JvToolEdit, JvEdit,
-  EasyBackup_Module, JvSpin, JvComponent, JvExMask;
+  EasyBackup_Module, JvSpin, JvComponent, JvExMask, msLanguage;
 
 type
-  TFormEditEasyBakModule = class(TForm)
+  TFormEditEasyBakModule = class(TLocalizedForm)
     ImageList1: TImageList;
     ActionList1: TActionList;
     acAdd: TAction;

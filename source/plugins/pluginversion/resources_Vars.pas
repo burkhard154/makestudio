@@ -61,11 +61,11 @@ resourcestring
   stErrorLoadingFile = 'Error loading resource file "%s"';
   stErrorSavingFile = 'Error saving resource file "%s"';
   stVersionResourceNotFound = 'No version information found in "%s"!';
-  stProceedingWin32VersionResource = 'Proceeding WIN32 Versionsresource';
+  stProceedingWin32VersionResource = 'Processing Win32 version resource';
   stProceedingFile = 'File: %s';
   stLanguage = 'Language: %s';
   stVersionModified = 'Version changed from %d.%d.%d.%d to %d.%d.%d.%d..';
-  stLanguageNutral = 'Language Nutral';
+  stLanguageNutral = 'Language neutral';
   stVersionKeyNotFound = 'Error: Version Key "%s" not found!';
 
   stIncreaseVersion = 'Increase Version (%s)';

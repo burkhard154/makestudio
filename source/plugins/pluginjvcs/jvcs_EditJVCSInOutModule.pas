@@ -44,10 +44,10 @@ interface
 uses
   Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs,
   ImgList, StdCtrls, ExtCtrls, jvcs_CheckInOut, ComCtrls, ToolWin, Buttons,
-  jvcs_Utils, jvcs_vars, jvcs_dlgselectjvcsmodule, jclstrings;
+  jvcs_Utils, jvcs_vars, jvcs_dlgselectjvcsmodule, jclstrings, msLanguage;
 
 type
-  TFormJVCSInOutEdit = class(TForm)
+  TFormJVCSInOutEdit = class(TLocalizedForm)
     Panel3: TPanel;
     Label1: TLabel;
     Label2: TLabel;
@@ -98,8 +98,9 @@ uses
   jvcs_DlgSelectJVCSProject;
 
 resourcestring
-  stdAcceptLoginProps = 'Die Projektauswahl kann nur vorgenommen werden wenn die Logineinstellungen gespeichert werden'#10#13+
-                        'Sollen die Einstellungen jetzt gespeichert werden?';
+  stdAcceptLoginProps =
+    'A project can only be selected after the login settings have been saved.' + #10#13 +
+    'Save the settings now?';
 
 function DlgEditJVCSInOutModule(M: TJVCSInOutCommand): Boolean;
 var

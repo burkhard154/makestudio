@@ -82,6 +82,8 @@
         <DelphiCompile Include="$(MainSource)">
             <MainSource>MainSource</MainSource>
         </DelphiCompile>
+        <DCCReference Include="..\..\framework\gnugettext.pas"/>
+        <DCCReference Include="..\..\framework\msLanguage.pas"/>
         <DCCReference Include="PlginEmailvars.pas"/>
         <DCCReference Include="PlginEmailmodule.pas"/>
         <DCCReference Include="PlginEmailedit.pas">

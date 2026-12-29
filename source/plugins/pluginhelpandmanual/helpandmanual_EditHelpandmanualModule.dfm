@@ -2,7 +2,7 @@ object FormHelpandmanualModuleEdit: TFormHelpandmanualModuleEdit
   Left = 557
   Top = 209
   BorderStyle = bsDialog
-  Caption = 'Help & Manual Moduleigenschaften'
+  Caption = 'Help & Manual Project'
   ClientHeight = 202
   ClientWidth = 448
   Color = clBtnFace
@@ -20,7 +20,7 @@ object FormHelpandmanualModuleEdit: TFormHelpandmanualModuleEdit
     Top = 24
     Width = 52
     Height = 13
-    Caption = 'Projekt File'
+    Caption = 'Project file'
   end
   object Label2: TLabel
     Left = 8
@@ -153,7 +153,7 @@ object FormHelpandmanualModuleEdit: TFormHelpandmanualModuleEdit
     Top = 160
     Width = 120
     Height = 25
-    Caption = 'Compiler ausw'#228'hlen...'
+    Caption = 'Select compiler...'
     TabOrder = 6
     OnClick = btnSelectCompilerClick
   end
@@ -434,7 +434,7 @@ object FormHelpandmanualModuleEdit: TFormHelpandmanualModuleEdit
   end
   object OpenDialog1: TOpenDialog
     DefaultExt = '*.exe'
-    Title = 'Bitte Help & Manual 5 Compiler ausw'#228'hlen...'
+    Title = 'Select the Help & Manual 5 compiler'
     Left = 360
     Top = 168
   end

@@ -1,5 +1,9 @@
 (*-----------------------------------------------------------------------------
-Language of the user interface
+Make Studio - https://github.com/burkhard154/makestudio
+Copyright (c) 2026 Burkhard Schranz
+Released under the MIT License, see LICENSE.
+
+Language of the user interface, also for plugins
 
 GnuGetText translates the texts with the files
 locale\<language>\LC_MESSAGES\makestudio.mo next to the program. The English
@@ -17,6 +21,7 @@ uses
   System.SysUtils, System.Classes, Vcl.Forms;
 
 const
+  // Make Studio and the plugins of the setup share one file
   LanguageDomain = 'makestudio';
   EnglishLanguage = 'en';
 
@@ -28,22 +33,19 @@ type
     procedure DoCreate; override;
   end;
 
-// Uses the language of the user from now on
-procedure StartTranslation;
+// Uses the file locale\<language>\LC_MESSAGES\<domain>.mo next to the program
+// or the DLL from now on. English if there is none. A plugin calls it in
+// RegisterPlugin with ApplicationLanguage, before it creates its forms
+procedure StartTranslation(const ADomain, ALanguage: string);
 // Back to English
 procedure StopTranslation;
 
 // The language which is used at the moment, for example "de" or "en"
 function GetProgramLanguage: string;
 
-// "en" and the ones which have a file
-function GetAvailableLanguages: TArray<string>;
-// Name of a language in this language, for example "Deutsch"
-function GetLanguageName(const ALanguage: string): string;
-
-// Setting of the user, empty: the language of Windows
-function GetSelectedLanguage: string;
-procedure SetSelectedLanguage(const ALanguage: string);
+// The folder with one folder per language
+function GetLocaleFolder: string;
+function HasLanguage(const ADomain, ALanguage: string): Boolean;
 
 // For texts which are not resource strings, for example of plugins
 function TranslateText(const AText: string): string;
@@ -51,147 +53,75 @@ function TranslateText(const AText: string): string;
 // The same, the text can be known with "&" at the beginning
 function TranslateMenu(const AText: string): string;
 
+// For the caption of a command, for example 'Send email: a@b.c' or
+// 'Compile Delphi File (a.dpr)'. If the whole caption is not known, only the
+// name in front of the value is translated
+function TranslateCaption(const AText: string): string;
+
 // Texts which are stored in a script must be the same in every language
 procedure BeginEnglish;
 procedure EndEnglish;
+// The English text of a resource string: EnglishText(@stdCaption)
+function EnglishText(AText: PResStringRec): string;
 
 implementation
 
 uses
-  Winapi.Windows, System.Win.Registry, System.IOUtils, Vcl.Graphics,
-  gnugettext, msUtils;
-
-const
-  LanguageValue = 'Language';
-  // for tests and shortcuts, is used instead of the setting
-  LanguageVariable = 'MAKESTUDIO_LANGUAGE';
+  Vcl.Graphics, gnugettext;
 
 var
+  UsedDomain: string = '';
   IsTranslating: Boolean = False;
   EnglishCount: Integer = 0;
 
-function LocaleFolder: string;
+function GetLocaleFolder: string;
 begin
   Result := ExtractFilePath(ExecutableFilename) + 'locale\';
 end;
 
-function HasFile(const ALanguage: string): Boolean;
+function HasLanguage(const ADomain, ALanguage: string): Boolean;
 begin
-  Result := (ALanguage <> '') and FileExists(LocaleFolder + ALanguage +
-    '\LC_MESSAGES\' + LanguageDomain + '.mo');
-end;
-
-function GetAvailableLanguages: TArray<string>;
-var
-  Folder: string;
-begin
-  Result := [EnglishLanguage];
-  if not DirectoryExists(LocaleFolder) then
-    Exit;
-  for Folder in TDirectory.GetDirectories(LocaleFolder) do
-    if HasFile(ExtractFileName(Folder)) and
-      not SameText(ExtractFileName(Folder), EnglishLanguage) then
-      Result := Result + [ExtractFileName(Folder)];
-end;
-
-function GetLanguageName(const ALanguage: string): string;
-var
-  Name: array [0 .. 127] of Char;
-begin
-  if GetLocaleInfoEx(PChar(ALanguage), LOCALE_SNATIVELANGUAGENAME, Name,
-    Length(Name)) = 0 then
-    Exit(ALanguage);
-  Result := Name;
-  Result := AnsiUpperCase(Copy(Result, 1, 1)) + Copy(Result, 2);
-end;
-
-function GetSelectedLanguage: string;
-var
-  Reg: TRegistry;
-begin
-  Result := '';
-  Reg := TRegistry.Create(KEY_READ);
-  try
-    Reg.RootKey := HKEY_CURRENT_USER;
-    if Reg.OpenKeyReadOnly(GetMakeStudioBaseRegistryKey) and
-      (Reg.GetDataType(LanguageValue) = rdString) then
-      Result := Trim(Reg.ReadString(LanguageValue));
-  finally
-    Reg.Free;
-  end;
-end;
-
-procedure SetSelectedLanguage(const ALanguage: string);
-var
-  Reg: TRegistry;
-begin
-  Reg := TRegistry.Create;
-  try
-    Reg.RootKey := HKEY_CURRENT_USER;
-    if not Reg.OpenKey(GetMakeStudioBaseRegistryKey, True) then
-      RaiseLastOSError(Reg.LastError);
-    if ALanguage <> '' then
-      Reg.WriteString(LanguageValue, ALanguage)
-    else if Reg.ValueExists(LanguageValue) then
-      Reg.DeleteValue(LanguageValue);
-  finally
-    Reg.Free;
-  end;
-end;
-
-// The language of the menus of Windows, not the one of the date formats
-function GetWindowsLanguage: string;
-var
-  Name: array [0 .. LOCALE_NAME_MAX_LENGTH - 1] of Char;
-begin
-  if LCIDToLocaleName(GetUserDefaultUILanguage, Name, Length(Name), 0) = 0 then
-    Exit(EnglishLanguage);
-  Result := Name;
+  Result := (ALanguage <> '') and FileExists(GetLocaleFolder + ALanguage +
+    '\LC_MESSAGES\' + ADomain + '.mo');
 end;
 
 // "de-CH" uses the file for "de" if there is none of its own
-function FindLanguage(ALanguage: string): string;
+function FindLanguage(const ADomain: string; ALanguage: string): string;
 begin
   ALanguage := StringReplace(ALanguage, '_', '-', [rfReplaceAll]);
   while ALanguage <> '' do
   begin
     // the name becomes a part of a path
-    if (ALanguage.IndexOfAny(['\', '/', ':', '.']) < 0) and HasFile(ALanguage)
-    then
+    if (ALanguage.IndexOfAny(['\', '/', ':', '.']) < 0) and HasLanguage(ADomain,
+      ALanguage) then
       Exit(ALanguage);
     ALanguage := Copy(ALanguage, 1, ALanguage.LastIndexOf('-'));
   end;
   Result := EnglishLanguage;
 end;
 
-procedure StartTranslation;
-var
-  Language: string;
-begin
-  Language := GetEnvironmentVariable(LanguageVariable);
-  if Language = '' then
-    Language := GetSelectedLanguage;
-  if Language = '' then
-    Language := GetWindowsLanguage;
-  Language := FindLanguage(Language);
-  if SameText(Language, EnglishLanguage) then
-  begin
-    StopTranslation;
-    Exit;
-  end;
-
-  textdomain(LanguageDomain);
-  UseLanguage(Language);
-  AddDomainForResourceString(LanguageDomain);
-  IsTranslating := True;
-end;
-
 procedure StopTranslation;
 begin
   if IsTranslating then
-    RemoveDomainForResourceString(LanguageDomain);
+    RemoveDomainForResourceString(UsedDomain);
   IsTranslating := False;
   UseLanguage(EnglishLanguage);
+end;
+
+procedure StartTranslation(const ADomain, ALanguage: string);
+var
+  Language: string;
+begin
+  StopTranslation;
+  Language := FindLanguage(ADomain, ALanguage);
+  if SameText(Language, EnglishLanguage) then
+    Exit;
+
+  UsedDomain := ADomain;
+  textdomain(ADomain);
+  UseLanguage(Language);
+  AddDomainForResourceString(ADomain);
+  IsTranslating := True;
 end;
 
 function GetProgramLanguage: string;
@@ -205,7 +135,7 @@ end;
 function TranslateText(const AText: string): string;
 begin
   if IsTranslating and (AText <> '') then
-    Result := dgettext(LanguageDomain, AText)
+    Result := dgettext(UsedDomain, AText)
   else
     Result := AText;
 end;
@@ -217,6 +147,25 @@ begin
     Result := TranslateText('&' + AText);
   if Result = '&' + AText then
     Result := AText;
+end;
+
+function TranslateCaption(const AText: string): string;
+var
+  I, First: Integer;
+  S: string;
+begin
+  Result := TranslateText(AText);
+  if Result <> AText then
+    Exit;
+  First := MaxInt;
+  for S in TArray<string>.Create(' <', ' (', ' - ', ': ') do
+  begin
+    I := AText.IndexOf(S);
+    if (I > 0) and (I < First) then
+      First := I;
+  end;
+  if First < MaxInt then
+    Result := TranslateText(AText.Substring(0, First)) + AText.Substring(First);
 end;
 
 procedure BeginEnglish;
@@ -231,12 +180,22 @@ begin
   DefaultInstance.Enabled := EnglishCount = 0;
 end;
 
+function EnglishText(AText: PResStringRec): string;
+begin
+  BeginEnglish;
+  try
+    Result := LoadResString(AText);
+  finally
+    EndEnglish;
+  end;
+end;
+
 { TLocalizedForm }
 
 procedure TLocalizedForm.DoCreate;
 begin
   if IsTranslating then
-    TranslateComponent(Self, LanguageDomain);
+    TranslateComponent(Self, UsedDomain);
   inherited;
 end;
 

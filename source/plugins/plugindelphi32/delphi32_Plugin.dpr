@@ -59,6 +59,8 @@ uses
   delphi_EditEditNamespaces in 'delphi_EditEditNamespaces.pas' {FormEditEditNamespaces},
   delphi_EditNamespaces in 'delphi_EditNamespaces.pas',
   delphi_AddComponentFolder in 'delphi_AddComponentFolder.pas' {FormAddComponentFolder},
+  gnugettext in '..\..\framework\gnugettext.pas',
+  msLanguage in '..\..\framework\msLanguage.pas',
   makestudio_TLB in '..\..\framework\makestudio_TLB.pas',
   msPluginErrors in '..\..\framework\msPluginErrors.pas';
 
@@ -187,11 +189,14 @@ begin
       // Additional Info
       // MakeStudio.AddAdditionalInfo(struPluginHint);
 
+      // The names above stay English, Make Studio translates them.
+      // Everything which is shown from now on is translated
+      StartTranslation(LanguageDomain, (MakeStudio as IJApplication2).ApplicationLanguage);
+
       ReadDelphiVersionReg;
 
       while not CheckAllDelphiVersions do
         CheckAllDelphiVersions;
-
     except
       on E: Exception do
       begin

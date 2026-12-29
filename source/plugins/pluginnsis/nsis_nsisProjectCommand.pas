@@ -40,7 +40,7 @@ interface
 uses
   ComObj, ActiveX, StdVCL, Graphics, makestudio_TLB,
   Classes, Windows, Dialogs, Controls, SysUtils, JclSysInfo,
-  ShellAPI, JclRegistry, JclFileUtils;
+  ShellAPI, JclRegistry, JclFileUtils, msLanguage;
 
 {**** Sample Code to register this command *******
 var
@@ -250,7 +250,7 @@ end;
 
 function TPluginNSISProject.Get_Caption: WideString;
 begin
-  Result := Format(strNSISProject, [FProjectFile]);
+  Result := Format(EnglishText(@strNSISProject), [FProjectFile]);
 end;
 
 procedure TPluginNSISProject.Set_Caption(const Value: WideString);

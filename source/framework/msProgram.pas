@@ -1924,7 +1924,7 @@ begin
     end;
 
     Canvas.TextOut(TextRect.Left + 2, TextRect.Top + Offset,
-      TranslateText(Caption));
+      TranslateCaption(Caption));
     if (not FProgram.BriefView) and (not IsIgnored) then
     begin
       Offset := Canvas.TextHeight(Caption) + 2;

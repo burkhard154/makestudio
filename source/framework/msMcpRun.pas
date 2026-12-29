@@ -26,7 +26,8 @@ uses
   System.SysUtils, System.Classes, System.JSON, System.IOUtils, System.StrUtils,
   System.Variants, Winapi.Windows, Vcl.Forms, Vcl.ExtCtrls, makestudio_TLB, msGlobals, msUtils,
   msProgram, msScriptFormat, msInputs, msSecrets, msDescribe, msApproval,
-  msApproveRun, msAiServices, msLanguage;
+  msApproveRun, msAiServices, msLanguage,
+  msLanguageSettings;
 
 resourcestring
   stdRunNoDesktop = 'The script was not started: there is no desktop where ' +
@@ -225,7 +226,7 @@ begin
   TFile.WriteAllText(AFolder + RunWaitingFile, '');
   try
     // only the window is translated, the texts of the script are not
-    StartTranslation;
+    StartUserLanguage;
     try
       Answer := DlgApproveRun(AFiles, GetDescription(AFilename) +
         CheckValues(AFilename, AFiles, Programhandler.InputValues),

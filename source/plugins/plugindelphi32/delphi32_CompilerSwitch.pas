@@ -36,10 +36,10 @@ interface
 
 uses
   Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms,
-  Dialogs, StdCtrls, ExtCtrls;
+  Dialogs, StdCtrls, ExtCtrls, msLanguage;
 
 type
-  TFormCompilerSwitches = class(TForm)
+  TFormCompilerSwitches = class(TLocalizedForm)
     lb: TListBox;
     Panel1: TPanel;
     Button1: TButton;

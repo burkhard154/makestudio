@@ -95,7 +95,7 @@ resourcestring
   strBackupStartet = 'Backup started';
   strSyncStarted = 'Synchronization started';
   strDeleteSyncStart = 'Searching missing files...';
-  strShowLoogbook = 'There where errors during the execution - do you want to open the logbook?';
+  strShowLoogbook = 'There were errors during the execution - do you want to open the logbook?';
   strExecEnd = 'Execution finished'#10+
                '%d files found in the source directory'#10+
                '%d files copied to the backup directory'#10+

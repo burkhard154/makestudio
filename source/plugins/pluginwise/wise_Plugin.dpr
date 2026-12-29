@@ -36,6 +36,8 @@ library wise_Plugin;
 uses
   SysUtils,
   Classes,
+  gnugettext in '..\..\framework\gnugettext.pas',
+  msLanguage in '..\..\framework\msLanguage.pas',
   makestudio_TLB in '..\..\framework\makestudio_TLB.pas',
   ComServ,
   ActiveX,
@@ -128,6 +130,10 @@ dmmtJVCSSync=3, dmmtPassolo=4, dmmtWise=5, dmmtMkdir=6);
 
       //Additional Info
       //MakeStudio.AddAdditionalInfo(struPluginHint);
+
+      // The names above stay English, Make Studio translates them.
+      // Everything which is shown from now on is translated
+      StartTranslation(LanguageDomain, (MakeStudio as IJApplication2).ApplicationLanguage);
     except
     end;
   end;

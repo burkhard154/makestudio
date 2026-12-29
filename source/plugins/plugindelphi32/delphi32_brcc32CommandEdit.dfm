@@ -65,7 +65,7 @@ object FormEditbrcc32Command: TFormEditbrcc32Command
     Margins.Right = 5
     Margins.Bottom = 5
     Cancel = True
-    Caption = 'Abbrechen'
+    Caption = 'Cancel'
     ModalResult = 2
     TabOrder = 1
   end

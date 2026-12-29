@@ -34,10 +34,10 @@ interface
 
 uses
   Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms,
-  Dialogs, StdCtrls;
+  Dialogs, StdCtrls, msLanguage;
 
 type
-  TForm2 = class(TForm)
+  TForm2 = class(TLocalizedForm)
     Label1: TLabel;
     Button1: TButton;
   private

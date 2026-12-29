@@ -41,7 +41,7 @@ interface
 
 uses
   ComObj, ActiveX, StdVCL, Graphics, makestudio_TLB, Classes, Windows, Dialogs,
-  Controls, wise_Vars, Registry, Forms, SysUtils, JclFileUtils;
+  Controls, wise_Vars, Registry, Forms, SysUtils, JclFileUtils, msLanguage;
 
 type
   TWiseCommand = class(TComponent, ICommand)
@@ -107,7 +107,7 @@ end;
 constructor TWiseCommand.Create(AOwner: TComponent);
 begin
   inherited Create(AOwner);
-  FCaption := stdWiseCaption;
+  FCaption := EnglishText(@stdWiseCaption);
   Projects := TStringList.Create;
   DefaultPath := stdDefaultPath;
 end;
@@ -191,7 +191,7 @@ begin
 
     Canvas.Font.Style := [fsBold];
     SetCanvasTextColor(clWindowText);
-    Canvas.TextOut(aRect.Left +iDefaultIndent, aRect.Top + Offset, FCaption);
+    Canvas.TextOut(aRect.Left +iDefaultIndent, aRect.Top + Offset, TranslateCaption(FCaption));
     Offset := Offset + Canvas.TextHeight(FCaption) + 2;
 
     Canvas.Font.Style := [];

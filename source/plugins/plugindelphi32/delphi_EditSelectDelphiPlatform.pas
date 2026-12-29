@@ -34,10 +34,10 @@ interface
 uses
   Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms,
   Dialogs, StdCtrls, ImgList, JvExStdCtrls, JvCombobox, JvListComb,
-  System.ImageList;
+  System.ImageList, msLanguage;
 
 type
-  TFormEditSelectDelphiPlatform = class(TForm)
+  TFormEditSelectDelphiPlatform = class(TLocalizedForm)
     Label1: TLabel;
     Button1: TButton;
     Button2: TButton;

@@ -36,7 +36,7 @@ object FormEditDelphi32Globals: TFormEditDelphi32Globals
       TabOrder = 0
       TabPainter = JvTabDefaultPainter1
       object tabCommon: TTabSheet
-        Caption = 'Commom'
+        Caption = 'Common'
         ImageIndex = -1
         object GroupBox1: TGroupBox
           Left = 0
@@ -44,7 +44,7 @@ object FormEditDelphi32Globals: TFormEditDelphi32Globals
           Width = 505
           Height = 161
           Align = alTop
-          Caption = 'Actual Delphi Version'
+          Caption = 'Current Delphi Version'
           TabOrder = 0
           object cbVer: TJvImageComboBox
             Left = 16

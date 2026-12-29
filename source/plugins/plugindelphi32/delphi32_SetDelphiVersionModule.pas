@@ -41,7 +41,7 @@ interface
 
 uses
   ComObj, ActiveX, StdVCL, Graphics, makestudio_TLB, delphi32_Vars,
-  Classes, Windows, Dialogs, Controls, SysUtils, Forms;
+  Classes, Windows, Dialogs, Controls, SysUtils, Forms, msLanguage;
 
 type
   TSetDVersionModule = class(TComponent, ICommand)
@@ -97,7 +97,7 @@ end;
 constructor TSetDVersionModule.Create(AOwner: TComponent);
 begin
   inherited Create(AOwner);
-  FCaption := stdSetDVersionCaption;
+  FCaption := EnglishText(@stdSetDVersionCaption);
   FVersion := GetDelphiVersion;
 end;
 
@@ -179,7 +179,7 @@ begin
 
     Canvas.Font.Style := [fsBold];
     SetCanvasTextColor(clRed);
-    Canvas.TextOut(aRect.Left + 2, aRect.Top + Offset, FCaption + ' - ' +
+    Canvas.TextOut(aRect.Left + 2, aRect.Top + Offset, TranslateCaption(FCaption) + ' - ' +
       GetVersionTextEx(FVersion));
   finally
     Canvas.Free;

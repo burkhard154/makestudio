@@ -82,6 +82,8 @@
         <DelphiCompile Include="$(MainSource)">
             <MainSource>MainSource</MainSource>
         </DelphiCompile>
+        <DCCReference Include="..\..\framework\gnugettext.pas"/>
+        <DCCReference Include="..\..\framework\msLanguage.pas"/>
         <DCCReference Include="PluginMsBuildvars.pas"/>
         <DCCReference Include="PluginMsBuildmodule.pas"/>
         <DCCReference Include="PluginMsBuildedit.pas">

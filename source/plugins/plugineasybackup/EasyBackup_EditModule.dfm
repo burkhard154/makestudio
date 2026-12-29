@@ -868,14 +868,14 @@ object FormEditEasyBakModule: TFormEditEasyBakModule
     Left = 312
     Top = 328
     object acAdd: TAction
-      Caption = 'Hinzuf'#252'gen'
-      Hint = 'Hinzuf'#252'gen eines Verzeichnisses'
+      Caption = 'Add'
+      Hint = 'Add a directory'
       ImageIndex = 6
       OnExecute = btAddClick
     end
     object acDelete: TAction
-      Caption = 'L'#246'schen'
-      Hint = 'L'#246'schen des Eintrages'
+      Caption = 'Delete'
+      Hint = 'Delete the entry'
       ImageIndex = 4
       OnExecute = btDeleteClick
     end

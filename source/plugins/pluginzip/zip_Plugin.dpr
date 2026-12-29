@@ -35,6 +35,8 @@ uses
   Forms,
   ZipMstr,
   ActiveX,
+  gnugettext in '..\..\framework\gnugettext.pas',
+  msLanguage in '..\..\framework\msLanguage.pas',
   makestudio_TLB in '..\..\framework\makestudio_TLB.pas',
   msPluginResults in '..\..\framework\msPluginResults.pas',
   zip_Actions in 'zip_Actions.pas' {FormActions},
@@ -118,6 +120,10 @@ begin
       ZipMaster.Unattended := true;
       MakeStudio.AddAdditionalInfo( Format( strZIPMasterVersion, [ZipMaster.Dll_Version]));
       MakeStudio.AddAdditionalInfo( Format( strZIPMasterPath, [ZipMaster.Dll_Path]));
+
+      // The names above stay English, Make Studio translates them.
+      // Everything which is shown from now on is translated
+      StartTranslation(LanguageDomain, (MakeStudio as IJApplication2).ApplicationLanguage);
     except
     end;
   end;

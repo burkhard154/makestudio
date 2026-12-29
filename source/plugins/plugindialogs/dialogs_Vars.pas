@@ -58,13 +58,6 @@ resourcestring
   stdType                = 'Type:';
   stdCategory            = 'Dialogs';
 
-  stdOk                  = 'Ok';
-  stdCancel              = 'Cancel';
-  stdYes                 = 'Yes';
-  stdNo                  = 'No';
-  stdAbort               = 'Abort';
-  stdRetry               = 'Retry';
-  stdIgnore              = 'Ignore';
   stdUnknown             = 'Unknown';
 
   stdNormal              = 'Normal';
@@ -78,6 +71,15 @@ resourcestring
   stdReturnValuesString  = 'Return values';
 
 const
+  // Scripts compare them, so they are the same in every language
+  stdOk                  = 'Ok';
+  stdCancel              = 'Cancel';
+  stdYes                 = 'Yes';
+  stdNo                  = 'No';
+  stdAbort               = 'Abort';
+  stdRetry               = 'Retry';
+  stdIgnore              = 'Ignore';
+
   iDefaultIndent         = 2;
 
   stdcCaption            = 'Caption';

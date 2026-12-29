@@ -25,7 +25,7 @@ object FormCompilerSwitches: TFormCompilerSwitches
     Align = alClient
     ItemHeight = 21
     Items.Strings = (
-      'Allgemeine Optionen'
+      'General options'
       '--------------------------------------------'
       '  -A<unit>=<alias> = set Unit-Alias '
       '  -B = Build all Units '

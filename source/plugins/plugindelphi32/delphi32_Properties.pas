@@ -41,10 +41,10 @@ uses
   Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms,
   Dialogs, ComCtrls, JvExComCtrls, JvComCtrls, ExtCtrls,
   StdCtrls, JvExStdCtrls, JvCombobox, JvListComb, ImgList, Mask, JvExMask,
-  JvToolEdit, JvComponent, JvComponentBase;
+  JvToolEdit, JvComponent, JvComponentBase, msLanguage;
 
 type
-  TFormEditDelphi32Globals = class(TForm)
+  TFormEditDelphi32Globals = class(TLocalizedForm)
     JvTabDefaultPainter1: TJvTabDefaultPainter;
     ImageList1: TImageList;
     Panel1: TPanel;

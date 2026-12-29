@@ -51,8 +51,8 @@ resourcestring
   stCategory = 'System';
   stCommandCaption = 'Pascal Script';
   stCommandHint = 'Rem Objects Pascal Script';
-  StrSuccesfullyCompiled = 'Succesfully compiled';
-  StrSuccesfullyExecute = 'Succesfully Execute';
+  StrSuccesfullyCompiled = 'Successfully compiled';
+  StrSuccesfullyExecute = 'Successfully executed';
 
 
 implementation

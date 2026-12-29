@@ -33,10 +33,10 @@ interface
 
 uses
   Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms,
-  Dialogs, StdCtrls;
+  Dialogs, StdCtrls, msLanguage;
 
 type
-  TFormEditEditNamespaces = class(TForm)
+  TFormEditEditNamespaces = class(TLocalizedForm)
     edNamespaces: TEdit;
     Label1: TLabel;
     Button1: TButton;

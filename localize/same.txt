@@ -1,0 +1,84 @@
+$BDSCOMMONDIR
+$BDSLANDIR
+$BDSLIBDIR
+$BDSUSERDIR
+$BSDPROJECTSDIR
+.NET
+Android 32 bit
+Android 64 bit
+Android32
+Android64
+BinDir: %s
+ComboBox1
+Compiler\.NET
+Compiler\Embarcadero\Delphi
+Delphi
+Delphi 10 Seattle
+Delphi 10.1 Berlin
+Delphi 10.2 Tokyo
+Delphi 10.3 Rio
+Delphi 10.4 Sydney
+Delphi 11
+Delphi 11 Alexandria
+Delphi 12
+Delphi 12 Athens
+Delphi 13
+Delphi 13 Florence
+Delphi 2005
+Delphi 2006
+Delphi 2007
+Delphi 2009
+Delphi 2010
+Delphi 5
+Delphi 6
+Delphi 7
+Delphi XE
+Delphi XE2
+Delphi XE3
+Delphi XE4
+Delphi XE5
+Delphi XE6
+Delphi XE7
+Delphi XE8
+Edit1
+Extra
+Extra\Delphi\
+Extra\Version\
+Html Help (.chm)
+Inno Setup <%s>
+Jedi VCS
+JvDirectoryEdit1
+Jvcs.exe (*.exe)|*.exe
+Label6
+LangDir: %s
+LibDir: %s
+MSBuild
+MSBuild.exe
+MacOS X 32 bit
+MacOS X 64 bit
+NSIS <%s>
+NSIS Compiler (makensis.exe)|makensis.exe
+OS X 32-Bit
+OSX32
+OSX64
+PScript
+Panel1
+Pascal Script
+Rem Objects Pascal Script
+TLS (STARTTLS)
+Win32
+Win64
+Windows 32 bit
+Windows 32-Bit
+Windows 64 bit
+Windows 64-Bit
+Wise Installer (WISE32.EXE)
+Wise32.exe|WISE32.EXE
+e-Book (.exe)
+iOSDevice 32 bit
+iOSDevice 64 bit
+iOSDevice32
+iOSDevice64
+iOSSimulator
+jvcs.exe ...
+lbFile

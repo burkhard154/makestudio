@@ -5,10 +5,10 @@ interface
 uses
   Windows, Messages, SysUtils, Variants, Classes, Graphics, Controls, Forms,
   Dialogs, StdCtrls, Mask, JvExMask, JvToolEdit, JvExStdCtrls, JvHtControls,
-  ExtCtrls, JvSearchFiles, JvComponentBase, delphi32_utils, delphi32_vars;
+  ExtCtrls, JvSearchFiles, JvComponentBase, delphi32_utils, delphi32_vars, msLanguage;
 
 type
-  TFormAddComponentFolder = class(TForm)
+  TFormAddComponentFolder = class(TLocalizedForm)
     Panel1: TPanel;
     JvHTLabel1: TJvHTLabel;
     edCompFolder: TJvDirectoryEdit;

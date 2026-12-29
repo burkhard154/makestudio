@@ -161,7 +161,7 @@ object FormActions: TFormActions
     Left = 56
     Top = 56
     object acServerSettings: TAction
-      Caption = 'Server - Einstellung'
+      Caption = 'Server settings...'
       ImageIndex = 2
       OnExecute = acTestaction1Execute
     end

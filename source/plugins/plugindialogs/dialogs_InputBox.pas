@@ -37,7 +37,7 @@ interface
 uses
   ComObj, ActiveX, StdVCL, Graphics, makestudio_TLB,
   Classes, Windows, Dialogs, Controls, dialogs_dlgInput,
-  dialogs_Vars, Registry, Forms, SysUtils, dialogs_tools;
+  dialogs_Vars, Registry, Forms, SysUtils, dialogs_tools, msLanguage;
 
 type
   TInputBoxCommand = class(TComponent, ICommand)
@@ -105,7 +105,7 @@ end;
 constructor TInputBoxCommand.Create(AOwner: TComponent);
 begin
   inherited Create(AOwner);
-  FCaption := stdInputBoxCaption;
+  FCaption := EnglishText(@stdInputBoxCaption);
 end;
 
 destructor TInputBoxCommand.Destroy;
@@ -181,7 +181,7 @@ begin
     Offset := 2;
     SetCanvasTextColor(clWindowText);
     Canvas.Font.Style := [fsBold];
-    Canvas.TextOut(aRect.Left +iDefaultIndent, aRect.Top + Offset, FCaption);
+    Canvas.TextOut(aRect.Left +iDefaultIndent, aRect.Top + Offset, TranslateCaption(FCaption));
 
     SetCanvasTextColor(clBlue);
     Offset := Offset + Canvas.TextHeight(FCaption) + 2;

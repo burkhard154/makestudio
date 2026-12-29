@@ -3,7 +3,7 @@ object FormWiseModuleEdit: TFormWiseModuleEdit
   Top = 176
   BorderIcons = []
   BorderStyle = bsDialog
-  Caption = 'Wise Installer Moduleigenschaften'
+  Caption = 'Wise Installer'
   ClientHeight = 387
   ClientWidth = 457
   Color = clBtnFace
@@ -38,7 +38,7 @@ object FormWiseModuleEdit: TFormWiseModuleEdit
       Width = 75
       Height = 25
       Cancel = True
-      Caption = '&Abbrechen'
+      Caption = '&Cancel'
       ModalResult = 2
       TabOrder = 1
     end
@@ -62,7 +62,7 @@ object FormWiseModuleEdit: TFormWiseModuleEdit
       Top = 64
       Width = 95
       Height = 13
-      Caption = 'Ausgabeverzeichnis'
+      Caption = 'Output directory'
     end
     object Panel4: TPanel
       Left = 4
@@ -71,7 +71,7 @@ object FormWiseModuleEdit: TFormWiseModuleEdit
       Height = 17
       BevelOuter = bvNone
       BorderStyle = bsSingle
-      Caption = 'Modul'
+      Caption = 'Module'
       Color = clGray
       Font.Charset = ANSI_CHARSET
       Font.Color = clWhite
@@ -207,7 +207,7 @@ object FormWiseModuleEdit: TFormWiseModuleEdit
       Height = 17
       BevelOuter = bvNone
       BorderStyle = bsSingle
-      Caption = 'Projektdateien'
+      Caption = 'Project files'
       Color = clGray
       Font.Charset = ANSI_CHARSET
       Font.Color = clWhite
@@ -235,7 +235,7 @@ object FormWiseModuleEdit: TFormWiseModuleEdit
     TabOrder = 3
   end
   object OpenDialog2: TOpenDialog
-    Filter = 'Wise Installer Projektdateien (*.wse)|*.wse'
+    Filter = 'Wise Installer project files (*.wse)|*.wse'
     Left = 16
     Top = 144
   end

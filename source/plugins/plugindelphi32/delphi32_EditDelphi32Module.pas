@@ -46,10 +46,10 @@ uses
   Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs,
   ComCtrls, ToolWin, StdCtrls, ExtCtrls, ImgList, delphi32_Compile,
   Buttons, JvBaseDlg, JvBrowseFolder, delphi32_Vars, JvComponent,
-  JvComponentBase, System.ImageList, System.Types, System.UITypes;
+  JvComponentBase, System.ImageList, System.Types, System.UITypes, msLanguage;
 
 type
-  TFormEditModule = class(TForm)
+  TFormEditModule = class(TLocalizedForm)
     Panel3: TPanel;
     Label1: TLabel;
     lbCompilerswitch: TLabel;
@@ -168,7 +168,7 @@ var
 begin
   cbAction.Items.Clear;
   for I := dmaNone to High(stActions) do
-    cbAction.Items.Add(stActions[I]);
+    cbAction.Items.Add(TranslateText(stActions[I]));
   cbAction.DropDownCount := cbAction.Items.Count;
 end;
 

@@ -7,6 +7,7 @@ Shows what the user interface looks like in a language, see run.py.
 
   languagetest forms <folder>            pictures of all forms, and a list of
                                          texts which do not fit
+  languagetest dialogs <folder>          pictures of the dialogs of all commands
   languagetest scripts <list> <folder>   loads and saves scripts (one path per
                                          line), and a script with a new command
                                          of every type
@@ -22,10 +23,11 @@ program languagetest;
 {$R ..\..\framework\msver.res}
 
 uses
-  Winapi.Windows, System.SysUtils, System.Classes, System.Types,
+  Winapi.Windows, Winapi.Messages, System.SysUtils, System.Classes, System.Types,
   System.Generics.Collections, System.Win.Registry, Vcl.Graphics, Vcl.Controls,
   Vcl.StdCtrls, Vcl.ComCtrls, Vcl.ExtCtrls, Vcl.Forms, Vcl.Menus,
-  JvMenus, Vcl.Imaging.pngimage, makestudio_TLB, msGlobals, msUtils, msProgram, msLanguage, msAtoms,
+  Vcl.Imaging.pngimage, JvMenus, makestudio_TLB, msGlobals, msUtils,
+  msProgram, msLanguage, msLanguageSettings, msAtoms,
   msAiServiceList, msApprovalList, msApproveRun, msAskInputs, msEditAi,
   msEditAiService, msEditComment, msEditDirectories, msEditErrorScript,
   msEditExternal, msEditFor, msEditForEach, msEditHead, msEditIf,
@@ -62,6 +64,9 @@ end;
 procedure NoLog;
 begin
 end;
+
+function PrintWindow(AWnd: HWND; ADC: HDC; AFlags: UINT): BOOL; stdcall;
+  external user32;
 
 function RegOverridePredefKey(AKey, ANewKey: HKEY): Longint; stdcall;
   external 'advapi32.dll';
@@ -247,6 +252,104 @@ begin
   end;
 end;
 
+type
+  // Photographs every window which appears, and closes it
+  TCameraThread = class(TThread)
+  protected
+    procedure Execute; override;
+  public
+    Folder, Name: string;
+    Handled: TList<HWND>;
+    Number: Integer;
+  end;
+
+function FindWindowOfProcess(AWnd: HWND; AParam: LPARAM): BOOL; stdcall;
+var
+  Camera: TCameraThread;
+  ID: DWORD;
+  R: TRect;
+  Bitmap: TBitmap;
+  Png: TPngImage;
+  Text: array [0 .. 255] of Char;
+begin
+  Result := True;
+  Camera := TCameraThread(AParam);
+  GetWindowThreadProcessId(AWnd, ID);
+  if (ID <> GetCurrentProcessId) or not IsWindowVisible(AWnd) or
+    Camera.Handled.Contains(AWnd) then
+    Exit;
+  GetClassName(AWnd, Text, Length(Text));
+  if SameText(Text, 'TApplication') or string(Text).StartsWith('ConsoleWindow')
+    or string(Text).StartsWith('tooltips') then
+    Exit;
+  Camera.Handled.Add(AWnd);
+  Inc(Camera.Number);
+  SetWindowPos(AWnd, 0, -9000, 0, 0, 0, SWP_NOSIZE or SWP_NOZORDER or
+    SWP_NOACTIVATE);
+  Sleep(300);
+  RedrawWindow(AWnd, nil, 0, RDW_INVALIDATE or RDW_UPDATENOW or
+    RDW_ALLCHILDREN);
+  GetWindowRect(AWnd, R);
+  Bitmap := TBitmap.Create;
+  Png := TPngImage.Create;
+  try
+    Bitmap.SetSize(R.Width, R.Height);
+    Bitmap.Canvas.Lock;
+    PrintWindow(AWnd, Bitmap.Canvas.Handle, 2);
+    Bitmap.Canvas.Unlock;
+    Png.Assign(Bitmap);
+    Png.SaveToFile(Format('%s\%.2d %s.png', [Camera.Folder,
+      Camera.Number, Camera.Name]));
+  finally
+    Png.Free;
+    Bitmap.Free;
+  end;
+  PostMessage(AWnd, WM_CLOSE, 0, 0);
+end;
+
+procedure TCameraThread.Execute;
+var
+  I: Integer;
+begin
+  Handled := TList<HWND>.Create;
+  while not Terminated do
+  begin
+    Sleep(20);
+    // Windows uses the same handle again
+    for I := Handled.Count - 1 downto 0 do
+      if not IsWindow(Handled[I]) then
+        Handled.Delete(I);
+    EnumWindows(@FindWindowOfProcess, LPARAM(Self));
+  end;
+  Handled.Free;
+end;
+
+// The dialogs of all commands, also the ones of the plugins
+procedure ShowDialogs(const AFolder: string);
+var
+  Camera: TCameraThread;
+  Command: TCommand;
+  I: Integer;
+begin
+  Camera := TCameraThread.Create(True);
+  Camera.Folder := AFolder;
+  Camera.Name := 'start';
+  Camera.Start;
+  InitGlobals(mkCommandLine);
+  InitializeApplication;
+  for I := 0 to CommandTypes.Count - 1 do
+    try
+      Camera.Name := CommandTypes[I].Identifier;
+      Command := TCommand.Create(CommandTypes[I], Programhandler);
+      Writeln('dialog'#9, CommandTypes[I].Identifier, #9, Command.Edit);
+    except
+      on E: Exception do
+        Writeln('no dialog'#9, CommandTypes[I].Identifier, #9, E.Message);
+    end;
+  Camera.Terminate;
+  Camera.WaitFor;
+end;
+
 begin
   _AddLog := AddLogLine;
   _AddLogStrings := AddLogLines;
@@ -257,16 +360,24 @@ begin
   SetConsoleOutputCP(CP_UTF8);
   SetTextCodePage(Output, CP_UTF8);
   try
-    if ParamStr(1) = 'forms' then
+    if ParamStr(1) <> 'scripts' then
       UseOwnSettings;
     Application.Initialize;
-    StartTranslation;
+    StartUserLanguage;
     Writeln('language'#9, GetProgramLanguage);
     if ParamStr(1) = 'forms' then
     begin
       InitGlobals;
       CheckForms(ParamStr(2));
       // the main window can only be closed if it was visible
+      Flush(Output);
+      DeleteAtoms(GetCurrentProcessId, MainThreadID);
+      TerminateProcess(GetCurrentProcess, 0);
+    end
+    else if ParamStr(1) = 'dialogs' then
+    begin
+      // there is no main window for the menu items of the plugins
+      ShowDialogs(ParamStr(2));
       Flush(Output);
       DeleteAtoms(GetCurrentProcessId, MainThreadID);
       TerminateProcess(GetCurrentProcess, 0);

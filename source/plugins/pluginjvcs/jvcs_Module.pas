@@ -51,7 +51,7 @@ uses
   ComObj, ActiveX, StdVCL, Graphics, makestudio_TLB,
   Classes, Windows, Dialogs, Controls, Contnrs,
   jvcs_Vars, Registry, Forms, SysUtils, JclSysInfo, JclFileUtils,
-  JclSysUtils, jvcs_Utils, JclRegistry, TypInfo;
+  JclSysUtils, jvcs_Utils, JclRegistry, TypInfo, msLanguage;
 
 type
   TJVCSSyncOperation = ( jvcsSyncLatest, jvcsSyncLabel, jvcsSetLabel);
@@ -257,7 +257,7 @@ begin
     Offset := 2;
     SetCanvasTextColor(clWindowText);
     Canvas.Font.Style := [fsBold];
-    Canvas.TextOut(aRect.Left +iDefaultIndent, aRect.Top + Offset, Caption);
+    Canvas.TextOut(aRect.Left +iDefaultIndent, aRect.Top + Offset, TranslateCaption(Caption));
     Offset := Offset + Canvas.TextHeight(Caption) + 2;
     Canvas.Font.Style := [];
     SetCanvasTextColor(clBlue);
@@ -302,11 +302,11 @@ end;
 
 function TJVCSSyncCommand.Get_Caption: WideString;
 begin
-  Result := stdJVCSSyncCaption;
+  Result := EnglishText(@stdJVCSSyncCaption);
   case Operation of
-    jvcsSyncLatest: Result := stdJVCSSyncCaption;
-    jvcsSyncLabel: Result := Format( stdJVCSSyncLabelCaption, [JLabel]);
-    jvcsSetLabel: Result := Format( stdJVCSLabelCaption, [JLabel]);
+    jvcsSyncLatest: Result := EnglishText(@stdJVCSSyncCaption);
+    jvcsSyncLabel: Result := Format( EnglishText(@stdJVCSSyncLabelCaption), [JLabel]);
+    jvcsSetLabel: Result := Format( EnglishText(@stdJVCSLabelCaption), [JLabel]);
   end;
 end;
 

@@ -37,10 +37,10 @@ interface
 uses
   Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms,
   Dialogs, StdCtrls, Mask, JvToolEdit, utils_RunBatch, JvExMask, ExtCtrls,
-  SynEditHighlighter, SynEdit, SynHighlighterBat;
+  SynEditHighlighter, SynEdit, SynHighlighterBat, msLanguage;
 
 type
-  TFormEditBatchInternal = class(TForm)
+  TFormEditBatchInternal = class(TLocalizedForm)
     Panel1: TPanel;
     Button1: TButton;
     Button2: TButton;

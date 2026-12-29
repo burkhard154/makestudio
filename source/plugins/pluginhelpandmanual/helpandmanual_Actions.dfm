@@ -293,7 +293,7 @@ object Form3: TForm3
     Left = 40
     Top = 40
     object acTestaction1: TAction
-      Caption = 'Action aus dem Testplugin'
+      Caption = 'Action from test plugin'
       ImageIndex = 1
       OnExecute = acTestaction1Execute
     end

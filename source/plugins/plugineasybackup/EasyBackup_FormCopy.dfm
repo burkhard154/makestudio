@@ -3,7 +3,7 @@ object FormDoCopy: TFormDoCopy
   Top = 122
   BorderIcons = []
   BorderStyle = bsDialog
-  Caption = 'Kopieren...'
+  Caption = 'Copying...'
   ClientHeight = 250
   ClientWidth = 575
   Color = clWindow

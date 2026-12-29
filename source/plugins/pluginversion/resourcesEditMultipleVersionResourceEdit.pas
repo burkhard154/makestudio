@@ -4,10 +4,10 @@ interface
 
 uses
   Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms,
-  Dialogs, StdCtrls, ComCtrls, ExtCtrls, Mask, JvExMask, JvToolEdit;
+  Dialogs, StdCtrls, ComCtrls, ExtCtrls, Mask, JvExMask, JvToolEdit, msLanguage;
 
 type
-  TFormEditEditMultipleVersionResourceParams = class(TForm)
+  TFormEditEditMultipleVersionResourceParams = class(TLocalizedForm)
     Label1: TLabel;
     Label2: TLabel;
     Button1: TButton;

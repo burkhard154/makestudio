@@ -6,6 +6,36 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Language: de\n"
 
+#: plugins/plugindelphi32/delphi32_brcc32CommandEdit.dfm
+msgid ""
+"  -r                    (ignored for compatibility)\n"
+"  -16                   Build 16-bit Windows compatible .res file\n"
+"  -32                 * Build 32-bit Windows compatible .res file\n"
+"  -fofilename           Set output filename\n"
+"  -v                    Verbose\n"
+"  -ipath                Set include path\n"
+"  -dname[=string]       Define #define\n"
+"  -x                    Ignore INCLUDE environment variable\n"
+"  -m                    Enable multi-byte character support\n"
+"  -cdddd                set default code page to nnnn\n"
+"  -lxxxx                set default language to xxxx\n"
+"  -31   Provided for downward compatibility (build 16-bit .res file)\n"
+"  -w32  Provided for downward compatibility (build 16-bit .res file)\n"
+msgstr ""
+"  -r                    (ignored for compatibility)\n"
+"  -16                   Build 16-bit Windows compatible .res file\n"
+"  -32                 * Build 32-bit Windows compatible .res file\n"
+"  -fofilename           Set output filename\n"
+"  -v                    Verbose\n"
+"  -ipath                Set include path\n"
+"  -dname[=string]       Define #define\n"
+"  -x                    Ignore INCLUDE environment variable\n"
+"  -m                    Enable multi-byte character support\n"
+"  -cdddd                set default code page to nnnn\n"
+"  -lxxxx                set default language to xxxx\n"
+"  -31   Provided for downward compatibility (build 16-bit .res file)\n"
+"  -w32  Provided for downward compatibility (build 16-bit .res file)\n"
+
 #: framework/msForEach.pas
 msgid " (only new)"
 msgstr " (nur neue)"
@@ -13,6 +43,30 @@ msgstr " (nur neue)"
 #: framework/msForEach.pas
 msgid " and subfolders"
 msgstr " und Unterordner"
+
+#: plugins/plugininnosetup/innosetup_InnoSetupProjectEdit.dfm
+msgid ""
+" definition    emulates #define directive:\n"
+"                 /d<name>[=<value>]   #define public <name> <value>\n"
+"\n"
+" option        emulates #pragma directive:\n"
+"                 /$<letter>(+|-)      #pragma option -<letter>(+|-)\n"
+"                 /p<letter>(+|-)      #pragma parseroption -<letter>(+|-)\n"
+"                 /i<paths>            #pragma include <paths>\n"
+"                 /s<string>           #pragma inlinestart <string>\n"
+"                 /e<string>           #pragma inlineend <string>\n"
+"                 /v<number>           #pragma verboselevel <number>\n"
+msgstr ""
+" definition    emulates #define directive:\n"
+"                 /d<name>[=<value>]   #define public <name> <value>\n"
+"\n"
+" option        emulates #pragma directive:\n"
+"                 /$<letter>(+|-)      #pragma option -<letter>(+|-)\n"
+"                 /p<letter>(+|-)      #pragma parseroption -<letter>(+|-)\n"
+"                 /i<paths>            #pragma include <paths>\n"
+"                 /s<string>           #pragma inlinestart <string>\n"
+"                 /e<string>           #pragma inlineend <string>\n"
+"                 /v<number>           #pragma verboselevel <number>\n"
 
 #: framework/msEditAiService.pas
 msgid " The model %s requires that they are kept for 30 days."
@@ -160,6 +214,42 @@ msgstr "%s (Standard)"
 msgid "%s (exit code %d)"
 msgstr "%s (Exitcode %d)"
 
+#: plugins/plugindelphi32/delphi32_Vars.pas
+msgid "%s already in search path"
+msgstr "%s ist schon im Suchpfad"
+
+#: plugins/plugineasybackup/EasyBackup_Vars.pas
+msgid "%s cannot be copied"
+msgstr "%s kann nicht kopiert werden"
+
+#: plugins/plugineasybackup/EasyBackup_Vars.pas
+msgid "%s cannot be deleted"
+msgstr "%s kann nicht gelöscht werden"
+
+#: plugins/plugineasybackup/EasyBackup_Vars.pas
+msgid "%s copied"
+msgstr "%s kopiert"
+
+#: plugins/plugineasybackup/EasyBackup_Vars.pas
+msgid "%s deleted"
+msgstr "%s gelöscht"
+
+#: plugins/plugineasybackup/EasyBackup_Vars.pas
+msgid "%s ignored"
+msgstr "%s übergangen"
+
+#: plugins/plugindelphi32/delphi32_Vars.pas
+msgid "%s installed =%s"
+msgstr "%s installiert =%s"
+
+#: plugins/plugindelphi32/delphi32_Vars.pas
+msgid "%s not performed - Name Variable is empty"
+msgstr "%s nicht ausgeführt - der Name der Variablen fehlt"
+
+#: plugins/plugindelphi32/delphi32_Vars.pas
+msgid "%s removed from search path list"
+msgstr "%s aus dem Suchpfad entfernt"
+
 #: framework/msScriptFormat.pas
 msgid "%s, line %d: %s"
 msgstr "%s, Zeile %d: %s"
@@ -168,6 +258,10 @@ msgstr "%s, Zeile %d: %s"
 msgid "%s. Next attempt in %d s..."
 msgstr "%s. Nächster Versuch in %d s..."
 
+#: plugins/pluginversion/SimpleRCVersionInfo.pas
+msgid "%s: Version \"%s\" is not valid!"
+msgstr "%s: Die Version „%s“ ist nicht gültig!"
+
 #: framework/msEditSetVariable.dfm
 msgid "%V1.%V2R%V3 Build %V4"
 msgstr "%V1.%V2R%V3 Build %V4"
@@ -175,6 +269,10 @@ msgstr "%V1.%V2R%V3 Build %V4"
 #: library.txt
 msgid "&Abort"
 msgstr "&Abbrechen"
+
+#: plugins/pluginutils/utils_EditCopyFilesModule.dfm
+msgid "&Add"
+msgstr "&Hinzufügen"
 
 #: framework/msAiServiceList.dfm
 #: framework/msScheduleList.dfm
@@ -204,6 +302,26 @@ msgstr "Wie für &alle Zeitpläne festgelegt"
 
 #: framework/msFrmSelectCommandTypeByExt.dfm
 #: framework/mshelpmergerRun.dfm
+#: plugins/plugindelphi32/delphi32_DelphiPath.dfm
+#: plugins/plugindelphi32/delphi32_EditDelphi32Module.dfm
+#: plugins/plugindelphi32/delphi32_Properties.dfm
+#: plugins/plugindialogs/dialogs_EditInputBoxModule.dfm
+#: plugins/plugindialogs/dialogs_EditMsgBoxModule.dfm
+#: plugins/plugineasybackup/EasyBackup_SelectFilesForm.dfm
+#: plugins/pluginhelpandmanual/helpandmanual_EditHelpandmanualModule.dfm
+#: plugins/pluginjvcs/jvcs_DlgSelectJVCSModule.dfm
+#: plugins/pluginjvcs/jvcs_DlgSelectJVCSProject.dfm
+#: plugins/pluginjvcs/jvcs_EditJVCSInOutModule.dfm
+#: plugins/pluginjvcs/jvcs_EditJVCSSyncModule.dfm
+#: plugins/pluginpassolo/passolo_EditPassoloModule.dfm
+#: plugins/pluginpscript/pscript_PScriptEdit.dfm
+#: plugins/pluginutils/utils_EditBatchInternal.dfm
+#: plugins/pluginutils/utils_EditBatchModule.dfm
+#: plugins/pluginutils/utils_EditCopyFilesModule.dfm
+#: plugins/pluginutils/utils_EditMkDirModule.dfm
+#: plugins/pluginversion/resourcesEditMultipleVersionResourceEdit.dfm
+#: plugins/pluginversion/resources_Edit.dfm
+#: plugins/pluginwise/wise_EditWiseModule.dfm
 msgid "&Cancel"
 msgstr "&Abbrechen"
 
@@ -238,6 +356,7 @@ msgid "&Default values"
 msgstr "&Vorgabewerte"
 
 #: framework/msSecretList.dfm
+#: plugins/pluginutils/utils_EditCopyFilesModule.dfm
 msgid "&Delete"
 msgstr "&Löschen"
 
@@ -251,12 +370,17 @@ msgstr "&Details"
 msgid "&Edit"
 msgstr "&Bearbeiten"
 
+#: plugins/pluginemail/emailsettings.dfm
+msgid "&Encryption"
+msgstr "&Verschlüsselung"
+
 #: framework/msMain.dfm
 msgid "&Extra"
 msgstr "&Extras"
 
 #: framework/msEditExternal.dfm
 #: framework/msMain.dfm
+#: plugins/pluginpscript/pscript_PScriptEdit.dfm
 msgid "&File"
 msgstr "&Datei"
 
@@ -299,6 +423,10 @@ msgstr "&Installieren"
 msgid "&Key"
 msgstr "&Schlüssel"
 
+#: plugins/pluginemail/emailsettings.dfm
+msgid "&Mail server"
+msgstr "&Mailserver"
+
 #: framework/msEditAiService.dfm
 msgid "&Model"
 msgstr "&Modell"
@@ -327,6 +455,26 @@ msgstr "Das ausgewählte Skript als ei&genes Werkzeug anbieten"
 
 #: framework/msFrmSelectCommandTypeByExt.dfm
 #: framework/mshelpmergerWorkshopError.dfm
+#: plugins/plugindelphi32/delphi32_DelphiPath.dfm
+#: plugins/plugindelphi32/delphi32_EditDelphi32Module.dfm
+#: plugins/plugindelphi32/delphi32_Properties.dfm
+#: plugins/plugindialogs/dialogs_EditInputBoxModule.dfm
+#: plugins/plugindialogs/dialogs_EditMsgBoxModule.dfm
+#: plugins/plugineasybackup/EasyBackup_SelectFilesForm.dfm
+#: plugins/pluginhelpandmanual/helpandmanual_EditHelpandmanualModule.dfm
+#: plugins/pluginjvcs/jvcs_DlgSelectJVCSModule.dfm
+#: plugins/pluginjvcs/jvcs_DlgSelectJVCSProject.dfm
+#: plugins/pluginjvcs/jvcs_EditJVCSInOutModule.dfm
+#: plugins/pluginjvcs/jvcs_EditJVCSSyncModule.dfm
+#: plugins/pluginpassolo/passolo_EditPassoloModule.dfm
+#: plugins/pluginpscript/pscript_PScriptEdit.dfm
+#: plugins/pluginutils/utils_EditBatchInternal.dfm
+#: plugins/pluginutils/utils_EditBatchModule.dfm
+#: plugins/pluginutils/utils_EditCopyFilesModule.dfm
+#: plugins/pluginutils/utils_EditMkDirModule.dfm
+#: plugins/pluginversion/resourcesEditMultipleVersionResourceEdit.dfm
+#: plugins/pluginversion/resources_Edit.dfm
+#: plugins/pluginwise/wise_EditWiseModule.dfm
 msgid "&Ok"
 msgstr "&Ok"
 
@@ -339,6 +487,7 @@ msgid "&Only the task"
 msgstr "&Nur die Aufgabe"
 
 #: framework/msStoreSecret.dfm
+#: plugins/pluginemail/emailsettings.dfm
 msgid "&Password"
 msgstr "&Passwort"
 
@@ -365,6 +514,10 @@ msgstr "&Python-Version, mindestens (leer: beliebig)"
 msgid "&Remove"
 msgstr "&Entfernen"
 
+#: plugins/pluginutils/utils_EditCopyFilesModule.dfm
+msgid "&Replace"
+msgstr "&Ersetzen"
+
 #: framework/msEditRun.dfm
 msgid "&Results, one per line: NAME=variable of this program"
 msgstr "&Ergebnisse, je Zeile eines: NAME=Variable dieses Programms"
@@ -382,6 +535,7 @@ msgid "&Retry"
 msgstr "&Wiederholen"
 
 #: framework/msMain.dfm
+#: plugins/pluginpscript/pscript_PScriptEdit.dfm
 msgid "&Run"
 msgstr "Aus&führen"
 
@@ -440,6 +594,7 @@ msgid "&Update"
 msgstr "Akt&ualisieren"
 
 #: framework/msStoreSecret.dfm
+#: plugins/pluginemail/emailsettings.dfm
 msgid "&User name"
 msgstr "&Benutzername"
 
@@ -466,6 +621,10 @@ msgstr "„%s“ ist keine gültige ganze Zahl"
 #: framework/msMcpRun.pas
 msgid "(default)"
 msgstr "(Vorgabe)"
+
+#: plugins/plugineasybackup/EasyBackup_EditModule.dfm
+msgid "(Delete older files)"
+msgstr "(Ältere Dateien löschen)"
 
 #: framework/msVarHandler.pas
 msgid "(INTERNAL) Callback aborted!"
@@ -496,6 +655,14 @@ msgstr "<<<<<< Ausführung abgebrochen! >>>>>>"
 msgid "<<<<<< Ready! >>>>>>"
 msgstr "<<<<<< Fertig! >>>>>>"
 
+#: plugins/pluginutils/utils_Vars.pas
+msgid "<more...>"
+msgstr "<weitere...>"
+
+#: plugins/pluginjvcs/jvcs_Vars.pas
+msgid "<User defined>"
+msgstr "<Benutzerdefiniert>"
+
 #: framework/msScriptFormat.pas
 msgid "A list in [ ] is expected"
 msgstr "Eine Liste in [ ] wird erwartet"
@@ -511,6 +678,15 @@ msgstr "Ein Meldungsfenster lässt sich nicht schließen, der Lauf wurde beendet
 #: framework/msPluginList.pas
 msgid "A plugin can do everything you can do. Only install plugins from sources you trust."
 msgstr "Ein Plugin kann alles, was auch der angemeldete Benutzer kann. Nur Plugins aus vertrauenswürdigen Quellen installieren."
+
+#: plugins/pluginjvcs/jvcs_EditJVCSInOutModule.pas
+#: plugins/pluginjvcs/jvcs_EditJVCSSyncModule.pas
+msgid ""
+"A project can only be selected after the login settings have been saved.\n"
+"Save the settings now?"
+msgstr ""
+"Ein Projekt lässt sich erst auswählen, wenn die Anmeldedaten gespeichert sind.\n"
+"Jetzt speichern?"
 
 #: framework/msApprovalList.dfm
 msgid "A script gets into this list with \"Always allow\", when an AI tool wants to run it. After a change to the script, Make Studio asks again. As a tool it has a name of its own, for example \"build_setup\". AI tools then find it without knowing Make Studio."
@@ -536,6 +712,34 @@ msgstr "Info"
 msgid "Abstract command"
 msgstr "Abstrakter Befehl"
 
+#: plugins/plugindelphi32/delphi32_EditDelphi32Module.dfm
+#: plugins/plugineasybackup/EasyBackup_SelectFilesForm.dfm
+#: plugins/pluginzip/zip_CommandEdit.dfm
+msgid "Action"
+msgstr "Aktion"
+
+#: plugins/plugindialogs/dialogs_Actions.dfm
+#: plugins/plugineasybackup/EasyBackup_Actions.dfm
+#: plugins/pluginhelpandmanual/helpandmanual_Actions.dfm
+#: plugins/plugininnosetup/innosetup_Actions.dfm
+#: plugins/pluginjvcs/jvcs_Actions.dfm
+#: plugins/pluginnsis/nsis_Actions.dfm
+#: plugins/pluginpassolo/passolo_Actions.dfm
+#: plugins/pluginpscript/pscript_Actions.dfm
+#: plugins/pluginutils/utils_Actions.dfm
+#: plugins/pluginwise/wise_Actions.dfm
+#: plugins/pluginzip/zip_Actions.dfm
+msgid "Action from test plugin"
+msgstr "Aktion des Testplugins"
+
+#: plugins/plugineasybackup/EasyBackup_FormCopy.dfm
+msgid "Action:"
+msgstr "Aktion:"
+
+#: plugins/plugindelphi32/delphi32_Vars.pas
+msgid "Action: "
+msgstr "Aktion: "
+
 #: framework/msEditDirectories.dfm
 msgid "Actual Directory"
 msgstr "Aktuelles Verzeichnis"
@@ -543,8 +747,19 @@ msgstr "Aktuelles Verzeichnis"
 #: framework/msEditKeywordsForm.dfm
 #: framework/msFrmRunListListbox.dfm
 #: framework/msMain.dfm
+#: plugins/plugineasybackup/EasyBackup_EditModule.dfm
+#: plugins/pluginutils/utils_EditMkDirModule.dfm
+#: plugins/pluginversion/resourcesEditMultipleVersionResourceEdit.dfm
 msgid "Add"
 msgstr "Hinzufügen"
+
+#: plugins/plugineasybackup/EasyBackup_EditModule.dfm
+msgid "Add a directory"
+msgstr "Verzeichnis hinzufügen"
+
+#: plugins/plugineasybackup/EasyBackup_EditModule.dfm
+msgid "Add a folder"
+msgstr "Ordner hinzufügen"
 
 #: framework/msEditAiService.dfm
 msgid "Add AI service"
@@ -553,6 +768,15 @@ msgstr "KI-Dienst hinzufügen"
 #: framework/msMain.dfm
 msgid "Add command"
 msgstr "Befehl hinzufügen"
+
+#: plugins/plugindelphi32/delphi32_Actions.dfm
+#: plugins/plugindelphi32/delphi_AddComponentFolder.dfm
+msgid "Add Component Folder"
+msgstr "Komponentenordner hinzufügen"
+
+#: plugins/plugindelphi32/delphi32_EditDelphi32Module.dfm
+msgid "Add Search Path"
+msgstr "Suchpfad hinzufügen"
 
 #: framework/msForEach.pas
 msgid "Add to list <%s>: %s"
@@ -570,9 +794,30 @@ msgstr "Backslash am Ende ergänzen"
 msgid "Add trailing backslash to variable <%s>"
 msgstr "Backslash am Ende der Variablen <%s> ergänzen"
 
+#: plugins/pluginzip/zip_Command.pas
+msgid "Adding Folder (recourse): "
+msgstr "Ordner mit Unterordnern hinzufügen: "
+
+#: plugins/pluginzip/zip_Command.pas
+msgid "Adding Folder: "
+msgstr "Ordner hinzufügen: "
+
+#: plugins/plugindelphi32/delphi32_EditDelphi32Module.pas
+msgid "Additional compiler directives"
+msgstr "Weitere Compilerdirektiven"
+
+#: plugins/plugindelphi32/delphi32_EditDelphi32Module.dfm
+msgid "Additional Compiler Switches"
+msgstr "Weitere Compilerschalter"
+
 #: framework/msInfo.dfm
 msgid "Additional information"
 msgstr "Weitere Informationen"
+
+#: plugins/plugindelphi32/delphi32_brcc32CommandEdit.dfm
+#: plugins/plugininnosetup/innosetup_InnoSetupProjectEdit.dfm
+msgid "Additional options"
+msgstr "Weitere Optionen"
 
 #: framework/msAiServiceList.dfm
 msgid "Address"
@@ -634,9 +879,25 @@ msgstr "KI-Dienste"
 msgid "AI services..."
 msgstr "KI-Dienste..."
 
+#: plugins/pluginutils/utils_EditCopyFilesModule.dfm
+msgid "All Files (*.*)|*.*"
+msgstr "Alle Dateien (*.*)|*.*"
+
+#: plugins/plugindelphi32/delphi32_EditDelphi32Module.dfm
+msgid "All files (*.*)|*.*|Delphi files (*.dpr;*.dpk)|*.dpr;*.dpk|Batch files (*.bat)|*.bat|COM libraries (*.dll;*.ocx)|*.dll;*.ocx|COM servers (*.exe)|*.exe"
+msgstr "Alle Dateien (*.*)|*.*|Delphi-Dateien (*.dpr;*.dpk)|*.dpr;*.dpk|Batchdateien (*.bat)|*.bat|COM-Bibliotheken (*.dll;*.ocx)|*.dll;*.ocx|COM-Server (*.exe)|*.exe"
+
+#: plugins/pluginmsbuild/PluginMsBuildactiontest.dfm
+msgid "All files (*.exe)|*.exe"
+msgstr "Programme (*.exe)|*.exe"
+
 #: framework/msApprovalList.dfm
 msgid "Allowed on"
 msgstr "Erlaubt am"
+
+#: plugins/pluginzip/zip_CommandEdit.dfm
+msgid "Always create a new Zip file"
+msgstr "Immer eine neue Zip-Datei anlegen"
 
 #: framework/msApproveRun.dfm
 msgid "An AI tool wants to run this script. Do you allow it?"
@@ -649,6 +910,11 @@ msgstr "Ein Eintrag enthält ein Passwort und kann von \"only-new\" nicht vermer
 #: framework/msEditForEach.dfm
 msgid "An entry which was missing once is new when it comes back"
 msgstr "Ein Eintrag, der einmal gefehlt hat, ist neu, wenn er wiederkommt"
+
+#: plugins/pluginutils/utils_EditBatchInternal.dfm
+#: plugins/pluginutils/utils_EditBatchModule.dfm
+msgid "An exit code other than 0 is an error"
+msgstr "Ein Exitcode ungleich 0 ist ein Fehler"
 
 #: framework/msAiCommands.pas
 msgid "Answer of the AI: %d characters. Tokens: %d input, %d output"
@@ -699,9 +965,122 @@ msgstr "Autor: %s"
 msgid "Available"
 msgstr "Verfügbar"
 
+#: plugins/plugineasybackup/EasyBackup_Vars.pas
+msgid "Backup"
+msgstr "Sicherung"
+
+#: plugins/plugineasybackup/EasyBackup_EditModule.dfm
+msgid "Backup (Copy only files from source directory)"
+msgstr "Sichern (nur Dateien aus dem Quellverzeichnis kopieren)"
+
+#: plugins/plugineasybackup/EasyBackup_Vars.pas
+msgid "Backup started"
+msgstr "Sicherung gestartet"
+
+#: plugins/plugindelphi32/delphi32_Vars.pas
+msgid "Bat started"
+msgstr "Batchdatei gestartet"
+
+#: plugins/pluginutils/utils_EditBatchModule.dfm
+msgid "Batch File"
+msgstr "Batchdatei"
+
+#: plugins/pluginutils/utils_EditBatchInternal.dfm
+msgid "Batch Files (*.bat)|*.bat"
+msgstr "Batchdateien (*.bat)|*.bat"
+
+#: plugins/pluginutils/utils_EditBatchModule.dfm
+msgid "Batch Files (*.bat)|*.bat|All Files (*.*)|*.*"
+msgstr "Batchdateien (*.bat)|*.bat|Alle Dateien (*.*)|*.*"
+
+#: plugins/plugindelphi32/delphi32_BDSEnvironment.dfm
+msgid "BDS Environment"
+msgstr "BDS-Umgebung"
+
+#: plugins/plugindelphi32/delphi32_Properties.dfm
+msgid "BDS Project Dir"
+msgstr "BDS-Projektordner"
+
+#: plugins/plugindelphi32/delphi32_SpecialSettingsEdit.dfm
+#: plugins/plugindelphi32/delphi32_Vars.pas
+msgid "BDS Project Directory"
+msgstr "BDS-Projektordner"
+
+#: plugins/plugindelphi32/delphi32_brcc32CommandEdit.dfm
+msgid "Borland Resource Compiler 32 Bit"
+msgstr "Borland-Ressourcencompiler 32 Bit"
+
+#: plugins/plugindelphi32/delphi32_Properties.dfm
+#: plugins/plugindelphi32/delphi32_SpecialSettingsEdit.dfm
+#: plugins/plugindelphi32/delphi32_Vars.pas
+msgid "BPL Directory"
+msgstr "BPL-Verzeichnis"
+
+#: plugins/plugindelphi32/delphi32_Vars.pas
+msgid ""
+"BPL directory \"%s\" of %s does not exist.\n"
+"Create it?"
+msgstr ""
+"Das BPL-Verzeichnis „%s“ von %s fehlt.\n"
+"Anlegen?"
+
+#: plugins/plugindelphi32/delphi32_Vars.pas
+msgid "BPL directory: %s"
+msgstr "BPL-Verzeichnis: %s"
+
+#: plugins/plugindelphi32/delphi32_Vars.pas
+msgid ""
+"BPL of %s directory is not in Search path.\n"
+"Edit Environment Variables for %s?"
+msgstr ""
+"Das BPL-Verzeichnis von %s ist nicht im Suchpfad.\n"
+"Umgebungsvariablen für %s bearbeiten?"
+
+#: plugins/plugindelphi32/delphi32_Vars.pas
+msgid ""
+"BPL Path for Delphi Version \"%s\" does not exist.\n"
+"Do you want to create it?"
+msgstr ""
+"Der BPL-Pfad für die Delphi-Version „%s“ fehlt.\n"
+"Anlegen?"
+
+#: plugins/plugindelphi32/delphi32_Vars.pas
+msgid ""
+"BPL Path for Delphi Version \"%s\" is not in Windows search path\n"
+"Do you want to edit the settings?"
+msgstr ""
+"Der BPL-Pfad für die Delphi-Version „%s“ ist nicht im Suchpfad von Windows.\n"
+"Einstellungen bearbeiten?"
+
+#: plugins/plugindelphi32/delphi32_EditDelphi32Module.dfm
+msgid "Browse"
+msgstr "Auswählen"
+
+#: plugins/pluginhelpandmanual/helpandmanual_EditHelpandmanualModule.dfm
+msgid "Browser based Help (.htm)"
+msgstr "Hilfe im Browser (.htm)"
+
+#: plugins/pluginversion/resourcesEditMultipleVersionResourceEdit.dfm
+#: plugins/pluginversion/resources_Edit.dfm
+#: plugins/pluginversion/resources_Vars.pas
+msgid "Build"
+msgstr "Build"
+
+#: plugins/pluginmsbuild/PluginMsBuildedit.dfm
+msgid "Build config:"
+msgstr "Konfiguration:"
+
 #: framework/mshelpmergerRun.dfm
 msgid "Build Help System"
 msgstr "Hilfesystem erzeugen"
+
+#: plugins/plugindialogs/dialogs_EditMsgBoxModule.dfm
+msgid "Buttons (Maximum 3)"
+msgstr "Schaltflächen (höchstens 3)"
+
+#: plugins/plugindialogs/dialogs_Vars.pas
+msgid "Buttons:"
+msgstr "Schaltflächen:"
 
 #: framework/msEditErrorScript.dfm
 #: framework/msEditSchedule.dfm
@@ -738,6 +1117,24 @@ msgstr "Kann leer sein"
 #: framework/msRunListEdit.dfm
 #: framework/msStoreSecret.dfm
 #: library.txt
+#: plugins/plugindelphi32/delphi32_BDSEnvironment.dfm
+#: plugins/plugindelphi32/delphi32_CheckVersionEdit.dfm
+#: plugins/plugindelphi32/delphi32_SelectDelphiVersion.dfm
+#: plugins/plugindelphi32/delphi32_SpecialSettingsEdit.dfm
+#: plugins/plugindelphi32/delphi32_brcc32CommandEdit.dfm
+#: plugins/plugindelphi32/delphi_AddComponentFolder.dfm
+#: plugins/plugindelphi32/delphi_EditEditNamespaces.dfm
+#: plugins/plugindelphi32/delphi_EditSelectDelphiPlatform.dfm
+#: plugins/plugindialogs/dialogs_dlgInput.dfm
+#: plugins/plugineasybackup/EasyBackup_EditModule.dfm
+#: plugins/plugineasybackup/EasyBackup_FormCopy.dfm
+#: plugins/pluginemail/PlginEmailedit.dfm
+#: plugins/pluginemail/emailsettings.dfm
+#: plugins/plugininnosetup/innosetup_InnoSetupProjectEdit.dfm
+#: plugins/pluginmsbuild/PluginMsBuildactiontest.dfm
+#: plugins/pluginmsbuild/PluginMsBuildedit.dfm
+#: plugins/pluginnsis/nsis_nsisProjectEdit.dfm
+#: plugins/pluginzip/zip_CommandEdit.dfm
 msgid "Cancel"
 msgstr "Abbrechen"
 
@@ -756,6 +1153,14 @@ msgstr "Das Basisobjekt kann nicht ausgeführt werden"
 #: library.txt
 msgid "Cannot open file \"%s\". %s"
 msgstr "Datei „%s“ kann nicht geöffnet werden. %s"
+
+#: plugins/plugindialogs/dialogs_EditInputBoxModule.dfm
+msgid "Caption"
+msgstr "Titel"
+
+#: plugins/plugindialogs/dialogs_Vars.pas
+msgid "Caption:"
+msgstr "Titel:"
 
 #: framework/msPluginList.pas
 msgid "Catalog"
@@ -781,9 +1186,34 @@ msgstr "Geändert, fragt erneut"
 msgid "Chapter %s created"
 msgstr "Kapitel %s erzeugt"
 
+#: plugins/plugindelphi32/delphi32_CheckVersionEdit.dfm
+#: plugins/plugindelphi32/delphi32_Vars.pas
+msgid "Check Delphi Version"
+msgstr "Delphi-Version prüfen"
+
+#: plugins/plugindelphi32/delphi32_Vars.pas
+msgid "Check if Delphi Version <%s> exists"
+msgstr "Prüfen, ob es die Delphi-Version <%s> gibt"
+
+#: plugins/pluginjvcs/jvcs_EditJVCSInOutModule.dfm
+msgid "Check in..."
+msgstr "Einchecken..."
+
+#: plugins/pluginjvcs/jvcs_EditJVCSInOutModule.dfm
+msgid "Check out..."
+msgstr "Auschecken..."
+
+#: plugins/plugindelphi32/delphi32_Vars.pas
+msgid "Checking Delphi Version: %s"
+msgstr "Delphi-Version wird geprüft: %s"
+
 #: framework/msMain.dfm
 msgid "Checks the syntax of the sequence"
 msgstr "Prüft die Syntax des Ablaufs"
+
+#: plugins/pluginhelpandmanual/helpandmanual_EditHelpandmanualModule.dfm
+msgid "Classic Winhelp (.hlp)"
+msgstr "Klassische WinHelp (.hlp)"
 
 #: framework/msResources.pas
 msgid "Classname = %s"
@@ -792,6 +1222,10 @@ msgstr "Klassenname = %s"
 #: framework/msEditAiService.dfm
 msgid "Claude"
 msgstr "Claude"
+
+#: plugins/pluginmsbuild/PluginMsBuildedit.dfm
+msgid "Clean up before build"
+msgstr "Vor dem Bauen aufräumen"
 
 #: framework/msFrmLogbook.dfm
 msgid "Clear logbook"
@@ -830,9 +1264,21 @@ msgstr "Befehl „%s“ fehlgeschlagen"
 msgid "Command \"%s\" failed (exit code %d)"
 msgstr "Befehl „%s“ fehlgeschlagen (Exitcode %d)"
 
+#: plugins/plugindelphi32/delphi32_EditDelphi32Module.pas
+msgid "Command line parameters"
+msgstr "Parameter der Kommandozeile"
+
+#: plugins/plugindelphi32/delphi32_Vars.pas
+msgid "Command line: "
+msgstr "Kommandozeile: "
+
 #: framework/msProgram.pas
 msgid "Command not registered: "
 msgstr "Befehl nicht registriert: "
+
+#: plugins/plugindelphi32/delphi32_EditDelphi32Module.dfm
+msgid "Command Parameters"
+msgstr "Parameter des Befehls"
 
 #: framework/msFrmCommands.dfm
 #: framework/msMain.dfm
@@ -847,6 +1293,8 @@ msgstr "Befehle: %s"
 #: framework/msFrmSelectCommandTypeByExt.dfm
 #: framework/msProgram.pas
 #: framework/msVarListInspect.dfm
+#: plugins/pluginjvcs/jvcs_DlgSelectJVCSModule.dfm
+#: plugins/pluginjvcs/jvcs_DlgSelectJVCSProject.dfm
 msgid "Comment"
 msgstr "Kommentar"
 
@@ -855,6 +1303,7 @@ msgid "Comments are not possible inside of a list"
 msgstr "Innerhalb einer Liste sind keine Kommentare möglich"
 
 #: framework/msEditSetVariable.dfm
+#: plugins/plugindelphi32/delphi32_Properties.dfm
 msgid "Common"
 msgstr "Allgemein"
 
@@ -862,9 +1311,46 @@ msgstr "Allgemein"
 msgid "Company:"
 msgstr "Firma:"
 
+#: plugins/pluginpscript/pscript_PScriptEdit.dfm
+msgid "Compile"
+msgstr "Übersetzen"
+
+#: plugins/plugindelphi32/delphi32_Vars.pas
+msgid "Compile and register Delphi Package"
+msgstr "Delphi-Package übersetzen und registrieren"
+
+#: plugins/plugindelphi32/delphi32_Vars.pas
+msgid "Compile and register IDE DLL Expert"
+msgstr "IDE-Experten (DLL) übersetzen und registrieren"
+
+#: plugins/plugindelphi32/delphi32_Vars.pas
+msgid "Compile Delphi File"
+msgstr "Delphi-Datei übersetzen"
+
+#: plugins/plugindelphi32/delphi32_BDSEnvironment.dfm
+msgid "Compiler Platform"
+msgstr "Compilerplattform"
+
+#: plugins/plugindelphi32/delphi32_Vars.pas
+msgid "Compiler started..."
+msgstr "Compiler gestartet..."
+
+#: plugins/plugindelphi32/delphi32_Vars.pas
+msgid "Compiler Switch: "
+msgstr "Compilerschalter: "
+
+#: plugins/plugindelphi32/delphi32_Vars.pas
+#: plugins/pluginversion/resources_Vars.pas
+msgid "Compiler\\Resources"
+msgstr "Compiler\\Ressourcen"
+
 #: framework/mshelpmerger.pas
 msgid "Compiling .chm file"
 msgstr ".chm-Datei wird übersetzt"
+
+#: plugins/plugindelphi32/delphi_AddComponentFolder.dfm
+msgid "Component Folder"
+msgstr "Komponentenordner"
 
 #: framework/msEditIf.dfm
 #: framework/msEditWhile.dfm
@@ -881,6 +1367,11 @@ msgstr "Bestätigen"
 msgid "contains text"
 msgstr "enthält Text"
 
+#: plugins/plugindialogs/dialogs_EditInputBoxModule.dfm
+#: plugins/plugindialogs/dialogs_EditMsgBoxModule.dfm
+msgid "Content"
+msgstr "Inhalt"
+
 #: framework/msProgram.pas
 msgid "Continue with \"%s\" in line %d"
 msgstr "Weiter mit \"%s\" in Zeile %d"
@@ -896,8 +1387,21 @@ msgstr "Weiter mit dem nächsten Eintrag von \"for each %s\""
 #: framework/msFrmRunListListbox.dfm
 #: framework/msMain.dfm
 #: framework/msScriptView.pas
+#: plugins/plugineasybackup/EasyBackup_Vars.pas
 msgid "Copy"
 msgstr "Kopieren"
+
+#: plugins/plugineasybackup/EasyBackup_EditModule.dfm
+msgid "Copy all"
+msgstr "Alles kopieren"
+
+#: plugins/pluginutils/utils_EditCopyFilesModule.dfm
+msgid "Copy Files"
+msgstr "Dateien kopieren"
+
+#: plugins/plugineasybackup/EasyBackup_EditModule.dfm
+msgid "Copy only files which are newer than"
+msgstr "Nur Dateien kopieren, die jünger sind als"
 
 #: framework/msFrmLogbook.dfm
 msgid "Copy selected text to clipboard"
@@ -910,6 +1414,23 @@ msgstr "Markierung kopieren"
 #: framework/msMain.dfm
 msgid "Copy to Clipboard"
 msgstr "In die Zwischenablage kopieren"
+
+#: plugins/plugineasybackup/EasyBackup_EditModule.dfm
+msgid "Copying"
+msgstr "Kopieren"
+
+#: plugins/pluginutils/utils_Vars.pas
+msgid "Copying files"
+msgstr "Dateien kopieren"
+
+#: plugins/plugineasybackup/EasyBackup_Vars.pas
+#: plugins/pluginwise/wise_Vars.pas
+msgid "Copying files..."
+msgstr "Dateien werden kopiert..."
+
+#: plugins/plugineasybackup/EasyBackup_FormCopy.dfm
+msgid "Copying..."
+msgstr "Kopieren..."
 
 #: framework/msResources.pas
 msgid ""
@@ -925,13 +1446,41 @@ msgstr ""
 msgid "Copyright:"
 msgstr "Copyright:"
 
+#: plugins/pluginutils/utils_EditMkDirModule.dfm
+msgid "Create Directories"
+msgstr "Verzeichnisse anlegen"
+
+#: plugins/pluginutils/utils_Vars.pas
+msgid "Create directories"
+msgstr "Verzeichnisse anlegen"
+
+#: plugins/plugineasybackup/EasyBackup_Vars.pas
+msgid "Create Mirror Directory"
+msgstr "Verzeichnis spiegeln"
+
 #: framework/msMain.dfm
 msgid "Create new file"
 msgstr "Neue Datei anlegen"
 
+#: plugins/pluginversion/resources_Actions.dfm
+msgid "Create Version Resource (.rc)"
+msgstr "Versionsressource anlegen (.rc)"
+
+#: plugins/pluginutils/utils_Vars.pas
+msgid "Creating directories..."
+msgstr "Verzeichnisse werden angelegt..."
+
 #: framework/msInfo.dfm
 msgid "Credits"
 msgstr "Mitwirkende"
+
+#: plugins/pluginzip/zip_Vars.pas
+msgid ""
+"Credits to the team of DelphiZip.Net\n"
+"www.delphizip.net\n"
+msgstr ""
+"Dank an das Team von DelphiZip.Net\n"
+"www.delphizip.net\n"
 
 #: framework/msInfo.dfm
 msgid ""
@@ -946,6 +1495,20 @@ msgstr ""
 "FreeVCS / JVCS\n"
 "http://www.freevcs.de/\n"
 "http://jedivcs.sourceforge.net/\n"
+
+#: plugins/plugindelphi32/delphi32_BDSEnvironment.dfm
+#: plugins/plugindelphi32/delphi32_Properties.dfm
+#: plugins/plugindelphi32/delphi32_SelectDelphiVersion.dfm
+msgid "Current Delphi Version"
+msgstr "Aktuelle Delphi-Version"
+
+#: plugins/plugindelphi32/delphi32_Vars.pas
+msgid "Current Delphi Version: %s"
+msgstr "Aktuelle Delphi-Version: %s"
+
+#: plugins/plugindelphi32/delphi_SelectDelphiPlatformCommand.pas
+msgid "Current Delphi Version="
+msgstr "Aktuelle Delphi-Version="
 
 #: framework/msEditFor.dfm
 #: framework/msEditIf.dfm
@@ -984,10 +1547,24 @@ msgstr "Datum, Zeit"
 msgid "Date-Time format"
 msgstr "Format für Datum und Zeit"
 
+#: plugins/plugineasybackup/EasyBackup_EditModule.dfm
+msgid "Days"
+msgstr "Tage"
+
 #: framework/msEditErrorScript.dfm
 #: framework/msEditSchedule.dfm
 msgid "days"
 msgstr "Tage"
+
+#: plugins/plugindelphi32/delphi32_Properties.dfm
+#: plugins/plugindelphi32/delphi32_SpecialSettingsEdit.dfm
+#: plugins/plugindelphi32/delphi32_Vars.pas
+msgid "DCP Directory"
+msgstr "DCP-Verzeichnis"
+
+#: plugins/plugindelphi32/delphi32_Vars.pas
+msgid "DCP directory: %s"
+msgstr "DCP-Verzeichnis: %s"
 
 #: framework/msMain.dfm
 msgid "Debug next"
@@ -1007,13 +1584,29 @@ msgstr "Variable <%s> verringern"
 
 #: framework/msProgram.pas
 #: framework/msVarHandler.pas
+#: plugins/plugindialogs/dialogs_EditInputBoxModule.dfm
 msgid "Default"
 msgstr "Standard"
+
+#: plugins/plugindialogs/dialogs_EditInputBoxModule.dfm
+msgid "Default value"
+msgstr "Vorgabe"
+
+#: plugins/plugindialogs/dialogs_Vars.pas
+msgid "Default Value:"
+msgstr "Vorgabe:"
+
+#: plugins/plugindelphi32/delphi32_EditDelphi32Module.dfm
+msgid "Deinstall Package"
+msgstr "Package deinstallieren"
 
 #: framework/msEditKeywordsForm.dfm
 #: framework/msFrmRunListListbox.dfm
 #: framework/msMain.dfm
 #: framework/mshelpmerger.pas
+#: plugins/plugineasybackup/EasyBackup_EditModule.dfm
+#: plugins/plugineasybackup/EasyBackup_Vars.pas
+#: plugins/pluginjvcs/jvcs_EditJVCSSyncModule.dfm
 msgid "Delete"
 msgstr "Löschen"
 
@@ -1021,13 +1614,29 @@ msgstr "Löschen"
 msgid "Delete \"%s\"? In the next run all entries are new."
 msgstr "„%s“ löschen? Beim nächsten Lauf sind alle Einträge neu."
 
+#: plugins/plugineasybackup/EasyBackup_EditModule.dfm
+msgid "Delete all"
+msgstr "Alles löschen"
+
 #: framework/msMain.dfm
 msgid "Delete Command"
 msgstr "Befehl löschen"
 
+#: plugins/plugindelphi32/delphi32_Vars.pas
+msgid "Delete DCP Package File"
+msgstr "DCP-Datei löschen"
+
+#: plugins/pluginjvcs/jvcs_EditJVCSInOutModule.dfm
+msgid "Delete Item"
+msgstr "Eintrag löschen"
+
 #: framework/msMain.dfm
 msgid "Delete Selection"
 msgstr "Auswahl löschen"
+
+#: plugins/plugineasybackup/EasyBackup_EditModule.dfm
+msgid "Delete the entry"
+msgstr "Eintrag löschen"
 
 #: framework/msSecretList.pas
 msgid "Delete the password \"%s\"? Programs which need it can no longer run."
@@ -1036,6 +1645,46 @@ msgstr "Das Passwort „%s“ löschen? Programme, die es brauchen, laufen dann 
 #: framework/msMain.dfm
 msgid "Deletes all selected Items"
 msgstr "Löscht alle ausgewählten Einträge"
+
+#: plugins/plugindelphi32/delphi32_Properties.dfm
+msgid "Delphi 32 Settings"
+msgstr "Einstellungen für Delphi"
+
+#: plugins/plugindelphi32/delphi32_Plugin.dpr
+msgid "Delphi CheckVersion"
+msgstr "Delphi-Version prüfen"
+
+#: plugins/plugindelphi32/delphi32_Vars.pas
+msgid "Delphi Module"
+msgstr "Delphi-Modul"
+
+#: plugins/plugindelphi32/delphi_SelectDelphiPlatformCommand.pas
+msgid "Delphi Platform selected: "
+msgstr "Delphi-Plattform gewählt: "
+
+#: plugins/plugindelphi32/delphi32_Plugin.dpr
+msgid "Delphi Special Settings"
+msgstr "Delphi-Angaben abfragen"
+
+#: plugins/plugindelphi32/delphi32_SelectDelphiVersion.dfm
+msgid "Delphi Version"
+msgstr "Delphi-Version"
+
+#: plugins/plugindelphi32/delphi32_Vars.pas
+msgid "Delphi Version %s not selected"
+msgstr "Delphi-Version %s nicht gewählt"
+
+#: plugins/plugindelphi32/delphi32_Vars.pas
+msgid "Delphi Version selected: "
+msgstr "Delphi-Version gewählt: "
+
+#: plugins/plugindelphi32/delphi32_EditDelphi32Module.dfm
+msgid "Delphi32 Command Properties"
+msgstr "Eigenschaften des Delphi-Befehls"
+
+#: plugins/plugindelphi32/delphi32_CheckVersionEdit.dfm
+msgid "Delphi32 Version"
+msgstr "Delphi-Version"
 
 #: framework/msEditHead.dfm
 #: framework/msInputs.pas
@@ -1047,9 +1696,37 @@ msgstr "Beschreibung"
 msgid "Description:"
 msgstr "Beschreibung:"
 
+#: plugins/plugindialogs/dialogs_Vars.pas
+msgid "Dialogs"
+msgstr "Dialoge"
+
 #: framework/msEditDirectories.dfm
+#: plugins/plugineasybackup/EasyBackup_EditModule.dfm
+#: plugins/pluginutils/utils_EditMkDirModule.dfm
+#: plugins/pluginutils/utils_Vars.pas
 msgid "Directories"
 msgstr "Verzeichnisse"
+
+#: plugins/plugindelphi32/delphi32_Vars.pas
+msgid "Directories are created"
+msgstr "Verzeichnisse werden angelegt"
+
+#: plugins/plugineasybackup/EasyBackup_SelectFilesForm.dfm
+#: plugins/pluginutils/utils_EditMkDirModule.dfm
+msgid "Directory"
+msgstr "Verzeichnis"
+
+#: plugins/plugineasybackup/EasyBackup_Vars.pas
+msgid "Directory %s cannot be created"
+msgstr "Das Verzeichnis %s kann nicht angelegt werden"
+
+#: plugins/plugindelphi32/delphi_AddComponentFolder.dfm
+msgid "Directory Mask"
+msgstr "Maske für Verzeichnisse"
+
+#: plugins/plugineasybackup/EasyBackup_FormCopy.dfm
+msgid "Directory:"
+msgstr "Verzeichnis:"
 
 #: framework/msApproveRun.dfm
 msgid "Do not run"
@@ -1067,6 +1744,10 @@ msgstr "Änderungen speichern?"
 msgid "Do you want to search for it in the catalog?"
 msgstr "Im Katalog danach suchen?"
 
+#: plugins/pluginhelpandmanual/helpandmanual_Vars.pas
+msgid "Documentation"
+msgstr "Dokumentation"
+
 #: framework/msEditIf.dfm
 #: framework/msEditWhile.dfm
 #: framework/msProgram.pas
@@ -1082,13 +1763,29 @@ msgstr "&Bearbeiten"
 msgid "E&very"
 msgstr "Al&le"
 
+#: plugins/plugineasybackup/EasyBackup_EditModule.dfm
+msgid "Easy Backup - Create Mirror Directory"
+msgstr "Easy Backup - Verzeichnis spiegeln"
+
 #: framework/msEditInclude.dfm
 msgid "Edit"
 msgstr "Bearbeiten"
 
+#: plugins/pluginutils/utils_EditBatchInternal.dfm
+msgid "Edit Batch command list"
+msgstr "Batchbefehle bearbeiten"
+
+#: plugins/plugindelphi32/delphi32_Actions.dfm
+msgid "Edit Borland BDS3 environment settings..."
+msgstr "Umgebung von Borland BDS3 bearbeiten..."
+
 #: framework/msMain.dfm
 msgid "Edit Command"
 msgstr "Befehl bearbeiten"
+
+#: plugins/plugindelphi32/delphi32_Actions.dfm
+msgid "Edit Delphi Search Path"
+msgstr "Delphi-Suchpfad bearbeiten"
 
 #: framework/msEditDirectories.dfm
 #: framework/msMain.dfm
@@ -1102,6 +1799,41 @@ msgstr "Eintrag bearbeiten"
 #: framework/msFrmLogbook.dfm
 msgid "Edit Keywords"
 msgstr "Schlüsselwörter bearbeiten"
+
+#: plugins/pluginversion/resourcesEditMultipleVersionResourceCommand.pas
+#: plugins/pluginversion/resources_Vars.pas
+msgid "Edit Multiple Version Resource"
+msgstr "Mehrere Versionsressourcen bearbeiten"
+
+#: plugins/plugindelphi32/delphi32_Plugin.dpr
+#: plugins/plugindelphi32/delphi_EditEditNamespaces.dfm
+msgid "Edit Namespaces"
+msgstr "Namensräume bearbeiten"
+
+#: plugins/plugininnosetup/innosetup_InnoSetupProjectEdit.dfm
+#: plugins/pluginnsis/nsis_nsisProjectEdit.dfm
+msgid "Edit Project..."
+msgstr "Projekt bearbeiten..."
+
+#: plugins/pluginversion/resources_Vars.pas
+msgid "Edit Version Resource"
+msgstr "Versionsressource bearbeiten"
+
+#: plugins/pluginemail/email_plugin.dpr
+msgid "Email"
+msgstr "E-Mail"
+
+#: plugins/pluginemail/PlginEmailedit.dfm
+msgid "Email - Text:"
+msgstr "Text:"
+
+#: plugins/pluginemail/emailsettings.dfm
+msgid "Email settings"
+msgstr "E-Mail-Einstellungen"
+
+#: plugins/pluginemail/PlginEmailmodule.pas
+msgid "Email successfully sent to "
+msgstr "E-Mail gesendet an "
 
 #: framework/msEditAiService.dfm
 msgid "Empty"
@@ -1185,6 +1917,9 @@ msgstr "Umgebung"
 
 #: framework/mshelpmerger.pas
 #: library.txt
+#: plugins/plugindialogs/dialogs_EditMsgBoxModule.dfm
+#: plugins/plugindialogs/dialogs_Vars.pas
+#: plugins/plugineasybackup/EasyBackup_Vars.pas
 msgid "Error"
 msgstr "Fehler"
 
@@ -1196,21 +1931,94 @@ msgstr "Fehler beim Hinzufügen des Befehls „%s“"
 msgid "Error code"
 msgstr "Fehlercode"
 
+#: plugins/plugindelphi32/delphi32_Vars.pas
+msgid "Error compiling!"
+msgstr "Fehler beim Übersetzen!"
+
+#: plugins/pluginutils/utils_Vars.pas
+msgid "Error copying!"
+msgstr "Fehler beim Kopieren!"
+
+#: plugins/pluginzip/zip_Command.pas
+msgid "Error deleting ZIP file: "
+msgstr "Fehler beim Löschen der ZIP-Datei: "
+
+#: plugins/pluginutils/utils_Vars.pas
+msgid "Error executing batch file (exit code %d)"
+msgstr "Fehler beim Ausführen der Batchdatei (Exitcode %d)"
+
+#: plugins/plugindelphi32/delphi32_Vars.pas
+#: plugins/pluginutils/utils_Vars.pas
+msgid "Error executing batch file!"
+msgstr "Fehler beim Ausführen der Batchdatei!"
+
+#: plugins/pluginjvcs/jvcs_Vars.pas
+msgid ""
+"Error executing Jvcs.exe:\n"
+"%s"
+msgstr ""
+"Fehler beim Ausführen von Jvcs.exe:\n"
+"%s"
+
+#: plugins/pluginpscript/pscript_PScriptCommand.pas
+msgid "Error executing Pascal Script..."
+msgstr "Fehler beim Ausführen von Pascal Script..."
+
 #: framework/msProgram.pas
 msgid "Error in \"%s\":Property=%s - %s"
 msgstr "Fehler in „%s“: Eigenschaft=%s - %s"
+
+#: plugins/pluginversion/resources_Vars.pas
+msgid "Error loading resource file \"%s\""
+msgstr "Fehler beim Laden der Ressourcendatei „%s“"
+
+#: plugins/plugindelphi32/delphi32_Vars.pas
+msgid "Error registering Server!"
+msgstr "Fehler beim Registrieren des Servers!"
+
+#: plugins/pluginversion/resources_Vars.pas
+msgid "Error saving resource file \"%s\""
+msgstr "Fehler beim Speichern der Ressourcendatei „%s“"
 
 #: framework/msScheduleList.pas
 msgid "error: %s"
 msgstr "Fehler: %s"
 
+#: plugins/pluginhelpandmanual/helpandmanual_Vars.pas
+msgid "ERROR: Help & Manual File \"%s\" not found!"
+msgstr "FEHLER: Die Help-&-Manual-Datei „%s“ fehlt!"
+
+#: plugins/pluginzip/zip_Command.pas
+msgid "ERROR: No folder to zip specified!"
+msgstr "FEHLER: Kein Ordner zum Packen angegeben!"
+
+#: plugins/plugindelphi32/delphi32_Vars.pas
+msgid "ERROR: Package file \"%s\" could NOT be deleted!"
+msgstr "FEHLER: Die Package-Datei „%s“ konnte NICHT gelöscht werden!"
+
+#: plugins/plugindelphi32/delphi32_Vars.pas
+msgid "ERROR: Selected Delphi Version seems not to be installed?"
+msgstr "FEHLER: Die gewählte Delphi-Version ist anscheinend nicht installiert."
+
 #: framework/msResources.pas
 msgid "ERROR: Variable \"%s\" could not be set to \"%s\"!"
 msgstr "FEHLER: Die Variable „%s“ konnte nicht auf \"%s\" gesetzt werden!"
 
+#: plugins/pluginversion/resources_Vars.pas
+msgid "Error: Version Key \"%s\" not found!"
+msgstr "Fehler: Der Versionsschlüssel „%s“ fehlt!"
+
+#: plugins/pluginzip/zip_Vars.pas
+msgid "ERROR: ZIP"
+msgstr "FEHLER: ZIP"
+
 #: framework/msProgram.pas
 msgid "errors are ignored"
 msgstr "Fehler werden ignoriert"
+
+#: plugins/plugineasybackup/EasyBackup_FormCopy.dfm
+msgid "Errors:"
+msgstr "Fehler:"
 
 #: framework/msEditSetVariable.dfm
 msgid ""
@@ -1242,9 +2050,49 @@ msgstr "Führt den Ablauf ab dem ausgewählten Befehl aus"
 msgid "Executes the next command"
 msgstr "Führt den nächsten Befehl aus"
 
+#: plugins/plugininnosetup/innosetup_Vars.pas
+msgid "Executing Inno Setup Project..."
+msgstr "Inno-Setup-Projekt wird ausgeführt..."
+
+#: plugins/pluginnsis/nsis_Vars.pas
+msgid "Executing NSIS Project..."
+msgstr "NSIS-Projekt wird ausgeführt..."
+
+#: plugins/plugindelphi32/delphi32_brcc32Command.pas
+msgid "Executing Resource Compiler..."
+msgstr "Ressourcencompiler wird ausgeführt..."
+
+#: plugins/pluginzip/zip_Command.pas
+msgid "Executing Zip Command..."
+msgstr "Zip-Befehl wird ausgeführt..."
+
 #: framework/msApplication_impl.pas
 msgid "Execution canceled!"
 msgstr "Ausführung abgebrochen!"
+
+#: plugins/plugineasybackup/EasyBackup_Vars.pas
+msgid ""
+"Execution finished\n"
+"%d files found in the source directory\n"
+"%d files copied to the backup directory\n"
+"%d files found in backup\n"
+"%d files copied to the source directory\n"
+"%d missing files found in the source directory\n"
+"%d created files in the source directory\n"
+"%d files deleted in backup\n"
+"%d files ignored in backup\n"
+"%d errors in total"
+msgstr ""
+"Fertig\n"
+"%d Dateien im Quellverzeichnis gefunden\n"
+"%d Dateien in die Sicherung kopiert\n"
+"%d Dateien in der Sicherung gefunden\n"
+"%d Dateien in das Quellverzeichnis kopiert\n"
+"%d im Quellverzeichnis fehlende Dateien gefunden\n"
+"%d Dateien im Quellverzeichnis angelegt\n"
+"%d Dateien in der Sicherung gelöscht\n"
+"%d Dateien in der Sicherung übergangen\n"
+"%d Fehler insgesamt"
 
 #: framework/msMain.dfm
 msgid "Exit"
@@ -1270,9 +2118,53 @@ msgstr "Erwartet wird: Name einer Variablen, Liste in [ ], files(\"...\") oder f
 msgid "Expected: NAME=%s instead of \"%s\""
 msgstr "Erwartet wird NAME=%s statt „%s“"
 
+#: plugins/plugindelphi32/delphi32_Vars.pas
+msgid "Expert %s already registered"
+msgstr "Der Experte %s ist schon registriert"
+
+#: plugins/plugindelphi32/delphi32_Vars.pas
+msgid "Expert %s registered"
+msgstr "Experte %s registriert"
+
+#: plugins/plugindelphi32/delphi32_Vars.pas
+msgid "Expert %s released"
+msgstr "Experte %s abgemeldet"
+
+#: plugins/plugindelphi32/delphi32_Vars.pas
+msgid "Expert entry for \"%s\" deleted"
+msgstr "Eintrag des Experten „%s“ gelöscht"
+
+#: plugins/pluginutils/utils_Vars.pas
+msgid "External Batch file"
+msgstr "Externe Batchdatei"
+
+#: plugins/pluginzip/zip_CommandEdit.pas
+msgid "Extract File to the following Folder"
+msgstr "Datei in diesen Ordner entpacken"
+
 #: framework/msAiCommands.pas
 msgid "Extract with AI"
 msgstr "Mit KI auslesen"
+
+#: plugins/pluginzip/zip_Command.pas
+msgid "Extracting to: "
+msgstr "Entpacken nach: "
+
+#: plugins/plugindelphi32/delphi_SelectDelphiPlatformCommand.pas
+msgid "FATAL: Cannot set the requested platform - wrong Delphi Version?"
+msgstr "FEHLER: Die Plattform kann nicht eingestellt werden - falsche Delphi-Version?"
+
+#: plugins/plugindelphi32/delphi32_Vars.pas
+msgid "Fatal: Package %s could not be unregistered"
+msgstr "Fehler: Das Package %s konnte nicht abgemeldet werden"
+
+#: plugins/plugindelphi32/delphi32_Vars.pas
+msgid "Fatal: Package BPL %s not deleted"
+msgstr "Fehler: Die Package-BPL %s wurde nicht gelöscht"
+
+#: plugins/plugindelphi32/delphi32_Vars.pas
+msgid "Fatal: Package DCP %s not deleted"
+msgstr "Fehler: Die Package-DCP %s wurde nicht gelöscht"
 
 #: framework/msEditAi.dfm
 msgid "Fiel&ds, one per line: \"kind: error | question\", \"urgent: yes/no\", \"summary: text, one sentence\""
@@ -1295,6 +2187,10 @@ msgstr "Datei"
 msgid "File \"%s\" not found"
 msgstr "Datei „%s“ nicht gefunden"
 
+#: plugins/plugineasybackup/EasyBackup_SelectFilesForm.dfm
+msgid "File date"
+msgstr "Dateidatum"
+
 #: framework/msInfo.dfm
 msgid "File date:"
 msgstr "Dateidatum:"
@@ -1303,9 +2199,26 @@ msgstr "Dateidatum:"
 msgid "File is missing"
 msgstr "Datei fehlt"
 
+#: plugins/plugindelphi32/delphi_AddComponentFolder.dfm
+msgid "File Mask (+.dpk)"
+msgstr "Dateimaske (+.dpk)"
+
+#: plugins/plugindelphi32/delphi32_Vars.pas
+msgid "File name: "
+msgstr "Dateiname: "
+
 #: framework/msMain.dfm
 msgid "File open"
 msgstr "Datei öffnen"
+
+#: plugins/pluginutils/utils_Vars.pas
+msgid "File Operations"
+msgstr "Dateien"
+
+#: plugins/plugineasybackup/EasyBackup_Vars.pas
+#: plugins/pluginzip/zip_Vars.pas
+msgid "File operations"
+msgstr "Dateien"
 
 #: framework/msMain.dfm
 msgid "File Save"
@@ -1323,13 +2236,26 @@ msgstr "Dateiversion"
 msgid "File version:"
 msgstr "Dateiversion:"
 
+#: plugins/pluginversion/resources_Vars.pas
+msgid "File: %s"
+msgstr "Datei: %s"
+
 #: framework/msEditInclude.dfm
 #: framework/msEditSaveLog.dfm
 #: framework/msEditSetVariable.dfm
+#: plugins/plugindelphi32/delphi32_EditDelphi32Module.dfm
+#: plugins/plugindelphi32/delphi32_brcc32CommandEdit.dfm
+#: plugins/plugineasybackup/EasyBackup_SelectFilesForm.dfm
+#: plugins/plugininnosetup/innosetup_InnoSetupProjectEdit.dfm
+#: plugins/pluginnsis/nsis_nsisProjectEdit.dfm
+#: plugins/pluginpassolo/passolo_EditPassoloModule.dfm
+#: plugins/pluginutils/utils_EditBatchModule.dfm
 msgid "Filename"
 msgstr "Dateiname"
 
 #: framework/msEditForEach.dfm
+#: plugins/pluginutils/utils_EditCopyFilesModule.dfm
+#: plugins/pluginutils/utils_Vars.pas
 msgid "Files"
 msgstr "Dateien"
 
@@ -1337,9 +2263,17 @@ msgstr "Dateien"
 msgid "files %s"
 msgstr "Dateien %s"
 
+#: plugins/plugindelphi32/delphi32_Vars.pas
+msgid "Files are moved"
+msgstr "Dateien werden verschoben"
+
 #: framework/msPluginInstall.pas
 msgid "Files of the plugin \"%s\" were changed or added in %s:"
 msgstr "Dateien des Plugins „%s“ wurden geändert oder hinzugefügt in %s:"
+
+#: plugins/plugineasybackup/EasyBackup_EditModule.dfm
+msgid "Files which  are only present in Backup"
+msgstr "Dateien, die nur in der Sicherung vorhanden sind"
 
 #: framework/msApproveRun.pas
 msgid "Files which are only known during the run:"
@@ -1382,6 +2316,15 @@ msgstr "Ordner %s"
 msgid "For"
 msgstr "For"
 
+#: plugins/plugindelphi32/delphi32_Compile.pas
+#: plugins/plugindelphi32/delphi32_EditDelphi32Module.dfm
+msgid "For all Platforms"
+msgstr "Für alle Plattformen"
+
+#: plugins/plugindelphi32/delphi_EditEditNamespaces.dfm
+msgid "For compatibility reasons starting with Delphi XE2 - you can specify predefined namespaces here. E.g. \"VCL\" to compile the units Forms, Graphics etc. if they are not fully referenced in the source code (like Vcl.Forms or Vcl.Imagin.jepeg."
+msgstr "Aus Gründen der Kompatibilität ab Delphi XE2: Hier lassen sich Namensräume vorgeben, z. B. „VCL“, damit Units wie Forms und Graphics übersetzt werden, die im Quellcode nicht vollständig genannt sind (wie Vcl.Forms)."
+
 #: framework/msEditForEach.dfm
 msgid "For each"
 msgstr "For each"
@@ -1398,6 +2341,10 @@ msgstr "Format"
 msgid "Format %d is newer than this version of Make Studio supports"
 msgstr "Format %d ist neuer, als diese Version von Make Studio unterstützt"
 
+#: plugins/plugindelphi32/delphi_AddComponentFolder.dfm
+msgid "Found and sorted Packages"
+msgstr "Gefundene und sortierte Packages"
+
 #: framework/msFrmLogbook.dfm
 msgid "Found keywords"
 msgstr "Gefundene Schlüsselwörter"
@@ -1410,6 +2357,14 @@ msgstr "Fr"
 msgid "Generated automatically"
 msgstr "Automatisch erzeugt"
 
+#: plugins/plugindelphi32/delphi32_SpecialSettingsEdit.dfm
+msgid "Get Delphi32 Info"
+msgstr "Delphi-Angabe abfragen"
+
+#: plugins/plugindelphi32/delphi32_SpecialSettingsCommand.pas
+msgid "Get Delphi32 into Variable"
+msgstr "Delphi-Angabe in eine Variable"
+
 #: framework/msEditSetVariable.dfm
 msgid "Get file version"
 msgstr "Dateiversion lesen"
@@ -1421,6 +2376,31 @@ msgstr "GetVarOLEInfo - Keine Schnittstelle unterstützt"
 #: framework/msMain.dfm
 msgid "Help"
 msgstr "Hilfe"
+
+#: plugins/pluginhelpandmanual/helpandmanual_EditHelpandmanualModule.dfm
+msgid "Help & Manual 3 Files (*.hm3)|*.hm3|Help & Manual 4 Files (*.hm4)|*.hm4|Help & Manual 5 Files (*.hmxz)|*.hmxz"
+msgstr "Help & Manual 3 (*.hm3)|*.hm3|Help & Manual 4 (*.hm4)|*.hm4|Help & Manual 5 (*.hmxz)|*.hmxz"
+
+#: plugins/pluginhelpandmanual/helpandmanual_Vars.pas
+msgid "Help & Manual program file not found!"
+msgstr "Das Programm Help & Manual wurde nicht gefunden!"
+
+#: plugins/pluginhelpandmanual/helpandmanual_EditHelpandmanualModule.dfm
+#: plugins/pluginhelpandmanual/helpandmanual_Vars.pas
+msgid "Help & Manual Project"
+msgstr "Help-&-Manual-Projekt"
+
+#: plugins/pluginhelpandmanual/helpandmanual_Vars.pas
+msgid "Help & Manual Project files:"
+msgstr "Help-&-Manual-Projektdateien:"
+
+#: plugins/pluginhelpandmanual/helpandmanual_Vars.pas
+msgid "Help & Manual started..."
+msgstr "Help & Manual gestartet..."
+
+#: plugins/pluginhelpandmanual/helpandmanual_EditHelpandmanualModule.dfm
+msgid "Help && Manual Project"
+msgstr "Help-&&-Manual-Projekt"
 
 #: framework/msMain.dfm
 msgid "Help Content"
@@ -1437,6 +2417,10 @@ msgstr "Hilfedatei %s eingefügt"
 #: framework/mshelpmerger.pas
 msgid "Help file successfully created..."
 msgstr "Hilfedatei erfolgreich erzeugt..."
+
+#: plugins/pluginhelpandmanual/helpandmanual_EditHelpandmanualModule.dfm
+msgid "Help Format"
+msgstr "Hilfeformat"
 
 #: framework/mshelpmerger.pas
 msgid "HHC.EXE"
@@ -1471,6 +2455,10 @@ msgstr "E&ingaben, je Zeile eine: NAME=Wert"
 msgid "I&nputs, one per line: NAME=value. The program gets them as environment variables MS_NAME"
 msgstr "E&ingaben, je Zeile eine: NAME=Wert. Das Programm bekommt sie als Umgebungsvariablen MS_NAME"
 
+#: plugins/pluginjvcs/jvcs_EditJVCSInOutModule.dfm
+msgid "ID"
+msgstr "ID"
+
 #: framework/msEditIf.dfm
 msgid "IF"
 msgstr "IF"
@@ -1479,13 +2467,41 @@ msgstr "IF"
 msgid "If the program is a command of a plugin, the text is shown in its dialog."
 msgstr "Ist das Programm ein Befehl eines Plugins, erscheint der Text in dessen Dialog."
 
+#: plugins/pluginzip/zip_CommandEdit.dfm
+msgid "If Zip file exists - just update new or modified files"
+msgstr "Wenn es die Zip-Datei gibt - nur neue und geänderte Dateien"
+
 #: framework/mshelpmerger.pas
+#: plugins/plugineasybackup/EasyBackup_EditModule.dfm
+#: plugins/plugineasybackup/EasyBackup_Vars.pas
 msgid "Ignore"
 msgstr "Ignorieren"
 
 #: framework/msFrmRunListListbox.dfm
 msgid "Ignore errors"
 msgstr "Fehler ignorieren"
+
+#: plugins/pluginjvcs/jvcs_Vars.pas
+msgid "IN"
+msgstr "IN"
+
+#: plugins/plugindelphi32/delphi_AddComponentFolder.dfm
+msgid ""
+"In cases that you want to <b>add a whole directory with a component collection </b><br>\n"
+"and multiple packages with a lot of dependencies, you can do that here. <br>\n"
+"Just select the folder, specify the wildcard for searching the package <br>\n"
+"directories (e.g. *D15.* or just *.*) and the file mask (*D7, *D16, *). <br>\n"
+"The file mask always adds \".dpk\" automatically. "
+msgstr ""
+"Hier lässt sich <b>ein ganzes Verzeichnis mit einer Komponentensammlung </b><br>\n"
+"mit vielen voneinander abhängigen Packages hinzufügen. <br>\n"
+"Ordner wählen, dazu die Maske für die Verzeichnisse der Packages <br>\n"
+"(z. B. *D15.* oder *.*) und die Dateimaske (*D7, *D16, *). <br>\n"
+"„.dpk“ wird bei der Dateimaske immer ergänzt. "
+
+#: plugins/pluginversion/resources_Vars.pas
+msgid "in module: %s"
+msgstr "im Modul: %s"
 
 #: framework/msProgram.pas
 #: framework/msResources.pas
@@ -1512,9 +2528,22 @@ msgstr "Eingebundene Datei „%s“ gestartet..."
 msgid "Include File..."
 msgstr "Datei einbinden..."
 
+#: plugins/pluginversion/resourcesEditMultipleVersionResourceEdit.dfm
+msgid "Include sub-directories (else: all files in dir, if path is a dir)"
+msgstr "Mit Unterverzeichnissen (sonst: alle Dateien im Verzeichnis)"
+
 #: framework/msPluginList.pas
 msgid "included"
 msgstr "enthalten"
+
+#: plugins/pluginversion/resourcesEditMultipleVersionResourceEdit.dfm
+#: plugins/pluginversion/resources_Edit.dfm
+msgid "Increase"
+msgstr "Erhöhen"
+
+#: plugins/pluginversion/resources_Vars.pas
+msgid "Increase Version (%s)"
+msgstr "Version erhöhen (%s)"
 
 #: framework/msEditSetVariable.dfm
 msgid "Increment"
@@ -1524,16 +2553,41 @@ msgstr "Erhöhen"
 msgid "Increment variable <%s>"
 msgstr "Variable <%s> erhöhen"
 
+#: plugins/plugindelphi32/delphi32_Properties.dfm
+msgid "Info"
+msgstr "Info"
+
 #: framework/msMain.dfm
 msgid "Info..."
 msgstr "Info..."
 
 #: library.txt
+#: plugins/plugindialogs/dialogs_EditMsgBoxModule.dfm
+#: plugins/plugindialogs/dialogs_Vars.pas
 msgid "Information"
 msgstr "Information"
 
+#: plugins/plugindelphi32/delphi32_brcc32CommandEdit.dfm
+#: plugins/plugininnosetup/innosetup_InnoSetupProjectEdit.dfm
+msgid "Inno Setup (iscc.exe)|iscc.exe"
+msgstr "Inno Setup (iscc.exe)|iscc.exe"
+
+#: plugins/plugininnosetup/innosetup_Vars.pas
+msgid "Inno Setup Compiler not found!"
+msgstr "Der Compiler von Inno Setup wurde nicht gefunden!"
+
+#: plugins/plugininnosetup/innosetup_InnoSetupProjectEdit.dfm
+msgid "Inno Setup Compiler..."
+msgstr "Inno Setup Compiler..."
+
+#: plugins/plugininnosetup/innosetup_InnoSetupProjectEdit.dfm
+#: plugins/plugininnosetup/innosetup_Plugin.dpr
+msgid "Inno Setup Project"
+msgstr "Inno-Setup-Projekt"
+
 #: framework/msEditInput.dfm
 #: framework/msInputs.pas
+#: plugins/plugindialogs/dialogs_Vars.pas
 msgid "Input"
 msgstr "Eingabe"
 
@@ -1565,6 +2619,14 @@ msgstr "Eingabe %s"
 msgid "Input %s (required)"
 msgstr "Eingabe %s (erforderlich)"
 
+#: plugins/plugindialogs/dialogs_EditInputBoxModule.dfm
+msgid "Input box - Properties"
+msgstr "Eingabefeld - Eigenschaften"
+
+#: plugins/plugindialogs/dialogs_Vars.pas
+msgid "Inputbox"
+msgstr "Eingabefeld"
+
 #: framework/msAskInputs.dfm
 msgid "Inputs of the program"
 msgstr "Eingaben des Programms"
@@ -1576,6 +2638,28 @@ msgstr "Eingaben, Ergebnisse und Passwörter müssen am Anfang des Programms ste
 #: framework/msMcpRun.pas
 msgid "Inputs:"
 msgstr "Eingaben:"
+
+#: plugins/plugindialogs/dialogs_dlgInput.dfm
+msgid "InputText"
+msgstr "Eingabetext"
+
+#: plugins/plugindialogs/dialogs_EditInputBoxModule.dfm
+msgid "insert into"
+msgstr "einfügen in"
+
+#: plugins/plugindialogs/dialogs_EditMsgBoxModule.dfm
+msgid "Insert Variable:"
+msgstr "Variable einfügen:"
+
+#: plugins/plugindelphi32/delphi32_EditDelphi32Module.dfm
+msgid "Install Package"
+msgstr "Package installieren"
+
+#: plugins/plugininnosetup/innosetup_Vars.pas
+#: plugins/pluginnsis/nsis_Vars.pas
+#: plugins/pluginwise/wise_Vars.pas
+msgid "Installation"
+msgstr "Installation"
 
 #: framework/msPluginList.dfm
 msgid "Installed"
@@ -1592,6 +2676,22 @@ msgstr "Zu wenige End-Anweisungen im Ablauf!"
 #: framework/msEditSetVariable.dfm
 msgid "Integer"
 msgstr "Ganze Zahl"
+
+#: plugins/pluginutils/utils_Vars.pas
+msgid "Internal Batch command list"
+msgstr "Interne Batchbefehle"
+
+#: plugins/plugindelphi32/delphi32_Vars.pas
+msgid "Invalid path: %s"
+msgstr "Ungültiger Pfad: %s"
+
+#: plugins/plugindelphi32/delphi_EditSelectDelphiPlatform.dfm
+msgid "iOSDevice (deprecated, for < Delphi 10.1 Berlin)"
+msgstr "iOSDevice (veraltet, für < Delphi 10.1 Berlin)"
+
+#: plugins/plugindelphi32/delphi32_Vars.pas
+msgid "iOSDevice (deprecated, only for Delphi versions < 10.1 Berlin)"
+msgstr "iOSDevice (veraltet, nur für Delphi-Versionen < 10.1 Berlin)"
 
 #: framework/msScheduleList.pas
 msgid "is running"
@@ -1625,9 +2725,49 @@ msgstr "Nach oben"
 msgid "JSON: recognize an entry by this value"
 msgstr "JSON: einen Eintrag an diesem Wert erkennen"
 
+#: plugins/plugindelphi32/delphi32_EditDelphi32Module.dfm
+msgid "Just Compile"
+msgstr "Nur übersetzen"
+
 #: framework/msInfo.dfm
 msgid "JVCL..."
 msgstr "JVCL..."
+
+#: plugins/pluginjvcs/jvcs_Vars.pas
+msgid "JVCS Check in or out"
+msgstr "JVCS ein- oder auschecken"
+
+#: plugins/pluginjvcs/jvcs_EditJVCSInOutModule.dfm
+msgid "JVCS Check In/Check Out"
+msgstr "JVCS einchecken/auschecken"
+
+#: plugins/pluginjvcs/jvcs_Vars.pas
+msgid "JVCS Label Projects - Label \"%s\""
+msgstr "JVCS: Projekte kennzeichnen - Label „%s“"
+
+#: plugins/pluginjvcs/jvcs_Vars.pas
+msgid "JVCS Module"
+msgstr "JVCS-Modul"
+
+#: plugins/pluginjvcs/jvcs_Vars.pas
+msgid "JVCS Project Operation"
+msgstr "JVCS-Projekt"
+
+#: plugins/pluginjvcs/jvcs_EditJVCSSyncModule.dfm
+msgid "JVCS Synchronization"
+msgstr "JVCS-Abgleich"
+
+#: plugins/pluginjvcs/jvcs_Vars.pas
+msgid "JVCS Synchronize Labeled Projects - Label \"%s\""
+msgstr "JVCS: gekennzeichnete Projekte abgleichen - Label „%s“"
+
+#: plugins/pluginjvcs/jvcs_Vars.pas
+msgid "JVCS Synchronize Projects"
+msgstr "JVCS: Projekte abgleichen"
+
+#: plugins/pluginjvcs/jvcs_Vars.pas
+msgid "JVCS Version: "
+msgstr "JVCS-Version: "
 
 #: framework/msEditRun.pas
 msgid "Keep the settings anyway?"
@@ -1649,6 +2789,14 @@ msgstr "Schlüsselwörter"
 #: framework/msMain.dfm
 msgid "Language"
 msgstr "Sprache"
+
+#: plugins/pluginversion/resources_Vars.pas
+msgid "Language neutral"
+msgstr "Sprachneutral"
+
+#: plugins/pluginversion/resources_Vars.pas
+msgid "Language: %s"
+msgstr "Sprache: %s"
 
 #: framework/msScheduleText.pas
 msgid "last run %s: error: %s"
@@ -1691,6 +2839,14 @@ msgstr "Liste, je Zeile ein Eintrag"
 msgid "List, one entry per line. Quotes keep spaces: \" a \", empty entry: \"\""
 msgstr "Liste, je Zeile ein Eintrag. Mit Leerzeichen: \" a \", leerer Eintrag: \"\""
 
+#: plugins/pluginutils/utils_EditBatchInternal.dfm
+msgid "Load from..."
+msgstr "Laden..."
+
+#: plugins/pluginpscript/pscript_PScriptEdit.dfm
+msgid "Load..."
+msgstr "Laden..."
+
 #: framework/msInfo.dfm
 msgid "Loaded Plugins"
 msgstr "Geladene Plugins"
@@ -1715,10 +2871,30 @@ msgstr "Laden des Plugins %s..."
 msgid "Loading the catalog..."
 msgstr "Laden des Katalogs..."
 
+#: plugins/pluginpassolo/passolo_Vars.pas
+msgid "Localization"
+msgstr "Lokalisierung"
+
 #: framework/msFrmLogbook.dfm
 #: framework/msMain.dfm
+#: plugins/plugineasybackup/EasyBackup_EditModule.dfm
 msgid "Logbook"
 msgstr "Protokoll"
+
+#: plugins/pluginjvcs/jvcs_Vars.pas
+msgid "Login not successful!"
+msgstr "Die Anmeldung ist fehlgeschlagen!"
+
+#: plugins/pluginversion/resourcesEditMultipleVersionResourceEdit.dfm
+#: plugins/pluginversion/resources_Edit.dfm
+msgid "Main Version"
+msgstr "Hauptversion"
+
+#: plugins/pluginversion/resourcesEditMultipleVersionResourceEdit.dfm
+#: plugins/pluginversion/resources_Edit.dfm
+#: plugins/pluginversion/resources_Vars.pas
+msgid "Major version"
+msgstr "Hauptversion"
 
 #: framework/msApproveRun.dfm
 #: framework/msResources.pas
@@ -1737,6 +2913,12 @@ msgstr "Make-Studio-Dateien (*.jmk;*.ms)|*.jmk;*.ms"
 msgid "Max. &characters"
 msgstr "Max. &Zeichen"
 
+#: plugins/pluginzip/zip_CommandEdit.dfm
+msgid ""
+"Memo1\n"
+msgstr ""
+"Memo1\n"
+
 #: framework/msEditRaise.dfm
 msgid "Message"
 msgstr "Meldung"
@@ -1745,10 +2927,33 @@ msgstr "Meldung"
 msgid "message \"%s\" was sent"
 msgstr "Meldung „%s“ wurde gesendet"
 
+#: plugins/plugindialogs/dialogs_Vars.pas
+msgid "Messagebox"
+msgstr "Meldung"
+
+#: plugins/plugindialogs/dialogs_EditMsgBoxModule.dfm
+msgid "Messagebox - Properties"
+msgstr "Meldung - Eigenschaften"
+
+#: plugins/pluginversion/resourcesEditMultipleVersionResourceEdit.dfm
+#: plugins/pluginversion/resources_Edit.dfm
+msgid "Minor Version"
+msgstr "Nebenversion"
+
+#: plugins/pluginversion/resourcesEditMultipleVersionResourceEdit.dfm
+#: plugins/pluginversion/resources_Edit.dfm
+#: plugins/pluginversion/resources_Vars.pas
+msgid "Minor version"
+msgstr "Nebenversion"
+
 #: framework/msEditErrorScript.dfm
 #: framework/msEditSchedule.dfm
 msgid "minutes"
 msgstr "Minuten"
+
+#: plugins/plugindelphi32/delphi32_Plugin.dpr
+msgid "Mircosoft Resource Compiler (RC)"
+msgstr "Microsoft-Ressourcencompiler (RC)"
 
 #: framework/msAiServiceList.pas
 #: framework/msScheduleControls.pas
@@ -1759,9 +2964,17 @@ msgstr "fehlt"
 msgid "Missing DLL-Function %s in Module %s"
 msgstr "Fehlende DLL-Funktion %s im Modul %s"
 
+#: plugins/plugineasybackup/EasyBackup_Vars.pas
+msgid "Missing files"
+msgstr "Fehlende Dateien"
+
 #: framework/msInputs.pas
 msgid "Missing input: %s"
 msgstr "Fehlende Eingabe: %s"
+
+#: plugins/plugindelphi32/delphi_AddComponentFolder.dfm
+msgid "Missing Packages"
+msgstr "Fehlende Packages"
 
 #: framework/msInputs.pas
 msgid "Missing password: %s. Store it with \"ms /secret set <name>\""
@@ -1770,6 +2983,20 @@ msgstr "Fehlendes Passwort: %s. Speichern mit \"ms /secret set <name>\""
 #: framework/msAiServiceList.dfm
 msgid "Model"
 msgstr "Modell"
+
+#: plugins/pluginjvcs/jvcs_DlgSelectJVCSModule.dfm
+#: plugins/pluginjvcs/jvcs_EditJVCSInOutModule.dfm
+#: plugins/pluginwise/wise_EditWiseModule.dfm
+msgid "Module"
+msgstr "Modul"
+
+#: plugins/pluginjvcs/jvcs_Vars.pas
+msgid "Modules"
+msgstr "Module"
+
+#: plugins/pluginjvcs/jvcs_EditJVCSInOutModule.dfm
+msgid "Modules to check in or out"
+msgstr "Module zum Ein- oder Auschecken"
 
 #: framework/msEditSchedule.dfm
 msgid "Mon"
@@ -1782,6 +3009,19 @@ msgstr "Verschiebt den Befehl nach unten"
 #: framework/msMain.dfm
 msgid "Moves the command up"
 msgstr "Verschiebt den Befehl nach oben"
+
+#: plugins/pluginmsbuild/PluginMsBuildactions.dfm
+#: plugins/pluginmsbuild/PluginMsBuildactiontest.dfm
+msgid "MSBuild settings"
+msgstr "MSBuild-Einstellungen"
+
+#: plugins/pluginmsbuild/PluginMsBuildvars.pas
+msgid "MSBuild.exe not found!"
+msgstr "MSBuild.exe wurde nicht gefunden!"
+
+#: plugins/pluginversion/resourcesEditMultipleVersionResourceEdit.dfm
+msgid "Multiple Version"
+msgstr "Mehrere Versionen"
 
 #: library.txt
 msgid "N&o to All"
@@ -1804,6 +3044,10 @@ msgstr "Name des gespeicherten &Passworts"
 msgid "Name of the stored password"
 msgstr "Name des gespeicherten Passworts"
 
+#: plugins/plugindelphi32/delphi_EditEditNamespaces.dfm
+msgid "Namespaces"
+msgstr "Namensräume"
+
 #: framework/msResources.pas
 msgid "Necessary Plugin %s could not be loaded!"
 msgstr "Das nötige Plugin %s konnte nicht geladen werden!"
@@ -1816,7 +3060,13 @@ msgstr "braucht das Passwort „%s“, das noch nicht gespeichert ist. Windows s
 msgid "Needs: %s"
 msgstr "Braucht: %s"
 
+#: plugins/pluginemail/PlginEmailvars.pas
+#: plugins/pluginemail/email_plugin.dpr
+msgid "Network"
+msgstr "Netzwerk"
+
 #: framework/msMain.dfm
+#: plugins/pluginpscript/pscript_PScriptEdit.dfm
 msgid "New"
 msgstr "Neu"
 
@@ -1844,6 +3094,10 @@ msgstr "Nächster Start"
 msgid "next start %s"
 msgstr "nächster Start %s"
 
+#: plugins/plugindelphi32/delphi32_Vars.pas
+msgid "No Action"
+msgstr "Keine Aktion"
+
 #: framework/msAiServices.pas
 msgid "No AI service is set up on this computer, see Extra / AI services or \"ms /ai\""
 msgstr "Auf diesem Computer ist kein KI-Dienst eingerichtet, siehe Extras / KI-Dienste oder \"ms /ai\""
@@ -1859,6 +3113,18 @@ msgstr "Zu \"else\" gehört keine IF-Anweisung!"
 #: framework/msProgram.pas
 msgid "No belonging TRY-instruction for \"%s\"!"
 msgstr "Zu \"%s\" gehört keine TRY-Anweisung!"
+
+#: plugins/plugindelphi32/delphi32_Vars.pas
+msgid "No Command %d"
+msgstr "Kein Befehl %d"
+
+#: plugins/pluginutils/utils_Vars.pas
+msgid "No directories available"
+msgstr "Keine Verzeichnisse vorhanden"
+
+#: plugins/pluginzip/zip_Command.pas
+msgid "No folder to extract..."
+msgstr "Kein Ordner zum Entpacken..."
 
 #: framework/msScheduleText.pas
 msgid "no next start"
@@ -1876,22 +3142,67 @@ msgstr "kein Grund angegeben"
 msgid "No return value for function"
 msgstr "Kein Rückgabewert der Funktion"
 
+#: plugins/plugindelphi32/delphi32_Compile.pas
+msgid "NO User Package: %s"
+msgstr "KEIN Benutzer-Package: %s"
+
+#: plugins/pluginversion/resources_Vars.pas
+msgid "No version information found in \"%s\"!"
+msgstr "Keine Versionsangaben in „%s“ gefunden!"
+
+#: plugins/pluginwise/wise_Vars.pas
+msgid "No Wise installation project entered"
+msgstr "Kein Wise-Installationsprojekt eingetragen"
+
 #: framework/msUnattended.pas
 msgid "Nobody is there to answer this message: %s"
 msgstr "Niemand ist da, um diese Meldung zu beantworten: %s"
 
 #: framework/msEditSetVariable.dfm
+#: plugins/plugindelphi32/delphi32_EditDelphi32Module.dfm
+#: plugins/pluginemail/emailsettings.dfm
 msgid "None"
 msgstr "Keine"
+
+#: plugins/plugindialogs/dialogs_EditMsgBoxModule.dfm
+#: plugins/plugindialogs/dialogs_Vars.pas
+msgid "Normal"
+msgstr "Normal"
 
 #: framework/msScheduleList.pas
 #: framework/msScheduleText.pas
 msgid "not started yet"
 msgstr "noch nicht gestartet"
 
+#: plugins/pluginemail/emailsettings.dfm
+#: plugins/pluginemail/emailsettings.pas
+msgid "Not stored yet"
+msgstr "Noch nicht gespeichert"
+
 #: framework/msAiServiceList.dfm
 msgid "Nothing is sent without a service. Programs which do not name a service use the default. The key is in the Windows Credential Manager. It is only sent to the address of its service."
 msgstr "Ohne Dienst wird nichts gesendet. Programme, die keinen Dienst nennen, verwenden den Standard. Der Schlüssel liegt in der Windows-Anmeldeinformationsverwaltung. Er wird nur an die Adresse seines Dienstes gesendet."
+
+#: plugins/pluginnsis/nsis_Vars.pas
+msgid "NSIS (makensis.exe) Compiler not found!"
+msgstr "Der Compiler von NSIS (makensis.exe) wurde nicht gefunden!"
+
+#: plugins/pluginnsis/nsis_nsisProjectEdit.dfm
+msgid "NSIS Compiler..."
+msgstr "NSIS Compiler..."
+
+#: plugins/pluginnsis/nsis_Vars.pas
+#: plugins/pluginnsis/nsis_nsisProjectEdit.dfm
+msgid "NSIS Project"
+msgstr "NSIS-Projekt"
+
+#: plugins/plugineasybackup/EasyBackup_FormCopy.dfm
+msgid "Number copied:"
+msgstr "Kopiert:"
+
+#: plugins/plugineasybackup/EasyBackup_FormCopy.dfm
+msgid "Number found:"
+msgstr "Gefunden:"
 
 #: framework/msEditForEach.pas
 msgid "Number of entries of a variable"
@@ -1925,6 +3236,30 @@ msgstr "OK"
 #: framework/msEditWhile.dfm
 #: framework/msRunListEdit.dfm
 #: framework/msStoreSecret.dfm
+#: plugins/plugindelphi32/delphi32_BDSEnvironment.dfm
+#: plugins/plugindelphi32/delphi32_CheckVersionEdit.dfm
+#: plugins/plugindelphi32/delphi32_SelectDelphiVersion.dfm
+#: plugins/plugindelphi32/delphi32_SpecialSettingsEdit.dfm
+#: plugins/plugindelphi32/delphi32_brcc32CommandEdit.dfm
+#: plugins/plugindelphi32/delphi_AddComponentFolder.dfm
+#: plugins/plugindelphi32/delphi_EditEditNamespaces.dfm
+#: plugins/plugindelphi32/delphi_EditSelectDelphiPlatform.dfm
+#: plugins/plugindialogs/dialogs_Actiontest.dfm
+#: plugins/plugindialogs/dialogs_dlgInput.dfm
+#: plugins/plugineasybackup/EasyBackup_Actiontest.dfm
+#: plugins/plugineasybackup/EasyBackup_EditModule.dfm
+#: plugins/pluginemail/PlginEmailedit.dfm
+#: plugins/pluginemail/emailsettings.dfm
+#: plugins/pluginhelpandmanual/helpandmanual_Actiontest.dfm
+#: plugins/plugininnosetup/innosetup_InnoSetupProjectEdit.dfm
+#: plugins/pluginjvcs/jvcs_Actiontest.dfm
+#: plugins/pluginmsbuild/PluginMsBuildactiontest.dfm
+#: plugins/pluginmsbuild/PluginMsBuildedit.dfm
+#: plugins/pluginnsis/nsis_nsisProjectEdit.dfm
+#: plugins/pluginpassolo/passolo_Actiontest.dfm
+#: plugins/pluginutils/utils_Actionedit.dfm
+#: plugins/pluginwise/wise_Actiontest.dfm
+#: plugins/pluginzip/zip_CommandEdit.dfm
 msgid "Ok"
 msgstr "Ok"
 
@@ -1945,6 +3280,10 @@ msgstr "Nur neue Einträge. Die schon verarbeiteten werden in dieser Datei verme
 msgid "Only start as long as the script is not &changed"
 msgstr "Nur starten, solange das Skript nicht &geändert wurde"
 
+#: plugins/pluginemail/emailsettings.pas
+msgid "Only with a user name"
+msgstr "Nur mit einem Benutzernamen"
+
 #: framework/msEditSecret.dfm
 msgid "Op&tional, the variable is empty if the password is missing"
 msgstr "&Optional, die Variable ist leer, wenn das Passwort fehlt"
@@ -1953,9 +3292,17 @@ msgstr "&Optional, die Variable ist leer, wenn das Passwort fehlt"
 msgid "Open"
 msgstr "Öffnen"
 
+#: plugins/pluginutils/utils_EditBatchInternal.dfm
+msgid "Open Batch File"
+msgstr "Batchdatei öffnen"
+
 #: framework/msMain.dfm
 msgid "Open Logbook Folder"
 msgstr "Protokollordner öffnen"
+
+#: plugins/pluginnsis/nsis_nsisProjectEdit.dfm
+msgid "Open NSIS Compiler"
+msgstr "NSIS-Compiler öffnen"
 
 #: framework/msEditAiService.dfm
 msgid "OpenAI"
@@ -1966,12 +3313,22 @@ msgid "Opens the logbook folder from \"All Users\\Application Data\""
 msgstr "Öffnet den Protokollordner in „All Users\\Application Data“"
 
 #: framework/msEditSetVariable.dfm
+#: plugins/pluginjvcs/jvcs_EditJVCSSyncModule.dfm
 msgid "Operation"
 msgstr "Operation"
 
 #: framework/msEditSchedule.dfm
+#: plugins/plugindialogs/dialogs_EditInputBoxModule.dfm
+#: plugins/plugindialogs/dialogs_EditMsgBoxModule.dfm
+#: plugins/plugineasybackup/EasyBackup_EditModule.dfm
+#: plugins/plugininnosetup/innosetup_Vars.pas
+#: plugins/pluginnsis/nsis_Vars.pas
 msgid "Options"
 msgstr "Optionen"
+
+#: plugins/plugindelphi32/delphi32_brcc32Command.pas
+msgid "Options: \"%s\""
+msgstr "Optionen: „%s“"
 
 #: framework/msEditAiService.dfm
 msgid "Other or local, with the interface of OpenAI (for example Ollama)"
@@ -1981,9 +3338,130 @@ msgstr "Anderer oder lokal, mit der Schnittstelle von OpenAI (zum Beispiel Ollam
 msgid "Other, with the interface of Claude"
 msgstr "Anderer, mit der Schnittstelle von Claude"
 
+#: plugins/pluginjvcs/jvcs_Vars.pas
+msgid "OUT"
+msgstr "OUT"
+
 #: framework/msMain.dfm
 msgid "Output"
 msgstr "Ausgabe"
+
+#: plugins/plugindelphi32/delphi32_EditDelphi32Module.dfm
+#: plugins/pluginwise/wise_EditWiseModule.dfm
+msgid "Output directory"
+msgstr "Ausgabeverzeichnis"
+
+#: plugins/pluginwise/wise_Vars.pas
+msgid "Output directory:"
+msgstr "Ausgabeverzeichnis:"
+
+#: plugins/plugindelphi32/delphi32_Vars.pas
+msgid "Output directory: "
+msgstr "Ausgabeverzeichnis: "
+
+#: plugins/pluginhelpandmanual/helpandmanual_EditHelpandmanualModule.dfm
+msgid "Output File"
+msgstr "Ausgabedatei"
+
+#: plugins/plugininnosetup/innosetup_Vars.pas
+#: plugins/pluginnsis/nsis_Vars.pas
+msgid "Output file"
+msgstr "Ausgabedatei"
+
+#: plugins/plugininnosetup/innosetup_Vars.pas
+#: plugins/pluginnsis/nsis_Vars.pas
+msgid ""
+"Output file: \"%s\"\n"
+"Options: \"%s\""
+msgstr ""
+"Ausgabedatei: „%s“\n"
+"Optionen: „%s“"
+
+#: plugins/plugininnosetup/innosetup_InnoSetupProjectEdit.dfm
+#: plugins/pluginnsis/nsis_nsisProjectEdit.dfm
+msgid "Output filename"
+msgstr "Ausgabedatei"
+
+#: plugins/pluginhelpandmanual/helpandmanual_Vars.pas
+msgid "Output filename:"
+msgstr "Ausgabedatei:"
+
+#: plugins/pluginmsbuild/PluginMsBuildedit.dfm
+msgid "Output path:"
+msgstr "Ausgabepfad:"
+
+#: plugins/pluginemail/emailsettings.dfm
+msgid "P&ort"
+msgstr "P&ort"
+
+#: plugins/plugindelphi32/delphi32_Vars.pas
+msgid "Package %s already registered"
+msgstr "Das Package %s ist schon registriert"
+
+#: plugins/plugindelphi32/delphi32_Vars.pas
+msgid "Package %s registered"
+msgstr "Package %s registriert"
+
+#: plugins/plugindelphi32/delphi32_Vars.pas
+msgid "Package %s unregistered from Delphi"
+msgstr "Package %s in Delphi abgemeldet"
+
+#: plugins/plugindelphi32/delphi32_Vars.pas
+msgid "Package BPL %s deleted"
+msgstr "Package-BPL %s gelöscht"
+
+#: plugins/plugindelphi32/delphi32_Vars.pas
+msgid "Package DCP %s deleted"
+msgstr "Package-DCP %s gelöscht"
+
+#: plugins/plugindelphi32/delphi32_Vars.pas
+msgid "Package entry for \"%s\" deleted"
+msgstr "Eintrag des Packages „%s“ gelöscht"
+
+#: plugins/plugindelphi32/delphi32_Vars.pas
+msgid "Package file \"%s\" deleted"
+msgstr "Package-Datei „%s“ gelöscht"
+
+#: plugins/plugindelphi32/delphi32_EditDelphi32Module.dfm
+msgid "Package Requires..."
+msgstr "Benötigte Packages..."
+
+#: plugins/pluginpscript/pscript_PScriptEdit.dfm
+msgid "Pascal Script Editor"
+msgstr "Editor für Pascal Script"
+
+#: plugins/pluginpscript/pscript_PScriptCommand.pas
+msgid "Pascal Script successfully executed..."
+msgstr "Pascal Script erfolgreich ausgeführt..."
+
+#: plugins/pluginpassolo/passolo_Vars.pas
+msgid "Passolo localization project"
+msgstr "Passolo-Lokalisierungsprojekt"
+
+#: plugins/pluginpassolo/passolo_Vars.pas
+msgid "Passolo Program file not found"
+msgstr "Das Programm Passolo wurde nicht gefunden"
+
+#: plugins/pluginpassolo/passolo_EditPassoloModule.dfm
+msgid "Passolo Project"
+msgstr "Passolo-Projekt"
+
+#: plugins/pluginpassolo/passolo_Vars.pas
+msgid "Passolo project file not found"
+msgstr "Die Passolo-Projektdatei fehlt"
+
+#: plugins/pluginpassolo/passolo_Vars.pas
+msgid "Passolo Project file:"
+msgstr "Passolo-Projektdatei:"
+
+#: plugins/pluginpassolo/passolo_EditPassoloModule.dfm
+msgid "Passolo Project Files (*.lpu)|*.lpu"
+msgstr "Passolo-Projekte (*.lpu)|*.lpu"
+
+#: plugins/pluginjvcs/jvcs_EditJVCSInOutModule.dfm
+#: plugins/pluginjvcs/jvcs_EditJVCSSyncModule.dfm
+msgid "Password"
+msgstr "Passwort"
 
 #: framework/msSecretList.dfm
 msgid "Passwords"
@@ -2002,9 +3480,21 @@ msgstr "Einfügen"
 msgid "Paste from Clipboard"
 msgstr "Aus der Zwischenablage einfügen"
 
+#: plugins/plugindelphi32/delphi32_Vars.pas
+msgid "Path name cannot be empty!"
+msgstr "Der Pfad fehlt!"
+
+#: plugins/pluginmsbuild/PluginMsBuildactiontest.dfm
+msgid "Path of the MSBuild program:"
+msgstr "Pfad zum Programm MSBuild:"
+
 #: framework/msAiFiles.pas
 msgid "PDF document, %d KB"
 msgstr "PDF-Dokument, %d KB"
+
+#: plugins/pluginhelpandmanual/helpandmanual_EditHelpandmanualModule.dfm
+msgid "PDF Export (.pdf)"
+msgstr "PDF (.pdf)"
 
 #: framework/msAiFiles.pas
 msgid "picture, %d KB"
@@ -2025,6 +3515,18 @@ msgstr ""
 "%V2 = Nebenversion\n"
 "%V3 = Release\n"
 "%V4 = Build"
+
+#: plugins/plugindelphi32/delphi_EditSelectDelphiPlatform.dfm
+msgid "Platform (starts with Delphi XE2)"
+msgstr "Plattform (ab Delphi XE2)"
+
+#: plugins/plugindelphi32/delphi32_Vars.pas
+msgid "Platform: %s"
+msgstr "Plattform: %s"
+
+#: plugins/pluginemail/PlginEmailedit.pas
+msgid "Please enter an email address!"
+msgstr "Bitte eine E-Mail-Adresse eingeben!"
 
 #: framework/msMain.pas
 msgid "Please save the script first!"
@@ -2054,6 +3556,11 @@ msgstr "Die Plugins sind schon registriert!"
 msgid "Plugins..."
 msgstr "Plugins..."
 
+#: plugins/pluginjvcs/jvcs_EditJVCSInOutModule.dfm
+#: plugins/pluginjvcs/jvcs_EditJVCSSyncModule.dfm
+msgid "Port"
+msgstr "Port"
+
 #: framework/msExternal.pas
 msgid "PowerShell"
 msgstr "PowerShell"
@@ -2066,9 +3573,17 @@ msgstr "PowerShell 7 nicht gefunden"
 msgid "PowerShell file"
 msgstr "PowerShell-Datei"
 
+#: plugins/plugindelphi32/delphi_EditNamespaces.pas
+msgid "Preset Delphi Namespaces"
+msgstr "Delphi-Namensräume vorgeben"
+
 #: framework/msMain.dfm
 msgid "Print"
 msgstr "Drucken"
+
+#: plugins/pluginhelpandmanual/helpandmanual_EditHelpandmanualModule.dfm
+msgid "Print Manual (.rtf)"
+msgstr "Gedrucktes Handbuch (.rtf)"
 
 #: framework/msEditAiService.dfm
 msgid "Privacy"
@@ -2077,6 +3592,10 @@ msgstr "Datenschutz"
 #: framework/msEditForEach.pas
 msgid "Processed entries (*.done)|*.done|All files (*.*)|*.*"
 msgstr "Verarbeitete Einträge (*.done)|*.done|Alle Dateien (*.*)|*.*"
+
+#: plugins/pluginversion/resources_Vars.pas
+msgid "Processing Win32 version resource"
+msgstr "Win32-Versionsressource wird bearbeitet"
 
 #: framework/msInfo.dfm
 msgid "Product name:"
@@ -2115,9 +3634,41 @@ msgstr "So heißt er in Programmen"
 msgid "Programs with \"Ask AI\" and \"Extract with AI\" send their task and text to this address. How long they are kept there depends on the provider and your contract."
 msgstr "Programme mit „KI fragen“ und „Mit KI auslesen“ senden ihre Aufgabe und ihren Text an diese Adresse. Wie lange sie dort aufbewahrt werden, hängt vom Anbieter und vom Vertrag ab."
 
+#: plugins/pluginjvcs/jvcs_DlgSelectJVCSModule.dfm
+#: plugins/pluginjvcs/jvcs_DlgSelectJVCSProject.dfm
+#: plugins/pluginjvcs/jvcs_EditJVCSInOutModule.dfm
+msgid "Project"
+msgstr "Projekt"
+
+#: plugins/pluginhelpandmanual/helpandmanual_EditHelpandmanualModule.dfm
+#: plugins/plugininnosetup/innosetup_Vars.pas
+#: plugins/pluginnsis/nsis_Vars.pas
+msgid "Project file"
+msgstr "Projektdatei"
+
+#: plugins/pluginwise/wise_EditWiseModule.dfm
+msgid "Project files"
+msgstr "Projektdateien"
+
+#: plugins/pluginjvcs/jvcs_EditJVCSSyncModule.dfm
+msgid "Project Label"
+msgstr "Projektlabel"
+
 #: framework/msMain.dfm
 msgid "Project Maker"
 msgstr "Project Maker"
+
+#: plugins/pluginjvcs/jvcs_Vars.pas
+msgid "Projects"
+msgstr "Projekte"
+
+#: plugins/pluginjvcs/jvcs_EditJVCSSyncModule.dfm
+msgid "Projects to synchronize"
+msgstr "Projekte zum Abgleichen"
+
+#: plugins/pluginjvcs/jvcs_EditJVCSSyncModule.dfm
+msgid "Projects..."
+msgstr "Projekte..."
 
 #: framework/msFrmRunListListbox.dfm
 msgid "Properties"
@@ -2146,6 +3697,15 @@ msgstr "Python-Datei"
 #: framework/msExternal.pas
 msgid "Python not found. It can be installed from python.org"
 msgstr "Python nicht gefunden. Es kann von python.org installiert werden"
+
+#: plugins/pluginjvcs/jvcs_Vars.pas
+msgid "Query projects..."
+msgstr "Projekte werden abgefragt..."
+
+#: plugins/plugindialogs/dialogs_EditMsgBoxModule.dfm
+#: plugins/plugindialogs/dialogs_Vars.pas
+msgid "Question"
+msgstr "Frage"
 
 #: framework/msEditRaise.dfm
 msgid "Raise error"
@@ -2179,6 +3739,81 @@ msgstr "Lesbares Skript"
 msgid "Reads these passwords: "
 msgstr "Liest diese Passwörter: "
 
+#: plugins/plugindelphi32/delphi32_EditDelphi32Module.dfm
+msgid "Register COM DLL"
+msgstr "COM-DLL registrieren"
+
+#: plugins/plugindelphi32/delphi32_Vars.pas
+msgid "Register COM Dll"
+msgstr "COM-DLL registrieren"
+
+#: plugins/plugindelphi32/delphi32_Vars.pas
+msgid "Register COM Exe"
+msgstr "COM-EXE registrieren"
+
+#: plugins/plugindelphi32/delphi32_EditDelphi32Module.dfm
+msgid "Register COM Server (exe)"
+msgstr "COM-Server registrieren (EXE)"
+
+#: plugins/plugindelphi32/delphi32_EditDelphi32Module.dfm
+msgid "Register Expert Dll"
+msgstr "Experten-DLL registrieren"
+
+#: plugins/plugindelphi32/delphi32_Vars.pas
+msgid "REGISTER of %s"
+msgstr "REGISTRIEREN von %s"
+
+#: plugins/plugindelphi32/delphi32_Compile.pas
+msgid "Registered Packages:"
+msgstr "Registrierte Packages:"
+
+#: plugins/plugindelphi32/delphi32_Vars.pas
+msgid "Registry Key %s does not exist"
+msgstr "Den Registry-Schlüssel %s gibt es nicht"
+
+#: plugins/plugindelphi32/delphi32_Vars.pas
+msgid "Registry Key: %s"
+msgstr "Registry-Schlüssel: %s"
+
+#: plugins/pluginversion/resourcesEditMultipleVersionResourceEdit.dfm
+#: plugins/pluginversion/resources_Edit.dfm
+#: plugins/pluginversion/resources_Vars.pas
+msgid "Release"
+msgstr "Release"
+
+#: plugins/plugindelphi32/delphi32_Vars.pas
+msgid "Release COM Dll"
+msgstr "COM-DLL abmelden"
+
+#: plugins/plugindelphi32/delphi32_Vars.pas
+msgid "Release COM Exe"
+msgstr "COM-EXE abmelden"
+
+#: plugins/plugindelphi32/delphi32_Vars.pas
+msgid "Release Package in Delphi"
+msgstr "Package in Delphi abmelden"
+
+#: plugins/pluginutils/utils_EditMkDirModule.dfm
+#: plugins/pluginversion/resourcesEditMultipleVersionResourceEdit.dfm
+msgid "Remove"
+msgstr "Entfernen"
+
+#: plugins/plugineasybackup/EasyBackup_EditModule.dfm
+msgid "Remove a folder"
+msgstr "Ordner entfernen"
+
+#: plugins/plugindelphi32/delphi32_Vars.pas
+msgid "Remove and delete all user packages"
+msgstr "Alle Benutzer-Packages entfernen und löschen"
+
+#: plugins/plugindelphi32/delphi32_Vars.pas
+msgid "Remove from Search Path"
+msgstr "Aus dem Suchpfad entfernen"
+
+#: plugins/plugindelphi32/delphi32_Vars.pas
+msgid "Remove from Search Path including Subdirectories"
+msgstr "Mit Unterverzeichnissen aus dem Suchpfad entfernen"
+
 #: framework/msAiServiceList.pas
 msgid "Remove the AI service \"%s\" and its key? Programs which need it can no longer run."
 msgstr "Den KI-Dienst „%s“ und seinen Schlüssel entfernen? Programme, die ihn brauchen, laufen dann nicht mehr."
@@ -2198,6 +3833,10 @@ msgstr "Backslash am Ende entfernen"
 #: framework/msInternalCommands.pas
 msgid "Remove trailing backslash from variable <%s>"
 msgstr "Backslash am Ende der Variablen <%s> entfernen"
+
+#: plugins/pluginutils/utils_EditBatchInternal.dfm
+msgid "Replace Jedi Make variables (%Varname%) in text"
+msgstr "Variablen (%Varname%) im Text ersetzen"
 
 #: framework/msEditDirectories.dfm
 msgid "Replace Subdirectories"
@@ -2219,6 +3858,38 @@ msgstr "Ersetzen..."
 #: framework/msEditSchedule.dfm
 msgid "Report the same error a&gain after"
 msgstr "Selben &Fehler erneut melden nach"
+
+#: plugins/pluginpscript/pscript_PScriptEdit.dfm
+msgid "Reset"
+msgstr "Zurücksetzen"
+
+#: plugins/plugindelphi32/delphi32_Vars.pas
+msgid "Reset search path to \"%s\""
+msgstr "Suchpfad zurückgesetzt auf „%s“"
+
+#: plugins/plugindelphi32/delphi32_Vars.pas
+msgid "Reset search path to Delphi defaults"
+msgstr "Suchpfad auf die Vorgaben von Delphi zurücksetzen"
+
+#: plugins/plugindelphi32/delphi32_brcc32Command.pas
+msgid "Resource Compiler 32-bit <%s>"
+msgstr "Ressourcencompiler 32 Bit <%s>"
+
+#: plugins/plugindelphi32/delphi32_brcc32Command.pas
+msgid "Resource Compiler not found!"
+msgstr "Der Ressourcencompiler wurde nicht gefunden!"
+
+#: plugins/pluginversion/resources_Actions.dfm
+msgid "Resource files (*.rc)|*.rc"
+msgstr "Ressourcendateien (*.rc)|*.rc"
+
+#: plugins/pluginversion/resourcesEditMultipleVersionResourceEdit.dfm
+msgid "Resources (*.res)|*.res"
+msgstr "Ressourcen (*.res)|*.res"
+
+#: plugins/pluginversion/resources_Edit.dfm
+msgid "Resources (*.res;*.dcr;*.rc)|*.res;*.dcr;*.rc|All files (*.*)|*.*"
+msgstr "Ressourcen (*.res;*.dcr;*.rc)|*.res;*.dcr;*.rc|Alle Dateien (*.*)|*.*"
 
 #: framework/msEditInput.pas
 #: framework/msInputs.pas
@@ -2247,9 +3918,60 @@ msgstr "Ergebnis: %s"
 msgid "Results: enter the names of the variables in which they are saved."
 msgstr "Ergebnisse: die Namen der Variablen eingeben, in denen sie gespeichert werden."
 
+#: plugins/plugindialogs/dialogs_EditMsgBoxModule.dfm
+#: plugins/plugindialogs/dialogs_Vars.pas
+msgid "Return value"
+msgstr "Rückgabewert"
+
+#: plugins/plugindialogs/dialogs_Vars.pas
+msgid "Return values"
+msgstr "Rückgabewerte"
+
+#: plugins/plugindelphi32/delphi32_CheckVersionEdit.dfm
+msgid "Return Variable (true/false)"
+msgstr "Variable für das Ergebnis (true/false)"
+
+#: plugins/plugindelphi32/delphi32_SpecialSettingsEdit.dfm
+#: plugins/plugindelphi32/delphi32_Vars.pas
+msgid "Root Directory"
+msgstr "Stammverzeichnis"
+
+#: plugins/plugindelphi32/delphi32_Vars.pas
+msgid "Root directory: %s"
+msgstr "Stammverzeichnis: %s"
+
+#: plugins/plugindelphi32/delphi32_Properties.dfm
+msgid ""
+"Root directory: %s\n"
+"BPL directory: %s\n"
+"DCP directory: %s\n"
+"Registry Key: %s\n"
+"\n"
+"Search path:\n"
+msgstr ""
+"Stammverzeichnis: %s\n"
+"BPL-Verzeichnis: %s\n"
+"DCP-Verzeichnis: %s\n"
+"Registry-Schlüssel: %s\n"
+"\n"
+"Suchpfad:\n"
+
+#: plugins/pluginpscript/pscript_PScriptEdit.dfm
+msgid "ROPS Files|*.ROPS"
+msgstr "ROPS-Dateien|*.ROPS"
+
 #: framework/msMain.dfm
+#: plugins/pluginpscript/pscript_PScriptEdit.dfm
 msgid "Run"
 msgstr "Ausführen"
+
+#: plugins/plugindelphi32/delphi32_EditDelphi32Module.dfm
+msgid "Run Batch File"
+msgstr "Batchdatei ausführen"
+
+#: plugins/plugindelphi32/delphi32_Vars.pas
+msgid "Run Batch file"
+msgstr "Batchdatei ausführen"
 
 #: framework/msMain.dfm
 msgid "Run from selected command"
@@ -2293,6 +4015,22 @@ msgstr "Als Laufzeit-Desktop speichern"
 msgid "Save as..."
 msgstr "Speichern unter..."
 
+#: plugins/pluginutils/utils_EditBatchInternal.dfm
+msgid "Save Batch File"
+msgstr "Batchdatei speichern"
+
+#: plugins/plugindialogs/dialogs_EditMsgBoxModule.dfm
+msgid "save in variable"
+msgstr "in Variable speichern"
+
+#: plugins/plugindialogs/dialogs_EditInputBoxModule.dfm
+msgid "Save Input in Variable"
+msgstr "Eingabe in Variable speichern"
+
+#: plugins/plugindialogs/dialogs_Vars.pas
+msgid "Save input value in:"
+msgstr "Eingabe speichern in:"
+
 #: framework/msFrmLogbook.dfm
 #: framework/msResources.pas
 msgid "Save logbook"
@@ -2306,6 +4044,10 @@ msgstr "Protokoll speichern unter..."
 msgid "Save logbook in \"%s\"..."
 msgstr "Protokoll speichern in „%s“..."
 
+#: plugins/pluginversion/resources_Actions.dfm
+msgid "Save RC File"
+msgstr "RC-Datei speichern"
+
 #: framework/msFrmRunListListbox.pas
 msgid "Save result"
 msgstr "Ergebnis speichern"
@@ -2314,9 +4056,21 @@ msgstr "Ergebnis speichern"
 msgid "Save result..."
 msgstr "Ergebnis speichern..."
 
+#: plugins/plugindialogs/dialogs_Vars.pas
+msgid "Save return value in:"
+msgstr "Rückgabewert speichern in:"
+
 #: framework/msMain.dfm
 msgid "Save the file as"
 msgstr "Datei speichern unter"
+
+#: plugins/pluginutils/utils_EditBatchInternal.dfm
+msgid "Save to..."
+msgstr "Speichern..."
+
+#: plugins/pluginpscript/pscript_PScriptEdit.dfm
+msgid "Save..."
+msgstr "Speichern..."
 
 #: framework/msAiCommands.pas
 msgid "Saved as \"%s\""
@@ -2356,9 +4110,54 @@ msgstr "Skript „%s“ nicht gefunden!"
 msgid "Script \"%s\" started..."
 msgstr "Skript „%s“ gestartet..."
 
+#: plugins/pluginpscript/pscript_PScriptEdit.dfm
+msgid "Script Editor"
+msgstr "Skripteditor"
+
+#: plugins/plugindelphi32/delphi_AddComponentFolder.dfm
+msgid "Search"
+msgstr "Suchen"
+
+#: plugins/plugindelphi32/delphi32_Vars.pas
+msgid "Search directories"
+msgstr "Suchverzeichnisse"
+
 #: framework/msEditForEach.dfm
 msgid "Search in subfolders too"
 msgstr "Auch in Unterordnern suchen"
+
+#: plugins/plugindelphi32/delphi32_Properties.dfm
+msgid "Search path"
+msgstr "Suchpfad"
+
+#: plugins/plugindelphi32/delphi32_EditDelphi32Module.dfm
+msgid "Search path (add to Delphi search path list)"
+msgstr "Suchpfad (zum Suchpfad von Delphi hinzufügen)"
+
+#: plugins/plugindelphi32/delphi32_Vars.pas
+msgid "Search path added: %s"
+msgstr "Suchpfad hinzugefügt: %s"
+
+#: plugins/plugindelphi32/delphi32_DelphiPath.dfm
+msgid "Search path in Delphi"
+msgstr "Suchpfad in Delphi"
+
+#: plugins/plugindelphi32/delphi32_Vars.pas
+msgid "Search path:"
+msgstr "Suchpfad:"
+
+#: plugins/plugineasybackup/EasyBackup_Vars.pas
+msgid "Searching missing files..."
+msgstr "Fehlende Dateien werden gesucht..."
+
+#: plugins/plugindelphi32/delphi32_SpecialSettingsEdit.dfm
+#: plugins/plugindelphi32/delphi32_Vars.pas
+msgid "Searchpath"
+msgstr "Suchpfad"
+
+#: plugins/plugindelphi32/delphi32_Vars.pas
+msgid "Searchpath%d: "
+msgstr "Suchpfad%d: "
 
 #: framework/msEditSecret.dfm
 #: framework/msInputs.pas
@@ -2390,9 +4189,27 @@ msgstr "Alles auswählen"
 msgid "Select at least one day."
 msgstr "Bitte mindestens einen Tag auswählen."
 
+#: plugins/pluginutils/utils_EditBatchModule.dfm
+msgid "Select Batch File"
+msgstr "Batchdatei auswählen"
+
 #: framework/msFrmSelectCommandTypeByExt.dfm
 msgid "Select Command Type"
 msgstr "Befehlsart auswählen"
+
+#: plugins/pluginhelpandmanual/helpandmanual_EditHelpandmanualModule.dfm
+msgid "Select compiler..."
+msgstr "Compiler auswählen..."
+
+#: plugins/plugindelphi32/delphi32_Actions.dfm
+msgid "Select default Delphi32 Version..."
+msgstr "Delphi-Version vorgeben..."
+
+#: plugins/plugindelphi32/delphi32_Plugin.dpr
+#: plugins/plugindelphi32/delphi_EditSelectDelphiPlatform.dfm
+#: plugins/plugindelphi32/delphi_SelectDelphiPlatformCommand.pas
+msgid "Select Delphi Platform"
+msgstr "Delphi-Plattform wählen"
 
 #: framework/msAskInputs.pas
 msgid "Select file"
@@ -2403,13 +4220,63 @@ msgstr "Datei auswählen"
 msgid "Select folder"
 msgstr "Ordner auswählen"
 
+#: plugins/pluginjvcs/jvcs_DlgSelectJVCSModule.dfm
+msgid "Select Modules"
+msgstr "Module auswählen"
+
+#: plugins/pluginjvcs/jvcs_DlgSelectJVCSProject.dfm
+msgid "Select Projects"
+msgstr "Projekte auswählen"
+
+#: plugins/plugineasybackup/EasyBackup_SelectFilesForm.dfm
+msgid "Select the files"
+msgstr "Dateien auswählen"
+
+#: plugins/pluginhelpandmanual/helpandmanual_EditHelpandmanualModule.dfm
+msgid "Select the Help & Manual 5 compiler"
+msgstr "Compiler von Help & Manual 5 auswählen"
+
 #: framework/msEditForEach.pas
 msgid "Select the variable which contains the entries."
 msgstr "Bitte die Variable auswählen, die die Einträge enthält."
 
+#: plugins/plugindelphi32/delphi32_Vars.pas
+msgid ""
+"Selected BPL directory not in Search path.\n"
+"Shall it be added?"
+msgstr ""
+"Das gewählte BPL-Verzeichnis ist nicht im Suchpfad.\n"
+"Hinzufügen?"
+
+#: plugins/plugineasybackup/EasyBackup_Vars.pas
+msgid "Selection of the files to copy or delete"
+msgstr "Auswahl der Dateien zum Kopieren oder Löschen"
+
 #: framework/msMain.dfm
 msgid "Selects all Items"
 msgstr "Wählt alle Einträge aus"
+
+#: plugins/pluginemail/PlginEmailedit.dfm
+#: plugins/pluginemail/PlginEmailmodule.pas
+#: plugins/pluginemail/email_plugin.dpr
+msgid "Send email"
+msgstr "E-Mail senden"
+
+#: plugins/pluginemail/PlginEmailedit.dfm
+msgid "Send test email..."
+msgstr "Test-E-Mail senden..."
+
+#: plugins/pluginemail/PlginEmailedit.dfm
+msgid "Send to:"
+msgstr "Empfänger:"
+
+#: plugins/pluginemail/emailsettings.dfm
+msgid "Sender &address"
+msgstr "&Adresse des Absenders"
+
+#: plugins/pluginemail/emailsettings.dfm
+msgid "Sender &name"
+msgstr "&Name des Absenders"
 
 #: framework/msMcpRun.pas
 msgid "Sends texts to the AI service "
@@ -2427,9 +4294,43 @@ msgstr "Ablauf (als Text)"
 msgid "Sequence Text Editor"
 msgstr "Texteditor für den Ablauf"
 
+#: plugins/pluginjvcs/jvcs_EditJVCSInOutModule.dfm
+#: plugins/pluginjvcs/jvcs_EditJVCSSyncModule.dfm
+msgid "Server"
+msgstr "Server"
+
+#: plugins/pluginjvcs/jvcs_Vars.pas
+msgid "Server %s on Port %d, username %s"
+msgstr "Server %s an Port %d, Benutzer %s"
+
+#: plugins/plugindelphi32/delphi32_Vars.pas
+msgid "Server %s registered"
+msgstr "Server %s registriert"
+
+#: plugins/plugindelphi32/delphi32_Vars.pas
+msgid "Server %s released"
+msgstr "Server %s abgemeldet"
+
+#: plugins/pluginemail/PlginEmailactions.dfm
+msgid "Server settings..."
+msgstr "Servereinstellungen..."
+
+#: plugins/pluginversion/resourcesEditMultipleVersionResourceEdit.dfm
+#: plugins/pluginversion/resources_Edit.dfm
+msgid "Set"
+msgstr "Setzen"
+
 #: framework/msScheduleControls.pas
 msgid "set by Make Studio"
 msgstr "von Make Studio festgelegt"
+
+#: plugins/plugindelphi32/delphi32_Vars.pas
+msgid "Set Delphi search path"
+msgstr "Delphi-Suchpfad setzen"
+
+#: plugins/plugindelphi32/delphi32_Vars.pas
+msgid "Set Delphi Version"
+msgstr "Delphi-Version setzen"
 
 #: framework/msEditForEach.pas
 #: framework/msForEach.pas
@@ -2440,7 +4341,16 @@ msgstr "Liste setzen"
 msgid "Set list <%s> = %s"
 msgstr "Liste <%s> setzen = %s"
 
+#: plugins/pluginjvcs/jvcs_EditJVCSSyncModule.dfm
+msgid "Set project label"
+msgstr "Projektlabel setzen"
+
+#: plugins/pluginversion/resources_Vars.pas
+msgid "Set to:"
+msgstr "Setzen auf:"
+
 #: framework/msEditSetVariable.dfm
+#: plugins/plugindelphi32/delphi32_SpecialSettingsEdit.dfm
 msgid "Set Variable"
 msgstr "Variable setzen"
 
@@ -2456,9 +4366,21 @@ msgstr "Variable <%s> setzen = %s"
 msgid "Set variable <%s> = number of entries in <%s>"
 msgstr "Variable <%s> setzen = Anzahl der Einträge in <%s>"
 
+#: plugins/plugindelphi32/delphi32_Vars.pas
+msgid "Set variable <%s> to \"%s\""
+msgstr "Variable <%s> setzen auf „%s“"
+
 #: framework/msEditSetVariable.dfm
 msgid "Set variable as"
 msgstr "Variable setzen als"
+
+#: plugins/pluginversion/resources_Vars.pas
+msgid "Set Version to %d.%d.%d.%d"
+msgstr "Version setzen auf %d.%d.%d.%d"
+
+#: plugins/pluginversion/resourcesEditMultipleVersionResourceEdit.dfm
+msgid "Set/Increase"
+msgstr "Setzen/Erhöhen"
 
 #: framework/msMain.dfm
 msgid "Sets up AI services for the commands of programs"
@@ -2472,9 +4394,33 @@ msgstr "&Protokoll"
 msgid "Show a &notification of Windows"
 msgstr "Eine Benachrichtigung von &Windows anzeigen"
 
+#: plugins/plugineasybackup/EasyBackup_EditModule.dfm
+msgid "Show errors and copying actions"
+msgstr "Fehler und Kopiervorgänge zeigen"
+
+#: plugins/plugineasybackup/EasyBackup_EditModule.dfm
+msgid "Show manual selection"
+msgstr "Auswahl von Hand zeigen"
+
+#: plugins/plugineasybackup/EasyBackup_EditModule.dfm
+msgid "Show only errors"
+msgstr "Nur Fehler zeigen"
+
 #: framework/msMain.dfm
 msgid "Show Preview"
 msgstr "Vorschau anzeigen"
+
+#: plugins/pluginpscript/pscript_PScriptEdit.dfm
+msgid "Show Type Information"
+msgstr "Typinformation zeigen"
+
+#: plugins/plugindialogs/dialogs_Vars.pas
+msgid "Showing input box"
+msgstr "Eingabefeld wird gezeigt"
+
+#: plugins/plugindialogs/dialogs_Vars.pas
+msgid "Showing Messagebox"
+msgstr "Meldung wird gezeigt"
 
 #: framework/msMain.dfm
 msgid "Shows all variables"
@@ -2516,6 +4462,38 @@ msgstr "Dateien erst ab diesem Alter in Sekunden:"
 msgid "Skipped, the file is still being written: %s"
 msgstr "Übersprungen, die Datei wird noch geschrieben: %s"
 
+#: plugins/pluginmsbuild/PluginMsBuildedit.dfm
+msgid "Solution (*.sln)|*.sln|All files (*.*)|*.*"
+msgstr "Projektmappe (*.sln)|*.sln|Alle Dateien (*.*)|*.*"
+
+#: plugins/pluginmsbuild/PluginMsBuildedit.dfm
+msgid "Solution path:"
+msgstr "Pfad der Projektmappe:"
+
+#: plugins/pluginutils/utils_EditCopyFilesModule.dfm
+msgid "Source"
+msgstr "Quelle"
+
+#: plugins/plugineasybackup/EasyBackup_EditModule.dfm
+msgid "Source Directories"
+msgstr "Quellverzeichnisse"
+
+#: plugins/plugineasybackup/EasyBackup_EditModule.dfm
+msgid "Source Directory"
+msgstr "Quellverzeichnis"
+
+#: plugins/plugineasybackup/EasyBackup_Vars.pas
+msgid "Source directory"
+msgstr "Quellverzeichnis"
+
+#: plugins/pluginutils/utils_EditCopyFilesModule.dfm
+msgid "Source file"
+msgstr "Quelldatei"
+
+#: plugins/plugineasybackup/EasyBackup_FormCopy.dfm
+msgid "Source:"
+msgstr "Quelle:"
+
 #: framework/msAskInputs.dfm
 #: framework/msEditSchedule.dfm
 msgid "Start"
@@ -2524,6 +4502,14 @@ msgstr "Start"
 #: framework/msScheduleList.dfm
 msgid "Start &now"
 msgstr "&Jetzt starten"
+
+#: plugins/plugineasybackup/EasyBackup_Vars.pas
+msgid "Start backup..."
+msgstr "Sicherung starten..."
+
+#: plugins/pluginemail/PlginEmailmodule.pas
+msgid "Start sending email..."
+msgstr "E-Mail wird gesendet..."
 
 #: framework/msEditErrorScript.dfm
 msgid "Start this &script, for example to send a mail"
@@ -2537,9 +4523,25 @@ msgstr "Dieses Skript s&tarten"
 msgid "Start value"
 msgstr "Startwert"
 
+#: plugins/pluginutils/utils_Vars.pas
+msgid "Starting batch file"
+msgstr "Batchdatei wird gestartet"
+
 #: framework/mshelpmerger.pas
 msgid "Starting Compiler"
 msgstr "Compiler wird gestartet"
+
+#: plugins/pluginpscript/pscript_PScriptCommand.pas
+msgid "Starting Pascal Script...."
+msgstr "Pascal Script wird gestartet...."
+
+#: plugins/pluginpassolo/passolo_Vars.pas
+msgid "Starting Passolo..."
+msgstr "Passolo wird gestartet..."
+
+#: plugins/pluginwise/wise_Vars.pas
+msgid "Starting Wise..."
+msgstr "Wise wird gestartet..."
 
 #: framework/msMain.dfm
 msgid "Starts programs at certain times"
@@ -2552,6 +4554,14 @@ msgstr "Startet diese Programme:"
 #: framework/msApprovalList.dfm
 msgid "State"
 msgstr "Zustand"
+
+#: plugins/pluginpscript/pscript_PScriptEdit.dfm
+msgid "Step Into"
+msgstr "Einzelschritt"
+
+#: plugins/pluginpscript/pscript_PScriptEdit.dfm
+msgid "Step Over"
+msgstr "Prozedurschritt"
 
 #: framework/msMain.dfm
 msgid "Stop"
@@ -2573,9 +4583,29 @@ msgstr "gespeichert"
 msgid "Stored &passwords"
 msgstr "Gespeicherte &Passwörter"
 
+#: plugins/pluginemail/emailsettings.pas
+msgid "Stored. Leave it empty to keep it"
+msgstr "Gespeichert. Leer lassen, um es zu behalten"
+
+#: plugins/pluginemail/PlginEmailedit.dfm
+msgid "Subject..."
+msgstr "Subject..."
+
+#: plugins/pluginemail/PlginEmailedit.dfm
+msgid "Subject:"
+msgstr "Betreff:"
+
 #: framework/msScheduleList.pas
 msgid "successful"
 msgstr "erfolgreich"
+
+#: plugins/pluginpscript/pscript_Vars.pas
+msgid "Successfully compiled"
+msgstr "Erfolgreich übersetzt"
+
+#: plugins/pluginpscript/pscript_Vars.pas
+msgid "Successfully executed"
+msgstr "Erfolgreich ausgeführt"
 
 #: framework/msEditSchedule.dfm
 msgid "Sun"
@@ -2590,6 +4620,30 @@ msgstr "Aktiv/inaktiv umschalten"
 msgid "switched off"
 msgstr "ausgeschaltet"
 
+#: plugins/plugineasybackup/EasyBackup_Vars.pas
+msgid "Synchronization"
+msgstr "Abgleich"
+
+#: plugins/pluginjvcs/jvcs_EditJVCSSyncModule.dfm
+msgid "Synchronization and Labeling"
+msgstr "Abgleichen und kennzeichnen"
+
+#: plugins/plugineasybackup/EasyBackup_Vars.pas
+msgid "Synchronization started"
+msgstr "Abgleich gestartet"
+
+#: plugins/plugineasybackup/EasyBackup_EditModule.dfm
+msgid "Synchronize (Compare files in backup with source files)"
+msgstr "Abgleichen (Dateien der Sicherung mit den Quelldateien vergleichen)"
+
+#: plugins/pluginjvcs/jvcs_EditJVCSSyncModule.dfm
+msgid "Synchronize labeled project version"
+msgstr "Gekennzeichnete Projektversion abgleichen"
+
+#: plugins/pluginjvcs/jvcs_EditJVCSSyncModule.dfm
+msgid "Synchronize latest project version"
+msgstr "Neueste Projektversion abgleichen"
+
 #: framework/msMain.dfm
 msgid "Syntax Check"
 msgstr "Syntaxprüfung"
@@ -2603,6 +4657,8 @@ msgid "Syntax: ms <filename>"
 msgstr "Syntax: ms <Dateiname>"
 
 #: framework/msResources.pas
+#: plugins/pluginpscript/pscript_Vars.pas
+#: plugins/pluginutils/utils_Vars.pas
 msgid "System"
 msgstr "System"
 
@@ -2610,8 +4666,41 @@ msgstr "System"
 msgid "T&imeout (s)"
 msgstr "Ze&itlimit (s)"
 
+#: plugins/pluginutils/utils_EditCopyFilesModule.dfm
+msgid "Target"
+msgstr "Ziel"
+
+#: plugins/plugineasybackup/EasyBackup_Vars.pas
+msgid "Target directory:"
+msgstr "Zielverzeichnis:"
+
+#: plugins/pluginutils/utils_EditCopyFilesModule.dfm
+msgid "Target file"
+msgstr "Zieldatei"
+
+#: plugins/plugineasybackup/EasyBackup_FormCopy.dfm
+msgid "Target:"
+msgstr "Ziel:"
+
+#: plugins/plugindialogs/dialogs_EditInputBoxModule.dfm
+#: plugins/plugindialogs/dialogs_EditMsgBoxModule.dfm
+msgid "Test &Box"
+msgstr "&Testen"
+
+#: plugins/plugindialogs/dialogs_Actiontest.dfm
+#: plugins/plugineasybackup/EasyBackup_Actiontest.dfm
+#: plugins/pluginhelpandmanual/helpandmanual_Actiontest.dfm
+#: plugins/pluginjvcs/jvcs_Actiontest.dfm
+#: plugins/pluginpassolo/passolo_Actiontest.dfm
+#: plugins/pluginutils/utils_Actionedit.dfm
+#: plugins/pluginwise/wise_Actiontest.dfm
+msgid "Testaction"
+msgstr "Testaktion"
+
 #: framework/msEditInput.dfm
 #: framework/msEditSetVariable.dfm
+#: plugins/plugindialogs/dialogs_EditInputBoxModule.dfm
+#: plugins/plugindialogs/dialogs_EditMsgBoxModule.dfm
 msgid "Text"
 msgstr "Text"
 
@@ -2626,6 +4715,10 @@ msgstr "Text muss in doppelten Anführungszeichen stehen: %s"
 #: framework/msEditInput.dfm
 msgid "Text with several lines"
 msgstr "Text mit mehreren Zeilen"
+
+#: plugins/plugindialogs/dialogs_Vars.pas
+msgid "Text:"
+msgstr "Text:"
 
 #: framework/msEditAi.pas
 msgid "Texts, PDF, pictures|*.txt;*.log;*.csv;*.md;*.json;*.xml;*.pdf;*.jpg;*.jpeg;*.png;*.gif;*.webp"
@@ -2851,6 +4944,10 @@ msgstr "Die Datei „%s“ wurde nicht von only-new geschrieben"
 msgid "the file does not exist any more"
 msgstr "die Datei gibt es nicht mehr"
 
+#: plugins/pluginmsbuild/PluginMsBuildactiontest.pas
+msgid "The file does not exist. Select an MSBuild.exe."
+msgstr "Die Datei gibt es nicht. Bitte eine MSBuild.exe auswählen."
+
 #: framework/msPluginCatalog.pas
 msgid "The file is larger than %d MB"
 msgstr "Die Datei ist größer als %d MB"
@@ -2880,6 +4977,16 @@ msgstr "Der Ordner %s kann nicht geändert werden. Ist eine Datei darin noch in 
 #: framework/msPluginInstall.pas
 msgid "The folder %s was not installed from a catalog. Delete it yourself if you do not need it any more"
 msgstr "Der Ordner %s wurde nicht aus einem Katalog installiert. Er lässt sich von Hand löschen, wenn er nicht mehr gebraucht wird"
+
+#: plugins/plugineasybackup/EasyBackup_SelectFilesForm.dfm
+msgid ""
+"The following list shows all files which only exist in the backup directory.\n"
+"Please decide what to do with them:\n"
+"a) leave them alone, b) copy them to the source directory, c) delete them"
+msgstr ""
+"Diese Dateien gibt es nur in der Sicherung.\n"
+"Bitte entscheiden, was mit ihnen geschieht:\n"
+"a) nichts tun, b) in das Quellverzeichnis kopieren, c) löschen"
 
 #: framework/mshelpmerger.pas
 msgid "The help compiler HHC.EXE could not be found!"
@@ -3033,6 +5140,14 @@ msgstr "Das Passwort selbst ist nicht Teil des Programms. Jeder Benutzer speiche
 msgid "The password must not be in the script. Write \"secret %s from\" and the name of the stored password"
 msgstr "Das Passwort darf nicht im Skript stehen. Richtig ist \"secret %s from\" und der Name des gespeicherten Passworts"
 
+#: plugins/pluginemail/PlginEmailvars.pas
+msgid "The password of the mail server cannot be moved from the registry to Windows: "
+msgstr "Das Passwort des Mailservers lässt sich nicht aus der Registry nach Windows übernehmen: "
+
+#: plugins/pluginemail/PlginEmailvars.pas
+msgid "The password of the mail server is not stored. Enter it in the menu \"Extra / Network / Email\"."
+msgstr "Das Passwort des Mailservers ist nicht gespeichert. Bitte im Menü „Extras / Netzwerk / E-Mail“ eintragen."
+
 #: framework/msSchedule.pas
 msgid "The path \"%s\" cannot be used here because of %% or $("
 msgstr "Der Pfad „%s“ kann hier wegen %% oder $( nicht verwendet werden"
@@ -3068,6 +5183,10 @@ msgstr "Das Plugin „%s“ ist nicht installiert"
 #: framework/msPluginInstall.pas
 msgid "The plugin \"%s\" is part of Make Studio"
 msgstr "Das Plugin „%s“ gehört zu Make Studio"
+
+#: plugins/pluginemail/emailsettings.pas
+msgid "The port must be a number from 1 to 65535."
+msgstr "Der Port muss eine Zahl von 1 bis 65535 sein."
 
 #: framework/msExternal.pas
 msgid "The PowerShell version must be 5 or 7"
@@ -3246,6 +5365,10 @@ msgstr "Für „%s“ gibt es keinen Zeitplan"
 msgid "There is nothing to send, the text is empty"
 msgstr "Es gibt nichts zu senden, der Text ist leer"
 
+#: plugins/plugineasybackup/EasyBackup_Vars.pas
+msgid "There were errors during the execution - do you want to open the logbook?"
+msgstr "Bei der Ausführung sind Fehler aufgetreten - Protokoll öffnen?"
+
 #: framework/msPluginList.pas
 msgid "They will be lost. Continue?"
 msgstr "Sie gehen verloren. Fortfahren?"
@@ -3258,6 +5381,10 @@ msgstr "Dieser Eintrag hat keine Funktion"
 msgid "This program"
 msgstr "Dieses Programm"
 
+#: plugins/plugindelphi32/delphi32_Vars.pas
+msgid "This will ignore all other errors with path settings!"
+msgstr "Damit werden alle weiteren Fehler in den Pfadeinstellungen übergangen!"
+
 #: framework/msEditSchedule.dfm
 msgid "Thu"
 msgstr "Do"
@@ -3266,7 +5393,12 @@ msgstr "Do"
 msgid "time limit %s"
 msgstr "Zeitlimit %s"
 
+#: plugins/plugindelphi32/delphi32_SpecialSettingsEdit.dfm
+msgid "To"
+msgstr "Nach"
+
 #: framework/msMain.dfm
+#: plugins/pluginpscript/pscript_PScriptEdit.dfm
 msgid "Toggle Breakpoint"
 msgstr "Haltepunkt umschalten"
 
@@ -3290,6 +5422,10 @@ msgstr "Zu viele verschachtelte INCLUDE-Aufrufe - Programm abgebrochen!"
 msgid "Tool"
 msgstr "Werkzeug"
 
+#: plugins/pluginzip/zip_CommandEdit.dfm
+msgid "Trace ZIP Messages"
+msgstr "ZIP-Meldungen verfolgen"
+
 #: framework/msEditInput.dfm
 msgid "true or false"
 msgstr "true oder false"
@@ -3302,9 +5438,26 @@ msgstr "TRY-Anweisung ohne \"except\" oder \"finally\"!"
 msgid "Tue"
 msgstr "Di"
 
+#: plugins/plugindialogs/dialogs_EditMsgBoxModule.dfm
+#: plugins/pluginversion/resources_Edit.dfm
+msgid "Type"
+msgstr "Art"
+
+#: plugins/pluginpscript/pscript_PScriptEdit.dfm
+msgid "Type Information"
+msgstr "Typinformation"
+
+#: plugins/plugindialogs/dialogs_Vars.pas
+msgid "Type:"
+msgstr "Art:"
+
 #: framework/msScriptFormat.pas
 msgid "Unexpected text: %s"
 msgstr "Unerwarteter Text: %s"
+
+#: plugins/plugindialogs/dialogs_Vars.pas
+msgid "Unknown"
+msgstr "Unbekannt"
 
 #: framework/msMcpRun.pas
 #: framework/msSchedule.pas
@@ -3326,6 +5479,30 @@ msgstr "Unbekannter Operator \"%s\""
 #: framework/msScriptFormat.pas
 msgid "Unknown parameter \"%s\" of the command \"%s\""
 msgstr "Unbekannter Parameter \"%s\" des Befehls \"%s\""
+
+#: plugins/pluginversion/resources_Vars.pas
+msgid "Unknown Resource type - only .res or .dcr are possible!"
+msgstr "Unbekannte Ressource - möglich sind nur .res und .dcr!"
+
+#: plugins/plugindelphi32/delphi32_Vars.pas
+msgid "Unregister and delete Package"
+msgstr "Package abmelden und löschen"
+
+#: plugins/plugindelphi32/delphi32_EditDelphi32Module.dfm
+msgid "Unregister COM DLL"
+msgstr "COM-DLL abmelden"
+
+#: plugins/plugindelphi32/delphi32_EditDelphi32Module.dfm
+msgid "Unregister COM Server (exe)"
+msgstr "COM-Server abmelden (EXE)"
+
+#: plugins/plugindelphi32/delphi32_Vars.pas
+msgid "UNREGISTER of %s"
+msgstr "ABMELDEN von %s"
+
+#: plugins/pluginzip/zip_Vars.pas
+msgid "Unzip to folder"
+msgstr "In einen Ordner entpacken"
 
 #: framework/msPluginList.dfm
 msgid "Update &all"
@@ -3349,9 +5526,22 @@ msgstr "In den Befehlen als %NAME% verwenden"
 msgid "Use plugin"
 msgstr "Plugin verwenden"
 
+#: plugins/pluginemail/emailsettings.dfm
+msgid "Used by all \"Send email\" commands. Windows stores the password encrypted for your user."
+msgstr "Gilt für alle Befehle „E-Mail senden“. Windows speichert das Passwort verschlüsselt für den angemeldeten Benutzer."
+
+#: plugins/pluginjvcs/jvcs_EditJVCSInOutModule.dfm
+#: plugins/pluginjvcs/jvcs_EditJVCSSyncModule.dfm
+msgid "User"
+msgstr "Benutzer"
+
 #: framework/msSecretList.dfm
 msgid "User name"
 msgstr "Benutzername"
+
+#: plugins/plugindelphi32/delphi32_Compile.pas
+msgid "User Package found: %s"
+msgstr "Benutzer-Package gefunden: %s"
 
 #: framework/msApprovalList.pas
 msgid "Valid"
@@ -3374,6 +5564,7 @@ msgstr "Wert"
 #: framework/msEditIf.dfm
 #: framework/msEditSetVariable.dfm
 #: framework/msEditWhile.dfm
+#: plugins/plugindialogs/dialogs_EditInputBoxModule.dfm
 msgid "Variable"
 msgstr "Variable"
 
@@ -3382,6 +5573,7 @@ msgid "variable"
 msgstr "Variable"
 
 #: framework/msResources.pas
+#: plugins/plugindialogs/dialogs_Vars.pas
 msgid "Variable \"%s\" set to \"%s\"..."
 msgstr "Variable „%s“ auf \"%s\" gesetzt..."
 
@@ -3422,17 +5614,55 @@ msgstr "Variablen sind hier nicht möglich: %s"
 msgid "Variables can be used, for example %ErrorMessage%. Leave the message empty after \"except\" to raise the current error again."
 msgstr "Variablen sind möglich, zum Beispiel %ErrorMessage%. Nach \"except\" die Meldung leer lassen, um den aktuellen Fehler erneut auszulösen."
 
+#: plugins/pluginzip/zip_CommandEdit.dfm
+msgid "Verbose Zip Messages"
+msgstr "Ausführliche Zip-Meldungen"
+
 #: framework/msInfo.dfm
+#: plugins/pluginversion/resources_Edit.dfm
+#: plugins/pluginversion/resources_Vars.pas
 msgid "Version"
 msgstr "Version"
+
+#: plugins/pluginversion/resources_Vars.pas
+msgid "Version changed from %d.%d.%d.%d to %d.%d.%d.%d.."
+msgstr "Version geändert von %d.%d.%d.%d auf %d.%d.%d.%d.."
+
+#: plugins/pluginjvcs/jvcs_Vars.pas
+msgid "Version Control"
+msgstr "Versionsverwaltung"
+
+#: plugins/pluginversion/resourcesEditMultipleVersionResourceEdit.dfm
+#: plugins/pluginversion/resources_Edit.dfm
+msgid "Version file"
+msgstr "Versionsdatei"
+
+#: plugins/pluginversion/resourcesEditMultipleVersionResourceEdit.dfm
+msgid "Version files"
+msgstr "Versionsdateien"
+
+#: plugins/pluginversion/resourcesEditMultipleVersionResourceEdit.dfm
+#: plugins/pluginversion/resources_Edit.dfm
+msgid "Version Key Name"
+msgstr "Name des Versionsschlüssels"
 
 #: framework/msAiServiceList.pas
 msgid "Waiting for the answer of \"%s\"..."
 msgstr "Warten auf die Antwort von „%s“..."
 
 #: library.txt
+#: plugins/plugindialogs/dialogs_EditMsgBoxModule.dfm
+#: plugins/plugindialogs/dialogs_Vars.pas
 msgid "Warning"
 msgstr "Warnung"
+
+#: plugins/plugindelphi32/delphi32_Vars.pas
+msgid "WARNING: Configuration file %s not found"
+msgstr "WARNUNG: Die Konfigurationsdatei %s fehlt"
+
+#: plugins/plugindelphi32/delphi32_Vars.pas
+msgid "Warning: DCP file for %s not found"
+msgstr "Warnung: Die DCP-Datei für %s fehlt"
 
 #: framework/msScheduleList.pas
 msgid "was ended"
@@ -3474,6 +5704,26 @@ msgstr "Platzhalter sind möglich, zum Beispiel C:\\Projects\\*.dpr"
 msgid "Windows could not start it"
 msgstr "Windows konnte es nicht starten"
 
+#: plugins/pluginwise/wise_Vars.pas
+msgid "Wise installation project"
+msgstr "Wise-Installationsprojekt"
+
+#: plugins/pluginwise/wise_EditWiseModule.dfm
+msgid "Wise Installer"
+msgstr "Wise Installer"
+
+#: plugins/pluginwise/wise_Vars.pas
+msgid "Wise Installer program file not found"
+msgstr "Das Programm Wise Installer wurde nicht gefunden"
+
+#: plugins/pluginwise/wise_Vars.pas
+msgid "Wise Installer project files"
+msgstr "Wise-Installer-Projektdateien"
+
+#: plugins/pluginwise/wise_EditWiseModule.dfm
+msgid "Wise Installer project files (*.wse)|*.wse"
+msgstr "Wise-Installer-Projektdateien (*.wse)|*.wse"
+
 #: framework/msEditAi.dfm
 msgid "With this &file: text, PDF or picture"
 msgstr "Mit dieser Datei (Te&xt, PDF oder Bild)"
@@ -3511,3 +5761,59 @@ msgstr ""
 #: framework/msEditSetVariable.dfm
 msgid "YYYY-MM-DD HH:MM:SS"
 msgstr "YYYY-MM-DD HH:MM:SS"
+
+#: plugins/pluginzip/zip_Vars.pas
+msgid "Zip and Unzip"
+msgstr "Packen und entpacken"
+
+#: plugins/pluginzip/zip_Vars.pas
+msgid "Zip by Wildcard including Subdirectories"
+msgstr "Mit Maske packen, mit Unterverzeichnissen"
+
+#: plugins/pluginzip/zip_Vars.pas
+msgid "Zip by Wildcard without Subdirectories"
+msgstr "Mit Maske packen, ohne Unterverzeichnisse"
+
+#: plugins/pluginzip/zip_CommandEdit.dfm
+msgid "Zip Command"
+msgstr "Zip-Befehl"
+
+#: plugins/pluginzip/zip_Vars.pas
+msgid "Zip complete folder including Subdirectories"
+msgstr "Ganzen Ordner mit Unterverzeichnissen packen"
+
+#: plugins/pluginzip/zip_CommandEdit.dfm
+msgid "ZIP File"
+msgstr "ZIP-Datei"
+
+#: plugins/pluginzip/zip_Command.pas
+msgid "ZIP file deleted: "
+msgstr "ZIP-Datei gelöscht: "
+
+#: plugins/pluginzip/zip_CommandEdit.dfm
+msgid "Zip file handling"
+msgstr "Umgang mit der Zip-Datei"
+
+#: plugins/pluginzip/zip_CommandEdit.pas
+msgid "Zip File(s) of the following file mask"
+msgstr "Dateien mit dieser Maske packen"
+
+#: plugins/pluginzip/zip_CommandEdit.pas
+msgid "Zip File(s) of the following file mask (recourse)"
+msgstr "Dateien mit dieser Maske packen (mit Unterordnern)"
+
+#: plugins/pluginzip/zip_CommandEdit.pas
+msgid "Zip File(s) of the following Folder (recourse)"
+msgstr "Dateien dieses Ordners packen (mit Unterordnern)"
+
+#: plugins/pluginzip/zip_CommandEdit.dfm
+msgid "Zip files (*.zip)|*.zip|All files (*.*)|*.*"
+msgstr "Zip-Dateien (*.zip)|*.zip|Alle Dateien (*.*)|*.*"
+
+#: plugins/pluginzip/zip_Vars.pas
+msgid "ZIPDll loaded from %s"
+msgstr "ZIPDll geladen von %s"
+
+#: plugins/pluginzip/zip_Vars.pas
+msgid "ZIPDll Version = %s"
+msgstr "ZIPDll Version = %s"

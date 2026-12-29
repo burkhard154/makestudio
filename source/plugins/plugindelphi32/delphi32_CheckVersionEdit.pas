@@ -34,10 +34,10 @@ interface
 uses
   Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms,
   Dialogs, StdCtrls, JvExStdCtrls, JvCombobox, JvListComb, ImgList,
-  delphi32_CheckVersionCommand, delphi32_Vars, System.ImageList;
+  delphi32_CheckVersionCommand, delphi32_Vars, System.ImageList, msLanguage;
 
 type
-  TFormEditDelphi32CheckVersionParams = class(TForm)
+  TFormEditDelphi32CheckVersionParams = class(TLocalizedForm)
     Label1: TLabel;
     Button1: TButton;
     Button2: TButton;
