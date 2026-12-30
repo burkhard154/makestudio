@@ -303,6 +303,16 @@ def test_compilers():
         check('Delphi: no hint about missing folders',
               [m['text'] for m in d['messages'] if m.get('code') == 'H2675'
                and '\\lib\\' in m['text']], [])
+        with open(os.path.join(folder, 'Größe.pas'), 'w', newline='',
+                  encoding='utf-8-sig') as f:
+            f.write('unit Größe;\r\ninterface\r\nprocedure P;\r\n'
+                    'implementation\r\nprocedure P;\r\nvar K: Integer;\r\n'
+                    'begin\r\n  if K > 0 then Halt;\r\nend;\r\nend.\r\n')
+        u = run('delphi', 'delphi.compile "Größe.pas"\n')
+        check('Delphi: umlauts', short(
+            u, 'kind', 'code', 'source_file', 'source_line'),
+            [('warning', 'W1036', 'Größe.pas', 8)])
+        check('Delphi: umlauts in the log', 'Größe.pas(8)' in u['log'], True)
         check('Delphi: failed', (d['success'], d['error']['line']), (False, 3))
 
 

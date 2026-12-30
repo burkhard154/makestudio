@@ -50,6 +50,7 @@ type
   private
     FCaption: string;
     FFilename: string;
+    FIsCompilerOutput: Boolean;
     FDMakAction: TDMakAction;
     FCompilerSwitch: string;
     FOutputDir: string;
@@ -830,8 +831,13 @@ begin
     MakeStudio.LogMessage(GetDelphiCompiler + ' ' + '"' + _DelphiFilename + '"');
 
     FFirstError := '';
-    Result := MakeStudio.ExecCmdLine(GetDelphiCompiler, '"' + _DelphiFilename + '"', ExtractFilePath(_DelphiFilename),
-      IExecCallback(Self)) = 0;
+    FIsCompilerOutput := True;
+    try
+      Result := MakeStudio.ExecCmdLine(GetDelphiCompiler, '"' + _DelphiFilename + '"', ExtractFilePath(_DelphiFilename),
+        IExecCallback(Self)) = 0;
+    finally
+      FIsCompilerOutput := False;
+    end;
 
     Wait_a_While(1000);
 
@@ -1240,13 +1246,32 @@ procedure TDelphi32Module.CaptureOutput(const Line: WideString; var Aborted: Wor
       MakeStudio.SetStatus(AText);
   end;
 
+  // The compiler uses the character set of the console, but Make Studio reads
+  // the one of Windows. Otherwise umlauts are wrong, also in file names
+  function DecodeOutput(const AText: string): string;
+  var
+    Encoding: TEncoding;
+  begin
+    if not FIsCompilerOutput then
+      Exit(AText);
+    Encoding := TEncoding.GetEncoding(GetOEMCP);
+    try
+      Result := Encoding.GetString(TEncoding.ANSI.GetBytes(AText));
+    finally
+      Encoding.Free;
+    end;
+  end;
+
+var
+  Text: string;
 begin
   Aborted := Canceled;
+  Text := DecodeOutput(Line);
   // do not localize
-  if (FFirstError = '') and HasText(Line, ['error: ', 'fehler: ', 'erreur: ', 'fatal: ', 'schwerwiegend']) then
-    FFirstError := Trim(Line);
-  OutputText(Line);
-  AddToolMessage(MakeStudio, Line);
+  if (FFirstError = '') and HasText(Text, ['error: ', 'fehler: ', 'erreur: ', 'fatal: ', 'schwerwiegend']) then
+    FFirstError := Trim(Text);
+  OutputText(Text);
+  AddToolMessage(MakeStudio, Text);
 end;
 
 function TDelphi32Module.Get_ParamValues(const ParamName: WideString): WideString;
