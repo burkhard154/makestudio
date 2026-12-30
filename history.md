@@ -1,5 +1,55 @@
 # History - Makestudio
 
+## Version 5.0 (in development)
+
+Make Studio is now a tool for all kinds of automation, Delphi is one area of many. Most programs of version 4 run without a change. What to check is described in the help, page "Upgrade from version 4" ([source](res/help/en/upgrade.html)).
+
+**Scripts**
+
+- New readable format `*.ms`, easy to edit and to compare in Git, see [doc/script-format.md](doc/script-format.md). `*.jmk` files still work, `ms /convert` converts in both directions
+- Inputs and results: Make Studio asks for the inputs, `ms.exe` takes them as `NAME=value` and returns the results as JSON
+- Lists and JSON in variables, "for each" for lists, files and folders, also only for new entries
+- "run" executes another script with its own inputs and results
+- `result:` saves the result of a command in a variable
+- New commands for programs, Python and PowerShell with inputs, results and error messages
+- Passwords come from the Windows Credential Manager and are hidden in the log
+- AI as a command: ask questions and read data from texts, PDF documents and pictures, see [doc/ai.md](doc/ai.md)
+
+**Running**
+
+- Commands report errors, warnings and hints themselves, with file and line. The editor shows them in a list, `ms.exe` at the end. The file `makestudio.kwd` is no longer used
+- "Warnings are errors" for single commands, new command "warning"
+- Schedule with a log for every run and a message after errors, see [doc/schedule.md](doc/schedule.md)
+- `ms.exe`: `/check`, `/describe`, `/result`, `/log`, `/unattended` and more, see `ms /?`
+- Server for AI tools such as Claude Code and Codex (`ms /mcp`). Scripts only start after your approval, see [doc/mcp-server.md](doc/mcp-server.md)
+
+**Extensions and plugins**
+
+- Extensions are folders with scripts, no DLL is needed, see [doc/extensions.md](doc/extensions.md). They can be installed from a catalog. GitHub, HTTP, signing and Trubus are included
+- Every plugin has its own folder below `plugins`
+- C# plugins for the .NET Framework 4, new templates for Delphi and C#, example for C++
+- Plugin interface: IJApplication4 to IJApplication7 for results, passwords, messages and settings, see [doc/plugins.md](doc/plugins.md)
+- The plugins for Help & Manual, Passolo and Wise support the current versions
+- The JVCS plugin was removed
+
+**Program**
+
+- Only available with 64 bit. Plugins of version 4 must be built again
+- German user interface and help, prepared for more languages
+- Introduction in the editor, *Help / Introduction*
+- Text view of the program next to the list, *View / Readable Script*
+- The help opens in the browser and contains the pages of all installed plugins and extensions
+- ZIP file which runs without an installation, for example from a stick, see [doc/portable.md](doc/portable.md)
+- The newest Delphi version is selected at the first start. Without Delphi nobody is asked for it
+
+**Fixed**
+
+- The condition `<>` in "if" and "while" was never true
+- The version number in `*.res` files could not be changed
+- Commands of missing plugins were lost when a program was saved
+- After an error while opening a file, "Save" could overwrite the file opened before with an empty one
+- Selecting a command could fail while another program used the clipboard
+
 ## Dec 2026 - Version 4.2
 
 - Error handling: new commands "try", "except", "finally" and "raise error", see [doc/error-handling.md](doc/error-handling.md)
