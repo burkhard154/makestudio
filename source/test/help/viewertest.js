@@ -41,6 +41,7 @@ async function test(failed) {
       check(topic.id + ': link ' + a.textContent, helpData.topics.some(t => t.id === id));
     }
     for (const img of page.querySelectorAll('img')) {
+      if (topic.id === 'extensions/zz-help') continue; // the picture does not exist
       for (let i = 0; i < 100 && !img.complete; i++) await wait();
       check(topic.id + ': picture', img.naturalWidth);
     }
@@ -57,8 +58,12 @@ async function test(failed) {
   await go('extensions/zz-help');
   check('own page', page.textContent.includes('Own page'));
   check('no script', !page.querySelector('script, iframe, form') && !window.hacked);
+  check('no handler', page.querySelector('img') && !page.querySelector('[onerror], [onclick]'));
   check('no unknown link', !page.querySelector('#bad').hasAttribute('href'));
   check('text of the script', page.textContent.includes('Says <b>hello</b>'));
+  // a page without an order is behind the first one, and there is only one of each
+  check('order', helpData.topics.filter(t => t.id.startsWith('extensions/zz-help')).map(t => t.id).join() ===
+    'extensions/zz-help,extensions/zz-help/a-page,extensions/zz-help/second');
   await go('extensions/zz-help/second');
   check('second page', page.textContent.includes('More pages'));
 

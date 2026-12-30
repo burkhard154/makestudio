@@ -2248,6 +2248,10 @@ msgstr "Skript beenden na&ch"
 msgid "End value"
 msgstr "Endwert"
 
+#: plugins/plugindelphi32/delphi32_EditDelphi32Module.dfm
+msgid "English texts of the Delphi library"
+msgstr "Englische Texte der Delphi-Bibliothek"
+
 #: framework/msEditForEach.pas
 msgid "Enter a whole number of seconds, 0 for all files."
 msgstr "Bitte eine ganze Zahl von Sekunden eingeben, 0 für alle Dateien."
@@ -6625,6 +6629,10 @@ msgstr "true: nach einem Fehler mit dem nächsten Eintrag weitermachen. Die Schl
 #: framework/msCommandHelp.pas
 msgid "true: also files or folders in subfolders"
 msgstr "true: auch Dateien oder Ordner in Unterordnern"
+
+#: plugins/plugindelphi32/delphi32_Plugin.commands
+msgid "true: English texts of the Delphi library, also if Delphi is installed in another language"
+msgstr "true: englische Texte der Delphi-Bibliothek, auch wenn Delphi in einer anderen Sprache installiert ist"
 
 #: plugins/plugindelphi32/delphi32_Plugin.commands
 msgid "true: for all platforms, not only the selected one"

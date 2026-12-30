@@ -384,6 +384,18 @@ object FormEditModule: TFormEditModule
       Caption = 'For all Platforms'
       TabOrder = 2
     end
+    object cbEnglishLibrary: TCheckBox
+      Left = 8
+      Top = 78
+      Width = 400
+      Height = 26
+      Margins.Left = 5
+      Margins.Top = 5
+      Margins.Right = 5
+      Margins.Bottom = 5
+      Caption = 'English texts of the Delphi library'
+      TabOrder = 3
+    end
   end
   object Button1: TButton
     Left = 9

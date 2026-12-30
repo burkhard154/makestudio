@@ -22,7 +22,7 @@ HERE = pathlib.Path(__file__).resolve().parent
 EDGE = pathlib.Path(os.environ['ProgramFiles(x86)']) / 'Microsoft/Edge/Application/msedge.exe'
 PAGE = '''<html><head><title>Help of zz</title></head><body><h1>Own page</h1>
 <script>window.hacked = 1</script><img src="x" onerror="window.hacked = 1"><iframe src="a"></iframe>
-<form></form><a id="bad" href="javascript:window.hacked=1">bad</a>
+<form></form><p onclick="window.hacked = 1">text</p><a id="bad" href="javascript:window.hacked=1">bad</a>
 <p><a href="second.html">second</a> <a href="help:makestudio/variables#json">json</a></p></body></html>'''
 
 
@@ -30,9 +30,8 @@ def test(program, language, work):
     data = work / f'{language} ä'  # the path needs an encoding in the address
     extension = data / 'MakeStudio' / 'extensions' / 'zz-help'
     (extension / 'help' / 'en').mkdir(parents=True)
-    # "onerror" loads nothing: the picture does not exist, so it is not part of the check
-    (extension / 'help/en/index.html').write_text(PAGE.replace('<img src="x" onerror="window.hacked = 1">', ''),
-                                                  encoding='utf-8')
+    (extension / 'help/en/index.html').write_text(PAGE, encoding='utf-8')
+    (extension / 'help/en/a-page.html').write_text('<title>A page</title><body><h1>A page</h1></body>', encoding='utf-8')
     (extension / 'help/en/second.html').write_text(
         '<title>Second</title><body><h1>Second</h1>More pages</body>', encoding='utf-8')
     (extension / 'hello.ms').write_text('makestudio 5\ndescription "Says <b>hello</b>"\n', encoding='utf-8')

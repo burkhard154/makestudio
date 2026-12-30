@@ -53,12 +53,14 @@ switches=CompilerSwitch, text
 output=OutputDir, path
 search-path=SearchPathCount/SearchPath#, paths, default=@package-folder
 all-platforms=AllPlattforms, bool(False|True), default=False
+english-library=EnglishLibrary, bool(False|True), default=False
 help=Compiles a Delphi project or package with the selected version and platform
 help.main=Project (*.dpr) or package (*.dpk)
 help.switches=Additional options of the compiler, for example -B to build all units
 help.output=Folder for the result
 help.search-path=Folders for the Delphi search path. Without it, the folder of a package (.dpk) is used. [ ] = none
 help.all-platforms=true: for all platforms, not only the selected one
+help.english-library=true: English texts of the Delphi library, also if Delphi is installed in another language
 example=delphi.compile "source\app.dpr"
 example=  switches: "-B"
 example=  output: "bin"
@@ -71,12 +73,14 @@ switches=CompilerSwitch, text
 output=OutputDir, path
 search-path=SearchPathCount/SearchPath#, paths, default=@package-folder
 all-platforms=AllPlattforms, bool(False|True), default=False
+english-library=EnglishLibrary, bool(False|True), default=False
 help=Compiles a package and installs it in the Delphi IDE. Delphi must be closed
 help.main=Package (*.dpk)
 help.switches=Additional options of the compiler
 help.output=Folder for the result
 help.search-path=Folders for the Delphi search path. Without it, the folder of a package (.dpk) is used. [ ] = none
 help.all-platforms=true: for all platforms, not only the selected one
+help.english-library=true: English texts of the Delphi library, also if Delphi is installed in another language
 example=delphi.install "packages\my.dpk"
 
 [delphi.uninstall]
@@ -101,12 +105,14 @@ switches=CompilerSwitch, text
 output=OutputDir, path
 search-path=SearchPathCount/SearchPath#, paths, default=@package-folder
 all-platforms=AllPlattforms, bool(False|True), default=False
+english-library=EnglishLibrary, bool(False|True), default=False
 help=Compiles a DLL and installs it as an expert in the Delphi IDE. Delphi must be closed
 help.main=Project of the DLL (*.dpr)
 help.switches=Additional options of the compiler
 help.output=Folder for the result
 help.search-path=Folders for the Delphi search path. Without it, the folder of a package (.dpk) is used. [ ] = none
 help.all-platforms=true: for all platforms, not only the selected one
+help.english-library=true: English texts of the Delphi library, also if Delphi is installed in another language
 example=delphi.install-expert "expert.dpr"
 
 [delphi.searchpath]

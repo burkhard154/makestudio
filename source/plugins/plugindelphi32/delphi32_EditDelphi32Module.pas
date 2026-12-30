@@ -73,6 +73,7 @@ type
     Panel7: TPanel;
     cbAction: TComboBox;
     cbAllPlatforms: TCheckBox;
+    cbEnglishLibrary: TCheckBox;
     Button1: TButton;
     Button2: TButton;
     btRequires: TButton;
@@ -119,6 +120,7 @@ begin
     edCompilerSwitch.Text := M.CompilerSwitch;
     cbAction.ItemIndex := Ord(M.DMakAction);
     cbAllPlatforms.Checked := M.AllPlatforms;
+    cbEnglishLibrary.Checked := M.EnglishLibrary;
     ListDirectories.Lines.Clear;
     for I := 0 to M.SearchDirs.Count - 1 do
       ListDirectories.Lines.Add(M.SearchDirs[I]);
@@ -131,6 +133,7 @@ begin
       M.CompilerSwitch := edCompilerSwitch.Text;
       M.DMakAction := TDMakAction(cbAction.ItemIndex);
       M.AllPlatforms := cbAllPlatforms.Checked;
+      M.EnglishLibrary := cbEnglishLibrary.Visible and cbEnglishLibrary.Checked;
       M.SearchDirs.Clear;
       for I := 0 to ListDirectories.Lines.Count - 1 do
         M.SearchDirs.Add(ListDirectories.Lines[I]);
@@ -180,6 +183,8 @@ end;
 procedure TFormEditModule.DoUpdateControls;
 begin
   cbAllPlatforms.Visible := false;
+  cbEnglishLibrary.Visible := TDMakAction(cbAction.ItemIndex) in
+    [dmaRegDPK, dmaCompile, dmaRegisterDllExpert];
   lbCompilerswitch.Caption := strCompilerswitch;
 
   case TDMakAction(cbAction.ItemIndex) of

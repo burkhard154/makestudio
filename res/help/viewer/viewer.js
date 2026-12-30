@@ -52,7 +52,10 @@
   // The page without scripts, with links and pictures which work here
   function build(topic) {
     const doc = new DOMParser().parseFromString(topic.html || '', 'text/html');
-    doc.querySelectorAll('script, style, link, iframe, object, embed, form').forEach(e => e.remove());
+    doc.querySelectorAll('script, style, link, iframe, object, embed, form, base, meta').forEach(e => e.remove());
+    for (const e of doc.querySelectorAll('*')) {
+      for (const name of e.getAttributeNames()) if (/^on/i.test(name)) e.removeAttribute(name);
+    }
     const folder = topic.id.startsWith('makestudio/') ? 'makestudio' :
       topic.id.split('/').slice(0, 2).join('/');
     for (const a of doc.querySelectorAll('a[href]')) {

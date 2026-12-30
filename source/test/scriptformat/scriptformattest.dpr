@@ -342,7 +342,8 @@ begin
     'CheckExitCode=1|ReplaceVars=1|BatchLineCount=2|BatchLine1=a|BatchLine2=']);
   TestRead('delphi.install "a.dpk"', ['Delphi32.Module|' +
     'Filename=C:\scripts\test\a.dpk|Action=1|CompilerSwitch=|OutputDir=|' +
-    'SearchPathCount=1|SearchPath1=C:\scripts\test|AllPlattforms=False']);
+    'SearchPathCount=1|SearchPath1=C:\scripts\test|AllPlattforms=False|' +
+    'EnglishLibrary=False']);
   TestRead('delphi.searchpath ['#10'  "a"'#10'  "b" ]'#10'all-platforms: true',
     ['Delphi32.Module|Filename=|Action=7|CompilerSwitch=|OutputDir=|' +
     'SearchPathCount=2|SearchPath1=C:\scripts\test\a|' +

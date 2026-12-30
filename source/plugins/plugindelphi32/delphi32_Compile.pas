@@ -58,6 +58,7 @@ type
     FLastProcessOutput: string;
     FFirstError: string; // first error message of the compiler
     FAllPlatforms: Boolean;
+    FEnglishLibrary: Boolean;
     procedure SetDMakAction(Value: TDMakAction);
     function GetFilename: string;
     function GetOutputDir: string;
@@ -111,6 +112,8 @@ type
     property OutputDir: string read GetOutputDir write FOutputDir;
     property SearchDirs: TStringList read FSearchDirs write FSearchDirs;
     property AllPlatforms: Boolean read FAllPlatforms write SetAllPlatforms;
+    // Uses the English texts of the Delphi library, also in a translated Delphi
+    property EnglishLibrary: Boolean read FEnglishLibrary write FEnglishLibrary;
     property _DelphiFilename: String read GetRealDelphiFilename;
     property _OutputDir: String read GetRealOutputDir;
 
@@ -584,8 +587,9 @@ var
 
     pList := TStringList.Create;
     try
-      omParseString(GetDelphiLangPath, ';', pList, [omPoTrimFields, omPoNoEmptyFields, omPoRemPathDelim, omPoDequote,
-        omPoUniqueOnly]);
+      if not EnglishLibrary then
+        omParseString(GetDelphiLangPath, ';', pList, [omPoTrimFields, omPoNoEmptyFields, omPoRemPathDelim, omPoDequote,
+          omPoUniqueOnly]);
       omParseString(GetDelphiDCPPath, ';', pList, [omPoTrimFields, omPoNoEmptyFields, omPoRemPathDelim, omPoDequote,
         omPoUniqueOnly]);
       omParseString(GetDelphiSearchPath, ';', pList, [omPoTrimFields, omPoNoEmptyFields, omPoRemPathDelim, omPoDequote,
@@ -683,7 +687,7 @@ var
 
     pList := TStringList.Create;
     try
-      if GetLANGDIR <> '' then
+      if (GetLANGDIR <> '') and not EnglishLibrary then
         omParseString(GetDelphiLangPath, ';', pList, [omPoTrimFields, omPoNoEmptyFields, omPoRemPathDelim, omPoDequote,
           omPoUniqueOnly]);
       omParseString(GetDelphiDCPPath, ';', pList, [omPoTrimFields, omPoNoEmptyFields, omPoRemPathDelim, omPoDequote,
@@ -1256,6 +1260,8 @@ begin
     Result := CompilerSwitch
   else if ParamName = stdcAllPlatforms then
     Result := BoolToStr(AllPlatforms, True)
+  else if ParamName = stdcEnglishLibrary then
+    Result := BoolToStr(EnglishLibrary, True)
   else if ParamName = stdcOutputDir then
     Result := OutputDir
   else if ParamName = stdcSearchCount then
@@ -1285,6 +1291,8 @@ begin
     CompilerSwitch := Value
   else if ParamName = stdcAllPlatforms then
     AllPlatforms := StrToBool(Value)
+  else if ParamName = stdcEnglishLibrary then
+    EnglishLibrary := StrToBool(Value)
   else if ParamName = stdcOutputDir then
     OutputDir := Value
   else if ParamName = stdcSearchCount then
@@ -1320,15 +1328,17 @@ begin
     5:
       Result := stdcAllPlatforms;
   else
-    begin
+    // only if it is set, older versions do not know it
+    if EnglishLibrary and (Index = 6 + SearchDirs.Count) then
+      Result := stdcEnglishLibrary
+    else
       Result := Format(stdcSearchDirs, [Index - 5]);
-    end;
   end;
 end;
 
 function TDelphi32Module.Get_ParamCount: Integer;
 begin
-  Result := 6 + SearchDirs.Count;
+  Result := 6 + SearchDirs.Count + Ord(EnglishLibrary);
 end;
 
 function TDelphi32ModuleCallback.GetIdentifier: WideString;

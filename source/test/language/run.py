@@ -3,7 +3,7 @@
     python source/test/language/run.py <folder>
 
 The folder contains makestudio.exe, the plugins and languagetest.exe. For every
-language in bin/locale:
+language in res/locale:
 - all texts are translated and the placeholders are correct (localize/texts.py)
 - all forms can be created; nothing is cut off or overlaps, and no access key is
   used twice, if this is not so in English too
@@ -13,7 +13,6 @@ language in bin/locale:
 With --dialogs <folder> it only opens the dialogs of all commands and saves a
 picture of each one, for every language.
 """
-import filecmp
 import glob
 import filecmp
 import json

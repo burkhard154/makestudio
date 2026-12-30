@@ -39,9 +39,11 @@ mkdir ["..\bin" "..\lib" "output"]
 delphi.compile "..\source\framework\makestudio.dpr"
   switches: "-B -V- -DRELEASE -N..\..\lib"
   output: "..\bin"
+  english-library: true
 delphi.compile "..\source\framework\ms.dpr"
   switches: "-B -V- -DRELEASE -N..\..\lib"
   output: "..\bin"
+  english-library: true
 
 set PLUGINS = """
   [
@@ -67,6 +69,7 @@ for each PLUGIN in PLUGINS
   delphi.compile "..\source\plugins\%PLUGIN.file%"
     switches: "-B -V- -DRELEASE -N..\..\..\lib -U..\..\framework;..\..\..\thirdparty\delphizip;..\..\..\thirdparty\pascalscript\Source"
     output: "..\bin\plugins\%PLUGIN.name%"
+    english-library: true
 end
 
 batch-file "assemble.cmd"

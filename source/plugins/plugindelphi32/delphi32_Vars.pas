@@ -205,6 +205,7 @@ const
   stdcSearchDirs = 'SearchPath%d';
   stdcSearchCount = 'SearchPathCount';
   stdcAllPlatforms = 'AllPlattforms';
+  stdcEnglishLibrary = 'EnglishLibrary';
   stdcDelphiversion = 'Delphiversion';
   stdcBdsProjectsDir = 'BDSPROJECTSDIR';
   stdcBdsCommonDir = 'BDSCOMMONDIR';

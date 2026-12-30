@@ -72,7 +72,7 @@ resourcestring
 implementation
 
 uses
-  Winapi.Windows, Winapi.ShellAPI, System.SysUtils, System.Classes,
+  System.Math, Winapi.Windows, Winapi.ShellAPI, System.SysUtils, System.Classes,
   System.StrUtils, System.IOUtils, System.JSON, System.NetEncoding,
   System.RegularExpressions, System.Generics.Collections,
   System.Generics.Defaults, msLanguage, msProgramFolders, msProgram,
@@ -198,7 +198,7 @@ begin
   TArray.Sort<TPage>(Result, TComparer<TPage>.Construct(
     function(const A, B: TPage): Integer
     begin
-      Result := A.Order - B.Order;
+      Result := CompareValue(A.Order, B.Order);
       if Result = 0 then
         Result := AnsiCompareText(A.Title, B.Title);
     end));
