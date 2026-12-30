@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="order" content="120">
+<title>Umstieg von Version 4</title>
+</head>
+<body>
+<h1>Umstieg von Version 4</h1>
+<p>Die meisten Programme aus Version 4 laufen in Version 5 ohne Änderung. Sie müssen nichts umwandeln: <code>.jmk</code>-Dateien lassen sich weiter öffnen, bearbeiten, speichern und starten. Version 4 kann installiert bleiben, bis Sie alles geprüft haben.</p>
+<p>Handeln müssen Sie in diesen Fällen:</p>
+<ul>
+<li>Sie verwenden <a href="#plugins">eigene Plugins</a>.</li>
+<li>Ihre Programme rufen in Batch-Befehlen <a href="#bits">32-Bit-Programme</a> auf oder lesen die Registry.</li>
+<li>Eine Bedingung vergleicht mit <a href="#notequal">„ungleich“</a>.</li>
+<li>Sie verwenden JVCS.</li>
+</ul>
+<h2 id="steps">Schritt für Schritt</h2>
+<ol>
+<li><b>Installieren.</b> Das Setup legt Version 5 in <code>C:\Program Files</code> ab, Version 4 bleibt in <code>C:\Program Files (x86)</code>. Zum Ausprobieren ohne Installation nehmen Sie die <a href="index.html#portable">ZIP-Datei</a>.</li>
+<li><b>Ein Programm öffnen.</b> Nach der Installation öffnet ein Doppelklick auf eine <code>.jmk</code>-Datei Version 5. In Version 4 öffnen Sie sie über <b>File / Open</b>.</li>
+<li><b>Prüfen.</b> <b>Ausführen / Syntaxprüfung</b> (Strg+F9) startet nichts. Führen Sie das Programm danach einmal aus und sehen Sie die Fehler und Warnungen neben dem Protokoll an.</li>
+<li><b>Aufrufe ändern.</b> Zeitpläne, Batchdateien und Buildserver enthalten den Pfad von <code>ms.exe</code>. Er heißt jetzt <code>C:\Program Files\optiMEAS\MakeStudio\ms.exe</code>. <code>ms.exe Datei.jmk</code> funktioniert wie bisher, auch der Exitcode: 0 ist erfolgreich, 1 ein Fehler.</li>
+<li><b>Umwandeln, wenn Sie möchten.</b> Siehe <a href="#convert">Das neue Format</a>.</li>
+<li><b>Version 4 deinstallieren.</b> Installieren Sie danach Version 5 noch einmal, denn das Setup von Version 4 entfernt auch die Verknüpfung der <code>.jmk</code>-Dateien.</li>
+</ol>
+<h2 id="parallel">Beide Versionen nebeneinander</h2>
+<ul>
+<li>Beide verwenden dieselben Einstellungen, zum Beispiel die gewählte Delphi-Version und den Mailserver. Eine Änderung gilt für beide. Die ZIP-Datei hat eigene Einstellungen.</li>
+<li>Das Passwort für <a href="help:plugins/email">E-Mails</a> liegt in Version 5 verschlüsselt in Windows. Beim ersten Start wird es aus der Registry dorthin verschoben. Version 4 findet es dann nicht mehr, dort müssen Sie es neu eingeben. Die ZIP-Datei verschiebt nichts.</li>
+<li>Eine <code>.jmk</code>-Datei aus Version 5 läuft auch in Version 4, solange sie keine neuen Befehle enthält. <code>.ms</code>-Dateien kennt Version 4 nicht.</li>
+</ul>
+<h2 id="convert">Das neue Format</h2>
+<p>Eine <code>.ms</code>-Datei ist ein lesbares Skript. Es lässt sich in jedem Editor ändern, und in Git sieht man, was sich geändert hat. Wählen Sie den Dateityp in <b>Speichern unter</b> oder nehmen Sie die Befehlszeile:</p>
+<pre>ms.exe /convert C:\Build\build.jmk C:\Build\build.ms</pre>
+<p>So sieht ein umgewandeltes Programm aus:</p>
+<pre>makestudio 5
+
+delphi.version 12
+delphi.compile "hello.dpr"
+if CONFIG = "Release"
+  batch """
+    copy hello.exe release
+    """
+end</pre>
+<ul>
+<li>Die ursprüngliche Datei bleibt erhalten. Der umgewandelte Text wird wieder eingelesen und mit ihr verglichen, es geht also nichts verloren. Zurück geht es genauso.</li>
+<li>Eingebundene Programme müssen Sie nicht gleichzeitig umwandeln. Wenn Sie es tun, ändern Sie den Dateinamen in <b>Datei einbinden</b>.</li>
+<li>In <code>.ms</code>-Dateien beginnen relative Pfade beim Ordner des Skripts. Ein relativer Pfad aus einer <code>.jmk</code>-Datei wird unverändert übernommen, mit dem langen Namen des Parameters, und behält seine Bedeutung.</li>
+<li><b>Ansicht / Lesbares Skript</b> (F11) zeigt jedes Programm in diesem Format, auch ohne es umzuwandeln.</li>
+</ul>
+<h2 id="differences">Was sich anders verhält</h2>
+<h3 id="bits">64 Bit</h3>
+<p>Version 5 gibt es nur mit 64 Bit. Das betrifft vor allem Batch-Befehle:</p>
+<table>
+<tr><th></th><th>Version 4</th><th>Version 5</th></tr>
+<tr><td><code>%ProgramFiles%</code></td><td><code>C:\Program Files (x86)</code></td><td><code>C:\Program Files</code>. Der Ordner für 32 Bit ist <code>%ProgramFiles(x86)%</code>, das gilt in beiden Versionen</td></tr>
+<tr><td><code>C:\Windows\System32</code></td><td>Windows nimmt stattdessen <code>SysWOW64</code></td><td>Der echte Ordner mit 64 Bit. Programme mit 32 Bit liegen in <code>SysWOW64</code></td></tr>
+<tr><td><code>C:\Windows\Sysnative</code></td><td>Vorhanden</td><td>Nicht vorhanden, nehmen Sie <code>System32</code></td></tr>
+<tr><td><code>HKEY_LOCAL_MACHINE\Software</code> in Batch-Befehlen und Pascal Script</td><td>Werte der 32-Bit-Programme</td><td>Werte der 64-Bit-Programme. Die anderen stehen in <code>Software\WOW6432Node</code></td></tr>
+</table>
+<p>Die Delphi-Befehle berücksichtigen das selbst. COM-DLLs lassen sich mit 32 und mit 64 Bit registrieren.</p>
+<h3 id="notequal">„Ungleich“ in Bedingungen</h3>
+<p>In Version 4 war die Bedingung <code>&lt;&gt;</code> in <a href="program_control.html#if">if</a> und <code>while</code> nie erfüllt. In Version 5 funktioniert sie. Ein solches Programm führt jetzt also Befehle aus, die es bisher übersprungen hat. Sehen Sie sich diese Stellen an.</p>
+<h3 id="messages">Fehler und Warnungen</h3>
+<ul>
+<li>Die Befehle melden Fehler und Warnungen selbst. Sie stehen in einer Liste neben dem Protokoll und am Ende der Ausgabe von <code>ms.exe</code>, siehe <a href="error_handling.html#messages">Fehlerbehandlung</a>.</li>
+<li>Die Datei <code>makestudio.kwd</code> mit eigenen Suchwörtern entfällt. Für Programme, die ihre Fehler nur als Text ausgeben, gibt es <b>Fehler und Warnungen in der Ausgabe suchen</b>.</li>
+<li>Ob ein Batch-Befehl bei einem Exitcode ungleich 0 fehlschlägt, bleibt in vorhandenen Programmen, wie es war. In neuen ist es eingeschaltet.</li>
+<li>Lässt sich ein eingebundenes Programm nicht laden, endet das Programm mit einem Fehler.</li>
+</ul>
+<h3 id="removed">Entfallen</h3>
+<ul>
+<li><b>JVCS:</b> Nehmen Sie Git, zum Beispiel in einem Batch-Befehl. Ein Programm mit einem JVCS-Befehl lässt sich öffnen und endet dort mit einer Meldung. Passive Befehle stören nicht.</li>
+<li><b>Hilfe als <code>.chm</code>:</b> Diese Hilfe öffnet sich im Browser.</li>
+</ul>
+<h2 id="plugins">Eigene Plugins</h2>
+<p>Ein Plugin aus Version 4 hat 32 Bit und wird nicht geladen. Der Quellcode muss dafür meist nicht geändert werden.</p>
+<ol>
+<li>Bauen Sie es neu: in Delphi für Windows 64 Bit, in C# für <code>x64</code> oder <code>AnyCPU</code>.</li>
+<li>Kopieren Sie es in einen eigenen Ordner unter <code>plugins</code>, zum Beispiel <code>plugins\myplugin</code>. Direkt neben dem Programm wird es nicht mehr gefunden.</li>
+<li>Geben Sie den Befehlen <a href="plugins.html#commands">kurze Namen</a>. Das ist nicht nötig, macht <code>.ms</code>-Dateien aber viel lesbarer.</li>
+<li>Melden Sie Fehler mit <code>AddMessage</code> und speichern Sie Einstellungen mit <code>WriteSetting</code>, siehe <a href="plugin_interfaces.html#ijapplication2">Schnittstellen</a>. Ohne das läuft ein Plugin auch.</li>
+</ol>
+<p>Prüfen Sie im Quellcode, ob Zeiger oder Handles in <code>Integer</code> gespeichert werden und ob alle verwendeten DLLs 64 Bit haben. Ruft Ihr Plugin nur ein Programm oder Skript auf, reicht stattdessen eine <a href="extensions.html">Erweiterung</a> ohne DLL.</p>
+<h2 id="new">Was sich lohnt</h2>
+<table>
+<tr><th>Bisher</th><th>In Version 5</th></tr>
+<tr><td>Vor dem Start Variablen im Programm ändern</td><td><a href="commands.html#input">Eingaben</a>: Make Studio fragt danach, <code>ms.exe</code> nimmt sie als <code>NAME=Wert</code></td></tr>
+<tr><td>Ein Programm mehrmals kopieren</td><td><a href="program_control.html#foreach">for each</a> für Listen, Dateien und Ordner, <a href="program_control.html#run">Skript ausführen</a> mit eigenen Eingaben</td></tr>
+<tr><td>Passwörter im Programm oder in Batchdateien</td><td><a href="commands.html#secret">Passwort</a>: liegt verschlüsselt in Windows und steht in keinem Protokoll</td></tr>
+<tr><td>Ergebnisse über Dateien weitergeben</td><td>Ergebnis eines Befehls <a href="commands.html#saveresult">in einer Variablen speichern</a></td></tr>
+<tr><td>Python und PowerShell über Batch starten</td><td>Eigene <a href="commands.html#external">Befehle</a> mit Eingaben, Ergebnissen und Fehlermeldungen</td></tr>
+<tr><td>Zeitplan in Windows von Hand anlegen</td><td><a href="main_window.html#schedule">Zeitplan</a> mit Protokoll und Meldung bei Fehlern</td></tr>
+<tr><td>Für jeden eigenen Befehl ein Plugin schreiben</td><td><a href="extensions.html">Erweiterungen</a> aus Skripten, auch aus dem Katalog</td></tr>
+<tr><td></td><td><a href="commands.html#ai">KI als Befehl</a>, zum Beispiel um Angaben aus Rechnungen zu lesen</td></tr>
+</table>
+<h2 id="problems">Wenn etwas nicht geht</h2>
+<table>
+<tr><th>Was Sie sehen</th><th>Was zu tun ist</th></tr>
+<tr><td>„Es wurde für 32 Bit gebaut“</td><td>Das Plugin stammt aus Version 4, siehe <a href="#plugins">Eigene Plugins</a></td></tr>
+<tr><td>„Das Plugin oder die Erweiterung ... ist nicht installiert“</td><td>Ein eigenes Plugin fehlt oder liegt nicht unter <code>plugins</code>, oder es wurde bei der Installation abgewählt. Bei „jvcs“ siehe <a href="#removed">Entfallen</a></td></tr>
+<tr><td>Ein Batch-Befehl findet ein Programm nicht mehr</td><td>Meist zeigt <code>%ProgramFiles%</code> jetzt auf einen anderen Ordner, siehe <a href="#bits">64 Bit</a></td></tr>
+<tr><td>Ein Wert aus der Registry ist leer</td><td>Suchen Sie ihn in <code>Software\WOW6432Node</code></td></tr>
+<tr><td>Version 4 meldet „Too many End-Instructions in the sequence!“</td><td>Die Datei enthält Blöcke, die Version 4 nicht kennt, zum Beispiel <code>for each</code>. Öffnen Sie sie mit Version 5.</td></tr>
+<tr><td>Ein Doppelklick auf eine <code>.jmk</code>-Datei öffnet nichts mehr</td><td>Installieren Sie Version 5 noch einmal</td></tr>
+</table>
+</body>
+</html>

@@ -35,7 +35,7 @@ message "Signed: %THUMBPRINT%"
 | C++, also Qt | documented interface and an example, which is built and loaded before every release |
 
 - **C#** works with the .NET Framework 4, which is part of Windows. Before version 5 only plugins for 2.0 to 3.5 could be loaded. The example is in `source/examples/csharp`, its test in `source/test/csharpplugin`. DLLs for .NET 5 and later cannot be loaded, programs can be external plugins.
-- **64 bit:** Version 5 is a 64-bit program, so are the DLLs. Plugins of version 4 must be built again. If a plugin for 32 bit is found, the log says so. See [64-bit.md](../64-bit.md).
+- **64 bit:** Version 5 is a 64-bit program, so are the DLLs. Plugins of version 4 must be built again. If a plugin for 32 bit is found, the log says so. See [Upgrade from version 4](../../res/help/en/upgrade.html).
 - **Stable interface:** existing methods are never changed. New ones get a new interface, like `IJApplication5`.
 - **Tests:** `source/test/wizard` creates plugins with the templates of the wizard for Delphi and C#, builds them and runs their commands. `source/test/cppplugin` does the same with the example in `source/examples/cpp`.
 

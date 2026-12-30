@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="order" content="120">
+<title>Upgrade from version 4</title>
+</head>
+<body>
+<h1>Upgrade from version 4</h1>
+<p>Most programs of version 4 run in version 5 without a change. You do not have to convert anything: <code>.jmk</code> files can still be opened, edited, saved and run. Version 4 can stay installed until you have checked everything.</p>
+<p>You need to do something in these cases:</p>
+<ul>
+<li>You use <a href="#plugins">plugins of your own</a>.</li>
+<li>Your programs call <a href="#bits">32-bit programs</a> in batch commands or read the registry.</li>
+<li>A condition compares with <a href="#notequal">"not equal"</a>.</li>
+<li>You use JVCS.</li>
+</ul>
+<h2 id="steps">Step by step</h2>
+<ol>
+<li><b>Install it.</b> The setup installs version 5 in <code>C:\Program Files</code>, version 4 stays in <code>C:\Program Files (x86)</code>. To try it without an installation, use the <a href="index.html#portable">ZIP file</a>.</li>
+<li><b>Open a program.</b> After the installation, a double-click on a <code>.jmk</code> file opens version 5. In version 4 use <b>File / Open</b>.</li>
+<li><b>Check it.</b> <b>Run / Syntax Check</b> (Ctrl+F9) runs nothing. Then run the program once and look at the errors and warnings next to the logbook.</li>
+<li><b>Change the calls.</b> Schedules, batch files and build servers contain the path of <code>ms.exe</code>. It is now <code>C:\Program Files\optiMEAS\MakeStudio\ms.exe</code>. <code>ms.exe file.jmk</code> works as before, also the exit code: 0 is successful, 1 an error.</li>
+<li><b>Convert it if you like.</b> See <a href="#convert">The new format</a>.</li>
+<li><b>Uninstall version 4.</b> Install version 5 again afterwards, because the setup of version 4 also removes the link of the <code>.jmk</code> files.</li>
+</ol>
+<h2 id="parallel">Both versions side by side</h2>
+<ul>
+<li>Both use the same settings, for example the selected Delphi version and the mail server. A change applies to both. The ZIP file has its own settings.</li>
+<li>The password for <a href="help:plugins/email">e-mails</a> is encrypted in Windows in version 5. At the first start it is moved there from the registry. Version 4 does not find it any more, enter it there again. The ZIP file does not move anything.</li>
+<li>A <code>.jmk</code> file of version 5 also runs in version 4 as long as it contains no new commands. Version 4 does not know <code>.ms</code> files.</li>
+</ul>
+<h2 id="convert">The new format</h2>
+<p>A <code>.ms</code> file is a readable script. You can change it in every editor, and Git shows what has changed. Select the file type in <b>Save as</b> or use the command line:</p>
+<pre>ms.exe /convert C:\Build\build.jmk C:\Build\build.ms</pre>
+<p>This is a converted program:</p>
+<pre>makestudio 5
+
+delphi.version 12
+delphi.compile "hello.dpr"
+if CONFIG = "Release"
+  batch """
+    copy hello.exe release
+    """
+end</pre>
+<ul>
+<li>The original file stays. The converted text is read again and compared with it, so nothing gets lost. The other direction works in the same way.</li>
+<li>Included programs do not have to be converted at the same time. If you convert them, change the file name in <b>Include File</b>.</li>
+<li>In <code>.ms</code> files, relative paths start at the folder of the script. A relative path of a <code>.jmk</code> file is taken over unchanged, with the long name of the parameter, and keeps its meaning.</li>
+<li><b>View / Readable Script</b> (F11) shows every program in this format, also without converting it.</li>
+</ul>
+<h2 id="differences">What works differently</h2>
+<h3 id="bits">64 bit</h3>
+<p>Version 5 is only available with 64 bit. This mainly concerns batch commands:</p>
+<table>
+<tr><th></th><th>Version 4</th><th>Version 5</th></tr>
+<tr><td><code>%ProgramFiles%</code></td><td><code>C:\Program Files (x86)</code></td><td><code>C:\Program Files</code>. The folder for 32 bit is <code>%ProgramFiles(x86)%</code> in both versions</td></tr>
+<tr><td><code>C:\Windows\System32</code></td><td>Windows uses <code>SysWOW64</code> instead</td><td>The real folder with 64 bit. Programs with 32 bit are in <code>SysWOW64</code></td></tr>
+<tr><td><code>C:\Windows\Sysnative</code></td><td>Exists</td><td>Does not exist, use <code>System32</code></td></tr>
+<tr><td><code>HKEY_LOCAL_MACHINE\Software</code> in batch commands and Pascal Script</td><td>Values of the 32-bit programs</td><td>Values of the 64-bit programs. The others are in <code>Software\WOW6432Node</code></td></tr>
+</table>
+<p>The Delphi commands handle this themselves. COM DLLs can be registered with 32 and with 64 bit.</p>
+<h3 id="notequal">"Not equal" in conditions</h3>
+<p>In version 4, the condition <code>&lt;&gt;</code> in <a href="program_control.html#if">if</a> and <code>while</code> was never true. In version 5 it works. Such a program now executes commands which it has skipped so far. Look at these places.</p>
+<h3 id="messages">Errors and warnings</h3>
+<ul>
+<li>The commands report errors and warnings themselves. They are in a list next to the logbook and at the end of the output of <code>ms.exe</code>, see <a href="error_handling.html#messages">Error handling</a>.</li>
+<li>The file <code>makestudio.kwd</code> with your own keywords is not used any more. For programs which only print their errors as text there is <b>Find errors and warnings in the output</b>.</li>
+<li>Whether a batch command fails with an exit code other than 0 stays as it was in existing programs. In new ones it is switched on.</li>
+<li>If an included program cannot be loaded, the program ends with an error.</li>
+</ul>
+<h3 id="removed">Removed</h3>
+<ul>
+<li><b>JVCS:</b> Use Git, for example in a batch command. A program with a JVCS command can be opened and ends there with a message. Passive commands do not matter.</li>
+<li><b>Help as <code>.chm</code>:</b> This help opens in the browser.</li>
+</ul>
+<h2 id="plugins">Your own plugins</h2>
+<p>A plugin of version 4 has 32 bit and is not loaded. Usually the source code does not have to be changed.</p>
+<ol>
+<li>Build it again: in Delphi for Windows 64 bit, in C# for <code>x64</code> or <code>AnyCPU</code>.</li>
+<li>Copy it to a folder of its own below <code>plugins</code>, for example <code>plugins\myplugin</code>. It is no longer found directly next to the program.</li>
+<li>Give the commands <a href="plugins.html#commands">short names</a>. This is not necessary, but makes <code>.ms</code> files much easier to read.</li>
+<li>Report errors with <code>AddMessage</code> and store settings with <code>WriteSetting</code>, see <a href="plugin_interfaces.html#ijapplication2">Interfaces</a>. A plugin also works without it.</li>
+</ol>
+<p>Check in the source code if pointers or handles are stored in <code>Integer</code>, and if all DLLs it uses have 64 bit. If your plugin only calls a program or a script, an <a href="extensions.html">extension</a> without a DLL is enough.</p>
+<h2 id="new">What is worth using</h2>
+<table>
+<tr><th>Until now</th><th>In version 5</th></tr>
+<tr><td>Change variables in the program before the start</td><td><a href="commands.html#input">Inputs</a>: Make Studio asks for them, <code>ms.exe</code> takes them as <code>NAME=value</code></td></tr>
+<tr><td>Copy a program several times</td><td><a href="program_control.html#foreach">for each</a> for lists, files and folders, <a href="program_control.html#run">Run script</a> with its own inputs</td></tr>
+<tr><td>Passwords in the program or in batch files</td><td><a href="commands.html#secret">Password</a>: is encrypted in Windows and never appears in a log</td></tr>
+<tr><td>Pass on results in files</td><td><a href="commands.html#saveresult">Save the result</a> of a command in a variable</td></tr>
+<tr><td>Start Python and PowerShell with a batch command</td><td><a href="commands.html#external">Commands</a> with inputs, results and error messages</td></tr>
+<tr><td>Create a schedule in Windows by hand</td><td><a href="main_window.html#schedule">Schedule</a> with a log and a message after errors</td></tr>
+<tr><td>Write a plugin for every command of your own</td><td><a href="extensions.html">Extensions</a> made of scripts, also from the catalog</td></tr>
+<tr><td></td><td><a href="commands.html#ai">AI as a command</a>, for example to read data from invoices</td></tr>
+</table>
+<h2 id="problems">If something does not work</h2>
+<table>
+<tr><th>What you see</th><th>What to do</th></tr>
+<tr><td>"It was built for 32 bit"</td><td>The plugin is from version 4, see <a href="#plugins">Your own plugins</a></td></tr>
+<tr><td>"The plugin or extension ... is not installed"</td><td>A plugin of your own is missing or not below <code>plugins</code>, or it was not selected in the setup. For "jvcs" see <a href="#removed">Removed</a></td></tr>
+<tr><td>A batch command does not find a program any more</td><td>Usually <code>%ProgramFiles%</code> is a different folder now, see <a href="#bits">64 bit</a></td></tr>
+<tr><td>A value of the registry is empty</td><td>Look for it in <code>Software\WOW6432Node</code></td></tr>
+<tr><td>Version 4 reports "Too many End-Instructions in the sequence!"</td><td>The file contains blocks which version 4 does not know, for example <code>for each</code>. Open it with version 5.</td></tr>
+<tr><td>A double-click on a <code>.jmk</code> file does not open anything any more</td><td>Install version 5 again</td></tr>
+</table>
+</body>
+</html>
