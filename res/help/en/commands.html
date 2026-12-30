@@ -65,6 +65,7 @@
 <tr><td>Arguments</td><td>One per line, quotes are not necessary. Variables are replaced.</td></tr>
 <tr><td>Inputs</td><td>One per line: <code>NAME=value</code>. The program reads them from environment variables, for example <code>MS_NAME</code>. Variables are only replaced in these values, not in the code. This is also the way to pass a password.</td></tr>
 <tr><td>Results</td><td>One per line: <code>NAME=variable</code>. The program writes them as a JSON object to the file in the environment variable <code>MS_RESULTS</code>. If one is missing, the command fails.</td></tr>
+<tr><td>Find errors and warnings in the output</td><td>For programs that cannot report <a href="error_handling.html#messages">messages</a> themselves.</td></tr>
 <tr><td>Version</td><td>Python: the oldest possible version. PowerShell: 5.1 is part of Windows, 7 has to be installed.</td></tr>
 </table>
 <p>Python:</p>
@@ -74,6 +75,10 @@ with open(os.environ["MS_RESULTS"], "w") as f:
     json.dump({"LENGTH": len(name)}, f)</pre>
 <p>PowerShell:</p>
 <pre>@{ LENGTH = $env:MS_NAME.Length } | ConvertTo-Json | Set-Content $env:MS_RESULTS</pre>
+<p>For errors, warnings and hints in the list of messages, the program writes one JSON object per line to the file in <code>MS_MESSAGES</code>. <code>kind</code> is <code>error</code>, <code>warning</code> or <code>hint</code>; <code>code</code>, <code>file</code> and <code>line</code> are optional:</p>
+<pre>with open(os.environ["MS_MESSAGES"], "a") as f:
+    print(json.dumps({"kind": "warning", "text": "No name", "file": "data.csv", "line": 5}), file=f)</pre>
+<pre>@{ kind = "warning"; text = "No name" } | ConvertTo-Json -Compress | Add-Content $env:MS_MESSAGES</pre>
 <p>Every exit code except 0 is an error, the message is the last line of the error output. In PowerShell a failed command ends the code. <a href="#saveresult">Save result</a> saves the output.</p>
 <p>If the folder of the script contains a virtual environment <code>.venv</code>, Python uses it. Make Studio does not install Python or packages.</p>
 <h2 id="ai">Ask AI, Extract with AI</h2>

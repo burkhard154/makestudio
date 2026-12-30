@@ -117,7 +117,7 @@ procedure SetInnoSetupCompiler(Compiler: string);
 implementation
 
 uses
-  ComServ, StrUtils, msPluginErrors, msPluginResults, innosetup_Vars, innosetup_InnoSetupProjectEdit, Forms;
+  ComServ, msPluginMessages, StrUtils, msPluginErrors, msPluginResults, innosetup_Vars, innosetup_InnoSetupProjectEdit, Forms;
 
 const
   stdcSetupFileLine = 'Resulting Setup program filename is:'; //output of iscc.exe
@@ -377,6 +377,7 @@ procedure TPluginInnoSetupProject.CaptureOutput(const Line: WideString;
 begin
   Aborted := FCanceled;
   MakeStudio.LogMessage(Line);
+  AddToolMessage(MakeStudio, Line);
   //the path follows in the next line
   if FIsSetupFile then
     FSetupFile := Trim(Line);

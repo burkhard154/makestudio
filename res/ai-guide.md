@@ -114,6 +114,7 @@ program "git.exe"
 
 - `%NAME%` is not replaced in the code of python and powershell. Pass values with `inputs:`, the code reads them from environment variables with `MS_` in front.
 - Results are one JSON object in the file named by `MS_RESULTS`.
+- Warnings and errors are JSON lines in the file named by `MS_MESSAGES`: `{"kind": "warning", "text": "...", "file": "a.csv", "line": 5}`.
 - An exit code other than 0 is an error.
 - Programs cannot ask questions, their input is empty.
 - `python-file` and `powershell-file` run a file instead of code.
@@ -167,6 +168,8 @@ raise "File is missing"
 
 - In except, `%ErrorMessage%` contains the reason.
 - `raise` without a text passes on the error.
+- `warning "text"` adds a warning, the script continues. `warnings: errors` below a command lets it fail if it reports a warning.
+- After a run, `messages` contains the errors, warnings and hints with file and line. Read them instead of searching the log.
 - finally always runs.
 
 # extensions

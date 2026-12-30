@@ -193,6 +193,10 @@ msgstr "\"raise error\" ohne Meldung ist nur nach \"except\" erlaubt"
 msgid "\"true\" or \"false\" is expected instead of \"%s\""
 msgstr "Erwartet wird \"true\" oder \"false\" statt \"%s\""
 
+#: framework/msScriptFormat.pas
+msgid "\"warnings:\" can only be \"errors\""
+msgstr "„warnings:“ kann nur „errors“ sein"
+
 #: framework/msForEach.pas
 msgid "%d entries"
 msgstr "%d Einträge"
@@ -225,6 +229,10 @@ msgstr "%s (Standard)"
 #: framework/msExternal.pas
 msgid "%s (exit code %d)"
 msgstr "%s (Exitcode %d)"
+
+#: framework/msFrmLogbook.pas
+msgid "%s (handled)"
+msgstr "%s (behandelt)"
 
 #: framework/msHelpPages.pas
 msgid "%s (without quotes)"
@@ -281,6 +289,10 @@ msgstr "%s: „%s“ gibt es in der Erweiterung nicht, oder es ist kein Text"
 #: framework/msExtensions.pas
 msgid "%s: \"%s\" is not translated"
 msgstr "%s: „%s“ ist nicht übersetzt"
+
+#: framework/msProgram.pas
+msgid "%s: %d warning(s), they are errors for this command"
+msgstr "%s: %d Warnung(en), sie sind für diesen Befehl Fehler"
 
 #: plugins/pluginversion/SimpleRCVersionInfo.pas
 msgid "%s: Version \"%s\" is not valid!"
@@ -746,6 +758,10 @@ msgstr ""
 "\n"
 "Der Entwickler des Plugins schreibt sie. Der Code-Assistent im Menü Extras legt sie für ein neues Plugin an, und „ms /plugin commands“ schreibt einen Entwurf für ein vorhandenes. Eine Erweiterung braucht sie nicht, dort steht alles im Skript."
 
+#: framework/msExternal.pas
+msgid "A line of the file MS_MESSAGES is not a message as JSON: %s"
+msgstr "Eine Zeile der Datei MS_MESSAGES ist keine Meldung als JSON: %s"
+
 #: framework/msScriptFormat.pas
 msgid "A list in [ ] is expected"
 msgstr "Eine Liste in [ ] wird erwartet"
@@ -859,7 +875,6 @@ msgstr "Aktion: "
 msgid "Actual Directory"
 msgstr "Aktuelles Verzeichnis"
 
-#: framework/msEditKeywordsForm.dfm
 #: framework/msFrmRunListListbox.dfm
 #: framework/msMain.dfm
 #: plugins/plugineasybackup/EasyBackup_EditModule.dfm
@@ -969,6 +984,10 @@ msgstr "Adresse oder Ordner des Katalogs, leer für den öffentlichen:"
 #: plugins/pluginemail/email_plugin.commands
 msgid "Address, or several with commas"
 msgstr "Adresse, mehrere durch Kommas getrennt"
+
+#: framework/msCommandHelp.pas
+msgid "Adds a warning to the messages of the run, the script continues"
+msgstr "Fügt den Meldungen des Laufs eine Warnung hinzu, das Skript läuft weiter"
 
 #: plugins/plugindelphi32/delphi32_Plugin.commands
 msgid "Adds folders to the search path of Delphi. Delphi must be closed"
@@ -1357,7 +1376,6 @@ msgstr "Kann leer sein"
 #: framework/msEditIf.dfm
 #: framework/msEditInclude.dfm
 #: framework/msEditInput.dfm
-#: framework/msEditKeywordsForm.dfm
 #: framework/msEditNewExtension.dfm
 #: framework/msEditRaise.dfm
 #: framework/msEditRun.dfm
@@ -1424,10 +1442,6 @@ msgstr "Katalog"
 #: framework/msVarListInspect.dfm
 msgid "Category"
 msgstr "Kategorie"
-
-#: framework/msEditKeywordsForm.dfm
-msgid "Change"
-msgstr "Ändern"
 
 #: framework/msTour.pas
 msgid "Change a command"
@@ -1511,6 +1525,7 @@ msgstr "Code"
 msgid "Collapse all commands"
 msgstr "Alle Befehle einklappen"
 
+#: framework/msFrmLogbook.dfm
 #: framework/msFrmSelectCommandTypeByExt.dfm
 msgid "Command"
 msgstr "Befehl"
@@ -1678,6 +1693,10 @@ msgstr "Nach einem Fehler mit dem nächsten Eintrag weitermachen, am Ende fehlsc
 msgid "Continue with the next entry of \"for each %s\""
 msgstr "Weiter mit dem nächsten Eintrag von \"for each %s\""
 
+#: framework/msFrmLogbook.dfm
+msgid "Copies all messages to the clipboard"
+msgstr "Kopiert alle Meldungen in die Zwischenablage"
+
 #: plugins/pluginutils/utils_Plugin.commands
 msgid "Copies files, also with wildcards. Existing files are overwritten"
 msgstr "Kopiert Dateien, auch mit Platzhaltern. Vorhandene Dateien werden überschrieben"
@@ -1696,6 +1715,10 @@ msgstr "Alles kopieren"
 #: plugins/pluginutils/utils_EditCopyFilesModule.dfm
 msgid "Copy Files"
 msgstr "Dateien kopieren"
+
+#: framework/msFrmLogbook.dfm
+msgid "Copy messages"
+msgstr "Meldungen kopieren"
 
 #: plugins/plugineasybackup/EasyBackup_EditModule.dfm
 msgid "Copy only files which are newer than"
@@ -1942,7 +1965,6 @@ msgstr "Vorgabe:"
 msgid "Deinstall Package"
 msgstr "Package deinstallieren"
 
-#: framework/msEditKeywordsForm.dfm
 #: framework/msFrmRunListListbox.dfm
 #: framework/msMain.dfm
 #: plugins/plugineasybackup/EasyBackup_EditModule.dfm
@@ -2175,10 +2197,6 @@ msgstr "Verzeichnisse bearbeiten"
 #: framework/msMain.dfm
 msgid "Edit Item"
 msgstr "Eintrag bearbeiten"
-
-#: framework/msFrmLogbook.dfm
-msgid "Edit Keywords"
-msgstr "Schlüsselwörter bearbeiten"
 
 #: plugins/pluginversion/resourcesEditMultipleVersionResourceCommand.pas
 #: plugins/pluginversion/resources_Vars.pas
@@ -2734,9 +2752,18 @@ msgstr "Dateien, auch mit Platzhaltern, oder eine Variable mit einer Liste"
 msgid "Find"
 msgstr "Suchen"
 
+#: framework/msEditExternal.dfm
+msgid "Find &errors and warnings in the output"
+msgstr "Fehler und &Warnungen in der Ausgabe suchen"
+
 #: framework/msRunListEdit.dfm
 msgid "Find and Replace"
 msgstr "Suchen und Ersetzen"
+
+#: plugins/pluginutils/utils_EditBatchInternal.dfm
+#: plugins/pluginutils/utils_EditBatchModule.dfm
+msgid "Find errors and warnings in the output"
+msgstr "Fehler und Warnungen in der Ausgabe suchen"
 
 #: framework/msEditSetVariable.dfm
 msgid "Floating Point"
@@ -2846,10 +2873,6 @@ msgstr "Format:"
 #: plugins/plugindelphi32/delphi_AddComponentFolder.dfm
 msgid "Found and sorted Packages"
 msgstr "Gefundene und sortierte Packages"
-
-#: framework/msFrmLogbook.dfm
-msgid "Found keywords"
-msgstr "Gefundene Schlüsselwörter"
 
 #: framework/msEditSchedule.dfm
 msgid "Fri"
@@ -3295,15 +3318,6 @@ msgstr "Einstellungen trotzdem übernehmen?"
 msgid "Key"
 msgstr "Schlüssel"
 
-#: framework/msEditKeywordsForm.dfm
-msgid "Keyword"
-msgstr "Schlüsselwort"
-
-#: framework/msEditKeywordsForm.dfm
-#: framework/msFrmLogbook.dfm
-msgid "Keywords"
-msgstr "Schlüsselwörter"
-
 #: plugins/pluginhelpandmanual/helpandmanual_Plugin.commands
 msgid "Kind of the help. hlp only works with the versions 3 and 4"
 msgstr "Art der Hilfe. hlp geht nur mit den Versionen 3 und 4"
@@ -3351,6 +3365,10 @@ msgstr "Lizenz: %s"
 #: framework/msCommandHelp.pas
 msgid "Like ai.ask, but the AI returns certain values as JSON: sort messages, read values out of a text. Use them with %NAME.field% and if NAME.field = \"...\""
 msgstr "Wie ai.ask, aber die KI liefert bestimmte Werte als JSON: Nachrichten sortieren, Werte aus einem Text lesen. Verwenden Sie sie mit %NAME.field% und if NAME.field = \"...\""
+
+#: framework/msFrmLogbook.dfm
+msgid "Line"
+msgstr "Zeile"
 
 #: framework/msProgram.pas
 #: framework/msScriptFormat.pas
@@ -3542,6 +3560,7 @@ msgstr ""
 
 #: framework/msCommandHelp.pas
 #: framework/msEditRaise.dfm
+#: framework/msFrmLogbook.dfm
 msgid "Message"
 msgstr "Meldung"
 
@@ -3918,7 +3937,6 @@ msgstr "OK"
 #: framework/msEditIf.dfm
 #: framework/msEditInclude.dfm
 #: framework/msEditInput.dfm
-#: framework/msEditKeywordsForm.dfm
 #: framework/msEditRaise.dfm
 #: framework/msEditRun.dfm
 #: framework/msEditSaveLog.dfm
@@ -6331,6 +6349,10 @@ msgstr "Das Programm als Text"
 msgid "The program cannot be started: %s"
 msgstr "Das Programm kann nicht gestartet werden: %s"
 
+#: framework/msEditRaise.pas
+msgid "The program continues. The warning is shown in the list of messages. Variables can be used, for example %NAME%."
+msgstr "Das Programm läuft weiter. Die Warnung steht in der Meldungsliste. Variablen sind möglich, zum Beispiel %NAME%."
+
 #: framework/msExternal.pas
 msgid "The program did not return the result \"%s\""
 msgstr "Das Programm hat das Ergebnis „%s“ nicht geliefert"
@@ -6634,6 +6656,11 @@ msgstr "true: auch Dateien oder Ordner in Unterordnern"
 msgid "true: English texts of the Delphi library, also if Delphi is installed in another language"
 msgstr "true: englische Texte der Delphi-Bibliothek, auch wenn Delphi in einer anderen Sprache installiert ist"
 
+#: framework/msCommandHelp.pas
+#: plugins/pluginutils/utils_Plugin.commands
+msgid "true: errors and warnings are searched in the output, in the usual formats of compilers"
+msgstr "true: Fehler und Warnungen werden in der Ausgabe gesucht, in den üblichen Formaten von Compilern"
+
 #: plugins/plugindelphi32/delphi32_Plugin.commands
 msgid "true: for all platforms, not only the selected one"
 msgstr "true: für alle Plattformen, nicht nur die gewählte"
@@ -6907,10 +6934,15 @@ msgstr "Version, zum Beispiel 12 oder 13"
 msgid "Waiting for the answer of \"%s\"..."
 msgstr "Warten auf die Antwort von „%s“..."
 
+#: framework/msEditRaise.pas
 #: library.txt
 #: plugins/plugindialogs/dialogs_EditMsgBoxModule.dfm
 #: plugins/plugindialogs/dialogs_Vars.pas
 msgid "Warning"
+msgstr "Warnung"
+
+#: framework/msErrorHandling.pas
+msgid "warning"
 msgstr "Warnung"
 
 #: plugins/plugindelphi32/delphi32_Vars.pas
@@ -6920,6 +6952,14 @@ msgstr "WARNUNG: Die Konfigurationsdatei %s fehlt"
 #: plugins/plugindelphi32/delphi32_Vars.pas
 msgid "Warning: DCP file for %s not found"
 msgstr "Warnung: Die DCP-Datei für %s fehlt"
+
+#: framework/msFrmRunListListbox.dfm
+msgid "Warnings are errors"
+msgstr "Warnungen sind Fehler"
+
+#: framework/msProgram.pas
+msgid "warnings are errors"
+msgstr "Warnungen sind Fehler"
 
 #: framework/msScheduleList.pas
 msgid "was ended"

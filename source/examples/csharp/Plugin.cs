@@ -14,7 +14,7 @@ namespace jpl.example.csharp
     [ComVisible(true)]
     public class JMPlugin
     {
-        internal static IJApplication5 App;
+        internal static IJApplication6 App;
         internal static bool Canceled;
 
         public string Name { get { return "C# example"; } }
@@ -24,7 +24,7 @@ namespace jpl.example.csharp
         public int MajorVersion { get { return 1; } }
         public int MinorVersion { get { return 0; } }
 
-        public int RegisterPlugin(IJApplication5 application)
+        public int RegisterPlugin(IJApplication6 application)
         {
             App = application;
             App.AddCommandType("C# example", "Counts characters", "Examples",
@@ -65,6 +65,8 @@ namespace jpl.example.csharp
             if (value == "")
                 throw new ArgumentException("The text is empty");
             JMPlugin.App.LogMessage("Characters in \"" + value + "\": " + value.Length);
+            if (value.Trim() != value)
+                JMPlugin.App.AddMessage(MessageKind.Warning, "Spaces at the beginning or end are counted", "", "", 0);
             JMPlugin.App.SetResult(value.Length);
             return true;
         }

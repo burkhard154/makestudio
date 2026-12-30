@@ -36,6 +36,8 @@ type
     lbVersion: TLabel;
     edVersion: TEdit;
     cbVersion: TComboBox;
+    pnMessages: TPanel;
+    cbFindMessages: TCheckBox;
     pnButtons: TPanel;
     btOk: TButton;
     btCancel: TButton;
@@ -111,6 +113,7 @@ begin
 
   edFilename.Text := M.Filename;
   edVersion.Text := M.Version;
+  cbFindMessages.Checked := M.FindMessages;
   cbVersion.ItemIndex := 0;
   for I := 0 to High(PowerShellVersions) do
     if M.Version = PowerShellVersions[I] then
@@ -132,7 +135,7 @@ begin
   // only the code needs more space
   BorderStyle := bsDialog;
   NewHeight := pnFile.Height + pnInputs.Height + pnResults.Height +
-    pnButtons.Height;
+    pnMessages.Height + pnButtons.Height;
   if pnArguments.Visible then
     Inc(NewHeight, pnArguments.Height);
   if pnVersion.Visible then
@@ -153,6 +156,7 @@ begin
     M.Version := PowerShellVersions[cbVersion.ItemIndex];
   if mmInputs.Enabled then
     M.Inputs := TextToPairs(mmInputs.Lines, stdEditRunValue);
+  M.FindMessages := cbFindMessages.Checked;
   M.Results := TextToPairs(mmResults.Lines, stdEditRunVariable);
 end;
 

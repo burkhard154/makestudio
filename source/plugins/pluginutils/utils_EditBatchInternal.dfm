@@ -6,7 +6,7 @@ object FormEditBatchInternal: TFormEditBatchInternal
   Margins.Right = 5
   Margins.Bottom = 5
   Caption = 'Edit Batch command list'
-  ClientHeight = 776
+  ClientHeight = 816
   ClientWidth = 882
   Color = clBtnFace
   Font.Charset = DEFAULT_CHARSET
@@ -21,7 +21,7 @@ object FormEditBatchInternal: TFormEditBatchInternal
     Left = 0
     Top = 616
     Width = 882
-    Height = 160
+    Height = 200
     Margins.Left = 6
     Margins.Top = 6
     Margins.Right = 6
@@ -31,7 +31,7 @@ object FormEditBatchInternal: TFormEditBatchInternal
     TabOrder = 0
     object Button1: TButton
       Left = 15
-      Top = 99
+      Top = 139
       Width = 138
       Height = 46
       Margins.Left = 6
@@ -45,7 +45,7 @@ object FormEditBatchInternal: TFormEditBatchInternal
     end
     object Button2: TButton
       Left = 162
-      Top = 99
+      Top = 139
       Width = 140
       Height = 46
       Margins.Left = 6
@@ -59,7 +59,7 @@ object FormEditBatchInternal: TFormEditBatchInternal
     end
     object btImport: TButton
       Left = 311
-      Top = 99
+      Top = 139
       Width = 178
       Height = 46
       Margins.Left = 6
@@ -72,7 +72,7 @@ object FormEditBatchInternal: TFormEditBatchInternal
     end
     object btExport: TButton
       Left = 503
-      Top = 99
+      Top = 139
       Width = 178
       Height = 46
       Margins.Left = 6
@@ -106,6 +106,18 @@ object FormEditBatchInternal: TFormEditBatchInternal
       Margins.Bottom = 6
       Caption = 'An exit code other than 0 is an error'
       TabOrder = 5
+    end
+    object cbFindMessages: TCheckBox
+      Left = 30
+      Top = 95
+      Width = 548
+      Height = 32
+      Margins.Left = 6
+      Margins.Top = 6
+      Margins.Right = 6
+      Margins.Bottom = 6
+      Caption = 'Find errors and warnings in the output'
+      TabOrder = 6
     end
   end
   object Panel2: TPanel

@@ -63,6 +63,7 @@ type
     N2: TMenuItem;
     mnEdit: TMenuItem;
     mnIgnoreErrors: TMenuItem;
+    mnWarningsAreErrors: TMenuItem;
     mnSaveResult: TMenuItem;
     mnHelp: TMenuItem;
     ActionList1: TActionList;
@@ -77,6 +78,7 @@ type
     procedure mnDeleteClick(Sender: TObject);
     procedure mnEditClick(Sender: TObject);
     procedure mnIgnoreErrorsClick(Sender: TObject);
+    procedure mnWarningsAreErrorsClick(Sender: TObject);
     procedure mnSaveResultClick(Sender: TObject);
     procedure mnHelpClick(Sender: TObject);
     procedure ModuleListBoxClick(Sender: TObject);
@@ -442,6 +444,24 @@ begin
   Programhandler.Refresh;
 end;
 
+procedure TFormRunlistLisbox.mnWarningsAreErrorsClick(Sender: TObject);
+var
+  I: Integer;
+  Value: Boolean;
+begin
+  if not CanIgnoreErrors(Programhandler.Selected) then
+    Exit;
+
+  Value := not Programhandler.Selected.WarningsAreErrors;
+  for I := 0 to Programhandler.Count - 1 do
+    if ((Programhandler.Items[I] = Programhandler.Selected) or
+      Programhandler.Items[I].Selected) and
+      CanIgnoreErrors(Programhandler.Items[I]) then
+      Programhandler.Items[I].WarningsAreErrors := Value;
+  Programhandler.Modified := True;
+  Programhandler.Refresh;
+end;
+
 // A variable which is already set can always be removed
 function CanSaveResult(M: TCommand): Boolean;
 var
@@ -496,6 +516,9 @@ begin
   mnIgnoreErrors.Enabled := CanIgnoreErrors(Programhandler.Selected);
   mnIgnoreErrors.Checked := mnIgnoreErrors.Enabled and
     Programhandler.Selected.IgnoreExecutionError;
+  mnWarningsAreErrors.Enabled := mnIgnoreErrors.Enabled;
+  mnWarningsAreErrors.Checked := mnWarningsAreErrors.Enabled and
+    Programhandler.Selected.WarningsAreErrors;
   mnEdit.Enabled := Programhandler.Selected <> nil;
   mnCopy.Enabled := Programhandler.CanCopy;
   mnCut.Enabled := Programhandler.CanCopy;

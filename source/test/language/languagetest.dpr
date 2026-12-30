@@ -32,7 +32,7 @@ uses
   msAiServiceList, msApprovalList, msApproveRun, msAskInputs, msEditAi,
   msEditAiService, msEditComment, msEditDirectories, msEditErrorScript,
   msEditExternal, msEditFor, msEditForEach, msEditHead, msEditIf,
-  msEditInclude, msEditInput, msEditKeywordsForm, msEditNewExtension, msEditRaise, msEditRun,
+  msEditInclude, msEditInput, msEditNewExtension, msEditRaise, msEditRun,
   msEditSaveLog, msEditSchedule, msEditSecret, msEditSetVariable, msEditWhile,
   msFrmCommands, msFrmLogbook, msFrmSelectCommandTypeByExt, msInfo, msMain,
   msExtensionList, msRunListEdit, msScheduleList, msTour, msSecretList, msStoreSecret,
@@ -42,11 +42,11 @@ type
   THackControl = class(TControl);
 
 const
-  Forms: array [0 .. 32] of TFormClass = (TFormAiServiceList,
+  Forms: array [0 .. 31] of TFormClass = (TFormAiServiceList,
     TFormApprovalList, TFormApproveRun, TFormAskInputs, TFormEditAi,
     TFormEditAiService, TFormEditComment, TFormEditDirectories,
     TFormEditErrorScript, TFormEditExternal, TFormEditFor, TFormEditForEach,
-    TFormEditHead, TFormEditIf, TFormEditInclude, TFormEditInput, TFormKeywords,
+    TFormEditHead, TFormEditIf, TFormEditInclude, TFormEditInput,
     TFormEditRaise, TFormEditRun, TFormEditSaveLog, TFormEditSchedule,
     TFormEditSecret, TFormEditSetVariable, TFormEditWhile,
     TFormSelectCommandtypeByExt, TAboutBox, TFormExtensionList, TFormMemo,

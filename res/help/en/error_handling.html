@@ -30,6 +30,14 @@ end</pre>
 <h2 id="ignore">Ignore errors</h2>
 <p><b>Ignore errors</b> in the context menu of the program applies to a single command. The program continues if this command fails. The line is marked with "errors are ignored". The next command can check the variables below.</p>
 <p>If the error of a <code>for</code>, <code>for each</code> or <code>while</code> is ignored, the program continues after the <code>end</code> of the loop.</p>
+<h2 id="messages">Errors, warnings and hints</h2>
+<p>Commands report what went wrong themselves: Make Studio does not search the logbook for words. A command that fails always adds an error. Compilers and similar tools also report their warnings and hints, with file and line. The list beside the logbook shows all of them, an error is marked with "(handled)" if the program continued.</p>
+<ul>
+<li>Only the command decides whether it fails. A warning or an error message of a tool alone does not stop the program.</li>
+<li id="warningsareerrors"><b>Warnings are errors</b> in the context menu of the program changes this for a single command: it fails if it reports a warning.</li>
+<li id="warning"><b>warning</b> adds a warning of your own. The program continues.</li>
+<li>Python, PowerShell and other programs can report messages, see <a href="commands.html#external">Program, Python, PowerShell</a>. If a program cannot do that, <b>Find errors and warnings in the output</b> searches its output for the usual formats of compilers, for example <code>main.c:7:12: warning: unused variable</code>.</li>
+</ul>
 <h2 id="variables">Variables</h2>
 <table>
 <tr><th>Variable</th><th>Content</th></tr>
@@ -38,6 +46,7 @@ end</pre>
 <tr><td><code>ErrorCommand</code></td><td>Name of the command that failed</td></tr>
 <tr><td><code>ErrorLine</code></td><td>Line in the program</td></tr>
 <tr><td><code>ErrorFile</code></td><td>File name of the program or include file</td></tr>
+<tr><td><code>ErrorCount</code>, <code>WarningCount</code></td><td>Number of errors and warnings of the whole run, also of handled errors</td></tr>
 </table>
 <p>The variables are empty (<code>ErrorCode</code> and <code>ErrorLine</code> are 0) as long as there is no error. After an inner <code>try</code> block they describe the error of the outer block again.</p>
 <h2 id="old">Older versions</h2>

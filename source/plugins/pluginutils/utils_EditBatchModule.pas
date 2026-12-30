@@ -49,6 +49,7 @@ type
     Label1: TLabel;
     edFilename: TJvFilenameEdit;
     cbCheckExitCode: TCheckBox;
+    cbFindMessages: TCheckBox;
   private
     { Private-Deklarationen }
   public
@@ -68,11 +69,13 @@ begin
   try
     edFilename.FileName := M.BatchFile;
     cbCheckExitCode.Checked := M.CheckExitCode;
+    cbFindMessages.Checked := M.FindMessages;
     if ShowModal = mrOk then
     begin
       Result := True;
       M.BatchFile := edFilename.FileName;
       M.CheckExitCode := cbCheckExitCode.Checked;
+      M.FindMessages := cbFindMessages.Checked;
     end;
   finally
     Free;

@@ -19,6 +19,8 @@ function ReadInputs(const AFilename: string): TArray<TInputDescription>;
 // The same as JSON
 function DescribeScript(const AFilename: string): string;
 // Result of the last run, AError is used if the program was not started at all
+// Errors and warnings of the last run as text, one per line. '' = none
+function DescribeMessages: string;
 function DescribeRun(AProgram: TProgram; ASuccess: Boolean;
   const AError: string = ''): string;
 // The same for a program which was only checked, with files which are missing
@@ -39,10 +41,14 @@ function FindMissingFiles(const AFilename: string): TArray<TMissingFile>;
 implementation
 
 uses
-  System.JSON, System.Variants, System.StrUtils, msErrorHandling, msScriptFormat, msSecrets,
-  msGlobals, msJson;
+  System.Classes, System.JSON, System.Variants, System.StrUtils, msErrorHandling, msScriptFormat, msSecrets,
+  msGlobals, msJson, msMessages;
 
 resourcestring
+  stdMessageError = 'Error: %s';
+  stdMessageWarning = 'Warning: %s';
+  stdMessageHint = 'Hint: %s';
+  stdMessageMore = '%d more message(s)';
   stdRunCanceled = 'The program was canceled';
   stdFileMissing = 'The file "%s" does not exist';
 
@@ -316,6 +322,109 @@ begin
   end;
 end;
 
+const
+  // errors first, a compiler can report many hints
+  MaxDescribedMessages = 100;
+  MessageKinds: array [TRunMessageKind] of string = ('error', 'warning',
+    'hint');
+
+// The most important messages, in their order
+function SelectMessages: TArray<TRunMessage>;
+var
+  Kind: TRunMessageKind;
+  I, Count: Integer;
+  Selected: TArray<Boolean>;
+begin
+  Result := nil;
+  SetLength(Selected, RunMessageCount);
+  Count := 0;
+  for Kind := Low(Kind) to High(Kind) do
+    for I := 0 to RunMessageCount - 1 do
+      if (RunMessage(I).Kind = Kind) and (Count < MaxDescribedMessages) then
+      begin
+        Selected[I] := True;
+        Inc(Count);
+      end;
+  for I := 0 to High(Selected) do
+    if Selected[I] then
+      Result := Result + [RunMessage(I)];
+end;
+
+procedure AddMessages(ARoot: TJSONObject);
+var
+  Item: TJSONObject;
+  Items: TJSONArray;
+  M: TRunMessage;
+  Position: TProgramError;
+  Line: Integer;
+  Command: string;
+begin
+  ARoot.AddPair('errors', TJSONNumber.Create(RunMessageTotal(rmError)));
+  ARoot.AddPair('warnings', TJSONNumber.Create(RunMessageTotal(rmWarning)));
+  ARoot.AddPair('hints', TJSONNumber.Create(RunMessageTotal(rmHint)));
+  Items := TJSONArray.Create;
+  ARoot.AddPair('messages', Items);
+  Position.Clear;
+  Line := 0;
+  for M in SelectMessages do
+  begin
+    Item := TJSONObject.Create;
+    Items.AddElement(Item);
+    Item.AddPair('kind', MessageKinds[M.Kind]);
+    Item.AddPair('text', M.Text);
+    if M.Code <> '' then
+      Item.AddPair('code', M.Code);
+    if M.SourceFile <> '' then
+      Item.AddPair('source_file', M.SourceFile);
+    if M.SourceLine > 0 then
+      Item.AddPair('source_line', TJSONNumber.Create(M.SourceLine));
+    // many messages of the same command: the script is only read once
+    if (M.Script <> Position.Filename) or (M.Line <> Position.Line) or
+      (M.FileLine <> Position.FileLine) then
+    begin
+      Position.Clear;
+      Position.Filename := M.Script;
+      Position.Line := M.Line;
+      Position.FileLine := M.FileLine;
+      FindPosition(Position, Line, Command);
+    end;
+    if Command <> '' then
+      Item.AddPair('command', Command);
+    if Line > 0 then
+      Item.AddPair('line', TJSONNumber.Create(Line));
+    if M.Script <> '' then
+      Item.AddPair('file', MaskSecrets(ExpandFileName(M.Script)));
+    if M.IsHandled then
+      Item.AddPair('handled', TJSONBool.Create(True));
+  end;
+end;
+
+function DescribeMessages: string;
+const
+  Formats: array [TRunMessageKind] of string = (stdMessageError,
+    stdMessageWarning, stdMessageHint);
+var
+  Lines: TStringList;
+  M: TRunMessage;
+  More: Integer;
+begin
+  Lines := TStringList.Create;
+  try
+    More := RunMessageTotal(rmError) + RunMessageTotal(rmWarning);
+    for M in SelectMessages do
+      if M.Kind <> rmHint then
+      begin
+        Lines.Add(Format(Formats[M.Kind], [M.SourceText]));
+        Dec(More);
+      end;
+    if More > 0 then
+      Lines.Add(Format(stdMessageMore, [More]));
+    Result := Trim(Lines.Text);
+  finally
+    Lines.Free;
+  end;
+end;
+
 function DescribeRun(AProgram: TProgram; ASuccess: Boolean;
   const AError: string): string;
 var
@@ -351,6 +460,9 @@ begin
       end;
       if E.Code = 0 then
         E.Code := DefaultErrorCode;
+      // for example the script could not be read
+      if not HasOpenError then
+        AddErrorMessage(E, RunMessageCount);
       Error := TJSONObject.Create;
       Root.AddPair('error', Error);
       Error.AddPair('message', MaskSecrets(E.Message));
@@ -362,6 +474,7 @@ begin
       if E.Filename <> '' then
         Error.AddPair('file', MaskSecrets(ExpandFileName(E.Filename)));
     end;
+    AddMessages(Root);
     Result := JsonText(Root);
   finally
     Root.Free;

@@ -374,6 +374,12 @@ begin
   PopupNew.Popup(Mouse.CursorPos.X, Mouse.CursorPos.Y);
 end;
 
+// A message of the logbook was double-clicked
+procedure SelectMessageCommand(AIndex: Integer);
+begin
+  FormMain.ScriptViewSelectCommand(nil, AIndex);
+end;
+
 procedure TFormMain.FormCreate(Sender: TObject);
 begin
 {$IFDEF DELPHI10_UP}
@@ -398,6 +404,7 @@ begin
 
   // Create Logbook
   FormLogbook := TFormLogbook.Create(Application);
+  OnSelectCommand := SelectMessageCommand;
 
   // Load Plugins
   InitializeApplication;

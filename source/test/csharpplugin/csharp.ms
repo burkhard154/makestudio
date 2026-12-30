@@ -10,6 +10,8 @@ csharp.count
   result: LENGTH
 batch "echo length %LENGTH%"
   result: OUTPUT
+csharp.count
+  Text: " a"
 try
   csharp.count
     Text: ""

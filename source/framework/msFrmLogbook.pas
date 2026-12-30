@@ -40,7 +40,7 @@ unit msFrmLogbook;
 interface
 
 uses
-  Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms,
+  Windows, Messages, SysUtils, Classes, Math, Graphics, Controls, Forms,
   Dialogs, Menus, JvMenus, ImgList, ActnList, StdCtrls, ComCtrls, ExtCtrls,
   JvComponent, JvDockControlForm, msprogram, msglobals,
   JvEmbeddedForms, JvComponentBase, System.Actions, msLanguage;
@@ -49,18 +49,18 @@ type
   TFormLogbook = class(TLocalizedForm)
     Panel1: TPanel;
     Splitter1: TSplitter;
-    Panel2: TPanel;
-    ListFound: TListView;
+    pnMessages: TPanel;
+    lvMessages: TListView;
     Panel4: TPanel;
     Logbook: TMemo;
     SaveDialog1: TSaveDialog;
     ActionList1: TActionList;
-    acKeywords: TAction;
+    acCopyMessages: TAction;
     acSaveLogbook: TAction;
     acNewLogbook: TAction;
     ImageList2: TImageList;
     JvPopupMenu1: TJvPopupMenu;
-    Schlsselwrter1: TMenuItem;
+    mnCopyMessages: TMenuItem;
     JvPopupMenu2: TJvPopupMenu;
     Logbuchleeren1: TMenuItem;
     Logbuchspeichern1: TMenuItem;
@@ -72,25 +72,33 @@ type
     procedure FormCreate(Sender: TObject);
     procedure ToolButton4Click(Sender: TObject);
     procedure ToolButton1Click(Sender: TObject);
-    procedure acKeywordsExecute(Sender: TObject);
-    procedure ListFoundDblClick(Sender: TObject);
+    procedure acCopyMessagesExecute(Sender: TObject);
+    procedure lvMessagesClick(Sender: TObject);
+    procedure lvMessagesData(Sender: TObject; Item: TListItem);
+    procedure lvMessagesDblClick(Sender: TObject);
+    procedure lvMessagesKeyDown(Sender: TObject; var Key: Word;
+      Shift: TShiftState);
+    procedure lvMessagesResize(Sender: TObject);
     procedure acCopyTxtExecute(Sender: TObject);
   private
-    Keywords: TStringList;
+    FImages: TImageList;
+    FWasShown: Boolean; // the user can change the width
+    procedure LoadImages;
+    procedure ShowMessages;
+    procedure MessageChanged(AIndex: Integer);
+    procedure GoToLogLine(ALine: Integer);
   public
     constructor Create(AOwner: TComponent); override;
     destructor Destroy; override;
     procedure AddLogEntry(S: string);
     procedure AddLogEntryStrings(sl: TStrings);
     procedure ClearLogEntrys;
-    procedure BuildListFound;
-    procedure EditKeywords;
-    procedure LoadKeywords;
-    procedure SaveKeywords;
   end;
 
 var
   FormLogbook: TFormLogbook;
+  // index in the program
+  OnSelectCommand: procedure(AIndex: Integer) = nil;
 
 implementation
 
@@ -100,7 +108,20 @@ uses
   {$IFDEF DELPHI6_UP}
   DateUtils,
   {$ENDIF DELPHI6_UP}
-  msEditKeywordsForm, msUtils, msSecrets;
+  ShellAPI, CommCtrl, Clipbrd, msUtils, msSecrets, msMessages;
+
+resourcestring
+  stdMessageHandled = '%s (handled)';
+
+procedure FRunMessage(AIndex: Integer);
+begin
+  FormLogbook.MessageChanged(AIndex);
+end;
+
+function FLogLineCount: Integer;
+begin
+  Result := FormLogbook.Logbook.Lines.Count;
+end;
 
 procedure FAddLog(S: string);
 begin
@@ -152,7 +173,7 @@ end;
 constructor TFormLogbook.Create(AOwner: TComponent);
 begin
   inherited Create(AOwner);
-  Keywords := TStringList.Create;
+  LoadImages;
 
   //Logbook
   _AddLog := FAddLog;
@@ -162,6 +183,8 @@ begin
   _SaveLog := FSaveLog;
   ProgramAddLog := FAddLog;
   ProgramClearLog := FClearLog;
+  OnRunMessage := FRunMessage;
+  GetLogLineCount := FLogLineCount;
 end;
 
 destructor TFormLogbook.Destroy;
@@ -175,8 +198,8 @@ begin
   ProgramAddLog := nil;
   ProgramClearLog := nil;
 
-  SaveKeywords;
-  Keywords.Free;
+  OnRunMessage := nil;
+  GetLogLineCount := nil;
   inherited Destroy;
 end;
 
@@ -191,86 +214,184 @@ end;
 procedure TFormLogbook.ClearLogEntrys;
 begin
   Logbook.Clear;
-  ListFound.Items.Clear;
-end;
-
-procedure TFormLogbook.BuildListFound;
-var
-  I, K: Integer;
-  s1: string;
-  P: Integer;
-begin
-  ListFound.Items.Clear;
-  for K := 0 to Logbook.Lines.Count - 1 do
-  begin
-    s1 := UpperCase(Logbook.Lines[K]);
-    for I := 0 to Keywords.Count - 1 do
-    begin
-      P := Pos(Keywords[I], s1);
-      if P > 0 then
-      begin
-        with ListFound.Items.Add do
-        begin
-          Caption := IntToStr(K + 1) + ' - ' + Keywords[I];
-          SubItems.Add(Keywords[I]);
-          ImageIndex := 3;
-          StateIndex := ImageIndex;
-          Data := Pointer(Length(Logbook.Text) + P - 1);
-        end;
-      end;
-    end;
-  end;
+  // a script can clear the logbook too, its messages are still counted
+  if Programhandler.IsRun then
+    ForgetLogLines
+  else
+    ClearRunMessages;
 end;
 
 procedure TFormLogbook.AddLogEntry(S: string);
-var
-  I: Integer;
-  s1: string;
-  P: Integer;
 begin
-  S := MaskSecrets(S);
-  s1 := UpperCase(S);
-  for I := 0 to Keywords.Count - 1 do
-  begin
-    P := Pos(Keywords[I], s1);
-    if P > 0 then
-    begin
-      with ListFound.Items.Add do
-      begin
-        Caption := IntToStr(Logbook.Lines.Count + 1) + ' - ' + Keywords[I];
-        SubItems.Add(Keywords[I]);
-        ImageIndex := 3;
-        StateIndex := ImageIndex;
-        Data := Pointer(Length(Logbook.Text) + P - 1);
-      end;
-    end;
-  end;
-  Logbook.Lines.Add(S);
+  Logbook.Lines.Add(MaskSecrets(S));
   Logbook.SelStart := Length(Logbook.Text);
 end;
 
-procedure TFormLogbook.EditKeywords;
+// The symbols of Windows, in the order of TRunMessageKind
+procedure TFormLogbook.LoadImages;
+const
+  Icons: array [TRunMessageKind] of SHSTOCKICONID = (SIID_ERROR, SIID_WARNING,
+    SIID_INFO);
+var
+  Id: SHSTOCKICONID;
+  Info: SHSTOCKICONINFO;
+  Icon: TIcon;
 begin
-  DlgEditKeywords(Keywords);
-end;
-
-procedure TFormLogbook.LoadKeywords;
-begin
-  if FileExists(ChangeFileExt(Application.ExeName, '.kwd')) then
-    Keywords.LoadFromFile(ChangeFileExt(Application.ExeName, '.kwd'));
-end;
-
-procedure TFormLogbook.SaveKeywords;
-begin
+  FImages := TImageList.CreateSize(GetSystemMetrics(SM_CXSMICON),
+    GetSystemMetrics(SM_CYSMICON));
+  FImages.ColorDepth := cd32Bit;
+  // without this call the form would have to free it
+  InsertComponent(FImages);
+  Icon := TIcon.Create;
   try
-    Keywords.SaveToFile(ChangeFileExt(Application.ExeName, '.kwd'));
-  except
+    for Id in Icons do
+    begin
+      FillChar(Info, SizeOf(Info), 0);
+      Info.cbSize := SizeOf(Info);
+      if Succeeded(SHGetStockIconInfo(Id, SHGSI_ICON or SHGSI_SMALLICON, Info))
+      then
+      begin
+        Icon.Handle := Info.hIcon;
+        FImages.AddIcon(Icon);
+      end;
+    end;
+  finally
+    Icon.Free;
+  end;
+  lvMessages.SmallImages := FImages;
+end;
+
+procedure TFormLogbook.ShowMessages;
+var
+  IsAtEnd: Boolean;
+  Count: Integer;
+begin
+  Count := lvMessages.Items.Count;
+  IsAtEnd := (lvMessages.Selected = nil) and (RunMessageCount > Count);
+  lvMessages.Items.Count := RunMessageCount;
+  if pnMessages.Visible <> (RunMessageCount > 0) then
+  begin
+    if not FWasShown then
+      pnMessages.Width := Panel1.ClientWidth div 2;
+    FWasShown := True;
+    pnMessages.Visible := RunMessageCount > 0;
+    Splitter1.Visible := pnMessages.Visible;
+    // must be at the left side of the list
+    Splitter1.Left := pnMessages.Left - Splitter1.Width;
+    // while the list is hidden, its size can be an old one
+    if pnMessages.Visible then
+      lvMessagesResize(nil);
+  end;
+  if IsAtEnd then
+    lvMessages.Items[RunMessageCount - 1].MakeVisible(False);
+end;
+
+procedure TFormLogbook.MessageChanged(AIndex: Integer);
+begin
+  if AIndex < 0 then
+    lvMessages.Selected := nil;
+  if (AIndex >= 0) and (AIndex < lvMessages.Items.Count) then
+    lvMessages.UpdateItems(AIndex, AIndex)
+  else
+    ShowMessages;
+end;
+
+procedure TFormLogbook.lvMessagesData(Sender: TObject; Item: TListItem);
+var
+  M: TRunMessage;
+begin
+  if Item.Index >= RunMessageCount then
+    Exit;
+  M := RunMessage(Item.Index);
+  Item.Caption := StringReplace(M.SourceText, sLineBreak, ' ', [rfReplaceAll]);
+  if M.IsHandled then
+    Item.Caption := Format(stdMessageHandled, [Item.Caption]);
+  Item.ImageIndex := Ord(M.Kind);
+  Item.SubItems.Add(TranslateCaption(M.Command));
+  if M.MainLine > 0 then
+    Item.SubItems.Add(IntToStr(M.MainLine))
+  else
+    Item.SubItems.Add('');
+end;
+
+procedure TFormLogbook.lvMessagesResize(Sender: TObject);
+const
+  // of the columns behind the text, as in the form
+  Widths: array [1 .. 2] of Integer = (120, 45);
+var
+  I: Integer;
+begin
+  // While Windows creates the list, it has no columns yet. Reading the width
+  // then sets it to 0
+  if not lvMessages.HandleAllocated or
+    (Header_GetItemCount(ListView_GetHeader(lvMessages.Handle)) <
+    lvMessages.Columns.Count) then
+    Exit;
+  for I := Low(Widths) to High(Widths) do
+    if lvMessages.Columns[I].Width = 0 then
+      lvMessages.Columns[I].Width := ScaleValue(Widths[I]);
+  lvMessages.Columns[0].Width := Max(ScaleValue(150), lvMessages.ClientWidth -
+    lvMessages.Columns[1].Width - lvMessages.Columns[2].Width);
+end;
+
+procedure TFormLogbook.GoToLogLine(ALine: Integer);
+begin
+  if (ALine < 0) or (ALine >= Logbook.Lines.Count) then
+    Exit;
+  Logbook.SelStart := Logbook.Perform(EM_LINEINDEX, ALine, 0);
+  Logbook.SelLength := Length(Logbook.Lines[ALine]);
+  Logbook.Perform(EM_SCROLLCARET, 0, 0);
+end;
+
+procedure TFormLogbook.lvMessagesClick(Sender: TObject);
+begin
+  if (lvMessages.ItemIndex >= 0) and (lvMessages.ItemIndex < RunMessageCount)
+  then
+    GoToLogLine(RunMessage(lvMessages.ItemIndex).LogLine);
+end;
+
+// Selects the command. Of an included script it is the "include" command
+procedure TFormLogbook.lvMessagesDblClick(Sender: TObject);
+var
+  Line: Integer;
+begin
+  lvMessagesClick(Sender);
+  if (lvMessages.ItemIndex < 0) or (lvMessages.ItemIndex >= RunMessageCount)
+  then
+    Exit;
+  Line := RunMessage(lvMessages.ItemIndex).MainLine;
+  if (Line > 0) and (Line <= Programhandler.Count) and
+    not Programhandler.IsRun and Assigned(OnSelectCommand) then
+    OnSelectCommand(Line - 1);
+end;
+
+procedure TFormLogbook.lvMessagesKeyDown(Sender: TObject; var Key: Word;
+  Shift: TShiftState);
+begin
+  if Key = VK_RETURN then
+    lvMessagesDblClick(Sender)
+  else if (Key = Ord('C')) and (Shift = [ssCtrl]) then
+    acCopyMessages.Execute;
+end;
+
+procedure TFormLogbook.acCopyMessagesExecute(Sender: TObject);
+var
+  Lines: TStringList;
+  I: Integer;
+begin
+  Lines := TStringList.Create;
+  try
+    for I := 0 to RunMessageCount - 1 do
+      Lines.Add(RunMessage(I).SourceText);
+    Clipboard.AsText := Lines.Text;
+  finally
+    Lines.Free;
   end;
 end;
 
 procedure TFormLogbook.ToolButton4Click(Sender: TObject);
 begin
-  Logbook.Lines.Clear;
+  ClearLogEntrys;
 end;
 
 procedure TFormLogbook.ToolButton1Click(Sender: TObject);
@@ -287,26 +408,9 @@ begin
   Logbook.CopyToClipboard;
 end;
 
-procedure TFormLogbook.acKeywordsExecute(Sender: TObject);
-begin
-  EditKeywords;
-  BuildListFound;
-end;
-
-procedure TFormLogbook.ListFoundDblClick(Sender: TObject);
-begin
-  if ListFound.Selected <> nil then
-  begin
-    Logbook.SetFocus;
-    Logbook.SelStart := Integer(ListFound.Selected.Data);
-    Logbook.SelLength := Length(ListFound.Selected.SubItems[0]);
-  end;
-end;
-
 procedure TFormLogbook.FormCreate(Sender: TObject);
 begin
   ImageList2.GetIcon( 32, Icon);
-  LoadKeywords;
 end;
 
 end.

@@ -263,6 +263,7 @@ end;
 function RunProgram(AFilename, AInputDir: string): Boolean;
 var
   Files: TScriptFiles;
+  S: string;
 begin
   try
     CheckApproved(AFilename, Files);
@@ -281,6 +282,9 @@ begin
     Programhandler.InputDir := AInputDir;
     Result := Programhandler.LoadFromFile(AFilename) and Programhandler.Execute;
     SaveResult(DescribeRun(Programhandler, Result));
+    S := DescribeMessages;
+    if S <> '' then
+      ConsoleAddLog(sLineBreak + S);
     FinalizeApplication;
   finally
     FreeGlobals;

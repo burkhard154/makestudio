@@ -57,7 +57,7 @@ Existing files are not overwritten. The converter reads back every command and c
 - Longer text is written between two lines with `"""`. The indentation of the closing line is removed from every line. If the text contains `"""`, use more quotes outside.
 - Lists are written in `[ ]`, one entry per line, without comments inside.
 - Comments start with `#` on their own line.
-- `off` in front of a command disables it, `on-error: continue` ignores its errors, `caption: "..."` changes its caption.
+- `off` in front of a command disables it, `on-error: continue` ignores its errors, `warnings: errors` lets it fail if it reports a warning, `caption: "..."` changes its caption.
 - Relative paths start at the folder of the script. In all other texts `%SCRIPTDIR%` contains this folder.
 - `result: NAME` saves the result of a command in a variable, see [Results of commands](#results-of-commands).
 - Names are not case-sensitive.
@@ -316,12 +316,25 @@ program "tools\check.exe"
 - **Results** are written by the program to the file named in `MS_RESULTS`, as one JSON object. `results:` is a list of `"result" -> "variable"`, a missing one is an error. A list of texts becomes a list for `for each`, other lists and objects are saved as JSON text. Numbers with decimals are saved as text with a point.
 - `result: NAME` saves the output of the program, without its error messages.
 - **Errors:** every exit code except 0 is an error. The message is the last line of the error output.
+- **Messages:** for errors, warnings and hints in the list of messages, the program writes one JSON object per line to the file named in `MS_MESSAGES`: `{"kind": "warning", "text": "No name", "code": "W1", "file": "data.csv", "line": 5}`. Only `text` is necessary, `kind` is `error`, `warning` or `hint`. In PowerShell use `ConvertTo-Json -Compress`. `find-messages: true` searches the output for the usual formats of compilers instead, for programs which cannot do this. Messages do not decide whether the command fails.
 - The current folder is the folder of the script. A `program` without a folder in its name is searched there and in the `PATH`, others are relative to the script. Batch files need `batch-file`.
 - UTF-8 output is recognized. Programs cannot ask questions, their input is empty. If you stop the script, the program and all programs started by it are stopped too.
 
 `python` uses the virtual environment `.venv` in the folder of the script. Without one, it uses the newest Python 3 of the launcher `py`, then the ones in the `PATH`. `version:` is the oldest possible version. Make Studio does not install Python or packages.
 
 `powershell` is Windows PowerShell 5.1 with 64 bit, `version: 7` uses PowerShell 7. A failed command ends the code with an error, for example `Get-Item` of a missing file. If the last program started by the code failed, its exit code is an error too, `exit 0` at the end prevents this. Profiles are not loaded.
+
+### Warnings
+
+```
+if FILES = 0
+  warning "There are no new files"
+end
+delphi.compile "app.dpr"
+  warnings: errors
+```
+
+`warning` adds a warning to the messages, the script continues. The variables `ErrorCount` and `WarningCount` contain the numbers of the run up to now. See [error-handling.md](error-handling.md#messages).
 
 ### AI
 
@@ -414,11 +427,28 @@ What it does not protect against:
     "command": "delphi.compile",
     "line": 9,
     "file": "C:\\project\\build.ms"
-  }
+  },
+  "errors": 1,
+  "warnings": 0,
+  "hints": 0,
+  "messages": [
+    {
+      "kind": "error",
+      "text": "Undeclared identifier: 'Foo'",
+      "code": "E2003",
+      "source_file": "Unit1.pas",
+      "source_line": 12,
+      "command": "delphi.compile",
+      "line": 9,
+      "file": "C:\\project\\build.ms"
+    }
+  ]
 }
 ```
 
 After a successful run, `results` contains the described results and `error` is missing. `line` is the line in the file, `ErrorLine` in a script is the number of the command. If a file cannot be read, both are the line in the file.
+
+`messages` contains up to 100 messages, errors first if there are more. `source_file` and `source_line` are the place the tool reports, `file` and `line` the command. An error after which the script continued has `"handled": true`.
 
 `/describe` writes the inputs, the results and the names of the passwords as JSON to the output, without running the script and without loading plugins. `/check` loads the script and reports syntax errors and unknown commands as `file(line): message`. Scripts which are started with `include` or `run` are not checked. The exit code is 1 if there is an error.
 

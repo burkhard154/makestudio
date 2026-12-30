@@ -105,7 +105,7 @@ After it, all commands are possible, also the ones of other extensions. `use "..
 
 With `ms <file> /unattended`, and in a [scheduled run](schedule.md), the environment variable `MS_UNATTENDED` has the value `1`. Then nobody can answer a question. Do not open a window, end with an error which says what is missing.
 
-Make Studio closes message boxes of DLL extensions itself, and the command fails. A form of your own is not closed. In Delphi, call `CannotAsk` of `msExtensionErrors.pas` before you show it.
+Make Studio closes message boxes of plugins itself, and the command fails. A form of your own is not closed. In Delphi, call `CannotAsk` of `msPluginErrors.pas` before you show it.
 
 ## Python and PowerShell
 
@@ -130,6 +130,7 @@ $file = Get-Item $env:MS_FILE
 - A result can be a text, a number, a list or an object. A list of texts can be used with `for each`, objects with `%NAME.value%`.
 - Every exit code except 0 is an error, the message is the last line of the error output. In Python: `sys.exit("The file is empty")`.
 - PowerShell is version 5.1, except with `version: 7`.
+- For warnings and further errors, write JSON lines to the file in `MS_MESSAGES`, see [Other programs](script-format.md#other-programs). In a script, use `warning`.
 - If the folder of the extension contains `.venv`, Python uses it. Make Studio does not install packages, write in the README what is needed.
 
 Other programs work the same way with [`program`](script-format.md#other-programs).

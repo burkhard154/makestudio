@@ -78,6 +78,7 @@ const
   stdcBatchLineCount = 'BatchLineCount';
   stdcReplaceVars = 'ReplaceVars';
   stdcCheckExitCode = 'CheckExitCode';
+  stdcFindMessages = 'FindMessages';
   stdcProjects = 'Directory%d';
   stdcSource = 'Source%d';
   stdcTarget = 'Target%d';

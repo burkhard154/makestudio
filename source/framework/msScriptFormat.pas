@@ -55,6 +55,7 @@ type
     Identifier: string;
     Disabled: Boolean;
     IgnoreError: Boolean;
+    WarningsAreErrors: Boolean;
     SaveResult: string; // variable for the result of the command
     HasCaption: Boolean;
     Caption: string;
@@ -246,6 +247,7 @@ resourcestring
   stdScriptErrPair = 'Expected: "source" -> "target"';
   stdScriptErrNoResult = 'The command "%s" has no result';
   stdScriptErrOnError = '"on-error:" can only be "continue"';
+  stdScriptErrWarnings = '"warnings:" can only be "errors"';
   stdScriptErrName = 'The name of a variable is expected';
   stdScriptErrOperator = 'Unknown operator "%s"';
   stdScriptErrExpected = '"%s" is expected';
@@ -341,6 +343,7 @@ const
     '[finally]'#10'type=block.finally'#10 +
     '[raise]'#10'type=command.raise'#10'main=Message, text'#10 +
     'code=Code, int, default=1'#10 +
+    '[warning]'#10'type=command.warning'#10'main=Message, text'#10 +
     '[description]'#10'type=command.description'#10'main=Value, text'#10 +
     '[use]'#10'type=command.use'#10'main=Filename, path'#10 +
     '[include]'#10'type=block.include'#10'main=Filename, path'#10 +
@@ -351,26 +354,31 @@ const
     'arguments=ArgumentCount/Argument#, texts'#10 +
     'inputs=InputCount/InputName#/InputValue#, text-pairs'#10 +
     'results=ResultCount/ResultName#/ResultVariable#, text-pairs'#10 +
+    'find-messages=FindMessages, bool(0|1), default=0'#10 +
     'result=Output of the program'#10 +
     '[python]'#10'type=command.python'#10'main=CodeLineCount/CodeLine#, lines'#10 +
     'version=Version, text, default='#10 +
     'inputs=InputCount/InputName#/InputValue#, text-pairs'#10 +
     'results=ResultCount/ResultName#/ResultVariable#, text-pairs'#10 +
+    'find-messages=FindMessages, bool(0|1), default=0'#10 +
     'result=Output of the program'#10 +
     '[python-file]'#10'type=command.pythonfile'#10'main=Filename, path'#10 +
     'version=Version, text, default='#10 +
     'inputs=InputCount/InputName#/InputValue#, text-pairs'#10 +
     'results=ResultCount/ResultName#/ResultVariable#, text-pairs'#10 +
+    'find-messages=FindMessages, bool(0|1), default=0'#10 +
     'result=Output of the program'#10 +
     '[powershell]'#10'type=command.powershell'#10'main=CodeLineCount/CodeLine#, lines'#10 +
     'version=Version, int, default=5'#10 +
     'inputs=InputCount/InputName#/InputValue#, text-pairs'#10 +
     'results=ResultCount/ResultName#/ResultVariable#, text-pairs'#10 +
+    'find-messages=FindMessages, bool(0|1), default=0'#10 +
     'result=Output of the program'#10 +
     '[powershell-file]'#10'type=command.powershellfile'#10'main=Filename, path'#10 +
     'version=Version, int, default=5'#10 +
     'inputs=InputCount/InputName#/InputValue#, text-pairs'#10 +
     'results=ResultCount/ResultName#/ResultVariable#, text-pairs'#10 +
+    'find-messages=FindMessages, bool(0|1), default=0'#10 +
     'result=Output of the program'#10 +
     '[ai.ask]'#10'type=command.aiask'#10 +
     'main=TaskLineCount/TaskLine#, text-lines'#10 +
@@ -1301,6 +1309,7 @@ var
 begin
   Result := SameText(A.Identifier, B.Identifier) and
     (A.Disabled = B.Disabled) and (A.IgnoreError = B.IgnoreError) and
+    (A.WarningsAreErrors = B.WarningsAreErrors) and
     (A.SaveResult = B.SaveResult) and
     (NeedsCaption(ADescription, A) = NeedsCaption(ADescription, B));
   if Result and NeedsCaption(ADescription, A) then
@@ -1417,6 +1426,8 @@ begin
           Command.Disabled := StrToBoolDef(S, False)
         else if SameText(Name, 'IgnoreError') then
           Command.IgnoreError := StrToBoolDef(S, False)
+        else if SameText(Name, 'WarningsAreErrors') then
+          Command.WarningsAreErrors := StrToBoolDef(S, False)
         else if SameText(Name, 'SaveResult') then
           Command.SaveResult := Trim(S)
         else
@@ -1456,6 +1467,8 @@ begin
     ALines.Add('  Ignore=' + IfThen(Command.Disabled, '1', '0'));
     if Command.IgnoreError then
       ALines.Add('  IgnoreError=1');
+    if Command.WarningsAreErrors then
+      ALines.Add('  WarningsAreErrors=1');
     if Command.SaveResult <> '' then
       ALines.Add('  SaveResult=' + Command.SaveResult);
     for P in Command.Params do
@@ -1779,6 +1792,8 @@ begin
       IndentLines(RenderText(ACommand.Caption));
   if ACommand.IgnoreError then
     Result := Result + #10'  on-error: continue';
+  if ACommand.WarningsAreErrors then
+    Result := Result + #10'  warnings: errors';
   if ACommand.SaveResult <> '' then
     Result := Result + #10'  result: ' + ACommand.SaveResult;
 end;
@@ -1832,7 +1847,8 @@ end;
 function WriteOriginal(ACommand: TScriptCommand;
   AExtension: TCommandDescription = nil): string;
 const
-  Settings: array [0 .. 2] of string = ('caption', 'on-error', 'result');
+  Settings: array [0 .. 3] of string = ('caption', 'on-error', 'result',
+    'warnings');
 
   function NameText(const S: string): string;
   begin
@@ -2687,6 +2703,14 @@ begin
     if not SameText(ReadValue.Text, 'continue') then
       Error(stdScriptErrOnError);
     FCurrent.IgnoreError := True;
+  end
+  else if not AIsQuoted and SameText(AName, 'warnings') then
+  begin
+    if FCurrent.WarningsAreErrors then
+      Error(Format(stdScriptErrTwice, [AName]));
+    if not SameText(ReadValue.Text, 'errors') then
+      Error(stdScriptErrWarnings);
+    FCurrent.WarningsAreErrors := True;
   end
   else if not AIsQuoted and SameText(AName, 'caption') then
   begin

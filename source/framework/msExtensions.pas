@@ -155,8 +155,8 @@ end;
 procedure AddParams(AExtension: TExtensionDescription);
 const
   // see TScriptReader.ReadParam
-  Settings: array [0 .. 3] of string = ('result', 'results', 'on-error',
-    'caption');
+  Settings: array [0 .. 4] of string = ('result', 'results', 'on-error',
+    'caption', 'warnings');
 var
   D: TInputDescription;
   P, Other: TParamDescription;

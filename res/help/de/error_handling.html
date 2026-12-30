@@ -30,6 +30,14 @@ end</pre>
 <h2 id="ignore">Fehler ignorieren</h2>
 <p><b>Fehler ignorieren</b> im Kontextmenü des Programms gilt für einen einzelnen Befehl. Schlägt er fehl, läuft das Programm weiter. Die Zeile ist entsprechend markiert. Der nächste Befehl kann die folgenden Variablen prüfen.</p>
 <p>Wird der Fehler eines <code>for</code>, <code>for each</code> oder <code>while</code> ignoriert, läuft das Programm nach dem <code>end</code> der Schleife weiter.</p>
+<h2 id="messages">Fehler, Warnungen und Hinweise</h2>
+<p>Die Befehle melden selbst, was schiefgegangen ist: Make Studio durchsucht das Protokoll nicht nach Wörtern. Ein fehlgeschlagener Befehl ergibt immer einen Fehler. Compiler und ähnliche Werkzeuge melden auch ihre Warnungen und Hinweise, mit Datei und Zeile. Die Liste neben dem Protokoll zeigt sie alle, ein Fehler ist mit „(behandelt)“ markiert, wenn das Programm weitergelaufen ist.</p>
+<ul>
+<li>Nur der Befehl entscheidet, ob er fehlschlägt. Eine Warnung oder eine Fehlermeldung eines Werkzeugs allein beendet das Programm nicht.</li>
+<li id="warningsareerrors"><b>Warnungen sind Fehler</b> im Kontextmenü des Programms ändert das für einen einzelnen Befehl: Er schlägt fehl, wenn er eine Warnung meldet.</li>
+<li id="warning"><b>Warnung</b> fügt eine eigene Warnung hinzu. Das Programm läuft weiter.</li>
+<li>Python, PowerShell und andere Programme können Meldungen übergeben, siehe <a href="commands.html#external">Programm, Python, PowerShell</a>. Kann ein Programm das nicht, sucht <b>Fehler und Warnungen in der Ausgabe suchen</b> dort nach den üblichen Formaten von Compilern, zum Beispiel <code>main.c:7:12: warning: unused variable</code>.</li>
+</ul>
 <h2 id="variables">Variablen</h2>
 <table>
 <tr><th>Variable</th><th>Inhalt</th></tr>
@@ -38,6 +46,7 @@ end</pre>
 <tr><td><code>ErrorCommand</code></td><td>Name des Befehls, der fehlgeschlagen ist</td></tr>
 <tr><td><code>ErrorLine</code></td><td>Zeile im Programm</td></tr>
 <tr><td><code>ErrorFile</code></td><td>Dateiname des Programms oder des eingebundenen Programms</td></tr>
+<tr><td><code>ErrorCount</code>, <code>WarningCount</code></td><td>Anzahl der Fehler und Warnungen im ganzen Lauf, auch der behandelten Fehler</td></tr>
 </table>
 <p>Solange es keinen Fehler gibt, sind die Variablen leer (<code>ErrorCode</code> und <code>ErrorLine</code> sind 0). Nach einem inneren <code>try</code>-Block beschreiben sie wieder den Fehler des äußeren.</p>
 <h2 id="old">Ältere Versionen</h2>

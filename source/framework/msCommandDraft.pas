@@ -48,8 +48,9 @@ const
     '; Param1, Param2...: files=Count/Param#, texts or paths'#13#10;
   Guide = 'doc/plugins.md';
   // have a meaning of their own in the file or in a script
-  UsedNames: array [0 .. 10] of string = ('type', 'main', 'fixed', 'hidden',
-    'help', 'example', 'result', 'results', 'caption', 'on-error', 'end');
+  UsedNames: array [0 .. 11] of string = ('type', 'main', 'fixed', 'hidden',
+    'help', 'example', 'result', 'results', 'caption', 'on-error',
+    'warnings', 'end');
 
 type
   TDraftParam = record

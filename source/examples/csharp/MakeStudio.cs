@@ -13,13 +13,15 @@ namespace MakeStudio
 {
     public enum MakeKind { Gui = 0, CommandLine = 1, Server = 2 }
 
+    public enum MessageKind { Error = 0, Warning = 1, Hint = 2 }
+
     public enum VarType { String = 0, Bool = 1, Integer = 2, Float = 3, Dispatch = 4 }
 
     /// <summary>Make Studio 5. Older versions only know some of the methods,
     /// they are not supported by this declaration.</summary>
-    [ComImport, Guid("A4D2C7E1-6B35-4F09-9C8E-51B7F3E0D926")]
+    [ComImport, Guid("D95C1F38-7E42-4A6B-B0D3-2C8F64A1E957")]
     [InterfaceType(ComInterfaceType.InterfaceIsDual)]
-    public interface IJApplication5
+    public interface IJApplication6
     {
         bool LoadFromFile(string filename);
         void Run();
@@ -59,6 +61,10 @@ namespace MakeStudio
         /// <summary>For text which is written to a file: passwords are not
         /// replaced, the next program gets them as environment variables.</summary>
         string ReplaceVarsExceptSecrets(string text);
+        // IJApplication6
+        /// <summary>For the list of messages. An error does not stop the
+        /// script, for this ExecuteItem returns false or throws.</summary>
+        void AddMessage(MessageKind kind, string text, string code, string filename, int line);
     }
 
     [ComImport, Guid("08E22200-8DFB-4F72-A339-DB2DDB258FE8")]

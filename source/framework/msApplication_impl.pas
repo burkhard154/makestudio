@@ -54,7 +54,7 @@ uses
 
 type
   TJApplication = class(TAutoObject, IJApplication, IJApplication2,
-    IJApplication3, IJApplication4, IJApplication5)
+    IJApplication3, IJApplication4, IJApplication5, IJApplication6)
   private
     FAbortExec: Boolean;
     FExecCallback: IExecCallback;
@@ -90,6 +90,8 @@ type
     function Get_ResultWanted: WordBool; safecall;
     procedure SetResult(Value: OleVariant); safecall;
     function ReplaceVarsExceptSecrets(const Text: WideString): WideString; safecall;
+    procedure AddMessage(Kind: EMessageKind; const Text: WideString;
+      const Code: WideString; const Filename: WideString; Line: Integer); safecall;
 
     property ApplicationRegKey: WideString read Get_ApplicationRegKey;
     property ApplicationDataFolder: WideString read Get_ApplicationDataFolder;
@@ -109,7 +111,7 @@ implementation
 
 uses
   Classes, ComServ, Forms, msGlobals, msMain, msProgram,
-  msUtils, msResources, msVarHandler, msHelpPages, msCommandResult, msErrorHandling, msSecrets,
+  msUtils, msResources, msVarHandler, msHelpPages, msCommandResult, msErrorHandling, msMessages, msSecrets,
   msFrmSelectCommandTypeByExt, msLanguage;
 
 resourcestring
@@ -401,6 +403,19 @@ end;
 function TJApplication.ReplaceVarsExceptSecrets(const Text: WideString): WideString;
 begin
   Result := Varhandler.ReplaceVarsExceptSecrets(Text);
+end;
+
+procedure TJApplication.AddMessage(Kind: EMessageKind; const Text, Code,
+  Filename: WideString; Line: Integer);
+begin
+  case Kind of
+    msgError:
+      AddRunMessage(rmError, Text, Code, Filename, Line);
+    msgWarning:
+      AddRunMessage(rmWarning, Text, Code, Filename, Line);
+  else
+    AddRunMessage(rmHint, Text, Code, Filename, Line);
+  end;
 end;
 
 procedure TJApplication.AddCommand(const CommandID: WideString);

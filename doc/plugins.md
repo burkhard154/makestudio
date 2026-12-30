@@ -59,6 +59,10 @@ You do not have to begin with an empty file:
 
 There are more types for special cases, see `TCommandDescriptions.LoadFromStrings` in `source/framework/msScriptFormat.pas`. The files of the included plugins in `source/plugins` are good examples.
 
+## Errors and warnings
+
+A command fails if `ExecuteItem` returns `False` or raises an exception. `SetErrorInfo` sets the message, `AddMessage` of `IJApplication6` reports errors, warnings and hints with file and line. For Delphi, `msPluginErrors.pas` and `msPluginMessages.pas` contain functions for both, for C# see the example. More in [error-handling.md](error-handling.md#plugins).
+
 ## Help
 
 A folder `help` next to the DLL contains the pages for the help of Make Studio, `help\en\index.html` and one folder for each further language. The commands of the `.commands` file are added to the first page. F1 on a command in the editor opens it, `ShowHelp("plugins/myplugin")` opens it from a dialog. See the page [Help pages](../res/help/en/help_pages.html) of the help.

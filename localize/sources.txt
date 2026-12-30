@@ -17,7 +17,6 @@ framework/ms*.dfm
 !framework/msNotification.pas
 # old forms which are not used any more
 !framework/msFrmRunList.dfm
-!framework/msLogbookFrame.dfm
 !framework/msRunListFrame.dfm
 
 plugins/plugin*/*.pas

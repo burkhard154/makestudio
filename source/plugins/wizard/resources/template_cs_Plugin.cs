@@ -14,7 +14,7 @@ namespace jpl.plugin.%PLUGINIDENTIFIER%
     public class JMPlugin
     {
         internal const string Category = "%PLUGINCATEGORY%";
-        internal static IJApplication5 App;
+        internal static IJApplication6 App;
         internal static bool Canceled;
 
         public string Name { get { return "%PLUGINNAME%"; } }
@@ -25,7 +25,7 @@ namespace jpl.plugin.%PLUGINIDENTIFIER%
         public int MajorVersion { get { return 1; } }
         public int MinorVersion { get { return 0; } }
 
-        public int RegisterPlugin(IJApplication5 application)
+        public int RegisterPlugin(IJApplication6 application)
         {
             App = application;
             // One line for every command: name, hint, category, image,

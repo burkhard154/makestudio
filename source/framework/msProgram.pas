@@ -49,7 +49,7 @@ uses
   Variants, Types,
 {$ENDIF DELPHI6_UP}
   Graphics, Clipbrd,Forms, Dialogs, Controls,
-  SysUtils, Windows, msvarhandler, msCommandResult, msErrorHandling, msForEach,
+  SysUtils, Windows, msvarhandler, msCommandResult, msErrorHandling, msMessages, msForEach,
   msInputs, msRun, msAiCommands, msSecrets, msScriptFormat, msExtensions,
   msExtensionCommand, msJson,
   msResources;
@@ -496,6 +496,7 @@ type
     FEXCEPTBlockCallback: TErrorBlockCallback;
     FFINALLYBlockCallback: TErrorBlockCallback;
     FRAISECallback: TErrorBlockCallback;
+    FWARNINGCallback: TErrorBlockCallback;
     FExtensionCallbacks: TObjectList;
     FImageHeight: Integer;
     FImageWidth: Integer;
@@ -531,9 +532,11 @@ type
   private
     FIsIgnored: Boolean;
     FIgnoreExecutionError: Boolean;
+    FWarningsAreErrors: Boolean;
     FResultVariable: string;
     procedure SetBreakpoint(const Value: Boolean);
     procedure SetIgnoreExecutionError(const Value: Boolean);
+    procedure SetWarningsAreErrors(const Value: Boolean);
     procedure SetIsIgnored(const Value: Boolean);
   protected
     FIdentifier: string;
@@ -574,6 +577,9 @@ type
     property IsIgnored: Boolean read FIsIgnored write SetIsIgnored;
     property IgnoreExecutionError: Boolean read FIgnoreExecutionError
       write SetIgnoreExecutionError;
+    // the command fails if it reports a warning
+    property WarningsAreErrors: Boolean read FWarningsAreErrors
+      write SetWarningsAreErrors;
     // the result of the command is saved in this variable
     property ResultVariable: string read FResultVariable write FResultVariable;
   end;
@@ -865,6 +871,7 @@ const
   stdcCaption = 'Caption';
   stdcIgnore = 'Ignore';
   stdcIgnoreError = 'IgnoreError';
+  stdcWarningsAreErrors = 'WarningsAreErrors';
   stdcSaveResult = 'SaveResult';
   stdcCommandType = 'ModuleType';
   stdcVersion = '{796D9287-1850-46A8-9C28-24E627FBC446} Version';
@@ -954,6 +961,8 @@ resourcestring
   stdErrInLine = 'Line %d: %s';
   stdErrSyntax = 'The program has syntax errors';
   stdErrorsIgnored = 'errors are ignored';
+  stdWarningsAreErrors = 'warnings are errors';
+  stdErrWarnings = '%s: %d warning(s), they are errors for this command';
   stdResultVariable = 'result: %s';
   stdResultSaved = 'Result saved in %s';
   stdErrNoResult = 'Command "%s" did not return a result';
@@ -1187,6 +1196,8 @@ begin
     IDFINALLYBlock, stdFINALLYCaption);
   FRAISECallback := TErrorBlockCallback.CreateFor(TRaiseCommand, IDRAISE,
     stdRAISECaption);
+  FWARNINGCallback := TErrorBlockCallback.CreateFor(TWarningCommand,
+    IDWARNING, stdWARNINGCaption);
   FExtensionCallbacks := TObjectList.Create;
   AddSystemCommands;
 end;
@@ -1205,6 +1216,7 @@ begin
   FEXCEPTBlockCallback.Free;
   FFINALLYBlockCallback.Free;
   FRAISECallback.Free;
+  FWARNINGCallback.Free;
   FExtensionCallbacks.Free;
   inherited;
 end;
@@ -1244,6 +1256,9 @@ begin
     bmp.LoadFromResourceName(HInstance, UpperCase(IDRAISE));
     Add(stdRAISECaption, '', stProgramControlCategory, bmp, '', -1,
       ICommandCallback(FRAISECallback));
+    bmp.LoadFromResourceName(HInstance, UpperCase(IDEXCEPTBlock)); // triangle
+    Add(stdWARNINGCaption, '', stProgramControlCategory, bmp, '', -1,
+      ICommandCallback(FWARNINGCallback));
     bmp.LoadFromResourceName(HInstance, UpperCase(IDINCLUDEBlock));
     Add(stdINCLUDECaption, '', stProgramControlCategory, bmp,
       ProgramDefaultExt + ';' + ScriptFileExt,
@@ -1444,6 +1459,15 @@ begin
   end;
 end;
 
+procedure TCustomCommand.SetWarningsAreErrors(const Value: Boolean);
+begin
+  if Value <> FWarningsAreErrors then
+  begin
+    FWarningsAreErrors := Value;
+    OwnerProgram.DoItemChanged(OwnerProgram.IndexOf(Self));
+  end;
+end;
+
 procedure TCustomCommand.SetIsIgnored(const Value: Boolean);
 begin
   if Value <> FIsIgnored then
@@ -1493,6 +1517,7 @@ begin
     Caption := sl.Values[stdcCaption];
   IsIgnored := StrToBoolDef(sl.Values[stdcIgnore], False);
   IgnoreExecutionError := StrToBoolDef(sl.Values[stdcIgnoreError], False);
+  WarningsAreErrors := StrToBoolDef(sl.Values[stdcWarningsAreErrors], False);
   ResultVariable := Trim(sl.Values[stdcSaveResult]);
 end;
 
@@ -1511,6 +1536,9 @@ begin
   if IgnoreExecutionError then
     sl.Add(FillSpaces(ProgramLevel * 2 + 2) + stdcIgnoreError + '=' +
       BoolToStr(IgnoreExecutionError));
+  if WarningsAreErrors then
+    sl.Add(FillSpaces(ProgramLevel * 2 + 2) + stdcWarningsAreErrors + '=' +
+      BoolToStr(WarningsAreErrors));
   if ResultVariable <> '' then
     sl.Add(FillSpaces(ProgramLevel * 2 + 2) + stdcSaveResult + '=' +
       ResultVariable);
@@ -1755,6 +1783,7 @@ begin
       if not SameText(FUnknownLines.Names[I], stdcCaption) and
         not SameText(FUnknownLines.Names[I], stdcIgnore) and
         not SameText(FUnknownLines.Names[I], stdcIgnoreError) and
+        not SameText(FUnknownLines.Names[I], stdcWarningsAreErrors) and
         not SameText(FUnknownLines.Names[I], stdcSaveResult) then
         sl.Add(MakeIndent + FUnknownLines[I]);
   end
@@ -2026,6 +2055,8 @@ begin
     Note := Format(stdResultVariable, [ResultVariable]);
   if IgnoreExecutionError then
     Note := Note + IfThen(Note <> '', ', ') + stdErrorsIgnored;
+  if WarningsAreErrors then
+    Note := Note + IfThen(Note <> '', ', ') + stdWarningsAreErrors;
   if (Note <> '') and not IsIgnored then
   begin
     SetCanvasTextColor(clGrayText);
@@ -3039,6 +3070,13 @@ begin
     end;
 end;
 
+// Is only called after a change: an older script can use the same names
+procedure SetMessageVariables;
+begin
+  VarhandlerRef.SetVar(stdcErrorCount, RunMessageTotal(rmError));
+  VarhandlerRef.SetVar(stdcWarningCount, RunMessageTotal(rmWarning));
+end;
+
 function TProgram.Execute(StartIndex: Integer): Boolean;
 type
   TTryState = (tsTry, tsExcept, tsFinally);
@@ -3056,6 +3094,7 @@ var
   D: TInputDescription;
   S: string;
   Frames: TArray<TTryFrame>; // active try blocks, the innermost at the end
+  ResultError: TProgramError;
 
   procedure PushFrame(TryIndex: Integer);
   var
@@ -3152,11 +3191,15 @@ var
     : Integer;
   begin
     SetErrorVariables(VarhandlerRef, AError);
+    SetErrorHandled(AError, False);
     while True do
     begin
       Result := FindKeepGoing(APosition, AError);
       if Result >= 0 then
+      begin
+        SetErrorHandled(AError, True);
         Exit;
+      end;
       if Length(Frames) = 0 then
         Break;
       with Frames[High(Frames)] do
@@ -3165,6 +3208,7 @@ var
         begin
           State := tsExcept;
           Error := AError;
+          SetErrorHandled(AError, True);
           DoLogbookMessage(Format(stdErrorHandled, [stdEXCEPTCaption,
             ExceptIndex + 1]));
           Exit(ExceptIndex + 1);
@@ -3276,6 +3320,8 @@ var
   function RunItem(Index: Integer; out Failed: Boolean): Boolean;
   var
     S: string;
+    Context: TMessageContext;
+    Warnings, Errors: Integer;
   begin
     // while the plugins were loaded or a value was read
     S := TakeWindowError;
@@ -3285,6 +3331,15 @@ var
     ResetCommandResult(Items[Index].ResultVariable <> '');
     ClearProgramSecrets;
     Failed := False;
+    Context := MessageContext;
+    MessageContext.Command := Items[Index].Caption;
+    MessageContext.Script := Filename;
+    MessageContext.Line := Index + 1;
+    MessageContext.First := RunMessageCount;
+    if not IsInclude then
+      MessageContext.MainLine := Index + 1;
+    Warnings := RunMessageTotal(rmWarning);
+    Errors := RunMessageTotal(rmError);
     try
       Result := Items[Index].Run;
       S := TakeWindowError;
@@ -3300,6 +3355,20 @@ var
         Result := False;
       end;
     end;
+    MessageContext := Context;
+    Warnings := RunMessageTotal(rmWarning) - Warnings;
+    if Result and Items[Index].WarningsAreErrors and (Warnings > 0) and
+      not Canceled then
+    begin
+      SetCommandError(0, Format(stdErrWarnings, [Items[Index].Caption,
+        Warnings]));
+      DoLogbookMessage(Format(stdErrWarnings, [Items[Index].Caption,
+        Warnings]));
+      Failed := True;
+      Result := False;
+    end;
+    if (Warnings > 0) or (Errors <> RunMessageTotal(rmError)) then
+      SetMessageVariables;
   end;
 
   function GetBlockForward(idx: Integer; Ident: string): Integer;
@@ -3330,9 +3399,23 @@ var
       end;
   end;
 
+  // Before the error is handled. The position is needed for scripts which are
+  // called: the messages know the command of the main program too
+  procedure AddError(var AError: TProgramError; AFirst, AIndex: Integer);
+  var
+    Line: Integer;
+  begin
+    Line := MessageContext.MainLine;
+    if not IsInclude then
+      MessageContext.MainLine := AIndex + 1;
+    AddErrorMessage(AError, AFirst);
+    MessageContext.MainLine := Line;
+    SetMessageVariables;
+  end;
+
   procedure DoRun(_StartIndex: Integer);
   var
-    I, J, I1, li: Integer;
+    I, J, I1, li, FirstMessage: Integer;
     Ok, Failed: Boolean;
     Ident: string;
     Error: TProgramError;
@@ -3370,6 +3453,7 @@ var
           Exit;
 
         I1 := I;
+        FirstMessage := RunMessageCount;
         Failed := False;
         Ident := Items[I].Identifier;
         if IsSystemCommand(Items[I]) then
@@ -3455,10 +3539,12 @@ var
             Error := GetRaiseError(I)
           else
             Error := GetCommandError(Items[I].Caption, Filename, I + 1);
+          AddError(Error, FirstMessage, I);
 
           if Items[I].IgnoreExecutionError then
           begin
             SetErrorVariables(VarhandlerRef, Error);
+            SetErrorHandled(Error, True);
             DoLogbookMessage(stdErrorIgnored);
             // A loop which cannot begin is skipped. Otherwise "end" would
             // return to the same error again and again
@@ -3495,9 +3581,18 @@ var
 begin
   Result := False;
   FLastError.Clear;
+  if not IsInclude then
+  begin
+    ClearRunMessages;
+    SetMessageVariables;
+  end
+  else if RunMessageTotal(rmError) + RunMessageTotal(rmWarning) > 0 then
+    SetMessageVariables; // the script can have variables of its own
   if not CheckSyntax then
   begin
     SetCommandError(0, stdErrSyntax);
+    if not IsInclude then
+      AddErrorMessage(FLastError, 0);
     // the program which includes this one gets the original position
     if IsInclude then
       SetIncludeError(FLastError);
@@ -3533,7 +3628,10 @@ begin
       if IsInclude then
         SetIncludeError(FLastError)
       else
+      begin
+        AddErrorMessage(FLastError, 0);
         DeleteSecretVariables;
+      end;
       Exit;
     end;
   end;
@@ -3562,8 +3660,10 @@ begin
             ResetCommandError;
             SetCommandError(0, S);
             DoLogbookMessage(S);
-            HandleError(GetCommandError(Items[D.Index].Caption, Filename,
-              D.Index + 1), D.Index);
+            ResultError := GetCommandError(Items[D.Index].Caption, Filename,
+              D.Index + 1);
+            AddError(ResultError, RunMessageCount, D.Index);
+            HandleError(ResultError, D.Index);
             HadError := True;
             Break;
           end;
@@ -3611,6 +3711,9 @@ begin
 
   if not IsInclude then
   begin
+    // an error outside of the commands
+    if HadError and not HasOpenError then
+      AddErrorMessage(FLastError, RunMessageCount);
     DeleteSecretVariables;
     DoAfterStopProgram;
   end;

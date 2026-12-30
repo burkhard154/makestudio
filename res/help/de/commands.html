@@ -65,6 +65,7 @@
 <tr><td>Argumente</td><td>Eines pro Zeile, Anführungszeichen sind nicht nötig. Variablen werden ersetzt.</td></tr>
 <tr><td>Eingaben</td><td>Eine pro Zeile: <code>NAME=Wert</code>. Das Programm liest sie aus Umgebungsvariablen, zum Beispiel <code>MS_NAME</code>. Variablen werden nur in diesen Werten ersetzt, nicht im Code. So übergeben Sie auch ein Passwort.</td></tr>
 <tr><td>Ergebnisse</td><td>Eines pro Zeile: <code>NAME=Variable</code>. Das Programm schreibt sie als JSON-Objekt in die Datei, die in der Umgebungsvariablen <code>MS_RESULTS</code> steht. Fehlt eines, schlägt der Befehl fehl.</td></tr>
+<tr><td>Fehler und Warnungen in der Ausgabe suchen</td><td>Für Programme, die <a href="error_handling.html#messages">Meldungen</a> nicht selbst übergeben können.</td></tr>
 <tr><td>Version</td><td>Python: die älteste mögliche Version. PowerShell: 5.1 gehört zu Windows, 7 muss installiert sein.</td></tr>
 </table>
 <p>Python:</p>
@@ -74,6 +75,10 @@ with open(os.environ["MS_RESULTS"], "w") as f:
     json.dump({"LENGTH": len(name)}, f)</pre>
 <p>PowerShell:</p>
 <pre>@{ LENGTH = $env:MS_NAME.Length } | ConvertTo-Json | Set-Content $env:MS_RESULTS</pre>
+<p>Für Fehler, Warnungen und Hinweise in der Meldungsliste schreibt das Programm je Zeile ein JSON-Objekt in die Datei, die in <code>MS_MESSAGES</code> steht. <code>kind</code> ist <code>error</code>, <code>warning</code> oder <code>hint</code>; <code>code</code>, <code>file</code> und <code>line</code> können fehlen:</p>
+<pre>with open(os.environ["MS_MESSAGES"], "a") as f:
+    print(json.dumps({"kind": "warning", "text": "No name", "file": "data.csv", "line": 5}), file=f)</pre>
+<pre>@{ kind = "warning"; text = "No name" } | ConvertTo-Json -Compress | Add-Content $env:MS_MESSAGES</pre>
 <p>Jeder Exitcode außer 0 ist ein Fehler, die Meldung ist die letzte Zeile der Fehlerausgabe. In PowerShell beendet ein fehlgeschlagener Befehl den Code. <a href="#saveresult">Ergebnis speichern</a> speichert die Ausgabe.</p>
 <p>Enthält der Ordner des Skripts eine virtuelle Umgebung <code>.venv</code>, verwendet Python sie. Make Studio installiert weder Python noch Pakete.</p>
 <h2 id="ai">KI fragen, Mit KI auslesen</h2>

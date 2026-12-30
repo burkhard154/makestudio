@@ -173,7 +173,8 @@ begin
     'with one line per entry');
 
   P := AddTool(Result, 'get_run', 'State of a run',
-    'Returns the state, results, error and log of a run. Waits up to 45 ' +
+    'Returns the state, results, error, messages (errors, warnings, hints) ' +
+    'and log of a run. Waits up to 45 ' +
     'seconds for its end.', ['run']);
   AddProperty(P, 'run', 'integer', 'Number from run_script');
   AddProperty(P, 'wait', 'integer', 'Seconds to wait for the end, 0 to 45. ' +

@@ -173,6 +173,8 @@ begin
     'command.comment|off|Value=no']);
   TestRead('TRY'#10'Except'#10'finally'#10'end', ['block.try', 'block.except',
     'block.finally', 'block.end']);
+  TestError('batch "a"'#10'warnings: ignore', 3, 'errors');
+  TestError('batch "a"'#10'warnings: errors'#10'warnings: errors', 4, 'warnings');
   TestRead('off include "a.jmk"'#10'on-error: continue',
     ['block.include|off|ignore|Filename=C:\scripts\test\a.jmk']);
   TestRead('raise "say ""hello""" code: 5',
@@ -286,7 +288,7 @@ begin
 
   // result of a command
   TestRead('batch "x"'#10'result: TAG', ['jvcsutils.batchinternal|SaveResult=TAG|' +
-    'CheckExitCode=1|ReplaceVars=1|BatchLineCount=1|BatchLine1=x']);
+    'CheckExitCode=1|FindMessages=0|ReplaceVars=1|BatchLineCount=1|BatchLine1=x']);
   TestRead('my.command'#10'"result": "a" result: B', ['my.command|SaveResult=B|result=a']);
 
   // run
@@ -300,18 +302,18 @@ begin
   // other programs
   TestRead('program "a\b.exe"'#10'arguments: ["x y" "%C%"]',
     ['command.program|Filename=a\b.exe|ArgumentCount=2|Argument1=x y|' +
-    'Argument2=%C%|InputCount=0|ResultCount=0']);
+    'Argument2=%C%|InputCount=0|ResultCount=0|FindMessages=0']);
   TestRead('python """'#10'  if a:'#10'    b'#10'  """',
     ['command.python|CodeLineCount=2|CodeLine1=if a:|CodeLine2=  b|Version=|' +
-    'InputCount=0|ResultCount=0']);
+    'InputCount=0|ResultCount=0|FindMessages=0']);
   TestRead('python-file "a.py" version: "3.10"',
     ['command.pythonfile|Filename=C:\scripts\test\a.py|Version=3.10|' +
-    'InputCount=0|ResultCount=0']);
+    'InputCount=0|ResultCount=0|FindMessages=0']);
   TestRead('powershell "1"', ['command.powershell|CodeLineCount=1|' +
-    'CodeLine1=1|Version=5|InputCount=0|ResultCount=0']);
+    'CodeLine1=1|Version=5|InputCount=0|ResultCount=0|FindMessages=0']);
   TestRead('powershell-file "a.ps1" version: 7 results: ["R" -> "S"]',
     ['command.powershellfile|Filename=C:\scripts\test\a.ps1|Version=7|' +
-    'InputCount=0|ResultCount=1|ResultName1=R|ResultVariable1=S']);
+    'InputCount=0|ResultCount=1|ResultName1=R|ResultVariable1=S|FindMessages=0']);
 
   // inputs and results
   TestRead('input A', ['command.input|Varname=A|HasDefault=0|Value=|' +
@@ -339,7 +341,7 @@ begin
 
   // descriptions of the plugins
   TestRead('batch """'#10'  a'#10#10'  """', ['jvcsutils.batchinternal|' +
-    'CheckExitCode=1|ReplaceVars=1|BatchLineCount=2|BatchLine1=a|BatchLine2=']);
+    'CheckExitCode=1|FindMessages=0|ReplaceVars=1|BatchLineCount=2|BatchLine1=a|BatchLine2=']);
   TestRead('delphi.install "a.dpk"', ['Delphi32.Module|' +
     'Filename=C:\scripts\test\a.dpk|Action=1|CompilerSwitch=|OutputDir=|' +
     'SearchPathCount=1|SearchPath1=C:\scripts\test|AllPlattforms=False|' +
@@ -811,7 +813,8 @@ begin
     'result T'#10'later.run'#10'  count: 5'#10'  on: true'#10 +
     '  text: "x y"'#10'  result: T'#10);
   TestInstallLater(AFolder, Head + 'off later.run'#10 +
-    '  on-error: continue'#10, 'off later.run'#10'  on-error: continue'#10);
+    '  on-error: continue'#10'  warnings: errors'#10,
+    'off later.run'#10'  on-error: continue'#10'  warnings: errors'#10);
   // not possible with this plugin
   TestInstallLater(AFolder, Head + 'later.run'#10'  other: 1'#10, '');
 end;

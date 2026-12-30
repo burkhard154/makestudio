@@ -6,11 +6,13 @@
 type=jvcsutils.batchinternal
 result=output of the commands
 check-exit-code=CheckExitCode, bool(0|1), old=0, default=1
+find-messages=FindMessages, bool(0|1), default=0
 replace-vars=ReplaceVars, bool(0|1), old=0, default=1
 main=BatchLineCount/BatchLine#, lines
 help=Runs commands of the Windows command prompt. The current folder is not the folder of the script, use %SCRIPTDIR%
 help.main=Commands, one per line
 help.check-exit-code=false: an exit code other than 0 is not an error
+help.find-messages=true: errors and warnings are searched in the output, in the usual formats of compilers
 help.replace-vars=false: %NAME% is not replaced by variables of the script
 example=batch """
 example=  cd /d "%SCRIPTDIR%"
@@ -23,10 +25,12 @@ example=  result: TAG
 type=jvcsutils.batchmodule
 result=output of the commands
 check-exit-code=CheckExitCode, bool(0|1), old=0, default=1
+find-messages=FindMessages, bool(0|1), default=0
 main=BatchFile, path
 help=Runs a batch file
 help.main=Batch file (*.bat, *.cmd)
 help.check-exit-code=false: an exit code other than 0 is not an error
+help.find-messages=true: errors and warnings are searched in the output, in the usual formats of compilers
 example=batch-file "build.bat"
 
 [copy]

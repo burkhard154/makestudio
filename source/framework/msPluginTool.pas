@@ -121,7 +121,7 @@ implementation
 
 uses
   System.Win.Registry, System.StrUtils, Vcl.Forms, Vcl.Dialogs,
-  msPluginErrors;
+  msPluginErrors, msPluginMessages;
 
 resourcestring
   stdToolStarting = 'Starting %s';
@@ -414,6 +414,7 @@ begin
   Aborted := ToolCanceled;
   FOutput := FOutput + Line + sLineBreak;
   ToolStudio.LogMessage(Line);
+  AddToolMessage(ToolStudio, Line);
 end;
 
 function TToolCommand.ExecuteItem: WordBool;

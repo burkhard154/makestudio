@@ -89,7 +89,7 @@ const
 implementation
 
 uses
-  ComServ, msPluginErrors, PluginMsBuildVars, PluginMsBuildEdit;
+  ComServ, msPluginMessages, msPluginErrors, PluginMsBuildVars, PluginMsBuildEdit;
 
 function TPluginTestcommandCallback.CreateCommand: IDispatch;
 begin
@@ -286,6 +286,7 @@ procedure TPluginTestcommand.CaptureOutput(const Line: WideString;
 begin
   Aborted := FCanceled;
   MakeStudio.LogMessage(Line);
+  AddToolMessage(MakeStudio, Line);
 end;
 
 

@@ -135,7 +135,7 @@ const
 implementation
 
 uses
-  ComServ, msPluginErrors, delphi32_EditDelphi32Module, delphi32_Utils, system.IOUtils;
+  ComServ, msPluginErrors, msPluginMessages, delphi32_EditDelphi32Module, delphi32_Utils, system.IOUtils;
 
 resourcestring
   StrForAllPlatforms = 'For all Platforms';
@@ -1246,6 +1246,7 @@ begin
   if (FFirstError = '') and HasText(Line, ['error: ', 'fehler: ', 'erreur: ', 'fatal: ', 'schwerwiegend']) then
     FFirstError := Trim(Line);
   OutputText(Line);
+  AddToolMessage(MakeStudio, Line);
 end;
 
 function TDelphi32Module.Get_ParamValues(const ParamName: WideString): WideString;

@@ -133,9 +133,6 @@ $(PostBuildEvent)]]></PostBuildEvent>
         <DCCReference Include="msInfo.pas">
             <Form>AboutBox</Form>
         </DCCReference>
-        <DCCReference Include="msEditKeywordsForm.pas">
-            <Form>FormKeywords</Form>
-        </DCCReference>
         <DCCReference Include="gnugettext.pas"/>
         <DCCReference Include="msLanguage.pas"/>
         <DCCReference Include="msLanguageSettings.pas"/>
@@ -188,6 +185,8 @@ $(PostBuildEvent)]]></PostBuildEvent>
         </DCCReference>
         <DCCReference Include="msCommandResult.pas"/>
         <DCCReference Include="msErrorHandling.pas"/>
+        <DCCReference Include="msMessages.pas"/>
+        <DCCReference Include="msMessageParser.pas"/>
         <DCCReference Include="msScriptFormat.pas"/>
         <DCCReference Include="msCommandHelp.pas"/>
         <DCCReference Include="msScriptView.pas"/>

@@ -92,7 +92,7 @@ const
 implementation
 
 uses
-  ComServ, delphi32_Vars, delphi32_utils, delphi32_brcc32CommandEdit, Forms;
+  ComServ, msPluginErrors, msPluginMessages, delphi32_Vars, delphi32_utils, delphi32_brcc32CommandEdit, Forms;
 
 resourcestring
   strExecutingProject = 'Executing Resource Compiler...';
@@ -179,9 +179,14 @@ begin
     Self.GetInterface(IExecCallback, CallbackIntf);
     Result := MakeStudio.ExecCmdLine(GetRC + ' /v', S,
               ExtractFilePath(F), CallbackIntf) = 0;
+    if not Result then
+      SetPluginError(MakeStudio, 0, 'The resource compiler failed: ' + F);
   end
   else
+  begin
     MakeStudio.LogMessage(strErrorCompilerNotFound);
+    SetPluginError(MakeStudio, 0, strErrorCompilerNotFound);
+  end;
 end;
 
 function TBrcc32Command.MeasureItem(Handle: Integer; BriefView: WordBool): Integer;
@@ -270,6 +275,7 @@ procedure TBrcc32Command.CaptureOutput(const Line: WideString;
 begin
   Aborted := Canceled;
   MakeStudio.LogMessage(Line);
+  AddToolMessage(MakeStudio, Line);
 end;
 
 end.

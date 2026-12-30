@@ -55,6 +55,7 @@ type
     FBatchStrings : TStringList;
     FReplaceVars : Boolean;
     FCheckExitCode : Boolean;
+    FFindMessages:Boolean;
     FOutput: TStringList; //only while the result is wanted
   protected
     function MeasureItem(Handle: Integer; BriefView: WordBool): Integer; safecall;
@@ -94,6 +95,8 @@ type
     property ReplaceVars:Boolean read FReplaceVars write FReplaceVars;
     //True: every exit code except 0 is an error, False: like before version 4.2
     property CheckExitCode:Boolean read FCheckExitCode write FCheckExitCode;
+    //Searches errors and warnings in the output
+    property FindMessages:Boolean read FFindMessages write FFindMessages;
   end;
 
   //Callback to create an instance of the IJVCSModule
@@ -122,7 +125,7 @@ const
 implementation
 
 uses
-  ComServ, msPluginErrors, msPluginResults, msPluginSecrets, utils_Vars, utils_EditBatchModule, utils_EditBatchInternal;
+  ComServ, msPluginMessages, msPluginErrors, msPluginResults, msPluginSecrets, utils_Vars, utils_EditBatchModule, utils_EditBatchInternal;
 
 function TBatchModuleCallback.CreateCommand: IDispatch;
 begin
@@ -301,6 +304,8 @@ var i:Integer;
 begin
   if SameText( ParamName, stdcCheckExitCode) then
     Exit( IntToStr( Ord(CheckExitCode)));
+  if SameText( ParamName, stdcFindMessages) then
+    Exit( IntToStr( Ord(FindMessages)));
 
   case BatchType of
     batExternal : Result := BatchFile;
@@ -333,6 +338,11 @@ begin
     CheckExitCode := Value = '1';
     Exit;
   end;
+  if SameText( ParamName, stdcFindMessages) then
+  begin
+    FindMessages := Value = '1';
+    Exit;
+  end;
 
   case BatchType of
     batExternal :  BatchFile := Value;
@@ -362,6 +372,12 @@ begin
   //last parameter as the filename of the external batch file
   if Index = 0 then
     Exit( stdcCheckExitCode);
+  if FindMessages then
+  begin
+    if Index = 1 then
+      Exit( stdcFindMessages);
+    Dec( Index);
+  end;
 
   case BatchType of
     batExternal : Result := stdcBatchfile;
@@ -383,6 +399,8 @@ begin
     batExternal : Result := 2;
     batInternal : Result := 3 + BatchStrings.Count;
   end;
+  if FindMessages then
+    Inc( Result);
 end;
 
 function TBatchModuleCallback.GetIdentifier: WideString;
@@ -394,6 +412,8 @@ procedure TBatchModule.CaptureOutput(const Line: WideString; var Aborted: WordBo
 begin
   Aborted := Canceled;
   MakeStudio.LogMessage(  Line);
+  if FindMessages then
+    AddToolMessage(MakeStudio, Line);
   if FOutput <> nil then
     FOutput.Add(Line);
 end;

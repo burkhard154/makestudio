@@ -32,6 +32,7 @@ library makestudio
   interface IJApplication3;
   interface IJApplication4;
   interface IJApplication5;
+  interface IJApplication6;
 
 
   [
@@ -325,6 +326,30 @@ library makestudio
   {
     [id(0x00000259), helpstring("Replaces variables, but passes passwords as environment variables to the next ExecCmdLine")]
     HRESULT _stdcall ReplaceVarsExceptSecrets([in] BSTR Text, [out, retval] BSTR* Value);
+  };
+
+  [
+    uuid(6E0B7A94-3D21-4C58-9F17-A8C5D2E4B603),
+    version(1.0)
+  ]
+  enum EMessageKind
+  {
+    msgError = 0,
+    msgWarning = 1,
+    msgHint = 2
+  };
+
+  [
+    uuid(D95C1F38-7E42-4A6B-B0D3-2C8F64A1E957),
+    version(1.0),
+    helpstring("Adds messages, since Make Studio 5"),
+    dual,
+    oleautomation
+  ]
+  interface IJApplication6: IJApplication5
+  {
+    [id(0x000002BD), helpstring("Adds an error, warning or hint of the running command")]
+    HRESULT _stdcall AddMessage([in] enum EMessageKind Kind, [in] BSTR Text, [in] BSTR Code, [in] BSTR Filename, [in] long Line);
   };
 
   [

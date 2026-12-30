@@ -27,40 +27,60 @@ object FormLogbook: TFormLogbook
     BevelOuter = bvNone
     TabOrder = 0
     object Splitter1: TSplitter
-      Left = 141
+      Left = 264
       Top = 0
       Height = 341
+      Align = alRight
+      Visible = False
     end
-    object Panel2: TPanel
-      Left = 0
+    object pnMessages: TPanel
+      Left = 267
       Top = 0
-      Width = 141
+      Width = 260
       Height = 341
-      Align = alLeft
+      Align = alRight
       BevelOuter = bvNone
+      Constraints.MinWidth = 100
       TabOrder = 0
-      object ListFound: TListView
+      Visible = False
+      object lvMessages: TListView
         Left = 0
         Top = 0
-        Width = 141
+        Width = 260
         Height = 341
         Align = alClient
         Columns = <
           item
-            Caption = 'Found keywords'
-            Width = 150
+            Caption = 'Message'
+            Width = 340
+          end
+          item
+            Caption = 'Command'
+            Width = 120
+          end
+          item
+            Alignment = taRightJustify
+            Caption = 'Line'
+            Width = 45
           end>
+        HideSelection = False
+        OwnerData = True
         PopupMenu = JvPopupMenu1
-        SmallImages = ImageList2
+        ReadOnly = True
+        RowSelect = True
         TabOrder = 0
         ViewStyle = vsReport
-        OnClick = ListFoundDblClick
+        OnClick = lvMessagesClick
+        OnData = lvMessagesData
+        OnDblClick = lvMessagesDblClick
+        OnKeyDown = lvMessagesKeyDown
+        OnResize = lvMessagesResize
       end
     end
     object Panel4: TPanel
-      Left = 144
+      Left = 0
       Top = 0
-      Width = 383
+      Width = 264
       Height = 341
       Align = alClient
       BevelOuter = bvNone
@@ -68,7 +88,7 @@ object FormLogbook: TFormLogbook
       object Logbook: TMemo
         Left = 0
         Top = 0
-        Width = 383
+        Width = 264
         Height = 341
         Align = alClient
         Font.Charset = ANSI_CHARSET
@@ -76,6 +96,7 @@ object FormLogbook: TFormLogbook
         Font.Height = -11
         Font.Name = 'Courier New'
         Font.Style = []
+        HideSelection = False
         ParentFont = False
         PopupMenu = JvPopupMenu2
         ReadOnly = True
@@ -96,11 +117,11 @@ object FormLogbook: TFormLogbook
     Images = ImageList2
     Left = 56
     Top = 136
-    object acKeywords: TAction
-      Caption = 'Keywords'
-      Hint = 'Edit Keywords'
-      ImageIndex = 31
-      OnExecute = acKeywordsExecute
+    object acCopyMessages: TAction
+      Caption = 'Copy messages'
+      Hint = 'Copies all messages to the clipboard'
+      ImageIndex = 33
+      OnExecute = acCopyMessagesExecute
     end
     object acSaveLogbook: TAction
       Caption = 'Save logbook'
@@ -1331,8 +1352,8 @@ object FormLogbook: TFormLogbook
     ImageSize.Width = 0
     Left = 176
     Top = 32
-    object Schlsselwrter1: TMenuItem
-      Action = acKeywords
+    object mnCopyMessages: TMenuItem
+      Action = acCopyMessages
     end
   end
   object JvPopupMenu2: TJvPopupMenu

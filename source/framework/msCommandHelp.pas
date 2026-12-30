@@ -84,6 +84,10 @@ const
     'help.code=Exit code'#10 +
     'example=raise "File is missing"'#10 +
     'example=  code: 5'#10 +
+    '[warning]'#10 +
+    'help=Adds a warning to the messages of the run, the script continues'#10 +
+    'help.main=Message'#10 +
+    'example=warning "The file is older than a week"'#10 +
     '[description]'#10 +
     'help=What the script does, for users and AI tools. At the beginning of the script'#10 +
     'help.main=Text'#10 +
@@ -112,6 +116,7 @@ const
     'me. Also for passwords'#10 +
     'help.results=List of "name" -> "variable". The program writes a JSON object with these names to' +
     ' the file in the environment variable MS_RESULTS'#10 +
+    'help.find-messages=true: errors and warnings are searched in the output, in the usual formats of compilers'#10 +
     'example=program "git.exe"'#10 +
     'example=  arguments: ["describe" "--tags"]'#10 +
     'example=  result: TAG'#10 +
@@ -124,6 +129,7 @@ const
     'help.results=List of "name" -> "variable". The code writes a JSON object with these names to th' +
     'e file in the environment variable MS_RESULTS'#10 +
     'help.version=Oldest possible version, for example "3.10"'#10 +
+    'help.find-messages=true: errors and warnings are searched in the output, in the usual formats of compilers'#10 +
     'example=python """'#10 +
     'example=  import json, os'#10 +
     'example=  text = os.environ["MS_TEXT"]'#10 +
@@ -140,6 +146,7 @@ const
     'help.results=List of "name" -> "variable". The code writes a JSON object with these names to th' +
     'e file in the environment variable MS_RESULTS'#10 +
     'help.version=Oldest possible version, for example "3.10"'#10 +
+    'help.find-messages=true: errors and warnings are searched in the output, in the usual formats of compilers'#10 +
     'example=python-file "check.py"'#10 +
     'example=  inputs: ["FILE" -> "data.csv"]'#10 +
     '[powershell]'#10 +
@@ -151,6 +158,7 @@ const
     'help.results=List of "name" -> "variable". The code writes a JSON object with these names to th' +
     'e file in the environment variable MS_RESULTS'#10 +
     'help.version=5 = Windows PowerShell 5.1, 7 = PowerShell 7'#10 +
+    'help.find-messages=true: errors and warnings are searched in the output, in the usual formats of compilers'#10 +
     'example=powershell """'#10 +
     'example=  @{ SIZE = (Get-Item $env:MS_FILE).Length } | ConvertTo-Json | Set-Content $env:MS_RES' +
     'ULTS'#10 +
@@ -165,6 +173,7 @@ const
     'help.results=List of "name" -> "variable". The code writes a JSON object with these names to th' +
     'e file in the environment variable MS_RESULTS'#10 +
     'help.version=5 = Windows PowerShell 5.1, 7 = PowerShell 7'#10 +
+    'help.find-messages=true: errors and warnings are searched in the output, in the usual formats of compilers'#10 +
     'example=powershell-file "check.ps1"'#10 +
     'example=  inputs: ["FILE" -> "data.csv"]'#10 +
     '[ai.ask]'#10 +

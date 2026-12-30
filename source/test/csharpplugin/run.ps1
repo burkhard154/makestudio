@@ -36,6 +36,7 @@ try {
     $r = Get-Content "$temp\result.json" -Raw -ErrorAction Ignore | ConvertFrom-Json
     Check "$name variable and result" ($r.results.LENGTH -eq 11)
     Check "$name result in the next command" ($r.results.OUTPUT -match 'length 11')
+    Check "$name warning" ($r.warnings -eq 1 -and $r.messages[0].kind -eq 'warning' -and $r.messages[0].text -match 'Spaces')
     Check "$name reason of an error" ($r.results.REASON -match 'The text is empty')
     Remove-Item "$temp\bin\plugins\csharp\jpl.example.csharp.dll", "$temp\result.json" -ErrorAction Ignore
   }

@@ -9,6 +9,7 @@
 <h2 id="batch">Interne Batchbefehle, Externe Batchdatei</h2>
 <p>Führen Befehle der Windows-Eingabeaufforderung aus. Die interne Liste ist Teil des Programms, die externe ist eine <code>.bat</code>-Datei.</p>
 <p><b>Ein Exitcode ungleich 0 ist ein Fehler</b> legt fest, ob der Befehl fehlschlägt, wenn die Batchdatei einen Exitcode liefert. Bei neuen Befehlen ist die Option eingeschaltet. In Programmen aus Versionen vor 4.2 ist sie aus.</p>
+<p><b>Fehler und Warnungen in der Ausgabe suchen</b> übernimmt Zeilen in den üblichen Formaten von Compilern in die Meldungsliste, zum Beispiel <code>main.c:7:12: warning: unused variable</code>. Ob der Befehl fehlschlägt, entscheiden sie nicht.</p>
 <p>Mit <b>Ergebnis speichern...</b> im Kontextmenü wird die Ausgabe in einer Variablen gespeichert. Die Befehlszeilen selbst werden dann nicht ausgegeben.</p>
 <p>Variablen mit einem Passwort bekommt die interne Liste als Umgebungsvariablen, das Passwort steht also in keiner Datei. An den Befehlen ändert das nichts.</p>
 <h2 id="copy">Dateien kopieren, Verzeichnisse anlegen</h2>

@@ -36,9 +36,10 @@ type
     FVersion: string;
     FOutput: TStringList;
     FLastError: string;
+    FFindMessages: Boolean;
     function LinesName: string;
     procedure Prepare(AEnvironment: TProcessEnvironment;
-      const ADir, AResultFile: string);
+      const ADir, AResultFile, AMessageFile: string);
     function GetProgram(const ADir: string; AEnvironment: TProcessEnvironment;
       out AArguments: TArray<string>): string;
     procedure SaveResults(const AResultFile: string);
@@ -65,6 +66,8 @@ type
     property Lines: TArray<string> read FLines write FLines;
     // Python: at least this version, PowerShell: 5 or 7
     property Version: string read FVersion write FVersion;
+    // searches errors and warnings in the output
+    property FindMessages: Boolean read FFindMessages write FFindMessages;
   end;
 
   TExternalCommandClass = class of TExternalCommand;
@@ -102,6 +105,8 @@ resourcestring
   stdPYTHONFILECaption = 'Python file';
   stdPOWERSHELLCaption = 'PowerShell';
   stdPOWERSHELLFILECaption = 'PowerShell file';
+  stdExternalMessage = 'A line of the file MS_MESSAGES is not a message as ' +
+    'JSON: %s';
   stdExternalStarted = 'Program "%s" started...';
   stdExternalPython = 'Python %s (%s)';
   stdExternalPythonFound = '%s (%s)';
@@ -127,7 +132,8 @@ implementation
 uses
   System.StrUtils, System.IOUtils, System.JSON, System.Variants,
   System.Generics.Collections, Winapi.Windows, msGlobals, msProgram, msInputs,
-  msScriptFormat, msCommandResult, msEditExternal, msApproval,
+  msScriptFormat, msCommandResult, msEditExternal, msApproval, msMessages,
+  msMessageParser,
   msLanguage;
 
 const
@@ -139,6 +145,8 @@ const
 
   InputPrefix = 'MS_';
   ResultsName = 'RESULTS';
+  MessagesName = 'MESSAGES';
+  stdcFindMessages = 'FindMessages';
   LanguageName = 'LANGUAGE';
   CodeVariable = 'MAKESTUDIO_CODE';
   FileVariable = 'MAKESTUDIO_FILE';
@@ -360,6 +368,65 @@ begin
     Result := Encoding.GetString(Bytes, Start, Length(Bytes) - Start);
 end;
 
+// The program writes one JSON object per line:
+// {"kind": "warning", "text": "...", "code": "", "file": "", "line": 1}
+procedure SaveMessages(const AMessageFile: string);
+const
+  Kinds: array [TRunMessageKind] of string = ('error', 'warning', 'hint');
+var
+  S: string;
+  Json: TJSONValue;
+  Index: Integer;
+
+  function Find(const AName: string): string;
+  var
+    Pair: TJSONPair;
+  begin
+    Result := '';
+    for Pair in TJSONObject(Json) do
+      if SameText(Pair.JsonString.Value, AName) and
+        not (Pair.JsonValue is TJSONNull) then
+        Result := Pair.JsonValue.Value;
+  end;
+
+begin
+  if not FileExists(AMessageFile) then
+    Exit;
+  for S in ReadResultText(AMessageFile).Split([#10]) do
+    if Trim(S) <> '' then
+    begin
+      Json := nil;
+      try
+        try
+          Json := TJSONObject.ParseJSONValue(Trim(S));
+        except
+          on Exception do
+            Json := nil;
+        end;
+        if (Json is TJSONObject) and (Find('text') <> '') then
+        begin
+          Index := IndexText(Find('kind'), Kinds);
+          if Index < 0 then
+            Index := Ord(rmWarning);
+          AddRunMessage(TRunMessageKind(Index), Find('text'), Find('code'),
+            Find('file'), StrToIntDef(Find('line'), 0));
+        end
+        else
+          AddRunMessage(rmWarning, Format(stdExternalMessage, [Trim(S)]));
+      finally
+        Json.Free;
+      end;
+    end;
+end;
+
+procedure AddOutputMessage(const ALine: string);
+var
+  M: TToolMessage;
+begin
+  if ParseToolMessage(ALine, M) then
+    AddRunMessage(TRunMessageKind(M.Kind), M.Text, M.Code, M.Filename, M.Line);
+end;
+
 procedure CheckExternalNames(const AInputs, AResults: TNamePairs);
 var
   I, J: Integer;
@@ -369,7 +436,7 @@ begin
     if not IsName(AInputs[I].Key) then
       raise EInputError.CreateIndex(-1, Format(stdErrInputName,
         [AInputs[I].Key]));
-    if SameText(AInputs[I].Key, ResultsName) then
+    if MatchText(AInputs[I].Key, [ResultsName, MessagesName]) then
       raise EInputError.CreateIndex(-1, Format(stdErrExternalReserved,
         [AInputs[I].Key]));
     for J := 0 to I - 1 do
@@ -426,7 +493,7 @@ begin
 end;
 
 procedure TExternalCommand.Prepare(AEnvironment: TProcessEnvironment;
-  const ADir, AResultFile: string);
+  const ADir, AResultFile, AMessageFile: string);
 var
   P: TNamePair;
 begin
@@ -437,6 +504,7 @@ begin
     AEnvironment.SetValue(InputPrefix + P.Key,
       VarhandlerRef.ReplaceVarsInString(P.Value));
   AEnvironment.SetValue(InputPrefix + ResultsName, AResultFile);
+  AEnvironment.SetValue(InputPrefix + MessagesName, AMessageFile);
   // also for a Python which is started by another program
   AEnvironment.SetValue('PYTHONUTF8', '1');
   AEnvironment.SetValue('PYTHONIOENCODING', 'utf-8');
@@ -547,7 +615,7 @@ end;
 function TExternalCommand.ExecuteItem: WordBool;
 var
   Environment: TProcessEnvironment;
-  Dir, ResultFile, Filename: string;
+  Dir, ResultFile, MessageFile, Filename: string;
   Arguments: TArray<string>;
   ExitCode: Integer;
 begin
@@ -557,12 +625,13 @@ begin
     Dir := GetCurrentDir; // the script is not saved yet
   ResultFile := TPath.Combine(TPath.GetTempPath, 'makestudio-' +
     TPath.GetGUIDFileName + '.json');
+  MessageFile := ChangeFileExt(ResultFile, '.messages');
 
   FLastError := '';
   FOutput := TStringList.Create;
   Environment := TProcessEnvironment.Create;
   try
-    Prepare(Environment, Dir, ResultFile);
+    Prepare(Environment, Dir, ResultFile, MessageFile);
     Filename := GetProgram(Dir, Environment, Arguments);
     if Language <> elPython then
       LogMessage(Format(stdExternalStarted, [Filename]));
@@ -570,11 +639,14 @@ begin
       procedure(const ALine: string; AIsError: Boolean)
       begin
         LogMessage(ALine);
+        if FFindMessages then
+          AddOutputMessage(ALine);
         if not AIsError then
           FOutput.Add(ALine)
         else if Trim(ALine) <> '' then
           FLastError := Trim(ALine);
       end);
+    SaveMessages(MessageFile);
     if IsProcessCanceled then
       Exit(True); // the script stops anyway
 
@@ -601,6 +673,8 @@ begin
     FreeAndNil(FOutput);
     if FileExists(ResultFile) then
       System.SysUtils.DeleteFile(ResultFile);
+    if FileExists(MessageFile) then
+      System.SysUtils.DeleteFile(MessageFile);
   end;
 end;
 
@@ -651,6 +725,8 @@ begin
     Inc(Result, Length(FLines) + 1);
   if Language <> elProgram then
     Inc(Result);
+  if FFindMessages then
+    Inc(Result);
 end;
 
 function TExternalCommand.GetFirstName(AIndex: Integer): string;
@@ -667,8 +743,11 @@ begin
       Exit(LinesName + stdcCount);
     if AIndex <= Length(FLines) then
       Exit(LinesName + IntToStr(AIndex));
+    Dec(AIndex, Length(FLines) + 1);
   end;
-  Result := stdcVersion;
+  if (AIndex = 0) and (Language <> elProgram) then
+    Exit(stdcVersion);
+  Result := stdcFindMessages;
 end;
 
 function TExternalCommand.Get_ParamValues(const ParamName: WideString)
@@ -680,6 +759,8 @@ begin
     Exit(FFilename);
   if SameText(ParamName, stdcVersion) then
     Exit(FVersion);
+  if SameText(ParamName, stdcFindMessages) then
+    Exit(IfThen(FFindMessages, '1', '0'));
   if SameText(ParamName, LinesName + stdcCount) then
     Exit(IntToStr(Length(FLines)));
   if StartsText(LinesName, ParamName) then
@@ -700,6 +781,8 @@ begin
     FFilename := Value
   else if SameText(ParamName, stdcVersion) then
     FVersion := Trim(Value)
+  else if SameText(ParamName, stdcFindMessages) then
+    FFindMessages := StrToBoolDef(Value, False)
   else if SameText(ParamName, LinesName + stdcCount) then
     SetLength(FLines, Abs(StrToIntDef(Value, 0)))
   else if StartsText(LinesName, ParamName) then

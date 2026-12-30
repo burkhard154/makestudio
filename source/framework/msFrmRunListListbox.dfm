@@ -176,6 +176,10 @@ object FormRunlistLisbox: TFormRunlistLisbox
       Caption = 'Ignore errors'
       OnClick = mnIgnoreErrorsClick
     end
+    object mnWarningsAreErrors: TMenuItem
+      Caption = 'Warnings are errors'
+      OnClick = mnWarningsAreErrorsClick
+    end
     object mnSaveResult: TMenuItem
       Caption = 'Save result...'
       OnClick = mnSaveResultClick

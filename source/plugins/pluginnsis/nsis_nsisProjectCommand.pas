@@ -114,7 +114,7 @@ procedure SetNSISCompiler(Compiler: string);
 implementation
 
 uses
-  ComServ, NSIS_Vars, NSIS_NSISProjectEdit, Forms;
+  ComServ, msPluginErrors, msPluginMessages, NSIS_Vars, NSIS_NSISProjectEdit, Forms;
 
 function GetNSISCompiler: string;
 begin
@@ -226,10 +226,15 @@ begin
           FileCopy( s2, s1, true);
         end;
       end;
-    end;
+    end
+    else
+      SetPluginError(MakeStudio, 0, 'NSIS failed: ' + FProjectFile);
   end
   else
+  begin
     MakeStudio.LogMessage(strErrorCompilerNotFound);
+    SetPluginError(MakeStudio, 0, strErrorCompilerNotFound);
+  end;
 end;
 
 function TPluginNSISProject.MeasureItem(Handle: Integer; BriefView: WordBool): Integer;
@@ -323,6 +328,7 @@ procedure TPluginNSISProject.CaptureOutput(const Line: WideString;
 begin
   Aborted := FCanceled;
   MakeStudio.LogMessage(Line);
+  AddToolMessage(MakeStudio, Line);
 end;
 
 end.

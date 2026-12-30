@@ -3,7 +3,7 @@ object FormEditExternal: TFormEditExternal
   Top = 0
   BorderIcons = [biSystemMenu, biMaximize]
   Caption = 'Program'
-  ClientHeight = 637
+  ClientHeight = 666
   ClientWidth = 633
   Color = clBtnFace
   Constraints.MinHeight = 300
@@ -209,14 +209,32 @@ object FormEditExternal: TFormEditExternal
         '7')
     end
   end
-  object pnButtons: TPanel
+  object pnMessages: TPanel
     Left = 0
     Top = 588
+    Width = 633
+    Height = 29
+    Align = alBottom
+    BevelOuter = bvNone
+    TabOrder = 6
+    object cbFindMessages: TCheckBox
+      Left = 16
+      Top = 8
+      Width = 601
+      Height = 17
+      Anchors = [akLeft, akTop, akRight]
+      Caption = 'Find &errors and warnings in the output'
+      TabOrder = 0
+    end
+  end
+  object pnButtons: TPanel
+    Left = 0
+    Top = 617
     Width = 633
     Height = 49
     Align = alBottom
     BevelOuter = bvNone
-    TabOrder = 6
+    TabOrder = 7
     object btOk: TButton
       Left = 16
       Top = 12

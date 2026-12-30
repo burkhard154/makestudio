@@ -37,6 +37,17 @@ If the message is empty, the current error is raised again. This is useful after
 
 If the error of a `for`, `for each` or `while` is ignored, the program continues after the `end` of the loop.
 
+## Messages
+
+Since version 5, commands report errors, warnings and hints themselves. Make Studio no longer searches the log for words. The editor shows the messages beside the log, `ms.exe` writes the errors and warnings at the end, and `/result` and the MCP server return them as JSON.
+
+- Every command that fails adds an error, unless it reported one itself.
+- Only the command decides whether it fails. A reported error or warning alone does not stop the program.
+- *Warnings are errors* in the context menu (`warnings: errors` in a script) lets a command fail if it reports a warning.
+- `warning "text"` adds a warning of the script.
+- Other programs write messages to the file in `MS_MESSAGES`, see [script-format.md](script-format.md#other-programs). *Find errors and warnings in the output* (`find-messages: true`) is for programs which cannot do this.
+- Passwords in messages are hidden, like in the log. The list contains up to 2000 messages, errors up to 4000; the counters contain all.
+
 ## Variables
 
 | Variable | Content |
@@ -46,8 +57,9 @@ If the error of a `for`, `for each` or `while` is ignored, the program continues
 | `ErrorCommand` | Name of the command that failed |
 | `ErrorLine` | Line in the program |
 | `ErrorFile` | File name of the program or include file |
+| `ErrorCount`, `WarningCount` | Number of errors and warnings of the whole run, also of handled errors |
 
-They are empty (`ErrorCode` and `ErrorLine` are 0) as long as there is no error. After an inner `try` block they describe the error of the outer block again.
+The first five are empty (`ErrorCode` and `ErrorLine` are 0) as long as there is no error. After an inner `try` block they describe the error of the outer block again.
 
 ## Batch commands
 
@@ -70,6 +82,8 @@ To provide a message and a code, a plugin calls `IJApplication3.SetErrorInfo(Cod
 - `SetPluginError(Application, Code, Message)`, which does nothing in older versions of Make Studio
 - `PluginSafeCallException`, to be called in an overridden `SafeCallException` of the command class. Without it the message of an exception is lost.
 
+`IJApplication6.AddMessage(Kind, Text, Code, Filename, Line)` adds an error, warning or hint, as often as necessary while the command runs. For Delphi the unit `source/framework/msPluginMessages.pas` contains `AddPluginMessage`, and `AddToolMessage` for the output of compilers.
+
 ## Tests
 
-`source/test/errorhandling` contains test programs. `run.ps1` runs them with `ms.exe` and checks the results.
+`source/test/errorhandling` contains test programs. `run.ps1` runs them with `ms.exe` and checks the results. `source/test/messages/run.py` tests the messages.

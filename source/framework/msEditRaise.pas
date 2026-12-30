@@ -26,6 +26,12 @@ type
   end;
 
 function DlgEditRaise(M: TRaiseCommand): Boolean;
+function DlgEditWarning(M: TWarningCommand): Boolean;
+
+resourcestring
+  stdEditWarningCaption = 'Warning';
+  stdEditWarningHint = 'The program continues. The warning is shown in the ' +
+    'list of messages. Variables can be used, for example %NAME%.';
 
 implementation
 
@@ -47,6 +53,30 @@ begin
       if M.ErrorCode = 0 then
         M.ErrorCode := DefaultErrorCode;
     end;
+  finally
+    Form.Free;
+  end;
+end;
+
+function DlgEditWarning(M: TWarningCommand): Boolean;
+var
+  Form: TFormEditRaise;
+  Space: Integer;
+begin
+  Form := TFormEditRaise.Create(nil);
+  try
+    Form.Caption := stdEditWarningCaption;
+    Form.lbHint.Caption := stdEditWarningHint;
+    Form.lbCode.Visible := False;
+    Form.edCode.Visible := False;
+    Space := Form.btOk.Top - Form.lbCode.Top;
+    Form.btOk.Top := Form.btOk.Top - Space;
+    Form.btCancel.Top := Form.btCancel.Top - Space;
+    Form.ClientHeight := Form.ClientHeight - Space;
+    Form.edMessage.Text := M.Text;
+    Result := Form.ShowModal = mrOk;
+    if Result then
+      M.Text := Trim(Form.edMessage.Text);
   finally
     Form.Free;
   end;

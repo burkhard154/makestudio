@@ -21,6 +21,7 @@ const
   IDEXCEPTBlock = 'block.except';
   IDFINALLYBlock = 'block.finally';
   IDRAISE = 'command.raise';
+  IDWARNING = 'command.warning';
 
   // Variables which describe the last error
   stdcErrorMessage = 'ErrorMessage';
@@ -28,6 +29,9 @@ const
   stdcErrorCommand = 'ErrorCommand';
   stdcErrorLine = 'ErrorLine';
   stdcErrorFile = 'ErrorFile';
+  // Numbers of the whole run
+  stdcErrorCount = 'ErrorCount';
+  stdcWarningCount = 'WarningCount';
 
   stdcRaiseMessage = 'Message';
   stdcRaiseCode = 'Code';
@@ -43,6 +47,8 @@ type
     Line: Integer; // command, starting with 1, 0 = not known
     FileLine: Integer; // line of the text if the file cannot be read
     Filename: string;
+    // its messages, see msMessages: first one and the one after the last
+    FirstMessage, LastMessage: Integer;
     function IsEmpty: Boolean;
     procedure Clear;
   end;
@@ -104,6 +110,24 @@ type
     property ErrorCode: Integer read FErrorCode write FErrorCode;
   end;
 
+  // Adds a warning to the messages, the program continues
+  TWarningCommand = class(TErrorBlock)
+  private
+    FText: string;
+  protected
+    function EditItem: WordBool; override; safecall;
+    function ExecuteItem: WordBool; override; safecall;
+    function Get_Caption: WideString; override; safecall;
+    function Get_ParamValues(const ParamName: WideString): WideString;
+      override; safecall;
+    procedure Set_ParamValues(const ParamName: WideString;
+      const Value: WideString); override; safecall;
+    function Get_ParamNames(Index: Integer): WideString; override; safecall;
+    function Get_ParamCount: Integer; override; safecall;
+  public
+    property Text: string read FText write FText;
+  end;
+
   // Creates the commands above
   TErrorBlockCallback = class(TComponent, ICommandCallback)
   private
@@ -142,6 +166,7 @@ const
 
 resourcestring
   stdRAISECaption = 'raise error';
+  stdWARNINGCaption = 'warning';
   stdRAISEAgainCaption = 'raise error again';
   stdErrCommandFailed = 'Command "%s" failed';
   stdErrCommandFailedCode = 'Command "%s" failed (exit code %d)';
@@ -151,7 +176,7 @@ resourcestring
 implementation
 
 uses
-  System.Win.ComObj, msSecrets, msEditRaise;
+  System.Win.ComObj, msSecrets, msEditRaise, msMessages, msProgram, msUtils;
 
 var
   CommandMessage: string;
@@ -234,6 +259,8 @@ begin
   AVarhandler.AddVar(stdcErrorCommand, ACategory, '');
   AVarhandler.AddVar(stdcErrorLine, ACategory, 0);
   AVarhandler.AddVar(stdcErrorFile, ACategory, '');
+  AVarhandler.AddVar(stdcErrorCount, ACategory, 0);
+  AVarhandler.AddVar(stdcWarningCount, ACategory, 0);
 end;
 
 procedure SetErrorVariables(AVarhandler: TxVarHandler;
@@ -392,6 +419,52 @@ end;
 function TRaiseCommand.Get_ParamCount: Integer;
 begin
   Result := 2;
+end;
+
+{ TWarningCommand }
+
+function TWarningCommand.EditItem: WordBool;
+begin
+  Result := DlgEditWarning(Self);
+end;
+
+function TWarningCommand.ExecuteItem: WordBool;
+var
+  S: string;
+begin
+  S := VarhandlerRef.ReplaceVarsInString(FText);
+  AddLog(S);
+  AddRunMessage(rmWarning, S);
+  Result := True;
+end;
+
+function TWarningCommand.Get_Caption: WideString;
+begin
+  Result := stdWARNINGCaption + ' "' + FText + '"';
+end;
+
+function TWarningCommand.Get_ParamValues(const ParamName: WideString)
+  : WideString;
+begin
+  Result := '';
+  if SameText(ParamName, stdcRaiseMessage) then
+    Result := FText;
+end;
+
+procedure TWarningCommand.Set_ParamValues(const ParamName, Value: WideString);
+begin
+  if SameText(ParamName, stdcRaiseMessage) then
+    FText := Value;
+end;
+
+function TWarningCommand.Get_ParamNames(Index: Integer): WideString;
+begin
+  Result := stdcRaiseMessage;
+end;
+
+function TWarningCommand.Get_ParamCount: Integer;
+begin
+  Result := 1;
 end;
 
 { TErrorBlockCallback }

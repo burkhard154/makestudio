@@ -61,6 +61,7 @@ const
   IID_IJApplication3: TGUID = '{7C1E4B52-9D3A-4E0F-8B66-2F5A1C9D7E34}';
   IID_IJApplication4: TGUID = '{3E9A6D18-52C4-4B7E-A1F3-90D7C64B2E15}';
   IID_IJApplication5: TGUID = '{A4D2C7E1-6B35-4F09-9C8E-51B7F3E0D926}';
+  IID_IJApplication6: TGUID = '{D95C1F38-7E42-4A6B-B0D3-2C8F64A1E957}';
 
 // *********************************************************************//
 // Deklaration von in der Typbibliothek definierten Aufzählungen
@@ -82,6 +83,14 @@ const
   mkGUI = $00000000;
   mkCommandLine = $00000001;
   mkServer = $00000002;
+
+// Konstanten für enum EMessageKind
+type
+  EMessageKind = TOleEnum;
+const
+  msgError = $00000000;
+  msgWarning = $00000001;
+  msgHint = $00000002;
 
 // Konstanten für enum EResultType
 type
@@ -120,6 +129,8 @@ type
   IJApplication4Disp = dispinterface;
   IJApplication5 = interface;
   IJApplication5Disp = dispinterface;
+  IJApplication6 = interface;
+  IJApplication6Disp = dispinterface;
 
 // *********************************************************************//
 // Deklaration von in der Typbibliothek definierten CoClasses
@@ -589,6 +600,57 @@ type
 // *********************************************************************//
   IJApplication5Disp = dispinterface
     ['{A4D2C7E1-6B35-4F09-9C8E-51B7F3E0D926}']
+    function ReplaceVarsExceptSecrets(const Text: WideString): WideString; dispid 601;
+    property ResultWanted: WordBool readonly dispid 501;
+    procedure SetResult(Value: OleVariant); dispid 502;
+    procedure SetErrorInfo(Code: Integer; const Text: WideString); dispid 401;
+    property MakeKind: EMakeKind readonly dispid 301;
+    property ApplicationHandle: Integer readonly dispid 302;
+    property ApplicationLanguage: WideString readonly dispid 303;
+    function LoadFromFile(const Filename: WideString): WordBool; dispid 201;
+    procedure Run; dispid 202;
+    procedure AddCommandType(const CommandName: WideString; const CommandHint: WideString;
+                             const CommandCategory: WideString; const Bitmap: IPictureDisp;
+                             const DragDropFileExtensions: WideString; CompatibilityIndex: Integer;
+                             const Callback: IDispatch); dispid 212;
+    procedure AddMenuAction(const ActionName: WideString; const Caption: WideString;
+                            const Hint: WideString; const Bitmap: IPictureDisp;
+                            const Callback: IDispatch); dispid 207;
+    procedure LogMessage(const Value: WideString); dispid 204;
+    procedure AddAdditionalInfo(const Value: WideString); dispid 205;
+    procedure AddCreditInfo(const Value: WideString); dispid 206;
+    property ApplicationRegKey: WideString readonly dispid 208;
+    property ApplicationDataFolder: WideString readonly dispid 209;
+    procedure AddCommandCategory(const aCaption: WideString; const aPicture: IPictureDisp); dispid 210;
+    property Variables: IVars readonly dispid 211;
+    function ExecCmdLine(const App: WideString; const Args: WideString; const Dir: WideString;
+                         const Callback: IExecCallback): Integer; dispid 203;
+    procedure ShowHelp(const Topic: WideString); dispid 213;
+    procedure SetStatus(const Text: WideString); dispid 214;
+    procedure AddCommandByFile(const Filename: WideString); dispid 215;
+    procedure AddCommand(const CommandID: WideString); dispid 216;
+  end;
+
+// *********************************************************************//
+// Interface: IJApplication6
+// Flags:     (4416) Dual OleAutomation Dispatchable
+// GUID:      {D95C1F38-7E42-4A6B-B0D3-2C8F64A1E957}
+// *********************************************************************//
+  IJApplication6 = interface(IJApplication5)
+    ['{D95C1F38-7E42-4A6B-B0D3-2C8F64A1E957}']
+    procedure AddMessage(Kind: EMessageKind; const Text: WideString; const Code: WideString; 
+                         const Filename: WideString; Line: Integer); safecall;
+  end;
+
+// *********************************************************************//
+// DispIntf: IJApplication6Disp
+// Flags:     (4416) Dual OleAutomation Dispatchable
+// GUID:      {D95C1F38-7E42-4A6B-B0D3-2C8F64A1E957}
+// *********************************************************************//
+  IJApplication6Disp = dispinterface
+    ['{D95C1F38-7E42-4A6B-B0D3-2C8F64A1E957}']
+    procedure AddMessage(Kind: EMessageKind; const Text: WideString; const Code: WideString; 
+                         const Filename: WideString; Line: Integer); dispid 701;
     function ReplaceVarsExceptSecrets(const Text: WideString): WideString; dispid 601;
     property ResultWanted: WordBool readonly dispid 501;
     procedure SetResult(Value: OleVariant); dispid 502;
