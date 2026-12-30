@@ -303,7 +303,8 @@ begin
   if Item.Index >= RunMessageCount then
     Exit;
   M := RunMessage(Item.Index);
-  Item.Caption := StringReplace(M.SourceText, sLineBreak, ' ', [rfReplaceAll]);
+  // Without the folder, so that the text is visible. The log has the full path
+  Item.Caption := StringReplace(M.SourceText(False), sLineBreak, ' ', [rfReplaceAll]);
   if M.IsHandled then
     Item.Caption := Format(stdMessageHandled, [Item.Caption]);
   Item.ImageIndex := Ord(M.Kind);

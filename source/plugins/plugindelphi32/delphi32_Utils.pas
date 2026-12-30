@@ -813,12 +813,17 @@ begin
 end;
 
 function GetDelphiLangPath: string;
+var
+  Folder: string;
 begin
   Result := '';
   if GetDelphiVersion > dverXE then
-    Result := ReplaceDelphiPathVars(ReadRegStringLM(GetDelphiRootKey + GetLibraryKey, stdcLanguageLibraryPath,
-      '')) + ';';
-  Result := StringReplace(Result, ';;', ';', [rfReplaceAll]);
+    // Delphi also enters folders which it does not install, for example lib\de.
+    // The compiler would report a hint for them in every project
+    for Folder in ReplaceDelphiPathVars(ReadRegStringLM(GetDelphiRootKey + GetLibraryKey, stdcLanguageLibraryPath,
+      '')).Split([';']) do
+      if (Trim(Folder) <> '') and DirectoryExists(AnsiDequotedStr(Trim(Folder), '"')) then
+        Result := Result + Trim(Folder) + ';';
 end;
 
 function GetDelphiSearchPath: string;

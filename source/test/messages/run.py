@@ -299,6 +299,10 @@ def test_compilers():
             d, 'kind', 'code', 'source_line') if m[0] != 'hint'
             or m[1] == 'H2164'],
             [('hint', 'H2164', 5), ('error', 'E2003', 10)])
+        # folders which Delphi enters but does not install, for example lib\\de
+        check('Delphi: no hint about missing folders',
+              [m['text'] for m in d['messages'] if m.get('code') == 'H2675'
+               and '\\lib\\' in m['text']], [])
         check('Delphi: failed', (d['success'], d['error']['line']), (False, 3))
 
 

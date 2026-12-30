@@ -34,7 +34,8 @@ type
     LogLine: Integer; // line of the log window, starting with 0
     Number: Integer; // in the order of the run, also counts lost ones
     ErrorId: Integer; // the TProgramError to which it belongs, 0 = none
-    function SourceText: string; // Unit1.pas(12): E2003 text
+    // C:\Folder\Unit1.pas(12): E2003 text
+    function SourceText(AWithFolder: Boolean = True): string;
   end;
 
   // The command to which the messages belong
@@ -88,16 +89,21 @@ var
   LastNumber: Integer = 0;
   LastErrorId: Integer = 0;
 
-function TRunMessage.SourceText: string;
+function TRunMessage.SourceText(AWithFolder: Boolean): string;
+var
+  Name: string;
 begin
+  Name := SourceFile;
+  if not AWithFolder then
+    Name := ExtractFileName(Name);
   Result := Text;
   if Code <> '' then
     Result := Code + ' ' + Result;
   if SourceFile <> '' then
     if SourceLine > 0 then
-      Result := Format('%s(%d): %s', [SourceFile, SourceLine, Result])
+      Result := Format('%s(%d): %s', [Name, SourceLine, Result])
     else
-      Result := SourceFile + ': ' + Result;
+      Result := Name + ': ' + Result;
 end;
 
 procedure Changed(AIndex: Integer);
