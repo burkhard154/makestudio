@@ -32,6 +32,8 @@ type
     MainLine: Integer; // command in the program which was started
     IsHandled: Boolean; // error: the program continued
     LogLine: Integer; // line of the log window, starting with 0
+    Number: Integer; // in the order of the run, also counts lost ones
+    ErrorId: Integer; // the TProgramError to which it belongs, 0 = none
     function SourceText: string; // Unit1.pas(12): E2003 text
   end;
 
@@ -41,7 +43,7 @@ type
     Script: string;
     Line: Integer;
     MainLine: Integer;
-    First: Integer; // number of its first message
+    First: Integer; // its messages have at least this number
   end;
 
 const
@@ -59,7 +61,7 @@ procedure AddRunMessage(AKind: TRunMessageKind; const AText: string;
   const ACode: string = ''; const ASourceFile: string = '';
   ASourceLine: Integer = 0);
 // Adds the error of a failed command, if the command did not report one itself
-// since AFirst. AError gets the numbers of its messages
+// since the number AFirst
 procedure AddErrorMessage(var AError: TProgramError; AFirst: Integer);
 // Did the program continue after this error?
 procedure SetErrorHandled(const AError: TProgramError; AHandled: Boolean);
@@ -67,6 +69,8 @@ procedure SetErrorHandled(const AError: TProgramError; AHandled: Boolean);
 // The log was cleared during the run
 procedure ForgetLogLines;
 function RunMessageCount: Integer;
+// The number of the next message
+function NextRunMessage: Integer;
 function RunMessage(AIndex: Integer): TRunMessage;
 // All of the run, also those which are not stored any more
 function RunMessageTotal(AKind: TRunMessageKind): Integer;
@@ -80,6 +84,9 @@ uses
 var
   Messages: TList<TRunMessage>;
   Totals: array [TRunMessageKind] of Integer;
+  // not reset by a new run: an old TProgramError must not match its messages
+  LastNumber: Integer = 0;
+  LastErrorId: Integer = 0;
 
 function TRunMessage.SourceText: string;
 begin
@@ -116,7 +123,10 @@ begin
   AMessage.SourceFile := MaskSecrets(Trim(AMessage.SourceFile));
   AMessage.Command := MaskSecrets(AMessage.Command);
   // some tools repeat all messages at the end
-  for I := Messages.Count - 1 downto AFirst do
+  for I := Messages.Count - 1 downto 0 do
+  begin
+    if Messages[I].Number < AFirst then
+      Break;
     if (Messages[I].Kind = AMessage.Kind) and
       (Messages[I].SourceLine = AMessage.SourceLine) and
       (Messages[I].Line = AMessage.Line) and
@@ -125,13 +135,19 @@ begin
       (Messages[I].SourceFile = AMessage.SourceFile) and
       (Messages[I].Script = AMessage.Script) then
       Exit;
+  end;
   Inc(Totals[AMessage.Kind]);
-  if (Messages.Count >= MaxRunMessages) and (AMessage.Kind <> rmError) or
-    (Messages.Count >= 2 * MaxRunMessages) then
+  Inc(LastNumber);
+  AMessage.Number := LastNumber;
+  if (Messages.Count >= MaxRunMessages) and (AMessage.Kind <> rmError) then
     Exit;
   if Assigned(GetLogLineCount) then
     AMessage.LogLine := GetLogLineCount - 1;
-  Messages.Add(AMessage);
+  // the newest error is the reason if the program stops: it is always kept
+  if Messages.Count >= 2 * MaxRunMessages then
+    Messages[Messages.Count - 1] := AMessage
+  else
+    Messages.Add(AMessage);
   Changed(Messages.Count - 1);
 end;
 
@@ -159,17 +175,29 @@ procedure AddErrorMessage(var AError: TProgramError; AFirst: Integer);
 var
   M: TRunMessage;
   I: Integer;
+  IsReported: Boolean;
 begin
   // an error of a script which was called, or the same error again
-  if AError.LastMessage > 0 then
+  if AError.MessageId > 0 then
     Exit;
-  AError.FirstMessage := AFirst;
-  for I := AFirst to Messages.Count - 1 do
-    if (Messages[I].Kind = rmError) and not Messages[I].IsHandled then
+  Inc(LastErrorId);
+  AError.MessageId := LastErrorId;
+  IsReported := False;
+  for I := Messages.Count - 1 downto 0 do
+  begin
+    if Messages[I].Number < AFirst then
+      Break;
+    // others belong to an error which was handled in between
+    if (Messages[I].Kind = rmError) and (Messages[I].ErrorId = 0) then
     begin
-      AError.LastMessage := Messages.Count;
-      Exit;
+      M := Messages[I];
+      M.ErrorId := AError.MessageId;
+      Messages[I] := M;
+      IsReported := True;
     end;
+  end;
+  if IsReported then
+    Exit;
   M := Default (TRunMessage);
   M.Kind := rmError;
   M.Text := AError.Message;
@@ -180,8 +208,8 @@ begin
   M.MainLine := MessageContext.MainLine;
   if M.MainLine = 0 then
     M.MainLine := AError.Line;
-  Add(M, Messages.Count);
-  AError.LastMessage := Messages.Count;
+  M.ErrorId := AError.MessageId;
+  Add(M, NextRunMessage);
 end;
 
 procedure SetErrorHandled(const AError: TProgramError; AHandled: Boolean);
@@ -189,8 +217,10 @@ var
   M: TRunMessage;
   I: Integer;
 begin
-  for I := AError.FirstMessage to AError.LastMessage - 1 do
-    if (I < Messages.Count) and (Messages[I].Kind = rmError) and
+  if AError.MessageId = 0 then
+    Exit;
+  for I := 0 to Messages.Count - 1 do
+    if (Messages[I].ErrorId = AError.MessageId) and
       (Messages[I].IsHandled <> AHandled) then
     begin
       M := Messages[I];
@@ -216,6 +246,11 @@ end;
 function RunMessageCount: Integer;
 begin
   Result := Messages.Count;
+end;
+
+function NextRunMessage: Integer;
+begin
+  Result := LastNumber + 1;
 end;
 
 function RunMessage(AIndex: Integer): TRunMessage;

@@ -323,7 +323,8 @@ begin
 end;
 
 const
-  // errors first, a compiler can report many hints
+  // errors first, those which stopped the program before the handled ones. A
+  // compiler can report many hints
   MaxDescribedMessages = 100;
   MessageKinds: array [TRunMessageKind] of string = ('error', 'warning',
     'hint');
@@ -334,17 +335,30 @@ var
   Kind: TRunMessageKind;
   I, Count: Integer;
   Selected: TArray<Boolean>;
+
+  procedure Select(AIsHandled: Boolean);
+  var
+    I: Integer;
+  begin
+    for I := 0 to RunMessageCount - 1 do
+      if (RunMessage(I).Kind = Kind) and
+        (RunMessage(I).IsHandled = AIsHandled) and
+        (Count < MaxDescribedMessages) then
+      begin
+        Selected[I] := True;
+        Inc(Count);
+      end;
+  end;
+
 begin
   Result := nil;
   SetLength(Selected, RunMessageCount);
   Count := 0;
   for Kind := Low(Kind) to High(Kind) do
-    for I := 0 to RunMessageCount - 1 do
-      if (RunMessage(I).Kind = Kind) and (Count < MaxDescribedMessages) then
-      begin
-        Selected[I] := True;
-        Inc(Count);
-      end;
+  begin
+    Select(False);
+    Select(True);
+  end;
   for I := 0 to High(Selected) do
     if Selected[I] then
       Result := Result + [RunMessage(I)];
@@ -462,7 +476,7 @@ begin
         E.Code := DefaultErrorCode;
       // for example the script could not be read
       if not HasOpenError then
-        AddErrorMessage(E, RunMessageCount);
+        AddErrorMessage(E, NextRunMessage);
       Error := TJSONObject.Create;
       Root.AddPair('error', Error);
       Error.AddPair('message', MaskSecrets(E.Message));

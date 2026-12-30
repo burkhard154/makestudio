@@ -48,7 +48,7 @@ type
     FileLine: Integer; // line of the text if the file cannot be read
     Filename: string;
     // its messages, see msMessages: first one and the one after the last
-    FirstMessage, LastMessage: Integer;
+    MessageId: Integer; // its messages have the same ErrorId
     function IsEmpty: Boolean;
     procedure Clear;
   end;

@@ -3335,7 +3335,7 @@ var
     MessageContext.Command := Items[Index].Caption;
     MessageContext.Script := Filename;
     MessageContext.Line := Index + 1;
-    MessageContext.First := RunMessageCount;
+    MessageContext.First := NextRunMessage;
     if not IsInclude then
       MessageContext.MainLine := Index + 1;
     Warnings := RunMessageTotal(rmWarning);
@@ -3453,7 +3453,7 @@ var
           Exit;
 
         I1 := I;
-        FirstMessage := RunMessageCount;
+        FirstMessage := NextRunMessage;
         Failed := False;
         Ident := Items[I].Identifier;
         if IsSystemCommand(Items[I]) then
@@ -3713,7 +3713,7 @@ begin
   begin
     // an error outside of the commands
     if HadError and not HasOpenError then
-      AddErrorMessage(FLastError, RunMessageCount);
+      AddErrorMessage(FLastError, NextRunMessage);
     DeleteSecretVariables;
     DoAfterStopProgram;
   end;

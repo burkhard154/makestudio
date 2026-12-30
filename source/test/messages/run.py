@@ -239,6 +239,37 @@ def test_many():
           (len(d['messages']), d['messages'][-1]['text']), (100, 'last'))
 
 
+def test_handled_in_called_script():
+    folder = os.path.join(WORK, 'parent')
+    os.makedirs(folder)
+    with open(os.path.join(folder, 'child.ms'), 'w') as f:
+        f.write('makestudio 5\n\ntry\n  raise "caught"\nexcept\n'
+                '  warning "w"\nend\n')
+    d = run('parent', 'run "child.ms"\n  warnings: errors\n')
+    found = [(m['kind'], m['text'], m.get('handled', False))
+             for m in d['messages']]
+    check('handled in the script which was called',
+          (d['errors'], ('error', 'caught', True) in found,
+           [m[2] for m in found if m[0] == 'error' and m[1] != 'caught']),
+          (2, True, [False]))
+
+
+def test_more_errors_than_stored():
+    # every command reports one error and fails: it must be counted once
+    fail = ('python """\n  import json, os, sys\n'
+            '  with open(os.environ["MS_MESSAGES"], "w") as f:\n'
+            '      for i in range(int(os.environ["MS_N"])):\n'
+            '          print(json.dumps({"kind": "error", "text": '
+            'os.environ["MS_T"] + str(i)}), file=f)\n'
+            '  sys.exit(1)\n  """\n  inputs: ["N" -> "%s" "T" -> "%s"]\n')
+    d = run('full', fail % (4000, 'a') + '  on-error: continue\n' +
+            fail % (1, 'b') + '  on-error: continue\n' + fail % (1, 'last'))
+    check('more errors than stored: counter', d['errors'], 4002)
+    check('more errors than stored: the last one is in the list',
+          [m['text'] for m in d['messages'] if not m.get('handled')],
+          ['last0'])
+
+
 def test_compilers():
     if glob.glob(r'C:\Program Files (x86)\Embarcadero\Studio\*\bin\dcc32.exe'):
         folder = os.path.join(WORK, 'delphi')
