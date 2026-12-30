@@ -1,7 +1,7 @@
 """Texts of the user interface: collects them, updates the PO files, writes the MO files.
 
     python localize/texts.py            updates localize/<language>.po and writes
-                                        bin/locale/<language>/LC_MESSAGES/makestudio.mo
+                                        res/locale/<language>/LC_MESSAGES/makestudio.mo
     python localize/texts.py --check    changes nothing, fails if something is missing
     python localize/texts.py --new fr   starts a language
 
@@ -19,6 +19,8 @@ SOURCE = os.path.join(ROOT, 'source')
 
 # only used by ms.exe and the scheduled runs, which stay English
 ENGLISH_UNITS = {'ms.dpr'}
+# descriptions of the commands of Make Studio itself, in the format of *.commands
+DESCRIPTIONS = {'framework/msCommandHelp.pas', 'framework/msScriptFormat.pas'}
 # published properties with texts for the user
 PROPERTIES = {'caption', 'hint', 'text', 'title', 'filter', 'texthint', 'statustext',
               'items.strings', 'lines.strings', 'editlabel.caption', 'tabs.strings'}
@@ -151,6 +153,14 @@ def form_texts(text):
             i += 1
 
 
+def description_texts(lines):
+    """Explanations in the files *.commands of the plugins, shown in the help"""
+    for line in lines:
+        m = re.match(r'((?:help|result)(?:\.[\w-]+)?)=(.*)', line.strip())
+        if m:
+            yield m[1], m[2].strip()
+
+
 def is_text(value):
     """At least one word, no placeholder for the code"""
     plain = re.sub(r'%(\d+:)?-?\d*(\.\d+)?[a-zA-Z]|&', '', value)
@@ -177,12 +187,17 @@ def collect():
     for name in sorted(files - skipped):
         place = os.path.relpath(name, SOURCE).replace('\\', '/')
         text = read_source(name)
-        if name.lower().endswith('.dfm'):
+        if name.lower().endswith('.commands'):
+            values = description_texts(text.splitlines())
+        elif name.lower().endswith('.dfm'):
             if not text.lstrip().startswith(('object', 'inherited')):
                 raise ValueError(f'{place} is not in the text format')
             values = form_texts(text)
         else:
             values = [*resource_strings(text), *registered_names(text)]
+            if place in DESCRIPTIONS:
+                text = ''.join(v for kind, v in tokens(text) if kind == 's')
+                values += description_texts(text.split('\n'))
         for key, value in values:
             # name, author and description of a plugin are shown in English
             if key.startswith('struPlugin'):
@@ -314,7 +329,7 @@ def main():
             if value and not wrong:
                 done[key] = value
         done[''] = header
-        mo = os.path.join(ROOT, 'bin', 'locale', language, 'LC_MESSAGES', 'makestudio.mo')
+        mo = os.path.join(ROOT, 'res', 'locale', language, 'LC_MESSAGES', 'makestudio.mo')
         data = mo_data(done)
         if check:
             with open(mo, 'rb') as f:

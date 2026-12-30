@@ -50,10 +50,12 @@ type
     FFilename: String;
     FIncreaseSet: integer;
     FNewVersionValue: ULARGE_INTEGER;
+    FVersionText: String; // with variables, they are replaced when it runs
     FIncreaseType: integer;
     FFileVersionKey: String;
 
     procedure _SetFilename(Value: String);
+    procedure SetVersionText(const Value: String);
   protected
     function MeasureItem(Handle: integer; BriefView: WordBool): integer; safecall;
     function EditItem: WordBool; safecall;
@@ -80,6 +82,7 @@ type
 
   public
     constructor Create(AOwner: TComponent); override;
+    function SafeCallException(ExceptObject: TObject; ExceptAddr: Pointer): HResult; override;
     // Function will be used by the MultpileVersionCommand
     function ProceedWin32Res: Boolean;
     function EncodeVersion(v1, v2, v3, v4: Word): ULARGE_INTEGER;
@@ -111,7 +114,7 @@ uses
   ComServ, resources_Vars, resources_Edit,
   unitResFile, unitResourceDetails,
   unitResourceVersionInfo,
-  SimpleRCVersionInfo;
+  SimpleRCVersionInfo, msPluginErrors;
 
 function TPluginVersionsresourcenndernCallback.CreateCommand: IDispatch;
 begin
@@ -154,6 +157,10 @@ begin
       begin
         Result := True;
         IncreaseSet := rgIncSet.ItemIndex;
+        // a variable stays if the numbers are not changed
+        if (v1 <> updoMain.Position) or (v2 <> updoMinor.Position) or
+          (v3 <> updoRel.Position) or (v4 <> updoBuild.Position) then
+          FVersionText := '';
         v1 := updoMain.Position;
         v2 := updoMinor.Position;
         v3 := updoRel.Position;
@@ -304,6 +311,8 @@ begin
     Result := FileVersionKey
   else if ParamName = stdcIncreaseSet then
     Result := inttostr(IncreaseSet)
+  else if (ParamName = stdcNewVersionValue) and (FVersionText <> '') then
+    Result := FVersionText
   else if ParamName = stdcNewVersionValue then
   begin
     DecodeVersion(NewVersionValue, v[1], v[2], v[3], v[4]);
@@ -321,10 +330,6 @@ end;
 
 procedure TPluginVersionsresourcenndern.Set_ParamValues(const ParamName: WideString;
   const Value: WideString);
-var
-  v: array [1 .. 4] of Word;
-  slist: TStringList;
-  I: integer;
 begin
   if ParamName = stdcFilename then
     Filename := Value
@@ -336,17 +341,31 @@ begin
     IncreaseSet := StrToInt(Value)
   else if ParamName = stdcNewVersionValue then
   begin
-    slist := TStringList.Create;
-    try
-      slist.Delimiter := '.';
-      slist.DelimitedText := Value;
-      for I := 1 to 4 do
-        v[I] := StrToInt(slist.Strings[I - 1]);
-      NewVersionValue := EncodeVersion(v[1], v[2], v[3], v[4]);
-    finally
-      slist.Free;
-    end;
+    FVersionText := '';
+    if Pos('%', Value) > 0 then
+      FVersionText := Value
+    else
+      SetVersionText(Value);
   end;
+end;
+
+procedure TPluginVersionsresourcenndern.SetVersionText(const Value: String);
+var
+  v: array [0 .. 3] of integer;
+  Parts: TArray<String>;
+  I: integer;
+begin
+  Parts := Value.Trim.Split(['.']);
+  for I := 0 to 3 do
+    if (Length(Parts) <> 4) or not TryStrToInt(Parts[I], v[I]) or (v[I] < 0) or (v[I] > 65535) then
+      raise Exception.CreateFmt(stVersionIncorrect, [Value]);
+  NewVersionValue := EncodeVersion(v[0], v[1], v[2], v[3]);
+end;
+
+function TPluginVersionsresourcenndern.SafeCallException(ExceptObject: TObject;
+  ExceptAddr: Pointer): HResult;
+begin
+  Result := PluginSafeCallException(ExceptObject, ExceptAddr);
 end;
 
 function TPluginVersionsresourcenndern.Get_ParamNames(Index: integer): WideString;
@@ -551,6 +570,8 @@ begin
   Result := False;
   ResourceModule := nil;
   RCVersion := nil;
+  if (IncreaseSet = 0) and (FVersionText <> '') then
+    SetVersionText(MakeStudio.Variables.ReplaceVarsInString(FVersionText));
   f := MakeStudio.Variables.ReplaceVarsInString(Filename);
   MakeStudio.LogMessage('');
   MakeStudio.LogMessage(stProceedingWin32VersionResource);
@@ -608,6 +629,8 @@ begin
   begin
     DecodeVersion(NewVersionValue, v1, v2, v3, v4);
     s := Format(stSetVersion, [v1, v2, v3, v4]);
+    if FVersionText <> '' then
+      s := StringReplace(s, Format('%d.%d.%d.%d', [v1, v2, v3, v4]), FVersionText, []);
   end
   else
   begin

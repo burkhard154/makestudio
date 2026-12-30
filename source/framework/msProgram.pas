@@ -50,8 +50,8 @@ uses
 {$ENDIF DELPHI6_UP}
   Graphics, Clipbrd,Forms, Dialogs, Controls,
   SysUtils, Windows, msvarhandler, msCommandResult, msErrorHandling, msForEach,
-  msInputs, msRun, msAiCommands, msSecrets, msScriptFormat, msPluginFolders,
-  msPluginCommand, msJson,
+  msInputs, msRun, msAiCommands, msSecrets, msScriptFormat, msExtensions,
+  msExtensionCommand, msJson,
   msResources;
 
 {
@@ -467,7 +467,7 @@ type
       write FCompatibilityIndex;
     property FileExtensions: string read FFileExtensions write FFileExtensions;
     property Callback: ICommandCallback read FCallback write FCallback;
-    // False: command of a plugin which is not used by the current program
+    // False: command of an extension which is not used by the current program
     property IsVisible: Boolean read FIsVisible write FIsVisible;
   end;
 
@@ -496,13 +496,13 @@ type
     FEXCEPTBlockCallback: TErrorBlockCallback;
     FFINALLYBlockCallback: TErrorBlockCallback;
     FRAISECallback: TErrorBlockCallback;
-    FPluginCallbacks: TObjectList;
+    FExtensionCallbacks: TObjectList;
     FImageHeight: Integer;
     FImageWidth: Integer;
 
     function GetCommandTypeItem(Value: NativeInt): TCommandTypeItem;
     procedure AddSystemCommands;
-    function AddPluginCommand(const AIdentifier: string): TCommandTypeItem;
+    function AddExtensionCommand(const AIdentifier: string): TCommandTypeItem;
   public
     constructor Create; reintroduce; virtual;
     destructor Destroy; override;
@@ -511,11 +511,11 @@ type
       const DragDropFileExtensions: WideString; CompatibilityIndex: Integer;
       const Callback: IDispatch); reintroduce; overload;
     function Add: TCommandTypeItem; reintroduce; overload;
-    // Commands of plugin folders always exist, their script is only searched
+    // Commands of extension folders always exist, their script is only searched
     // when it is needed
     function GetItemByID(ID: string): TCommandTypeItem;
-    // Shows the installed plugins and AUsed. True: something has changed
-    function ShowPlugins(const AUsed: TArray<TPluginFolder>): Boolean;
+    // Shows the installed extensions and AUsed. True: something has changed
+    function ShowExtensions(const AUsed: TArray<TExtensionFolder>): Boolean;
     function GetItemByExtension(AFileExtension: string): TCommandTypeItem;
     function GetItemCountByExtension(AFileExtension: string): Integer;
     function GetItemsByExtension(AFileExtension: string): TCommandTypeItemList;
@@ -588,7 +588,7 @@ type
     FCommand: ICommand;
     FCommand2: ICommand2;
     FCommandItem: TCommandTypeItem;
-    // Commands of missing plugins, they are saved again without a change
+    // Commands of missing extensions, they are saved again without a change
     FUnknownIdentifier: string;
     FUnknownLines: TStringList;
 
@@ -609,9 +609,9 @@ type
     function Run: Boolean; override;
     function RunInclude(aCommand: ICommand2): Boolean; virtual;
     function RunScript: Boolean;
-    function RunPlugin: Boolean;
+    function RunExtension: Boolean;
     // nil: another command
-    function GetPluginCommand: TPluginCommand;
+    function GetExtensionCommand: TExtensionCommand;
     // Executes a script with its own variables. Returns the results
     function CallScript(const AFilename: string; const AInputs, ASecrets,
       AResults: TNamePairs; out AValues: TArray<TJsonItem>): Boolean;
@@ -699,16 +699,16 @@ type
     FIsCalled: Boolean;
 
     FLoadError: string;
-    FMissingPlugin: string;
+    FMissingExtension: string;
     FLastError: TProgramError;
     FInputValues: TStringList;
     FSecretNames: TStringList;
     FInputDir: string;
     FReplaceInputVars: Boolean;
     procedure PrepareInputs(AStartIndex: Integer);
-    procedure CheckPluginSecrets(AStartIndex: Integer);
+    procedure CheckExtensionSecrets(AStartIndex: Integer);
     procedure CheckAiServices(AStartIndex: Integer);
-    function CheckPlugins: Boolean;
+    function CheckExtensions: Boolean;
 
     procedure SetCanceled(Value: Boolean);
     procedure TranslateScript(const AFilename: string; sl: TStrings);
@@ -764,7 +764,7 @@ type
     function LoadFromStrings(sl: TStrings; Insert: Boolean; InsertAt: Integer)
       : Boolean; overload;
     function LoadFromStrings(sl: TStrings): Boolean; overload;
-    // After a plugin was installed: creates the commands which were unknown
+    // After an extension was installed: creates the commands which were unknown
     procedure CreateUnknownCommands;
     function SaveToStrings(sl: TStrings; OnlySelected: Boolean)
       : Boolean; overload;
@@ -801,17 +801,17 @@ type
 
     property Filename: string read FFilename write FFilename;
     property LoadError: string read FLoadError; // of the last LoadFromFile
-    // Name of the plugin if this is the reason
-    property MissingPlugin: string read FMissingPlugin;
+    // Name of the extension if this is the reason
+    property MissingExtension: string read FMissingExtension;
     // why LoadFromFile, CheckSyntax or Execute returned False
     property LastError: TProgramError read FLastError;
     // checked inputs and results
     function GetInputs: TArray<TInputDescription>;
-    // Plugins of the commands "use". Missing ones are left out
-    function GetUsedPlugins: TArray<TPluginFolder>;
-    // Raises an exception if the plugin is not installed
-    function GetPlugin(const AIdentifier: string): TPluginDescription;
-    function EditPlugin(ACommand: TPluginCommand): Boolean;
+    // Extensions of the commands "use". Missing ones are left out
+    function GetUsedExtensions: TArray<TExtensionFolder>;
+    // Raises an exception if the extension is not installed
+    function GetExtension(const AIdentifier: string): TExtensionDescription;
+    function EditExtension(ACommand: TExtensionCommand): Boolean;
     // Name of a password in the program=stored password that is used instead
     property SecretNames: TStringList read FSecretNames;
     // Name=value for the next start, relative paths begin at InputDir
@@ -959,7 +959,7 @@ resourcestring
   stdErrNoResult = 'Command "%s" did not return a result';
   stdErrorIgnored = 'The error is ignored';
   stdErrorHandled = 'Continue with "%s" in line %d';
-  stdSearchPlugin = 'Do you want to search for it in the catalog?';
+  stdSearchExtension = 'Do you want to search for it in the catalog?';
   stdSyntaxOK = 'Syntax check successful';
   stdErrIncludeStackOverflow =
     'Too many recursive INCLUDE calls - program aborted!';
@@ -1187,7 +1187,7 @@ begin
     IDFINALLYBlock, stdFINALLYCaption);
   FRAISECallback := TErrorBlockCallback.CreateFor(TRaiseCommand, IDRAISE,
     stdRAISECaption);
-  FPluginCallbacks := TObjectList.Create;
+  FExtensionCallbacks := TObjectList.Create;
   AddSystemCommands;
 end;
 
@@ -1205,7 +1205,7 @@ begin
   FEXCEPTBlockCallback.Free;
   FFINALLYBlockCallback.Free;
   FRAISECallback.Free;
-  FPluginCallbacks.Free;
+  FExtensionCallbacks.Free;
   inherited;
 end;
 
@@ -1308,20 +1308,20 @@ begin
       Break;
     end
   end;
-  if (Result = nil) and IsPluginCommand(ID) then
-    Result := AddPluginCommand(ID);
+  if (Result = nil) and IsExtensionCommand(ID) then
+    Result := AddExtensionCommand(ID);
 end;
 
-function TCommandTypes.AddPluginCommand(const AIdentifier: string)
+function TCommandTypes.AddExtensionCommand(const AIdentifier: string)
   : TCommandTypeItem;
 var
   Callback: TErrorBlockCallback;
   bmp: Graphics.TBitmap;
   Name: string;
 begin
-  Name := Copy(AIdentifier, Length(PluginPrefix) + 1);
-  Callback := TErrorBlockCallback.CreateFor(TPluginCommand, AIdentifier, Name);
-  FPluginCallbacks.Add(Callback);
+  Name := Copy(AIdentifier, Length(ExtensionPrefix) + 1);
+  Callback := TErrorBlockCallback.CreateFor(TExtensionCommand, AIdentifier, Name);
+  FExtensionCallbacks.Add(Callback);
   bmp := Graphics.TBitmap.Create;
   try
     bmp.LoadFromResourceName(HInstance, UpperCase(IDINCLUDEBlock));
@@ -1334,26 +1334,26 @@ begin
   Result.IsVisible := False;
 end;
 
-function TCommandTypes.ShowPlugins(const AUsed: TArray<TPluginFolder>)
+function TCommandTypes.ShowExtensions(const AUsed: TArray<TExtensionFolder>)
   : Boolean;
 var
-  Plugin: TPluginFolder;
+  Extension: TExtensionFolder;
   Command, Description: TCommandDescription;
   I: Integer;
 begin
   Result := False;
   // items for the commands which are not used yet
-  for Plugin in AUsed + GetInstalledPlugins do
-    for Command in Plugin.Commands do
+  for Extension in AUsed + GetInstalledExtensions do
+    for Command in Extension.Commands do
       GetItemByID(Command.Identifier);
   for I := 0 to Count - 1 do
-    if IsPluginCommand(Items[I].Identifier) then
+    if IsExtensionCommand(Items[I].Identifier) then
     begin
-      Description := FindPluginCommand(AUsed, Items[I].Identifier);
+      Description := FindExtensionCommand(AUsed, Items[I].Identifier);
       Result := Result or (Items[I].IsVisible <> (Description <> nil));
       Items[I].IsVisible := Description <> nil;
       if Description <> nil then
-        Items[I].Hint := TPluginDescription(Description).LocalText;
+        Items[I].Hint := TExtensionDescription(Description).LocalText;
     end;
 end;
 
@@ -1731,8 +1731,11 @@ begin
   except
     On E: Exception do
     begin
-      DoLogbookMessage(Format(StrErrorSettingParam, [FCommand.Caption, S,
-        E.Message]));
+      S := Format(StrErrorSettingParam, [Caption, S, E.Message]);
+      // with a wrong value it would do something else
+      if FCommand2 <> nil then
+        raise Exception.Create(S);
+      DoLogbookMessage(S);
     end;
   end;
 end;
@@ -1781,8 +1784,8 @@ begin
   Result := False;
   if FCommand <> nil then
     Result := FCommand.EditItem;
-  if GetPluginCommand <> nil then
-    Result := OwnerProgram.EditPlugin(GetPluginCommand)
+  if GetExtensionCommand <> nil then
+    Result := OwnerProgram.EditExtension(GetExtensionCommand)
   else if FCommand2 <> nil then
     Result := FCommand2.EditItem;
   if Result then
@@ -1801,7 +1804,7 @@ begin
   if FUnknownLines <> nil then
   begin
     if FUnknownIdentifier.Contains('.') then
-      S := MissingPluginText(nil, FUnknownIdentifier)
+      S := MissingExtensionText(nil, FUnknownIdentifier)
     else
       S := stdErrCommandNotFound + FUnknownIdentifier;
     SetCommandError(0, S);
@@ -1822,8 +1825,8 @@ begin
     end
     else if CommandItem.Identifier = IDRUN then
       Result := RunScript
-    else if GetPluginCommand <> nil then
-      Result := RunPlugin
+    else if GetExtensionCommand <> nil then
+      Result := RunExtension
 
     // else - every other command
     else
@@ -2224,34 +2227,34 @@ begin
     SaveRunResults(Results, Values);
 end;
 
-function TCommand.GetPluginCommand: TPluginCommand;
+function TCommand.GetExtensionCommand: TExtensionCommand;
 begin
   Result := nil;
-  if (FCommand2 <> nil) and IsPluginCommand(FCommandItem.Identifier) then
-    Result := FCommand2 as TPluginCommand;
+  if (FCommand2 <> nil) and IsExtensionCommand(FCommandItem.Identifier) then
+    Result := FCommand2 as TExtensionCommand;
 end;
 
-function TCommand.RunPlugin: Boolean;
+function TCommand.RunExtension: Boolean;
 var
-  Command: TPluginCommand;
-  Plugin: TPluginDescription;
+  Command: TExtensionCommand;
+  Extension: TExtensionDescription;
   Results: TNamePairs;
   Values: TArray<TJsonItem>;
 begin
-  Command := GetPluginCommand;
-  Plugin := FProgram.GetPlugin(Identifier);
-  Command.Check(Plugin);
+  Command := GetExtensionCommand;
+  Extension := FProgram.GetExtension(Identifier);
+  Command.Check(Extension);
   Results := Command.Results;
   // the last one is the value for "result"
-  if (ResultVariable <> '') and (Plugin.FirstResult <> '') then
-    Results := Results + [TNamePair.Create(Plugin.FirstResult,
+  if (ResultVariable <> '') and (Extension.FirstResult <> '') then
+    Results := Results + [TNamePair.Create(Extension.FirstResult,
       ResultVariable)];
-  Result := CallScript(Plugin.Filename, Command.GetValues(InputPrefix),
+  Result := CallScript(Extension.Filename, Command.GetValues(InputPrefix),
     Command.GetValues(PasswordPrefix), Results, Values);
   if not Result then
     Exit;
   SaveRunResults(Command.Results, Values);
-  if (ResultVariable <> '') and (Plugin.FirstResult <> '') then
+  if (ResultVariable <> '') and (Extension.FirstResult <> '') then
     SetCommandResult(Values[High(Values)]);
 end;
 
@@ -2467,10 +2470,10 @@ begin
       if CommandTypes.GetItemByID(Command.Identifier) = nil then
         DoLogbookMessage(Format(stdErrInLine, [Command.Line,
           stdErrCommandNotFound + Command.Identifier]))
-      else if IsPluginCommand(Command.Identifier) and
-        (FindPluginCommand(Script.Used, Command.Identifier) = nil) then
+      else if IsExtensionCommand(Command.Identifier) and
+        (FindExtensionCommand(Script.Used, Command.Identifier) = nil) then
         DoLogbookMessage(Format(stdErrInLine, [Command.Line,
-          MissingPluginText(Script.Used, Command.Identifier)]));
+          MissingExtensionText(Script.Used, Command.Identifier)]));
     Script.WriteOld(sl);
   finally
     Script.Free;
@@ -2484,7 +2487,7 @@ var
 begin
   Result := False;
   FLoadError := '';
-  FMissingPlugin := '';
+  FMissingExtension := '';
   FLastError.Clear;
   Clear;
   // if loading fails, saving must not overwrite the file opened before
@@ -2512,8 +2515,8 @@ begin
       On E: Exception do
       begin
         FLoadError := E.Message;
-        if E is EMissingPlugin then
-          FMissingPlugin := EMissingPlugin(E).PluginName;
+        if E is EMissingExtension then
+          FMissingExtension := EMissingExtension(E).ExtensionName;
         FLastError.Code := DefaultErrorCode;
         FLastError.Message := E.Message;
         FLastError.Filename := ExpandFileName(AFilename);
@@ -2543,15 +2546,15 @@ function TProgram.GetResultText(ACommand: TCustomCommand;
 var
   sl: TStringList;
   Script: TScriptProgram;
-  Plugin: TCommandDescription;
+  Extension: TCommandDescription;
 begin
-  if IsPluginCommand(ACommand.Identifier) then
+  if IsExtensionCommand(ACommand.Identifier) then
   begin
-    Plugin := FindPluginCommand(GetUsedPlugins, ACommand.Identifier);
-    AIsKnown := Plugin <> nil;
+    Extension := FindExtensionCommand(GetUsedExtensions, ACommand.Identifier);
+    AIsKnown := Extension <> nil;
     Result := '';
     if AIsKnown then
-      Result := TPluginDescription(Plugin).LocalResultText;
+      Result := TExtensionDescription(Extension).LocalResultText;
     Exit;
   end;
   sl := TStringList.Create;
@@ -2631,21 +2634,21 @@ var
   Text: string;
   I, Index: Integer;
   IsFound, WasModified: Boolean;
-  Used: TArray<TPluginFolder>;
+  Used: TArray<TExtensionFolder>;
 begin
   IsFound := False;
-  Used := GetUsedPlugins;
+  Used := GetUsedExtensions;
   for I := 0 to Count - 1 do
     IsFound := IsFound or (Items[I] is TCommand) and
       (TCommand(Items[I]).FUnknownLines <> nil) and
-      (FindPluginCommand(Used, Items[I].Identifier) <> nil);
+      (FindExtensionCommand(Used, Items[I].Identifier) <> nil);
   if not IsFound then
     Exit;
 
   sl := TStringList.Create;
   Script := TScriptProgram.Create;
   try
-    // the names of the parameters are only known with the plugin
+    // the names of the parameters are only known with the extension
     if IsScriptFilename(FFilename) then
       try
         Text := GetScriptText(FFilename, Lines);
@@ -2677,7 +2680,7 @@ begin
   end;
 end;
 
-function TProgram.GetUsedPlugins: TArray<TPluginFolder>;
+function TProgram.GetUsedExtensions: TArray<TExtensionFolder>;
 var
   I: Integer;
 begin
@@ -2685,7 +2688,7 @@ begin
   for I := 0 to Count - 1 do
     if not Items[I].IsIgnored and SameText(Items[I].Identifier, IdUse) then
       try
-        Result := Result + [LoadPluginFolder(Items[I].FCommand2.ParamValues
+        Result := Result + [LoadExtensionFolder(Items[I].FCommand2.ParamValues
           [stdcFilename])];
       except
         on Exception do
@@ -2693,17 +2696,17 @@ begin
       end;
 end;
 
-function TProgram.GetPlugin(const AIdentifier: string): TPluginDescription;
+function TProgram.GetExtension(const AIdentifier: string): TExtensionDescription;
 var
-  Used: TArray<TPluginFolder>;
+  Used: TArray<TExtensionFolder>;
 begin
-  Used := GetUsedPlugins;
-  Result := TPluginDescription(FindPluginCommand(Used, AIdentifier));
+  Used := GetUsedExtensions;
+  Result := TExtensionDescription(FindExtensionCommand(Used, AIdentifier));
   if Result = nil then
-    raise Exception.Create(MissingPluginText(Used, AIdentifier));
+    raise Exception.Create(MissingExtensionText(Used, AIdentifier));
 end;
 
-function TProgram.EditPlugin(ACommand: TPluginCommand): Boolean;
+function TProgram.EditExtension(ACommand: TExtensionCommand): Boolean;
 var
   Dir: string;
 begin
@@ -2711,7 +2714,7 @@ begin
   if FFilename <> '' then
     Dir := ExtractFileDir(FFilename);
   try
-    Result := EditPluginCommand(ACommand, GetPlugin(PluginPrefix +
+    Result := EditExtensionCommand(ACommand, GetExtension(ExtensionPrefix +
       ACommand.Name), Dir);
   except
     on E: Exception do
@@ -2818,23 +2821,23 @@ begin
   SecretVariables := nil;
 end;
 
-// Passwords of plugins are missed before the start too. Commands in blocks are
+// Passwords of extensions are missed before the start too. Commands in blocks are
 // left out, perhaps they are not executed
-procedure TProgram.CheckPluginSecrets(AStartIndex: Integer);
+procedure TProgram.CheckExtensionSecrets(AStartIndex: Integer);
 var
   I: Integer;
   D: TInputDescription;
   Secret: TSecret;
-  Command: TPluginCommand;
+  Command: TExtensionCommand;
   Error: EInputError;
 begin
   for I := AStartIndex to Count - 1 do
   begin
-    Command := Items[I].GetPluginCommand;
+    Command := Items[I].GetExtensionCommand;
     if (Command = nil) or Items[I].IsIgnored or (Items[I].ProgramLevel <> 0)
     then
       Continue;
-    for D in Command.GetSecrets(GetPlugin(Items[I].Identifier)) do
+    for D in Command.GetSecrets(GetExtension(Items[I].Identifier)) do
       if not ReadProgramSecret(D, FFilename, True, Secret) and not D.Optional then
       begin
         Error := EInputError.CreateIndex(I, Format(stdErrSecretMissing,
@@ -2972,7 +2975,7 @@ begin
   if Missing <> '' then
     raise EInputError.CreateIndex(FirstMissing, Format(stdErrInputMissing,
       [Missing]));
-  CheckPluginSecrets(AStartIndex);
+  CheckExtensionSecrets(AStartIndex);
   CheckAiServices(AStartIndex);
   if MissingSecrets <> '' then
   begin
@@ -3750,8 +3753,8 @@ begin
   end;
 end;
 
-// Missing plugins, inputs and wrong values, also in old files
-function TProgram.CheckPlugins: Boolean;
+// Missing extensions, inputs and wrong values, also in old files
+function TProgram.CheckExtensions: Boolean;
 var
   I: Integer;
 begin
@@ -3762,9 +3765,9 @@ begin
       Continue;
     try
       if SameText(Items[I].Identifier, IdUse) then
-        LoadPluginFolder(Items[I].FCommand2.ParamValues[stdcFilename])
-      else if Items[I].GetPluginCommand <> nil then
-        Items[I].GetPluginCommand.Check(GetPlugin(Items[I].Identifier));
+        LoadExtensionFolder(Items[I].FCommand2.ParamValues[stdcFilename])
+      else if Items[I].GetExtensionCommand <> nil then
+        Items[I].GetExtensionCommand.Check(GetExtension(Items[I].Identifier));
     except
       on E: Exception do
       begin
@@ -3797,7 +3800,7 @@ begin
     Exit;
   end;
 
-  // Nothing may be executed if a name is wrong or a plugin is missing. Old
+  // Nothing may be executed if a name is wrong or an extension is missing. Old
   // files are not checked, there it was always possible to skip such commands
   if IsScriptFilename(FFilename) then
     for I := 0 to Count - 1 do
@@ -3805,7 +3808,7 @@ begin
         (CommandTypes.GetItemByID(Items[I].Identifier) = nil) then
       begin
         if Items[I].Identifier.Contains('.') then
-          SyntaxError(MissingPluginText(nil, Items[I].Identifier), I)
+          SyntaxError(MissingExtensionText(nil, Items[I].Identifier), I)
         else
           SyntaxError(stdErrCommandNotFound + Items[I].Identifier, I);
         Exit(False);
@@ -3820,7 +3823,7 @@ begin
       Exit(False);
     end;
   end;
-  if not CheckPlugins then
+  if not CheckExtensions then
     Exit(False);
 
   Result := Items[Count - 1].ProgramLevel = 0;

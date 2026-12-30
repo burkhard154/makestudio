@@ -66,7 +66,7 @@ implementation
 
 uses
   msInternalCommands, msFrmRunListListbox, msutils, msErrorHandling,
-  msPluginFolders;
+  msExtensions;
 
 procedure InitGlobals(AMakeKind: EMakeKind = mkGUI);
 begin
@@ -98,7 +98,7 @@ begin
   PluginHandler.AfterAllPluginsLoaded;
 
   //Plugins without a DLL
-  CommandTypes.ShowPlugins(nil);
+  CommandTypes.ShowExtensions(nil);
   for S in GetInstalledErrors do
     AddLog(S);
 

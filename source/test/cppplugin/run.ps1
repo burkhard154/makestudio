@@ -1,5 +1,5 @@
 # Builds the C++ example and loads it with a copy of Make Studio
-#   .\run.ps1 [-Ms <path of ms.exe>]   (utils_Plugin.jpl must be in the same folder)
+#   .\run.ps1 [-Ms <path of ms.exe>]   (with the folder "plugins")
 # Needs Visual Studio or its build tools with the C++ compiler for x64
 param([string]$Ms = "$PSScriptRoot\..\..\..\bin\ms.exe")
 
@@ -18,16 +18,16 @@ $studio = if (Test-Path $vswhere) {
 if (-not $studio) { 'FAILED  no C++ compiler found'; '1 failed'; exit 1 }
 
 try {
-  $null = mkdir "$temp\src", "$temp\bin"
+  $null = mkdir "$temp\src", "$temp\bin\plugins\cpp"
   Copy-Item "$root\source\examples\cpp\*" "$temp\src"
-  Copy-Item $Ms, "$folder\utils_Plugin.jpl", "$root\bin\utils_Plugin.commands" "$temp\bin"
+  Copy-Item $Ms "$temp\bin"; Copy-Item "$folder\plugins\utils" "$temp\bin\plugins" -Recurse
 
   # the command of README.md
   $command = (Select-String "$temp\src\README.md" -Pattern '^cl .*').Line.Replace('..\..\framework', "`"$root\source\framework`"")
   Set-Content "$temp\src\build.cmd" -Encoding oem "@call `"$studio\VC\Auxiliary\Build\vcvars64.bat`" >nul`r`n@cd /d `"%~dp0`"`r`n$command /WX"
   $out = (& "$temp\src\build.cmd" 2>&1) -join "`n"
   Check 'build' ($LASTEXITCODE -eq 0)
-  Copy-Item "$temp\src\cpp_Plugin.jpl" "$temp\bin" -ErrorAction Ignore
+  Copy-Item "$temp\src\cpp_Plugin.jpl" "$temp\bin\plugins\cpp" -ErrorAction Ignore
 
   $out = (& "$temp\bin\ms.exe" "$PSScriptRoot\cpp.ms" /result "$temp\result.json" 2>&1) -join "`n"
   Check 'exit code' ($LASTEXITCODE -eq 0)

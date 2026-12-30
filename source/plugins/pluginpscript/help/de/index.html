@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Pascal Script</title>
+</head>
+<body>
+<h1>Pascal Script</h1>
+<p>Führt ein Skript in Pascal aus. Der Editor kann es übersetzen und schrittweise ausführen.</p>
+<pre>var
+  s: String;
+begin
+  s := VarGet( 'BASEPATH');
+  if not DirectoryExists( s) then
+    RaiseException( erCustomError, 'Folder not found: ' + s);
+  VarSet( 'LOGFILE', AddBackslash( s) + 'build.log');
+end.</pre>
+<p>Lässt sich das Skript nicht übersetzen oder endet es mit einer Exception, schlägt der Befehl fehl. Die Meldung steht in <code>%ErrorMessage%</code>.</p>
+<h2>Funktionen</h2>
+<table>
+<tr><th>Bereich</th><th>Funktionen</th></tr>
+<tr><td>Variablen von Make Studio</td><td><code>VarGet</code>, <code>VarSet</code>, <code>VarExists</code>, <code>VarAdd</code>, <code>VarCount</code>, <code>VarByIdx</code>, <code>VarReplace</code></td></tr>
+<tr><td>Ausgabe und Eingabe</td><td><code>Writeln</code>, <code>ShowMessage</code>, <code>Readln</code>. <code>Writeln</code> schreibt ins Protokoll.</td></tr>
+<tr><td>Programme</td><td><code>Exec</code>, <code>CreateOleObject</code>, <code>CreateShellLink</code>. <code>Exec( App, Args, Dir)</code> wartet auf das Programm, schreibt seine Ausgabe ins Protokoll und liefert den Exitcode, einen negativen Wert, wenn das Programm nicht gestartet werden konnte. Setzen Sie Pfade mit Leerzeichen in Anführungszeichen.</td></tr>
+<tr><td>Dateien und Ordner</td><td><code>FileExists</code>, <code>DirectoryExists</code>, <code>FileOrDirExists</code>, <code>CopyFile</code>, <code>RenameFile</code>, <code>DeleteFile</code>, <code>DeleteDirectory</code>, <code>ForceDirectories</code>, <code>BuildFileList</code>, <code>SetCurrentFolder</code>, <code>GetCurrentFolder</code></td></tr>
+<tr><td>Dateinamen</td><td><code>ExtractFileName</code>, <code>ExtractFilePath</code>, <code>ExtractFileExt</code>, <code>ExtractFileDrive</code>, <code>ExpandFileName</code>, <code>ChangeFileExt</code>, <code>AddBackslash</code>, <code>RemoveBackslash</code></td></tr>
+<tr><td>Ordner von Windows</td><td><code>GetProgramFilesFolder</code>, <code>GetCommonFilesFolder</code>, <code>GetWindowsFolder</code>, <code>GetWindowsSystemFolder</code>, <code>GetWindowsTempFolder</code>, <code>GetPersonalFolder</code>, <code>GetAppdataFolder</code>, <code>GetCommonAppdataFolder</code>, <code>GetDesktopFolder</code> und weitere</td></tr>
+<tr><td>Registry</td><td><code>RegCreateKey</code>, <code>RegKeyExists</code>, <code>RegReadStringDef</code>, <code>RegReadIntegerDef</code>, <code>RegReadBoolDef</code>, <code>RegWriteString</code>, <code>RegWriteInteger</code>, <code>RegWriteBool</code>, <code>RegDeleteEntry</code>, <code>RegDeleteKeyTree</code>, <code>RegGetValueNames</code>, <code>RegGetKeyNames</code></td></tr>
+<tr><td>INI-Dateien</td><td><code>IniReadString</code>, <code>IniReadInteger</code>, <code>IniReadBool</code>, <code>IniWriteString</code>, <code>IniWriteInteger</code>, <code>IniWriteBool</code></td></tr>
+<tr><td>Text, Datum und Zeit</td><td><code>Format</code>, <code>SameText</code>, <code>StrUpper</code>, <code>Trim</code>, <code>TrimLeft</code>, <code>TrimRight</code>, <code>Now</code>, <code>DateToStr</code>, <code>TimeToStr</code>, <code>DateTimeToStr</code>, <code>StrToDateTime</code></td></tr>
+</table>
+<p>Die vollständige Liste mit allen Parametern zeigt <b>Typinformation zeigen</b> im Skript-Editor.</p>
+</body>
+</html>

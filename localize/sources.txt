@@ -8,6 +8,7 @@ framework/ms*.dfm
 !framework/msMcpRuns.pas
 !framework/msMcpServer.pas
 !framework/msMcpTools.pas
+!framework/msExtensionConsole.pas
 !framework/msPluginConsole.pas
 !framework/msScheduleConsole.pas
 !framework/msScheduleMessage.pas
@@ -22,6 +23,7 @@ framework/ms*.dfm
 plugins/plugin*/*.pas
 plugins/plugin*/*.dpr
 plugins/plugin*/*.dfm
+plugins/plugin*/*.commands
 # not part of the setup, or not used
 !plugins/plugincvs/*
 !plugins/plugindelphinet/*

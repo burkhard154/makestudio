@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="order" content="10">
+<title>Main window</title>
+</head>
+<body>
+<h1>Main window</h1>
+<h2>Areas</h2>
+<table>
+<tr><th>Area</th><th>Content</th></tr>
+<tr><td>Commands</td><td>All available commands, sorted by category</td></tr>
+<tr><td>Variables</td><td>The variables and their current values</td></tr>
+<tr><td>Program</td><td>The commands of the program. Blocks such as <code>if</code> or <code>try</code> are indented.</td></tr>
+<tr><td>Readable script</td><td>The program as text, read-only. The lines of the selected commands are highlighted, and a click in the text selects the command. <b>View / Readable Script</b> shows or hides this area.</td></tr>
+<tr><td>Output</td><td>The logbook. Lines with keywords such as "error" are listed on the left. The keywords can be edited in the context menu.</td></tr>
+</table>
+<h2>Editing a program</h2>
+<table>
+<tr><th>Action</th><th>Menu</th><th>Key</th></tr>
+<tr><td>Add a command</td><td>Commands / Add</td><td>Ins</td></tr>
+<tr><td>Delete a command</td><td>Commands / Delete</td><td>Del</td></tr>
+<tr><td>Change the settings of a command</td><td>Edit / Edit Item</td><td>F3</td></tr>
+<tr><td>Move a command</td><td>Commands / Item up, Item down</td><td>Ctrl+Up, Ctrl+Down</td></tr>
+<tr><td>Switch a command off or on</td><td>Edit / Switch active/passive</td><td></td></tr>
+<tr><td>Search and replace</td><td>Edit / Replace...</td><td>Ctrl+H</td></tr>
+<tr><td>Replace the folder of the program by a variable</td><td>Edit / Replace with ActiveScriptDir</td><td>Ctrl+Y</td></tr>
+<tr><td>Show the readable text next to the program</td><td>View / Readable Script</td><td>F11</td></tr>
+<tr><td>Edit the program as text in the old format</td><td>View / Sequence Text Editor</td><td>F12</td></tr>
+<tr><td>Show or hide details of the commands</td><td>View / Show Preview</td><td></td></tr>
+</table>
+<p><b>F1</b> opens the help of the selected command.</p>
+<p>Passive commands stay in the program but are not executed.</p>
+<h2>Further functions</h2>
+<ul>
+<li id="schedule"><b>Extra / Schedule...</b> starts programs at certain times, with the Windows Task Scheduler. The list shows the next start and the result of the last one, <b>Show log</b> opens its log. <b>Schedule is active</b> in the dialog of a schedule switches it off without removing it. <b>After an error...</b> sets what happens when a program fails: a notification of Windows, or a program which for example sends a mail. The same is possible on the <a href="command_line.html#schedule">command line</a>.</li>
+<li><b>Extra / Open Logbook Folder</b> opens the folder with the saved logbooks.</li>
+<li><b>Extra / Passwords...</b> shows the names of the stored passwords. You can add, change and delete them. A stored password is never shown. See <a href="commands.html#secret">Secret</a>.</li>
+<li><b>Extra / Extensions...</b> installs, updates and removes <a href="extensions.html#catalog">extensions from the catalog</a>.</li>
+<li id="aiservices"><b>Extra / AI services...</b> sets up the AI services for the commands <a href="commands.html#ai">Ask AI and Extract with AI</a>. Without a service nothing is sent. <b>Test</b> sends a short request. A service which is marked with <b>(default)</b> is used by programs which do not name one. The key is never shown, and it has to be entered again if the address changes. The same is possible on the <a href="command_line.html#ai">command line</a>.</li>
+<li id="aiaccess"><b>Extra / AI access...</b> shows the scripts which <a href="command_line.html">AI tools</a> can run without a question. You can remove them, then Make Studio asks again. With <b>Offer the selected script as a tool of its own</b>, AI tools find the script under its own name, with its description and inputs.</li>
+<li id="language"><b>Extra / Language</b> selects the language of Make Studio. <b>As in Windows</b> uses the one of Windows if it is available, otherwise English. The change applies after the next start. Programs do not depend on it: the names of commands, variables and inputs in the readable script are always English. <code>ms.exe</code> and programs started by <b>Schedule...</b> always write English messages.</li>
+<li>The plugins add their own settings to the menu <b>Extra</b>, for example the default Delphi version.</li>
+</ul>
+</body>
+</html>

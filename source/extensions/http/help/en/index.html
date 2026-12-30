@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>HTTP</title>
+</head>
+<body>
+<h1>HTTP</h1>
+<p>Reads from web servers and sends data to them. Needs no other programs.</p>
+<pre>http.get "https://api.example.com/status"
+  token: "example"
+  result: STATUS
+message "%STATUS.version%"
+
+http.post "https://chat.example.com/hook"
+  body: "{""text"": ""Build is ready""}"
+
+http.download "https://example.com/tool.zip"
+  file: "tool.zip"
+  sha256: "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08"</pre>
+<ul>
+<li>JSON in a result can be used directly: <code>%STATUS.version%</code>.</li>
+<li><b>Login:</b> <code>token: "name"</code> uses a password which was stored with <code>ms /secret set name</code>. It is sent as <code>Authorization: Bearer</code>. If it was stored with a user name (<code>/user</code>), user and password are sent (<code>Basic</code>). For other headers: <code>token-header: "X-API-Key"</code>. Do not write tokens in <code>headers:</code>, they would be visible in the script and in the log.</li>
+<li><b>Headers:</b> <code>headers:</code> contains one per line, <code>Accept: application/json</code>.</li>
+<li>An answer like 404 is an error. With <code>allow-errors: true</code> it is not, and <code>STATUS</code> contains the number.</li>
+<li><code>timeout:</code> is the time without any answer in seconds, not the time of the complete download.</li>
+<li>If a server redirects to another one, the token and the headers are not sent there. A redirection from <code>https</code> to <code>http</code> is an error.</li>
+<li><code>http.download</code> only replaces an existing file if the download is complete and the checksum is correct.</li>
+</ul>
+</body>
+</html>

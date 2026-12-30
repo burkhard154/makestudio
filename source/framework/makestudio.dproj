@@ -60,6 +60,9 @@
         <DCC_UNSAFE_CAST>true</DCC_UNSAFE_CAST>
         <DCC_UsePackage>vcl;rtl;vclx;VclSmp;dbrtl;dbexpress;vcldb;dsnap;dbxcds;inetdb;inet;bdertl;vcldbx;webdsnap;vclie;xmlrtl;inetdbbde;inetdbxpress;websnap;adortl;ibxpress;teeui;teedb;tee;dss;visualclx;visualdbclx;vclactnband;vclshlctrls;IntrawebDB_50_70;Intraweb_50_70;Rave50CLX;Rave50VCL;dclOffice2k;PatchPackd7;AbkStdD7;AdditiveD7rtl;addex1d7rtl;elpackD7;addex2d7rtl;BasicV1D7;ClassV1D7;SpecV1D7;kbmMemD7Run;kprocs7;sq7;aqDockingManagerD7;DJcl;JvStdCtrlsD7R;JvAppFrmD7R;JvCoreD7R;JvBandsD7R;JvBDED7R;JvDBD7R;JvDlgsD7R;JvCmpD7R;JvCryptD7R;JvCtrlsD7R;JvCustomD7R;JvDockingD7R;JvDotNetCtrlsD7R;JvEDID7R;qrpt;JvGlobusD7R;JvHMID7R;JvInspectorD7R;JvInterpreterD7R;JvJansD7R;JvManagedThreadsD7R;JvMMD7R;JvNetD7R;JvPageCompsD7R;JvPluginD7R;JvPrintPreviewD7R;JvSystemD7R;JvTimeFrameworkD7R;JvUIBD7R;JvValidatorsD7R;JvWizardD7R;JvXPCtrlsD7R;cxLibraryVCLD7;dxBarD7;dxComnD7;dxBarDBNavD7;dxBarExtItemsD7;dxBarExtDBItemsD7;dxsbD7;dxDockingD7;dxmdsD7;dxdbtrD7;dxtrmdD7;dxorgcD7;dxdborD7;cxEditorsVCLD7;dxThemeD7;cxDataD7;cxExtEditorsVCLD7;cxPageControlVCLD7;cxGridVCLD7;cxTreeListVCLD7;dsnapcon;cxstoolsd7;imexport;cxLibraryD9;dxBarD9;dxComnD9;dxBarExtItemsD9;cxEditorsD9;dxThemeD9;cxDataD9;cxExtEditorsD9;cxGridD9;cxTreeListD9;$(DCC_UsePackage)</DCC_UsePackage>
         <DCC_ExeOutput>..\..\bin</DCC_ExeOutput>
+        <PostBuildEvent><![CDATA[call ..\..\setup\assemble.cmd
+$(PostBuildEvent)]]></PostBuildEvent>
+        <PostBuildEventIgnoreExitCode>false</PostBuildEventIgnoreExitCode>
         <DCC_ImageBase>00400000</DCC_ImageBase>
         <DCC_K>false</DCC_K>
         <DCC_N>true</DCC_N>
@@ -176,14 +179,6 @@
         <DCCReference Include="msFrmSelectCommandTypeByExt.pas">
             <Form>FormSelectCommandtypeByExt</Form>
         </DCCReference>
-        <DCCReference Include="mshelp.pas"/>
-        <DCCReference Include="mshelpmergerWorkshopError.pas">
-            <Form>FormHelpWorkshopError</Form>
-        </DCCReference>
-        <DCCReference Include="mshelpmerger.pas"/>
-        <DCCReference Include="mshelpmergerRun.pas">
-            <Form>FormHelpmergerRun</Form>
-        </DCCReference>
         <DCCReference Include="msDotNetUtils.pas"/>
         <DCCReference Include="msEditComment.pas">
             <Form>FormEditComment</Form>
@@ -235,14 +230,16 @@
         </DCCReference>
         <DCCReference Include="msDescribe.pas"/>
         <DCCReference Include="msRun.pas"/>
-        <DCCReference Include="msPluginFolders.pas"/>
-        <DCCReference Include="msPluginLanguage.pas"/>
-        <DCCReference Include="msPluginCatalog.pas"/>
-        <DCCReference Include="msPluginInstall.pas"/>
-        <DCCReference Include="msPluginList.pas">
-            <Form>FormPluginList</Form>
+        <DCCReference Include="msProgramFolders.pas"/>
+        <DCCReference Include="msHelpPages.pas"/>
+        <DCCReference Include="msExtensions.pas"/>
+        <DCCReference Include="msExtensionLanguage.pas"/>
+        <DCCReference Include="msExtensionCatalog.pas"/>
+        <DCCReference Include="msExtensionInstall.pas"/>
+        <DCCReference Include="msExtensionList.pas">
+            <Form>FormExtensionList</Form>
         </DCCReference>
-        <DCCReference Include="msPluginCommand.pas"/>
+        <DCCReference Include="msExtensionCommand.pas"/>
         <DCCReference Include="msEditHead.pas">
             <Form>FormEditHead</Form>
         </DCCReference>
@@ -266,9 +263,9 @@
         <DCCReference Include="msAiServiceList.pas">
             <Form>FormAiServiceList</Form>
         </DCCReference>
-        <DCCReference Include="msNewPlugin.pas"/>
-        <DCCReference Include="msEditNewPlugin.pas">
-            <Form>FormNewPlugin</Form>
+        <DCCReference Include="msNewExtension.pas"/>
+        <DCCReference Include="msEditNewExtension.pas">
+            <Form>FormNewExtension</Form>
         </DCCReference>
         <DCCReference Include="msTour.pas">
             <Form>FormTour</Form>

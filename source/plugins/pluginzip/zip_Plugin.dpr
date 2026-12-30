@@ -117,6 +117,8 @@ begin
 
       //Create ZIPMaster
       ZipMaster := TZipMaster.Create( nil);
+      //DelZip192x64.dll is next to the plugin
+      ZipMaster.DLLDirectory := ExtractFilePath( GetModuleName( HInstance));
       ZipMaster.Unattended := true;
       MakeStudio.AddAdditionalInfo( Format( strZIPMasterVersion, [ZipMaster.Dll_Version]));
       MakeStudio.AddAdditionalInfo( Format( strZIPMasterPath, [ZipMaster.Dll_Path]));

@@ -96,7 +96,7 @@ ms build.ms /unattended /log build.txt /result build.json
 ```
 
 - `/unattended`: message boxes are closed with *Cancel*, *No* or, if there is nothing else, *OK*. They are never answered with *Yes*. This includes message boxes of plugins. If a window cannot be closed within 10 seconds, the run ends.
-- Other windows are not touched, they can show a progress. A plugin which asks in its own window should read the environment variable `MS_UNATTENDED`, see [plugins](plugins.md#nobody-is-there).
+- Other windows are not touched, they can show a progress. A plugin which asks in its own window should read the environment variable `MS_UNATTENDED`, see [extensions](extensions.md#nobody-is-there).
 - Windows of other programs which the script starts are not closed. For them there is the time limit.
 - `/log` writes the log line by line into a file (UTF-8). Passwords are replaced by `***`, as everywhere.
 
@@ -124,7 +124,7 @@ ms /schedule add check.ms every 1h /only-approved
 
 `on-error` has the same option. In `add` it also covers the script of `/on-error`, but not the common one.
 
-After a change the script does not start any more and the run shows an error. Check the change and add the schedule again. This covers the script, files used by `include`, `run`, `run-batch`, `batch-file`, `python-file` and `powershell-file`, and the scripts of plugins without a DLL. It does not cover data, programs, and modules which Python or PowerShell code loads itself. This is not possible for scripts which build the name of such a file during the run.
+After a change the script does not start any more and the run shows an error. Check the change and add the schedule again. This covers the script, files used by `include`, `run`, `run-batch`, `batch-file`, `python-file` and `powershell-file`, and the scripts of extensions. It does not cover data, programs, and modules which Python or PowerShell code loads itself. This is not possible for scripts which build the name of such a file during the run.
 
 AI tools cannot add, change or start schedules.
 

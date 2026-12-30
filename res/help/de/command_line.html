@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="order" content="70">
+<title>Befehlszeile</title>
+</head>
+<body>
+<h1>Befehlszeile</h1>
+<p><code>ms.exe</code> führt ein Programm ohne das Hauptfenster aus, zum Beispiel in Batchdateien oder auf einem Build-Server:</p>
+<pre>ms.exe C:\Build\build.ms
+if errorlevel 1 echo Build failed</pre>
+<table>
+<tr><th>Exitcode</th><th>Bedeutung</th></tr>
+<tr><td>0</td><td>Erfolgreich. Dazu gehören auch Fehler, die <code>except</code> behandelt hat.</td></tr>
+<tr><td>1</td><td>Fehler, zum Beispiel ein fehlgeschlagener Befehl, ein Syntaxfehler oder eine fehlende Datei</td></tr>
+</table>
+<p>Ist niemand da, der Fragen beantwortet, ergänzen Sie <code>/unattended</code>. Ein Befehl, der ein Fenster öffnet, etwa <b>Meldung</b>, ist dann ein Fehler, statt zu warten. <code>/log C:\Build\log.txt</code> schreibt das Protokoll in eine Datei.</p>
+<h2>Eingaben und Ergebnisse</h2>
+<p>Ein Programm kann die Variablen, die es erwartet, mit dem Befehl <a href="commands.html#input">Eingabe</a> beschreiben. Schreiben Sie die Werte hinter den Dateinamen:</p>
+<pre>ms.exe C:\Build\build.ms VERSION=5.0.1 "TITLE=My program" /result C:\Build\result.json</pre>
+<p>Fehlt eine Eingabe, ist sie unbekannt oder hat sie einen falschen Wert, wird das Programm nicht gestartet. <code>/result</code> schreibt eine JSON-Datei mit den Ergebnissen oder dem Fehler für andere Programme.</p>
+<table>
+<tr><th>Aufruf</th><th>Funktion</th></tr>
+<tr><td><code>ms.exe /describe build.ms</code></td><td>Zeigt die Eingaben, die Ergebnisse und die Namen der Passwörter als JSON</td></tr>
+<tr><td><code>ms.exe /check build.ms</code></td><td>Prüft die Syntax, ohne das Programm auszuführen</td></tr>
+</table>
+<h2 id="secret">Passwörter</h2>
+<p>Der Befehl <a href="commands.html#secret">Passwort</a> liest Passwörter aus der Anmeldeinformationsverwaltung von Windows. So speichern Sie sie für den aktuellen Benutzer:</p>
+<pre>ms.exe /secret set signing</pre>
+<table>
+<tr><th>Aufruf</th><th>Funktion</th></tr>
+<tr><td><code>ms.exe /secret set signing</code></td><td>Fragt nach dem Passwort und speichert es. Mit <code>/user "Name"</code> wird auch ein Benutzername gespeichert.</td></tr>
+<tr><td><code>ms.exe /secret list</code></td><td>Zeigt die Namen der gespeicherten Passwörter</td></tr>
+<tr><td><code>ms.exe /secret delete signing</code></td><td>Löscht das Passwort</td></tr>
+</table>
+<p>Auf einem Build-Server können stattdessen die Umgebungsvariablen <code>MAKESTUDIO_SECRET_SIGNING</code> und <code>MAKESTUDIO_USER_SIGNING</code> verwendet werden. Sie gehen vor.</p>
+<h2 id="ai">KI-Dienste</h2>
+<p>Die Befehle <b>KI fragen</b> und <b>Mit KI auslesen</b> senden einen Text an einen KI-Dienst und liefern dessen Antwort. Bevor Sie auf diesem Rechner einen Dienst eingerichtet haben, wird nichts gesendet. Die Antwort kann falsch sein, prüfen Sie sie, bevor sie verwendet wird.</p>
+<pre>ms.exe /ai add claude</pre>
+<table>
+<tr><th>Aufruf</th><th>Funktion</th></tr>
+<tr><td><code>ms.exe /ai add claude</code></td><td>Richtet Claude ein und fragt nach dem Schlüssel. <code>/model &lt;Name&gt;</code> nimmt ein anderes Modell</td></tr>
+<tr><td><code>ms.exe /ai add local http://localhost:11434/v1 /model &lt;Name&gt;</code></td><td>Richtet einen Dienst mit der Schnittstelle von OpenAI ein, zum Beispiel ein Programm auf diesem Rechner</td></tr>
+<tr><td><code>ms.exe /ai list</code></td><td>Zeigt die Dienste</td></tr>
+<tr><td><code>ms.exe /ai test</code></td><td>Schickt eine kurze Anfrage</td></tr>
+<tr><td><code>ms.exe /ai default &lt;Name&gt;</code></td><td>Gilt für Programme, die keinen Dienst nennen</td></tr>
+<tr><td><code>ms.exe /ai limit 200</code></td><td>Anfragen, die ein Lauf senden darf, ohne diese Einstellung 100</td></tr>
+<tr><td><code>ms.exe /ai remove &lt;Name&gt;</code></td><td>Entfernt den Dienst und seinen Schlüssel</td></tr>
+</table>
+<h2 id="schedule">Zeitpläne</h2>
+<p>Die Aufgabenplanung von Windows kann Programme zu bestimmten Zeiten starten, ohne Fenster:</p>
+<pre>ms.exe /schedule add C:\Data\check.ms every 1h at 06:30 FOLDER=D:\Data</pre>
+<table>
+<tr><th>Aufruf</th><th>Funktion</th></tr>
+<tr><td><code>ms.exe /schedule add check.ms every 15m</code></td><td>Startet das Programm alle 15 Minuten. Andere Zeiten sind zum Beispiel <code>1h</code>, <code>1d at 06:00</code> oder statt <code>every</code> auch <code>weekly mon,fri at 06:00</code>. Ein Zeitplan für dasselbe Programm wird ersetzt.</td></tr>
+<tr><td><code>ms.exe /schedule list</code></td><td>Zeigt die Zeitpläne, den nächsten Start, das Ergebnis des letzten Laufs und sein Protokoll</td></tr>
+<tr><td><code>ms.exe /schedule run check.ms</code></td><td>Startet das Programm jetzt, genau wie die Aufgabenplanung</td></tr>
+<tr><td><code>ms.exe /schedule remove check.ms</code></td><td>Entfernt den Zeitplan</td></tr>
+<tr><td><code>ms.exe /schedule on-error notify.ms</code></td><td>Startet dieses Programm nach einem Fehler in einem geplanten. Ohne es zeigt Windows eine Benachrichtigung. <code>on-error off</code> entfernt die Einstellung</td></tr>
+</table>
+<p>Das Programm läuft, solange Sie angemeldet sind, der Bildschirm darf gesperrt sein. Nach 12 Stunden wird es beendet, <code>/time-limit 30m</code> setzt eine andere Zeit. Mit <code>/only-approved</code> startet es nicht mehr, nachdem eine seiner Dateien geändert wurde. Passwörter lassen sich hier nicht angeben, verwenden Sie <a href="#secret">Passwort</a>.</p>
+<h2 id="extension">Erweiterungen und Plugins</h2>
+<table>
+<tr><th>Aufruf</th><th>Funktion</th></tr>
+<tr><td><code>ms.exe /extension new textfile</code></td><td>Legt den Ordner mit einem lauffähigen Beispiel in PowerShell an. Mit <code>/python</code> in Python.</td></tr>
+<tr><td><code>ms.exe /extension check textfile</code></td><td>Prüft Beschreibungen, Skripte und Dateien eines Ordners oder einer installierten Erweiterung</td></tr>
+<tr><td><code>ms.exe /extension list</code></td><td>Zeigt die installierten Erweiterungen, ihre Versionen und ihre Befehle</td></tr>
+<tr><td><code>ms.exe /extension search csv</code></td><td>Zeigt die Erweiterungen des <a href="extensions.html#catalog">Katalogs</a>. Ohne Text zeigt es alle.</td></tr>
+<tr><td><code>ms.exe /extension install csv</code></td><td>Installiert eine Erweiterung aus dem Katalog</td></tr>
+<tr><td><code>ms.exe /extension update</code></td><td>Aktualisiert alle Erweiterungen aus dem Katalog, mit <code>/extension update csv</code> nur eine</td></tr>
+<tr><td><code>ms.exe /extension remove csv</code></td><td>Entfernt eine Erweiterung aus dem Katalog</td></tr>
+<tr><td><code>ms.exe /extension catalog</code></td><td>Zeigt die Adresse des Katalogs. Eine Adresse oder ein Ordner dahinter gilt ab jetzt, <code>default</code> stellt die Vorgabe wieder her.</td></tr>
+<tr><td><code>ms.exe /plugin list</code></td><td>Zeigt die Plugins und ihre Befehle</td></tr>
+<tr><td><code>ms.exe /plugin commands myplugin</code></td><td>Schreibt einen Entwurf der Datei mit den Namen, die die Befehle eines <a href="plugins.html#commands">Plugins</a> in Skripten haben</td></tr>
+</table>
+<h2>KI-Werkzeuge</h2>
+<p><code>ms.exe /mcp C:\Projects</code> ist ein Server für KI-Werkzeuge wie Claude Code oder Codex (Model Context Protocol). Das KI-Werkzeug startet ihn selbst. Es kann Befehle nachschlagen und die Skripte in den angegebenen Ordnern lesen, prüfen und starten. Vor dem Start eines Skripts fragt Make Studio Sie in einem eigenen Fenster. <b>Immer erlauben</b> gilt, bis sich eine der gezeigten Dateien ändert, siehe <a href="main_window.html#aiaccess">KI-Zugriff</a>. Ohne Ordner wird der aktuelle verwendet.</p>
+<pre>claude mcp add --scope user makestudio -- "C:\path\to\ms.exe" /mcp</pre>
+<p>Passwörter werden nie weitergegeben. Der Text der Skripte schon.</p>
+<h2>Lesbare Skripte</h2>
+<p>Programme lassen sich auch in einem lesbaren Textformat speichern (<code>*.ms</code>). Es ist leichter zu bearbeiten und zu vergleichen. Wählen Sie den Dateityp in <b>Speichern unter</b> oder wandeln Sie eine Datei um:</p>
+<pre>ms.exe /convert C:\Build\build.jmk C:\Build\build.ms</pre>
+<p>Die andere Richtung geht auch. Vorhandene Dateien werden nicht überschrieben. Relative Pfade in einer <code>*.ms</code>-Datei beginnen beim Ordner der Datei.</p>
+<p><code>makestudio.exe</code> mit einem Dateinamen öffnet das Programm im Hauptfenster.</p>
+</body>
+</html>

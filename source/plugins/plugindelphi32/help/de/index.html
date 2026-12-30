@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Delphi</title>
+</head>
+<body>
+<h1>Delphi</h1>
+<h2 id="setversion">Delphi-Version setzen, Delphi-Plattform wählen</h2>
+<p>Wählt die Delphi-Version und die Zielplattform für die folgenden Befehle. Unterstützt werden Delphi 5 bis Delphi 13. Schließen Sie Delphi, bevor Sie Packages registrieren oder den Suchpfad ändern, denn Delphi überschreibt diese Einstellungen beim Beenden.</p>
+<h2 id="checkversion">Delphi-Version prüfen</h2>
+<p>Schreibt <code>True</code> oder <code>False</code> in eine Variable, je nachdem, ob die gewählte Delphi-Version installiert ist. Verwenden Sie die Variable in einem <code>if</code>.</p>
+<h2 id="module">Delphi-Modul</h2>
+<p>Arbeitet mit einem Projekt (<code>.dpr</code>), einem Package (<code>.dpk</code>) oder einem Ordner. Die Aktion legt fest, was geschieht:</p>
+<table>
+<tr><th>Aktion</th><th>Bedeutung</th></tr>
+<tr><td>Delphi-Datei übersetzen</td><td>Übersetzt das Projekt oder Package</td></tr>
+<tr><td>Delphi-Package übersetzen und registrieren</td><td>Übersetzt das Package und installiert es in der IDE</td></tr>
+<tr><td>Package in Delphi abmelden</td><td>Entfernt das Package aus der IDE</td></tr>
+<tr><td>Package abmelden und löschen</td><td>Entfernt das Package aus der IDE und löscht die BPL-Datei</td></tr>
+<tr><td>DCP-Datei löschen</td><td>Löscht die DCP-Datei</td></tr>
+<tr><td>IDE-Experten (DLL) übersetzen und registrieren</td><td>Übersetzt die DLL und installiert sie als Experten</td></tr>
+<tr><td>Delphi-Suchpfad setzen</td><td>Fügt die Ordner zum Suchpfad hinzu</td></tr>
+<tr><td>Aus dem Suchpfad entfernen</td><td>Entfernt den Ordner aus dem Suchpfad, auf Wunsch mit seinen Unterordnern</td></tr>
+<tr><td>Suchpfad auf die Vorgaben von Delphi zurücksetzen</td><td>Stellt den ursprünglichen Suchpfad wieder her</td></tr>
+<tr><td>Alle Benutzer-Packages entfernen und löschen</td><td>Entfernt alle Packages, die nicht zu Delphi gehören</td></tr>
+<tr><td>COM-DLL oder COM-EXE registrieren oder abmelden</td><td>Registriert einen COM-Server oder entfernt die Registrierung</td></tr>
+<tr><td>Batchdatei ausführen</td><td>Führt eine Batchdatei aus</td></tr>
+</table>
+<p><b>Weitere Compilerschalter</b> gehen an den Compiler, zum Beispiel <code>-B</code>, um alle Units zu übersetzen. Mit <b>Für alle Plattformen</b> gilt die Aktion für alle Plattformen.</p>
+<p>Meldet der Compiler einen Fehler, steht die erste Fehlermeldung in <code>%ErrorMessage%</code>.</p>
+<h2 id="settings">Delphi-Angaben abfragen</h2>
+<p>Schreibt einen Ordner der gewählten Delphi-Version in eine Variable: BPL-, DCP-, Haupt- oder Projektverzeichnis, oder den Suchpfad.</p>
+<h2 id="namespaces">Namensräume bearbeiten</h2>
+<p>Setzt die Gültigkeitsbereiche der Units für älteren Quellcode, zum Beispiel <code>Vcl;System;Winapi</code>. Der Compiler findet <code>Forms</code> dann als <code>Vcl.Forms</code>.</p>
+<h2 id="rc">Ressourcen-Compiler (RC)</h2>
+<p>Übersetzt ein Ressourcenskript (<code>.rc</code>) in eine <code>.res</code>-Datei.</p>
+<h2 id="extra">Menü Extras / Delphi</h2>
+<p>Hier wählen Sie die Vorgabe für die Delphi-Version und bearbeiten den Suchpfad. <b>Komponentenordner hinzufügen</b> sucht Packages in einem Ordner, ordnet sie nach ihren Abhängigkeiten und fügt die Befehle in das Programm ein.</p>
+</body>
+</html>

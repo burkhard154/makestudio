@@ -47,7 +47,7 @@
         <DCC_DependencyCheckOutputName>..\..\bin\JVCSMakPluginWizard.dll</DCC_DependencyCheckOutputName>
         <DCC_ImageBase>00400000</DCC_ImageBase>
         <DCC_MapFile>3</DCC_MapFile>
-        <DCC_ExeOutput>..\..\..\bin</DCC_ExeOutput>
+        <DCC_ExeOutput>..\..\..\bin\plugins\codewizard</DCC_ExeOutput>
         <UsePackages>true</UsePackages>
         <DCC_Platform>x86</DCC_Platform>
         <DCC_UsePackage>designide;$(DCC_UsePackage)</DCC_UsePackage>

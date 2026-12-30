@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Signieren</title>
+</head>
+<body>
+<h1>Signieren</h1>
+<p>Signiert Dateien und prüft Signaturen.</p>
+<pre>signing.sign "%SETUPFILE%"
+  certificate: "My Company"
+  description: "My Program"
+  result: THUMBPRINT
+
+signing.verify "%SETUPFILE%"
+  signer: "My Company GmbH"</pre>
+<h2 id="sign">Signieren</h2>
+<p>Braucht <code>signtool.exe</code> aus dem Windows SDK (Komponente „Windows SDK Signing Tools“) und für den Zeitstempel das Internet.</p>
+<table>
+<tr><th>Zertifikat</th><th>So geht es</th></tr>
+<tr><td>In Windows, auf einem Token oder in einer Cloud mit Windows-Treiber</td><td><code>certificate:</code> mit einem Teil des Namens oder dem Fingerabdruck. Ohne Angabe wird das einzige Zertifikat für Codesignatur verwendet</td></tr>
+<tr><td>In einer Datei</td><td><code>pfx: "company.pfx"</code>. Speichern Sie das Passwort einmal mit <code>ms /secret set signing</code> oder nennen Sie ein anderes mit <code>password: "name"</code></td></tr>
+</table>
+<ul>
+<li>Gibt es mehrere Versionen desselben Zertifikats, wird die verwendet, die am längsten gültig ist.</li>
+<li>Eine Zertifikatsdatei wird während des Signierens zu den Zertifikaten des Benutzers hinzugefügt und danach wieder entfernt. <code>signtool</code> bräuchte das Passwort sonst in der Befehlszeile, wo andere Programme es sehen können.</li>
+<li>Eine vorhandene Signatur wird ersetzt.</li>
+<li>Antwortet der Zeitstempel-Server nicht, wird er dreimal versucht. Danach schlägt der Befehl fehl, und die Datei hat eine Signatur ohne Zeitstempel. <code>timestamp-url: ""</code> signiert ohne einen.</li>
+<li>Ein Token kann in einem Fenster nach seiner PIN fragen. Der Befehl wartet darauf.</li>
+</ul>
+<h2 id="verify">Prüfen</h2>
+<p>Schlägt fehl, wenn die Datei nicht signiert ist, geändert wurde oder Windows dem Zertifikat nicht vertraut. <code>signer:</code> ist der vollständige Name oder der Fingerabdruck des erwarteten Zertifikats.</p>
+</body>
+</html>

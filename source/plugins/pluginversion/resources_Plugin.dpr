@@ -38,6 +38,7 @@ uses
   Classes,
   gnugettext in '..\..\framework\gnugettext.pas',
   msLanguage in '..\..\framework\msLanguage.pas',
+  msPluginErrors in '..\..\framework\msPluginErrors.pas',
   makestudio_TLB in '..\..\framework\makestudio_TLB.pas',
   ComServ,
   Forms,

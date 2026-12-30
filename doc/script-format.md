@@ -62,7 +62,7 @@ Existing files are not overwritten. The converter reads back every command and c
 - `result: NAME` saves the result of a command in a variable, see [Results of commands](#results-of-commands).
 - Names are not case-sensitive.
 
-An error in a script is reported with the number of its line, and the script is not started. The same applies to unknown commands, for example if a plugin is missing, unless they are disabled with `off`. The editor can open and save such a script.
+An error in a script is reported with the number of its line, and the script is not started. The same applies to unknown commands, for example if a plugin or an extension is missing, unless they are disabled with `off`. The editor can open and save such a script.
 
 ## Program control and variables
 
@@ -260,9 +260,9 @@ run "sign.ms"
 - Only variables are separate. Settings of a plugin, for example the selected Delphi version, and the current folder remain changed.
 - In the editor the command is called *Run script*. It can also be saved in the old format, but versions before 5 do not know it.
 
-### Plugins
+### Extensions
 
-A folder with scripts is a plugin, and every script in it is a command:
+A folder with scripts is an extension, and every script in it is a command:
 
 ```
 description "Builds and signs the setup"
@@ -275,14 +275,14 @@ signing.sign "%SETUPFILE%"
   result: THUMBPRINT
 ```
 
-- `use` makes the commands of the folder available. It is at the beginning of the script, and variables are not possible in the path. Plugins in `%APPDATA%\MakeStudio\plugins` do not need it.
+- `use` makes the commands of the folder available. It is at the beginning of the script, and variables are not possible in the path. Extensions in `%APPDATA%\MakeStudio\extensions` do not need it.
 - `signing.sign` executes `sign.ms` in this folder, with the same rules as `run`. The first input is the main value, the others are parameters in lower case with `-` instead of `_`.
 - A password is the name of a stored password.
 - `result:` saves the first result, `results: ["NAME" -> "VARIABLE"]` several.
-- Missing plugins and passwords, unknown names and wrong values are noticed before the script starts. A value with a variable is checked when the command runs. Passwords of commands in blocks, for example in `if`, are also only checked then.
-- `description` says what a script does. It is shown by `ms /describe`, and in the dialog if the script is a command of a plugin.
+- Missing extensions and passwords, unknown names and wrong values are noticed before the script starts. A value with a variable is checked when the command runs. Passwords of commands in blocks, for example in `if`, are also only checked then.
+- `description` says what a script does. It is shown by `ms /describe`, and in the dialog if the script is a command of an extension.
 
-`ms /plugin new <folder>` creates a plugin, `ms /plugin check <folder>` checks it, `ms /plugin list` shows the installed ones. `ms /plugin search`, `install`, `update` and `remove` use the [catalog](plugins.md#the-catalog), in the editor it is *Extra / Plugins*. How to write one is described in [plugins.md](plugins.md).
+`ms /extension new <folder>` creates an extension, `ms /extension check <folder>` checks it, `ms /extension list` shows the installed ones. `ms /extension search`, `install`, `update` and `remove` use the [catalog](extensions.md#the-catalog), in the editor it is *Extra / Extensions*. How to write one is described in [extensions.md](extensions.md).
 
 ### Other programs
 
@@ -381,7 +381,7 @@ The editor shows the same list in *Extra / Passwords...*. A stored password is n
 
 - `set` asks for the password without showing it. It can also read the first line of a pipe. The password is never a parameter, because other programs can see the command line.
 - `secret` is at the beginning of the script, together with `input` and `result`. Without `from`, the name is the same as the variable. `user:` is optional, the variable is empty if no user name is stored.
-- With `optional: true` the script also starts if the password is not stored, and the variable is empty. Without `from`, an optional password is only used if a script which calls this one as the command of a plugin names it.
+- With `optional: true` the script also starts if the password is not stored, and the variable is empty. Without `from`, an optional password is only used if a script which calls this one as the command of an extension names it.
 - All passwords are read before the first command. If one is missing, the script is not started. The editor asks for it and stores it, also for scripts which are started by `include` or `run`. `ms.exe` and the editor with `/r` never ask.
 - In Windows the entry is called `MakeStudio/signing`. Scripts cannot read other entries.
 - Build servers can use environment variables instead, they have priority: `MAKESTUDIO_SECRET_SIGNING` and `MAKESTUDIO_USER_SIGNING`. The name is in capital letters, all characters except A-Z and 0-9 become `_`.
@@ -486,9 +486,9 @@ my.command
   Mode: "3"
 ```
 
-## Descriptions for plugins with a DLL
+## Descriptions for plugins
 
-The short names are in a text file next to the plugin, for example `bin/zip_Plugin.commands` for `zip_Plugin.jpl`. All files `*.commands` in the program folder are loaded. A line `result=...` describes what the command returns, without it `result:` is not possible. `help=` explains the command, `help.main=` its main value, `help.name=` the parameter `name`, and `example=` is a line of an example. AI tools read them over the [server for AI tools](mcp-server.md). The syntax is explained in `source/framework/msScriptFormat.pas` at `TCommandDescriptions.LoadFromStrings`.
+The short names are in a text file next to the plugin, for example `zip_Plugin.commands` for `zip_Plugin.jpl`. All files `*.commands` in the folders of the plugins are loaded, the source is in `source/plugins`. A line `result=...` describes what the command returns, without it `result:` is not possible. `help=` explains the command, `help.main=` its main value, `help.name=` the parameter `name`, and `example=` is a line of an example. AI tools read them over the [server for AI tools](mcp-server.md). The syntax is explained in `source/framework/msScriptFormat.pas` at `TCommandDescriptions.LoadFromStrings`.
 
 ## Limits
 

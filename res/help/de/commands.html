@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="order" content="40">
+<title>Befehle</title>
+</head>
+<body>
+<h1>Befehle</h1>
+<p>Make Studio selbst enthält die Befehle <a href="program_control.html">if, for, while, include, run</a> und <a href="error_handling.html">try</a> und die folgenden. Alle anderen kommen aus <a href="help:plugins">Plugins</a> und <a href="help:extensions">Erweiterungen</a>. Wie die Befehle in einem lesbaren Skript geschrieben werden, steht unter <a href="help:makestudio/scripts">Befehle in Skripten</a>.</p>
+<h2 id="setvariable">Variable setzen</h2>
+<p>Legt eine Variable an oder ändert ihren Wert.</p>
+<table>
+<tr><th>Operation</th><th>Ergebnis</th></tr>
+<tr><td>Keine</td><td>Setzt den neuen Wert. Mit <b>An den aktuellen Wert anhängen</b> wird der Text an den vorhandenen Wert angehängt.</td></tr>
+<tr><td>Erhöhen, Verringern</td><td>Addiert oder subtrahiert 1</td></tr>
+<tr><td>Backslash am Ende ergänzen oder entfernen</td><td>Ändert das Ende eines Pfads</td></tr>
+<tr><td>Datum, Zeit</td><td>Aktuelles Datum und aktuelle Zeit im gewählten Format, zum Beispiel <code>YYYY-MM-DD</code></td></tr>
+<tr><td>Dateiversion lesen</td><td>Versionsnummer einer Datei. <code>%V1</code> bis <code>%V4</code> stehen für Hauptversion, Nebenversion, Release und Build.</td></tr>
+</table>
+<p>Wählen Sie <b>Variablen ersetzen</b>, um andere Variablen im Wert zu verwenden.</p>
+<h2 id="setlist">Liste setzen</h2>
+<p>Speichert eine Liste in einer Variablen, ein Eintrag pro Zeile. Verwenden Sie sie mit <a href="program_control.html#foreach">for each</a>.</p>
+<table>
+<tr><th>Quelle</th><th>Ergebnis</th></tr>
+<tr><td>Liste</td><td>Die Einträge, einer pro Zeile. Variablen werden ersetzt. Enthält eine Variable eine Liste, werden alle ihre Einträge übernommen.</td></tr>
+<tr><td>Dateien, Ordner</td><td>Alles, was zum Pfad passt, zum Beispiel <code>C:\Projects\*.dpr</code>, mit vollständigem Pfad und nach Namen sortiert. Gibt es den Ordner nicht, schlägt der Befehl fehl.</td></tr>
+<tr><td>Anzahl der Einträge einer Variablen</td><td>Die Anzahl der Einträge einer anderen Liste. Gibt es die Variable nicht, schlägt der Befehl fehl.</td></tr>
+</table>
+<p>Mit <b>Zu den vorhandenen Einträgen hinzufügen</b> wird die Liste ergänzt. Leere Einträge entfallen, Leerzeichen am Anfang und Ende eines Eintrags werden entfernt.</p>
+<h2 id="input">Eingabe</h2>
+<p>Beschreibt eine Variable, die beim Start angegeben wird, zum Beispiel in der <a href="command_line.html">Befehlszeile</a>. Eingaben stehen am Anfang des Programms, davor sind nur Kommentare, <b>Beschreibung</b> und <b>Erweiterung verwenden</b> möglich.</p>
+<table>
+<tr><th>Einstellung</th><th>Bedeutung</th></tr>
+<tr><td>Typ</td><td>Text, ganze Zahl, ja oder nein, Datei, Ordner oder Text mit mehreren Zeilen. Relative Pfade beginnen beim Ordner des Programms, in der Befehlszeile beim aktuellen Ordner.</td></tr>
+<tr><td>Vorgabewert</td><td>Gilt, wenn kein Wert angegeben wird. Ohne ihn lässt sich das Programm ohne den Wert nicht starten.</td></tr>
+<tr><td>Mögliche Werte</td><td>Einer pro Zeile. Andere Werte sind ein Fehler.</td></tr>
+</table>
+<p>Das Hauptfenster fragt vor dem Start nach den Werten und zeigt die des letzten Laufs. <b>Vorgabewerte</b> stellt die Werte des Programms wieder her. In den Werten sind Variablen wie <code>%SCRIPTDIR%</code> möglich. Wird das Hauptfenster mit dem Parameter <code>/r</code> gestartet, fragt es nicht und nimmt die Vorgabewerte.</p>
+<p>Verwenden Sie Eingaben nicht für Passwörter, die Werte werden gespeichert und ins Protokoll geschrieben. Dafür gibt es <a href="#secret">Passwort</a>.</p>
+<h2 id="result">Ergebnis</h2>
+<p>Beschreibt eine Variable, die am Ende ein Ergebnis enthält. Setzt das Programm sie nicht, ist das ein Fehler. Ergebnisse stehen wie Eingaben am Anfang des Programms.</p>
+<h2 id="secret">Passwort</h2>
+<p>Liest ein Passwort aus der Anmeldeinformationsverwaltung von Windows in eine Variable. Das Programm enthält nur den Namen des Passworts. Passwörter stehen wie Eingaben am Anfang des Programms.</p>
+<table>
+<tr><th>Einstellung</th><th>Bedeutung</th></tr>
+<tr><td>Name der Variablen</td><td>Wird wie jede andere Variable verwendet, zum Beispiel <code>%SIGN_PASSWORD%</code></td></tr>
+<tr><td>Name des gespeicherten Passworts</td><td>Leer: derselbe wie die Variable</td></tr>
+<tr><td>Variable für den Benutzernamen</td><td>Enthält den Benutzernamen, wenn einer gespeichert ist. Kann leer sein.</td></tr>
+<tr><td>Optional</td><td>Das Programm startet auch ohne das Passwort, die Variable ist dann leer. Ist auch der Name des gespeicherten Passworts leer, wird ein Passwort nur verwendet, wenn der Aufrufer eines nennt, siehe <a href="extensions.html">Erweiterungen</a>.</td></tr>
+</table>
+<p>Speichern Sie das Passwort einmal für jeden Benutzer: mit <b>Speichern...</b> in diesem Dialog, im Menü <b>Extras / Passwörter...</b> oder in der <a href="command_line.html#secret">Befehlszeile</a>. Fehlt ein Passwort beim Start im Editor, fragt Make Studio danach und speichert es. <code>ms.exe</code> fragt nicht, das Programm wird dann nicht gestartet.</p>
+<p>Im Protokoll, in Fehlermeldungen und in der Liste der Variablen steht statt der Passwörter <code>***</code>. Auch in die temporäre Datei der <b>Internen Batchbefehle</b> werden sie nicht geschrieben.</p>
+<p>Vor einem bösartigen Programm schützt das nicht: Alles, was unter dem Benutzer läuft, kann dessen Einträge lesen.</p>
+<h2 id="description">Beschreibung</h2>
+<p>Sagt, was das Programm tut. Ist das Programm ein Befehl einer Erweiterung, steht der Text in dessen Dialog.</p>
+<h2 id="use">Erweiterung verwenden</h2>
+<p>Macht die Befehle einer <a href="extensions.html">Erweiterung</a> verfügbar. Wählen Sie ihren Ordner. Die Befehle stehen dann in der Liste der Befehle, mit dem Namen des Ordners als Kategorie. Der Befehl muss am Anfang des Programms stehen.</p>
+<p>Der Dialog eines solchen Befehls zeigt seine Eingaben. Geben Sie für ein Passwort den Namen des gespeicherten Passworts an und für ein Ergebnis den Namen der Variablen, in der es gespeichert wird.</p>
+<h2 id="external">Programm, Python, PowerShell</h2>
+<p>Starten ein anderes Programm oder ein paar Zeilen Python oder PowerShell. <b>Python</b> und <b>PowerShell</b> enthalten den Code, <b>Python-Datei</b> und <b>PowerShell-Datei</b> den Namen einer Datei. Der aktuelle Ordner ist der Ordner des Programms.</p>
+<table>
+<tr><th>Einstellung</th><th>Bedeutung</th></tr>
+<tr><td>Datei</td><td>Ein Programm ohne Ordner wird neben dem Skript und im <code>PATH</code> gesucht. Für Batchdateien gibt es <b>Externe Batchdatei</b>.</td></tr>
+<tr><td>Argumente</td><td>Eines pro Zeile, Anführungszeichen sind nicht nötig. Variablen werden ersetzt.</td></tr>
+<tr><td>Eingaben</td><td>Eine pro Zeile: <code>NAME=Wert</code>. Das Programm liest sie aus Umgebungsvariablen, zum Beispiel <code>MS_NAME</code>. Variablen werden nur in diesen Werten ersetzt, nicht im Code. So übergeben Sie auch ein Passwort.</td></tr>
+<tr><td>Ergebnisse</td><td>Eines pro Zeile: <code>NAME=Variable</code>. Das Programm schreibt sie als JSON-Objekt in die Datei, die in der Umgebungsvariablen <code>MS_RESULTS</code> steht. Fehlt eines, schlägt der Befehl fehl.</td></tr>
+<tr><td>Version</td><td>Python: die älteste mögliche Version. PowerShell: 5.1 gehört zu Windows, 7 muss installiert sein.</td></tr>
+</table>
+<p>Python:</p>
+<pre>import json, os
+name = os.environ["MS_NAME"]
+with open(os.environ["MS_RESULTS"], "w") as f:
+    json.dump({"LENGTH": len(name)}, f)</pre>
+<p>PowerShell:</p>
+<pre>@{ LENGTH = $env:MS_NAME.Length } | ConvertTo-Json | Set-Content $env:MS_RESULTS</pre>
+<p>Jeder Exitcode außer 0 ist ein Fehler, die Meldung ist die letzte Zeile der Fehlerausgabe. In PowerShell beendet ein fehlgeschlagener Befehl den Code. <a href="#saveresult">Ergebnis speichern</a> speichert die Ausgabe.</p>
+<p>Enthält der Ordner des Skripts eine virtuelle Umgebung <code>.venv</code>, verwendet Python sie. Make Studio installiert weder Python noch Pakete.</p>
+<h2 id="ai">KI fragen, Mit KI auslesen</h2>
+<p>Ein KI-Dienst erledigt einen einzelnen Schritt des Programms, zum Beispiel ein Protokoll zusammenfassen oder Nachrichten sortieren. Die Aufgabe und der Text gehen an den Dienst, der auf diesem Rechner mit <a href="main_window.html#aiservices">Extras / KI-Dienste</a> eingerichtet wurde. Ohne Dienst wird nichts gesendet, und das Programm startet nicht.</p>
+<table>
+<tr><th>Einstellung</th><th>Bedeutung</th></tr>
+<tr><td>Aufgabe</td><td>Was zu tun ist. Mit einem Text, mit einer Datei oder allein</td></tr>
+<tr><td>Datei</td><td>Ein Text, ein PDF-Dokument (bis 45 MB) oder ein Bild (JPEG, PNG, GIF, WebP, bis 7 MB). PDF und Bilder werden vollständig gesendet und kosten mehr als ein Text. Sie lassen sich nicht auf Passwörter prüfen. Word- und Excel-Dateien sind nicht möglich, speichern Sie sie vorher als PDF</td></tr>
+<tr><td>Felder</td><td>Nur <b>Mit KI auslesen</b>: ein Feld pro Zeile, zum Beispiel <code>kind: error | question</code>, <code>urgent: yes/no</code> oder <code>summary: text, one sentence</code>. Enthält der Text mehrere Einträge, ist das Ergebnis eine Liste für <b>for each</b></td></tr>
+<tr><td>Antwort speichern unter</td><td>Nur <b>KI fragen</b>: schreibt die Antwort zusätzlich in eine Datei</td></tr>
+<tr><td>Dienst, Modell</td><td>Ohne Dienst gilt die Vorgabe, ohne Modell das des Dienstes</td></tr>
+<tr><td>Max. Zeichen</td><td>Ein längerer Text ist ein Fehler, er wird nicht abgeschnitten. Nicht für PDF und Bilder</td></tr>
+<tr><td>Ergebnisse</td><td><code>TOKENS=Variable</code> und <code>MODEL=Variable</code></td></tr>
+</table>
+<p><a href="#saveresult">Ergebnis speichern</a> speichert die Antwort in einer Variablen. Die Felder verwenden Sie mit <code>%NAME.feld%</code>. Die Antwort kann falsch sein: Prüfen Sie sie oder speichern Sie sie als Entwurf. Setzen Sie sie nie in den Text eines Batchbefehls ein.</p>
+<h2 id="saveresult">Das Ergebnis eines Befehls speichern</h2>
+<p><b>Ergebnis speichern...</b> im Kontextmenü des Programms speichert das Ergebnis eines einzelnen Befehls in einer Variablen, zum Beispiel die Ausgabe eines Batchbefehls, den Pfad eines Setups oder die Dateien eines entpackten Archivs. Die Zeile ist mit dem Namen der Variablen markiert. Hat der Befehl kein Ergebnis, ist der Menüpunkt grau.</p>
+<p>Die Variable wird nur gesetzt, wenn der Befehl erfolgreich war.</p>
+<h2 id="savelog">Protokoll speichern</h2>
+<p>Speichert das Protokoll in einer Datei.</p>
+<h2 id="comment">Kommentar</h2>
+<p>Ein Text ohne Funktion.</p>
+</body>
+</html>

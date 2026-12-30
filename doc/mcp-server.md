@@ -26,18 +26,18 @@ Other tools need the same two details: the program `ms.exe` and the parameter `/
 
 | Tool | Answer |
 |---|---|
-| `find_commands` | Commands with one line about each, also those of installed plugins. `query` contains words which must all be there |
+| `find_commands` | Commands with one line about each, also those of plugins and extensions. `query` contains words which must all be there |
 | `describe_command` | Main value, parameters, possible values, result and an example |
 | `guide` | How a script is written, by topic |
 | `read_script` | Text of a script. The old format (`.jmk`) is shown in the readable one |
 | `describe_script` | Description, inputs, results and names of the passwords, like `ms /describe` |
-| `check_script` | First error with its line and the name of a missing plugin, or warnings about files which do not exist |
+| `check_script` | First error with its line and the name of a missing plugin or extension, or warnings about files which do not exist |
 | `run_script` | Runs a script with `inputs`, for example `{"VERSION": "1.0"}`, after the [approval](#approval). Returns results, error and log |
 | `get_run` | State, results, error and log of a run. Waits up to 45 seconds for its end, or `wait` seconds. `log_from` is the first line of the log to return |
 | `stop_run` | Stops a run |
 
 - `check_script` also checks a `text` which is not saved yet. `path` is then the file it would be saved as, for relative paths.
-- The AI tool writes files itself, with its own rules. There is no tool for this, and none to install plugins.
+- The AI tool writes files itself, with its own rules. There is no tool for this, and none to install extensions.
 - Errors in a script are answers the AI can use, not errors of the protocol.
 - `run_script` waits up to 45 seconds, because AI tools stop waiting after some time. After that the script goes on, and the AI continues with `get_run`.
 - Only one script runs at the same time. Runs end when the AI tool ends.
@@ -51,7 +51,7 @@ An AI tool asks its user before it calls a tool, but many users allow a tool per
 
 - the script and its description, the values of the inputs and the names of the passwords it reads,
 - the programs it starts, as far as they are known before,
-- the readable text of the script and of everything it consists of: scripts of `include` and `run`, commands of plugin folders, files of `python-file`, `powershell-file` and `batch-file`.
+- the readable text of the script and of everything it consists of: scripts of `include` and `run`, commands of extensions, files of `python-file`, `powershell-file` and `batch-file`.
 
 | Button | Meaning |
 |---|---|
@@ -104,9 +104,9 @@ The server supports the protocol of July 2026 (`2026-07-28`) and the older ones 
 
 The texts come from:
 
-- `bin/ai-guide.md` for `guide`. A line `# name` starts a topic.
+- `res/ai-guide.md` for `guide`. A line `# name` starts a topic.
 - `source/framework/msCommandHelp.pas` for the internal commands
-- `bin/*.commands` for plugins with a DLL, see [script-format.md](script-format.md#descriptions-for-plugins-with-a-dll)
-- `description` in the scripts of plugin folders
+- `source/plugins/*/*.commands` for plugins, see [script-format.md](script-format.md#descriptions-for-plugins)
+- `description` in the scripts of extensions
 
 `source/test/mcp/run.ps1 -Ms <path of ms.exe>` talks to the server like an AI tool, in both versions of the protocol. It also checks all examples of the commands and of the guide. It needs Python. For the runs and the scripts as tools it shows the window of the approval several times and answers it itself, `-Part tools` leaves this out.

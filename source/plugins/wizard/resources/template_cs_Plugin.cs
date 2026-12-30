@@ -4,7 +4,7 @@ using System.Windows.Forms;
 using MakeStudio;
 
 // Build: dotnet build -c Release
-// Copy the DLL into the program folder of Make Studio and start it again.
+// Copy the DLL into a folder of its own in "plugins", below the program folder, and start it again.
 
 // The namespace must be the name of the DLL
 namespace jpl.plugin.%PLUGINIDENTIFIER%

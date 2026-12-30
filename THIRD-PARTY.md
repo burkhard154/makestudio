@@ -40,5 +40,4 @@ distributed with it.
 | Tool | Purpose | Source |
 |---|---|---|
 | Inno Setup 6 or 7 | Creates the setup | <https://jrsoftware.org/isinfo.php> |
-| Microsoft HTML Help Workshop | Compiles the help files | <https://www.helpandmanual.com/downloads_mscomp.html> |
 | Help & Manual | Edits the help | <https://www.helpandmanual.com> |

@@ -48,7 +48,7 @@
         <DCC_UsePackage>rtl;vcl;dbrtl;vcldb;vclx;adortl;dbxcds;dbexpress;vclib;ibxpress;IntrawebDB_72_90;Intraweb_72_90;xmlrtl;vclie;inet;inetdbbde;inetdbxpress;IndySystem;IndyCore;dclOfficeXP;VclSmp;dsnap;soaprtl;IndyProtocols;inetdb;bdertl;vcldbx;webdsnap;websnap;vclactnband;vclshlctrls;dsnapcon;teeui;teedb;tee;JVCSd9;PatchPackd9;AbkStdD9;IcsDel90;AbkDBStdD9;AdditiveD9rtl;DJcl;$(DCC_UsePackage)</DCC_UsePackage>
         <DCC_UnitSearchPath>..\..\;$(DCC_UnitSearchPath)</DCC_UnitSearchPath>
         <DCC_Platform>x86</DCC_Platform>
-        <DCC_ExeOutput>..\..\..\bin</DCC_ExeOutput>
+        <DCC_ExeOutput>..\..\..\bin\plugins\pscript</DCC_ExeOutput>
         <DCC_SymbolReferenceInfo>1</DCC_SymbolReferenceInfo>
         <DCC_N>true</DCC_N>
         <DCC_S>false</DCC_S>

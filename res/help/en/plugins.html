@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="order" content="90">
+<title>Creating plugins</title>
+</head>
+<body>
+<h1>Creating plugins</h1>
+<p>For most commands an <a href="extensions.html">extension</a> is enough. A plugin is useful for a command with its own dialog, or if it needs functions of a library.</p>
+<p>A plugin is a 64-bit DLL with the file name extension <code>.jpl</code>. Plugins of version 4 have 32 bit and must be built again. Every plugin has its own folder in the folder <code>plugins</code> of the program, Make Studio loads them at the start. Plugins can add commands and menu items.</p>
+<p>The easiest way is a wizard in the menu <b>Extra</b> (plugin <a href="help:plugins/codewizard">Code wizard</a>). It creates a complete project in Delphi or C#, or a new command for an existing one. Build it and copy the DLL into its folder, for example <code>plugins\myplugin</code>.</p>
+<ul>
+<li><b>Delphi</b>: the project is made for Windows 64-bit. The result is <code>&lt;ID&gt;plugin.jpl</code>.</li>
+<li><b>C#</b>: build it with <code>dotnet build -c Release</code> or Visual Studio. The result is <code>jpl.plugin.&lt;ID&gt;.dll</code>. Make Studio loads the .NET Framework 4, not .NET 5 or later.</li>
+<li><b>C++</b>: there is no wizard, but an example in the folder <code>examples\cpp</code> of the program.</li>
+</ul>
+<p>In a script the new command is called <code>&lt;ID&gt;.&lt;command&gt;</code>. If you select <b>Add a sample setting</b>, it also shows how to use variables, return a result and report an error.</p>
+<h2 id="commands">Names in scripts</h2>
+<p>The text file <code>&lt;plugin&gt;.commands</code> next to the DLL gives the commands and their parameters short names, for example <code>message</code> instead of <code>dialogs.msgbox</code>, and explains them. The wizard creates it. For an existing plugin <code>ms.exe /plugin commands &lt;plugin&gt;</code> writes a draft, which you check and complete. Without the file the commands work as well, with their original names. The dialog of a command is not affected, it is part of the DLL. The format is described in <code>doc/plugins.md</code> of the repository.</p>
+<h2>Exported functions</h2>
+<table>
+<tr><th>Function</th><th>Purpose</th></tr>
+<tr><td><code>MakeStudioPlugin</code></td><td>Identifies the DLL as a plugin</td></tr>
+<tr><td><code>GetName</code>, <code>GetAuthor</code>, <code>GetDescription</code></td><td>Texts for the info dialog</td></tr>
+<tr><td><code>GetMajorVersion</code>, <code>GetMinorVersion</code></td><td>Version of the plugin</td></tr>
+<tr><td><code>GetRequiredPlugins</code></td><td>Names of the plugins that must be loaded first, separated by semicolons</td></tr>
+<tr><td><code>GetOptionsPageGUID</code></td><td>Reserved</td></tr>
+<tr><td><code>RegisterPlugin</code></td><td>Receives <code>IJApplication</code> and registers the commands and menu items</td></tr>
+<tr><td><code>AfterAllPluginsLoaded</code></td><td>Called when all plugins are loaded</td></tr>
+<tr><td><code>UnregisterPlugin</code></td><td>Called before the DLL is unloaded</td></tr>
+</table>
+<h2>How a command works</h2>
+<ol>
+<li><code>RegisterPlugin</code> calls <code>IJApplication.AddCommandType</code> with the name, the category, an image and an <code>ICommandCallback</code>.</li>
+<li>For every command in a program Make Studio calls <code>ICommandCallback.CreateCommand</code>, which returns an <code>ICommand2</code>.</li>
+<li>The settings are loaded and saved with <code>ParamCount</code>, <code>ParamNames</code> and <code>ParamValues</code>.</li>
+<li><code>EditItem</code> shows the dialog, <code>ExecuteItem</code> runs the command. If it returns <code>False</code>, the command has failed.</li>
+</ol>
+<p>The interfaces are described in <a href="plugin_interfaces.html">Interfaces</a>, the help for your plugin in <a href="help_pages.html">Help pages</a>.</p>
+</body>
+</html>

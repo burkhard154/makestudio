@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="order" content="60">
+<title>Fehlerbehandlung</title>
+</head>
+<body>
+<h1>Fehlerbehandlung</h1>
+<p>Ohne Fehlerbehandlung endet ein Programm beim ersten Befehl, der fehlschlägt. Mit den folgenden Befehlen kann es auf einen Fehler reagieren, aufräumen und weitermachen. Verfügbar seit Version 4.2.</p>
+<h2 id="try">try, except, finally</h2>
+<p>Der Block enthält <code>except</code>, <code>finally</code> oder beide in dieser Reihenfolge:</p>
+<pre>try
+  Befehle
+except
+  nur, wenn ein Befehl im try-Teil fehlgeschlagen ist
+finally
+  in jedem Fall
+end</pre>
+<ul>
+<li>Nach <code>except</code> ist der Fehler behandelt, das Programm läuft nach <code>end</code> weiter.</li>
+<li>Mit <code>finally</code> allein ist der Fehler nicht behandelt: Die Befehle werden ausgeführt, dann geht der Fehler an den umgebenden <code>try</code>-Block. Gibt es keinen, endet das Programm mit dem Fehler.</li>
+<li>Schlägt nach <code>except</code> ein Befehl fehl, ersetzt der neue Fehler den ersten. <code>finally</code> wird trotzdem ausgeführt.</li>
+<li>Ein Fehler verlässt die Schleifen innerhalb des <code>try</code>-Teils.</li>
+<li>Ein Fehler in einem eingebundenen Programm geht an das Programm weiter, das es einbindet.</li>
+<li>Bricht der Benutzer das Programm ab, endet es sofort. <code>except</code> und <code>finally</code> werden nicht ausgeführt.</li>
+</ul>
+<h2 id="raise">Fehler auslösen</h2>
+<p>Beendet das Programm mit einem Fehler oder macht beim nächsten <code>except</code> oder <code>finally</code> weiter. Die Meldung kann Variablen enthalten. Ist sie leer, wird der aktuelle Fehler noch einmal ausgelöst. Das ist nach <code>except</code> nützlich, zum Beispiel um das Protokoll zu speichern und den Fehler weiterzugeben.</p>
+<h2 id="ignore">Fehler ignorieren</h2>
+<p><b>Fehler ignorieren</b> im Kontextmenü des Programms gilt für einen einzelnen Befehl. Schlägt er fehl, läuft das Programm weiter. Die Zeile ist entsprechend markiert. Der nächste Befehl kann die folgenden Variablen prüfen.</p>
+<p>Wird der Fehler eines <code>for</code>, <code>for each</code> oder <code>while</code> ignoriert, läuft das Programm nach dem <code>end</code> der Schleife weiter.</p>
+<h2 id="variables">Variablen</h2>
+<table>
+<tr><th>Variable</th><th>Inhalt</th></tr>
+<tr><td><code>ErrorMessage</code></td><td>Meldung des Fehlers, zum Beispiel der erste Fehler des Delphi-Compilers</td></tr>
+<tr><td><code>ErrorCode</code></td><td>Fehlercode, zum Beispiel der Exitcode einer Batchdatei</td></tr>
+<tr><td><code>ErrorCommand</code></td><td>Name des Befehls, der fehlgeschlagen ist</td></tr>
+<tr><td><code>ErrorLine</code></td><td>Zeile im Programm</td></tr>
+<tr><td><code>ErrorFile</code></td><td>Dateiname des Programms oder des eingebundenen Programms</td></tr>
+</table>
+<p>Solange es keinen Fehler gibt, sind die Variablen leer (<code>ErrorCode</code> und <code>ErrorLine</code> sind 0). Nach einem inneren <code>try</code>-Block beschreiben sie wieder den Fehler des äußeren.</p>
+<h2 id="old">Ältere Versionen</h2>
+<p>Programme mit <code>try</code> laufen nicht mit Versionen vor 4.2. Diese lehnen sie mit „Too many End-Instructions in the sequence!“ ab.</p>
+</body>
+</html>

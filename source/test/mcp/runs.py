@@ -20,7 +20,7 @@ from window import Window
 
 d = os.path.join(root, "scripts")
 os.makedirs(os.path.join(d, "sub"))
-os.makedirs(os.path.join(d, "ms-plugins", "shop"))
+os.makedirs(os.path.join(d, "ms-extensions", "shop"))
 SECRET = "makestudio-test-mcp"
 
 

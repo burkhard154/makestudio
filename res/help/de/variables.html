@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="order" content="30">
+<title>Variablen</title>
+</head>
+<body>
+<h1>Variablen</h1>
+<p>Variablen legen Sie mit dem Befehl <a href="commands.html#setvariable">Variable setzen</a> an. Schreiben Sie den Namen zwischen Prozentzeichen, um den Wert zu verwenden, zum Beispiel <code>%BASEPATH%\source\demo.dpr</code>. Ersetzt wird er, wenn der Befehl ausgeführt wird.</p>
+<h2>Vorhandene Variablen</h2>
+<table>
+<tr><th>Variable</th><th>Inhalt</th></tr>
+<tr><td><code>ActiveScriptDir</code></td><td>Ordner des laufenden Programms ohne Backslash am Ende</td></tr>
+<tr><td><code>ActiveScriptFile</code></td><td>Dateiname des laufenden Programms</td></tr>
+<tr><td><code>HelpPath</code></td><td>Ordner der Hilfe</td></tr>
+<tr><td><code>ErrorMessage</code>, <code>ErrorCode</code>, <code>ErrorCommand</code>, <code>ErrorLine</code>, <code>ErrorFile</code></td><td>Angaben zu einem Fehler, siehe <a href="error_handling.html#variables">Fehlerbehandlung</a></td></tr>
+</table>
+<p>Verwenden Sie <code>%ActiveScriptDir%</code> für Pfade, dann läuft das Programm in jedem Ordner. <b>Bearbeiten / Durch ActiveScriptDir ersetzen</b> ändert vorhandene Pfade.</p>
+<h2>Datentypen</h2>
+<p>Eine Variable enthält einen Text, ja/nein, eine ganze Zahl oder eine Kommazahl. Den Datentyp wählen Sie in <b>Variable setzen</b>. Er ist wichtig für Vergleiche wie größer oder kleiner.</p>
+<h2 id="json">JSON</h2>
+<p>Enthält eine Variable ein JSON-Objekt oder eine JSON-Liste, lassen sich die Werte direkt verwenden: <code>%RELEASE.url%</code> oder <code>%RELEASE.files.0.name%</code> für den ersten Eintrag einer Liste. Das geht auch in Bedingungen und in <a href="program_control.html#foreach">for each</a>, dort ohne <code>%</code>.</p>
+<p>Ein Wert, den es nicht gibt, ist ein Fehler. Enthält die Variable kein JSON, bleibt der Text unverändert. Eine Variable mit genau diesem Namen geht vor. Bedingungen vergleichen Zahlen aus JSON als Zahlen.</p>
+</body>
+</html>

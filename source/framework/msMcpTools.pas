@@ -4,7 +4,7 @@ Copyright (c) 2026 Burkhard Schranz
 Released under the MIT License, see LICENSE.
 
 Tools of the MCP server for AI tools, see doc/mcp-server.md. Every call runs in
-its own process, because plugins can write to the standard output or crash.
+its own process, because extensions can write to the standard output or crash.
 -----------------------------------------------------------------------------*)
 
 unit msMcpTools;
@@ -43,7 +43,7 @@ implementation
 uses
   System.Classes, System.StrUtils, System.Generics.Collections,
   System.Generics.Defaults, System.Variants, System.IOUtils, Winapi.Windows,
-  makestudio_TLB, msGlobals, msProgram, msScriptFormat, msPluginFolders,
+  makestudio_TLB, msGlobals, msProgram, msProgramFolders, msScriptFormat, msExtensions,
   msInputs, msDescribe, msSecrets;
 
 resourcestring
@@ -126,7 +126,7 @@ begin
   Result := TJSONArray.Create;
   P := AddTool(Result, 'find_commands', 'Find commands',
     'Lists the commands which are possible in a Make Studio script, with one ' +
-    'line about each. Also contains the commands of installed plugins.', nil);
+    'line about each. Also contains the commands of installed extensions.', nil);
   AddProperty(P, 'query', 'string', 'Words which must all be in the name or ' +
     'the description, for example "zip". Without it: all commands');
 
@@ -420,7 +420,7 @@ var
 
 var
   D: TCommandDescription;
-  Plugin: TPluginFolder;
+  Extension: TExtensionFolder;
   Item: TCommandTypeItem;
   I: Integer;
 begin
@@ -428,16 +428,16 @@ begin
   Lines := TStringList.Create;
   try
     for D in ScriptDescriptions do
-      // the description of a plugin is there without the plugin
+      // the description of an extension is there without the extension
       if CommandTypes.GetItemByID(D.Identifier) <> nil then
         Add(D.Name, D.Help, string.Join(' ', D.Captions));
-    for Plugin in GetInstalledPlugins do
-      for D in Plugin.Commands do
-        Add(D.Name, TPluginDescription(D).Text, '');
+    for Extension in GetInstalledExtensions do
+      for D in Extension.Commands do
+        Add(D.Name, TExtensionDescription(D).Text, '');
     for I := 0 to CommandTypes.Count - 1 do
     begin
       Item := CommandTypes.Items[I];
-      if not IsPluginCommand(Item.Identifier) and
+      if not IsExtensionCommand(Item.Identifier) and
         not IsDescribed(Item.Identifier) then
         Add(Item.Identifier, Item.Name + IfThen(Item.Hint <> '',
           '. ' + Item.Hint), Item.Category);
@@ -518,7 +518,7 @@ var
         AddLine('  ' + P.ShortName, KindText(P), P.Help, DefaultText(P));
   end;
 
-  procedure AddPlugin(D: TPluginDescription);
+  procedure AddExtension(D: TExtensionDescription);
   var
     Item: TInputDescription;
     HasMain: Boolean;
@@ -584,9 +584,9 @@ begin
   if (D <> nil) and (CommandTypes.GetItemByID(D.Identifier) = nil) then
     D := nil;
   if D = nil then
-    D := FindPluginCommand(nil, Name);
+    D := FindExtensionCommand(nil, Name);
   Item := nil;
-  if (D = nil) and not IsPluginCommand(Name) then
+  if (D = nil) and not IsExtensionCommand(Name) then
     Item := CommandTypes.GetItemByID(Name);
   if (D = nil) and (Item = nil) then
     raise EMcpError.CreateFmt(stdMcpNoCommand, [Name]);
@@ -601,10 +601,10 @@ begin
     else
     begin
       Lines.Add(D.Name);
-      if D is TPluginDescription then
+      if D is TExtensionDescription then
       begin
-        Lines.Add(TPluginDescription(D).Text);
-        AddPlugin(TPluginDescription(D));
+        Lines.Add(TExtensionDescription(D).Text);
+        AddExtension(TExtensionDescription(D));
       end
       else
       begin
@@ -640,7 +640,7 @@ begin
   Topics := '';
   Lines := TStringList.Create;
   try
-    Lines.LoadFromFile(ExtractFilePath(ParamStr(0)) + 'ai-guide.md',
+    Lines.LoadFromFile(ProgramFolder + 'ai-guide.md',
       TEncoding.UTF8);
     for S in Lines do
     begin

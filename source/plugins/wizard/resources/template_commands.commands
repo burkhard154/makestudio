@@ -1,5 +1,5 @@
 ; How the command looks in a script (*.ms). Copy this file together with the
-; plugin into the program folder of Make Studio. "doc/plugins.md" in the
+; plugin into its folder in "plugins", below the program folder. "doc/plugins.md" in the
 ; repository of Make Studio describes the format.
 
 [%SHORTNAME%]

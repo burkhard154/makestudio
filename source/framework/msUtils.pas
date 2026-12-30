@@ -97,7 +97,6 @@ function GetJAppDataFolder: string;
 //:Returns the application data folder <current user><application data><MakeStudio>
 function GetJPersonalAppDataFolder: string;
 //:Returns the Help Filename
-function GetHelpFile:String;
 
 //:Defines the root key for all registry functions
 var
@@ -107,11 +106,6 @@ implementation
 
 uses msglobals;
 
-
-function GetHelpFile:String;
-begin
-  Result := PathAddSeparator( Varhandler.GetVar( tvar_HelpPath)) + sCHMFilename;
-end;
 
 function GetToken(Input: string; Token: Integer; Separator: string): string;
 var

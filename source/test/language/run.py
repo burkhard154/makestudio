@@ -8,13 +8,14 @@ language in bin/locale:
 - all forms can be created; nothing is cut off or overlaps, and no access key is
   used twice, if this is not so in English too
 - scripts are saved exactly as in English
-- descriptions of a plugin without a DLL are translated, missing ones are English
+- descriptions of an extension are translated, missing ones are English
 
 With --dialogs <folder> it only opens the dialogs of all commands and saves a
 picture of each one, for every language.
 """
 import filecmp
 import glob
+import filecmp
 import json
 import os
 import shutil
@@ -38,9 +39,9 @@ ENGLISH = [
     ('copy KEY', 'Password', 'Passwort'),
     ('copy COPY', 'The copy', 'Die Kopie'),
     ('copy COPIES', 'Number of copies', 'Anzahl der Kopien')]
-PLUGIN_TEXTS = {
-    'en': ['plugin\t'] + [f'languages.{name}\t{text}={text}' for name, text, _ in ENGLISH],
-    'de': ['plugin\tKopiert Texte'] + [f'languages.{name}\t{german}={text}' for name, text, german in ENGLISH]}
+EXTENSION_TEXTS = {
+    'en': ['extension\t'] + [f'languages.{name}\t{text}={text}' for name, text, _ in ENGLISH],
+    'de': ['extension\tKopiert Texte'] + [f'languages.{name}\t{german}={text}' for name, text, german in ENGLISH]}
 
 
 def check(ok, text):
@@ -69,7 +70,7 @@ def delete_key(name):
 
 
 def pictures(folder, target):
-    for language in ['en'] + sorted(os.listdir(os.path.join(ROOT, 'bin', 'locale'))):
+    for language in ['en'] + sorted(os.listdir(os.path.join(ROOT, 'res', 'locale'))):
         os.makedirs(os.path.join(target, language), exist_ok=True)
         with tempfile.TemporaryDirectory() as data:
             for line in run(os.path.join(folder, 'languagetest.exe'), language, data, 'dialogs',
@@ -85,17 +86,21 @@ def main():
         return pictures(folder, os.path.abspath(sys.argv[3]))
     r = subprocess.run([sys.executable, os.path.join(ROOT, 'localize', 'texts.py'), '--check'])
     check(r.returncode == 0, 'texts.py --check')
-    locale = os.path.join(ROOT, 'bin', 'locale')
+    locale = os.path.join(ROOT, 'res', 'locale')
     languages = sorted(os.listdir(locale))
     with tempfile.TemporaryDirectory() as temp:
         # the forms are shown without plugins
         alone = os.path.join(temp, 'alone')
         os.makedirs(alone)
         shutil.copy(os.path.join(folder, 'languagetest.exe'), alone)
-        shutil.copytree(os.path.join(folder, 'Help'), os.path.join(alone, 'Help'))
+
+        # an equal file can be in use by another test
+        def copy(source, dest):
+            if not (os.path.exists(dest) and filecmp.cmp(source, dest, shallow=False)):
+                shutil.copy2(source, dest)
         for target in alone, folder:
-            shutil.copytree(locale, os.path.join(target, 'locale'), dirs_exist_ok=True)
-        scripts = [name for pattern in ('source/examples/**/*.ms', 'source/test/**/*.jmk', 'setup/*.jmk')
+            shutil.copytree(locale, os.path.join(target, 'locale'), dirs_exist_ok=True, copy_function=copy)
+        scripts = [name for pattern in ('source/examples/**/*.ms', 'source/test/**/*.jmk', 'setup/*.ms')
                    for name in glob.glob(os.path.join(ROOT, pattern), recursive=True)]
         names = os.path.join(temp, 'scripts.txt')
         with open(names, 'w', encoding='utf-8') as f:
@@ -132,17 +137,17 @@ def main():
                 check(False, f'{language}: script {name} is different')
             print(f'{language}: {len(files)} scripts compared')
 
-        plugin = os.path.join(ROOT, 'source', 'test', 'pluginfolders', 'languages')
+        extension = os.path.join(ROOT, 'source', 'test', 'extensions', 'languages')
         for language in 'de', 'en':
-            data = os.path.join(temp, 'data-plugin-' + language)
+            data = os.path.join(temp, 'data-extension-' + language)
             os.makedirs(data)
-            texts = run(os.path.join(folder, 'languagetest.exe'), language, data, 'plugin', plugin)
-            check(texts == PLUGIN_TEXTS[language], f'{language}: plugin: {texts}')
+            texts = run(os.path.join(folder, 'languagetest.exe'), language, data, 'extension', extension)
+            check(texts == EXTENSION_TEXTS[language], f'{language}: extension: {texts}')
 
         entry = {'version': '1', 'package': 'a.zip', 'sha256': '0' * 64, 'description': 'Copies'}
         catalog = os.path.join(temp, 'catalog.json')
         with open(catalog, 'w', encoding='utf-8') as f:
-            json.dump({'format': 1, 'plugins': [
+            json.dump({'format': 1, 'extensions': [
                 {**entry, 'name': 'a', 'languages': ['de', 'fr', '../x', 5], 'descriptions': {'de': 'Kopiert\nüber'}},
                 {**entry, 'name': 'b', 'languages': 'de', 'descriptions': ['x']}]}, f)
         for language, text in ('de', 'Kopiert über\tde,fr\tTRUE'), ('en', 'Copies\tde,fr\tFALSE'):

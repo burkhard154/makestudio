@@ -72,7 +72,7 @@ msgstr ""
 msgid " The model %s requires that they are kept for 30 days."
 msgstr " Das Modell %s verlangt, dass sie 30 Tage lang aufbewahrt werden."
 
-#: framework/msPluginList.pas
+#: framework/msExtensionList.pas
 msgid "\"%s\" %s was installed. Its commands are in the category \"%0:s\"."
 msgstr "„%s“ %s wurde installiert. Die Befehle stehen in der Kategorie „%0:s“."
 
@@ -104,10 +104,6 @@ msgstr "„%s“ ist als Name eines Feldes nicht möglich. Erlaubt sind Buchstab
 msgid "\"%s\" is not a possible name of a password"
 msgstr "„%s“ ist kein möglicher Name für ein Passwort"
 
-#: framework/msPluginFolders.pas
-msgid "\"%s\" is not a possible name of a plugin or command. Only letters, digits, \"-\" and \"_\" are possible"
-msgstr "„%s“ ist kein möglicher Name für ein Plugin oder einen Befehl. Erlaubt sind nur Buchstaben, Ziffern, \"-\" und \"_\""
-
 #: framework/msFrmRunListListbox.pas
 #: framework/msInputs.pas
 msgid "\"%s\" is not a possible name of a variable"
@@ -116,6 +112,10 @@ msgstr "„%s“ ist kein möglicher Name einer Variablen"
 #: framework/msAiServices.pas
 msgid "\"%s\" is not a possible name of an AI service. Letters, digits, \"-\" and \"_\" are possible"
 msgstr "„%s“ ist kein möglicher Name für einen KI-Dienst. Erlaubt sind Buchstaben, Ziffern, \"-\" und \"_\""
+
+#: framework/msExtensions.pas
+msgid "\"%s\" is not a possible name of an extension or command. Only letters, digits, \"-\" and \"_\" are possible"
+msgstr "„%s“ ist kein möglicher Name für eine Erweiterung oder einen Befehl. Erlaubt sind nur Buchstaben, Ziffern, \"-\" und \"_\""
 
 #: framework/msSchedule.pas
 msgid "\"%s\" is not a time. An example is 06:00"
@@ -129,7 +129,7 @@ msgstr "\"%s\" ist hier nicht möglich. Mögliche Werte: %s"
 msgid "\"%s\" is not possible. Examples are 15m, 1h and 1d"
 msgstr "„%s“ ist nicht möglich. Beispiele sind 15m, 1h und 1d"
 
-#: framework/msPluginLanguage.pas
+#: framework/msExtensionLanguage.pas
 msgid "\"%s\" is not the code of a language, for example \"de\" or \"pt-BR\""
 msgstr "„%s“ ist kein Sprachkürzel, zum Beispiel „de“ oder „pt-BR“"
 
@@ -137,7 +137,7 @@ msgstr "„%s“ ist kein Sprachkürzel, zum Beispiel „de“ oder „pt-BR“"
 msgid "\"%s\" is only possible together with \"only-new\""
 msgstr "\"%s\" ist nur zusammen mit \"only-new\" möglich"
 
-#: framework/msPluginList.pas
+#: framework/msExtensionList.pas
 msgid "\"%s\" was removed"
 msgstr "„%s“ wurde entfernt"
 
@@ -226,6 +226,10 @@ msgstr "%s (Standard)"
 msgid "%s (exit code %d)"
 msgstr "%s (Exitcode %d)"
 
+#: framework/msHelpPages.pas
+msgid "%s (without quotes)"
+msgstr "%s (ohne Anführungszeichen)"
+
 #: plugins/plugindelphi32/delphi32_Vars.pas
 msgid "%s already in search path"
 msgstr "%s ist schon im Suchpfad"
@@ -270,17 +274,21 @@ msgstr "%s, Zeile %d: %s"
 msgid "%s. Next attempt in %d s..."
 msgstr "%s. Nächster Versuch in %d s..."
 
-#: framework/msPluginFolders.pas
-msgid "%s: \"%s\" does not exist in the plugin, or it is not a text"
-msgstr "%s: „%s“ gibt es im Plugin nicht, oder es ist kein Text"
+#: framework/msExtensions.pas
+msgid "%s: \"%s\" does not exist in the extension, or it is not a text"
+msgstr "%s: „%s“ gibt es in der Erweiterung nicht, oder es ist kein Text"
 
-#: framework/msPluginFolders.pas
+#: framework/msExtensions.pas
 msgid "%s: \"%s\" is not translated"
 msgstr "%s: „%s“ ist nicht übersetzt"
 
 #: plugins/pluginversion/SimpleRCVersionInfo.pas
 msgid "%s: Version \"%s\" is not valid!"
 msgstr "%s: Die Version „%s“ ist nicht gültig!"
+
+#: framework/msCommandHelp.pas
+msgid "%V1 to %V4 are the four numbers"
+msgstr "%V1 bis %V4 sind die vier Zahlen"
 
 #: framework/msEditSetVariable.dfm
 msgid "%V1.%V2R%V3 Build %V4"
@@ -326,7 +334,6 @@ msgid "&As set for all schedules"
 msgstr "Wie für &alle Zeitpläne festgelegt"
 
 #: framework/msFrmSelectCommandTypeByExt.dfm
-#: framework/mshelpmergerRun.dfm
 #: plugins/plugindelphi32/delphi32_DelphiPath.dfm
 #: plugins/plugindelphi32/delphi32_EditDelphi32Module.dfm
 #: plugins/plugindelphi32/delphi32_Properties.dfm
@@ -343,7 +350,7 @@ msgstr "Wie für &alle Zeitpläne festgelegt"
 msgid "&Cancel"
 msgstr "&Abbrechen"
 
-#: framework/msPluginList.dfm
+#: framework/msExtensionList.dfm
 msgid "&Catalog..."
 msgstr "&Katalog..."
 
@@ -410,7 +417,7 @@ msgstr "D&ateien"
 msgid "&Finish"
 msgstr "&Fertig"
 
-#: framework/msEditNewPlugin.dfm
+#: framework/msEditNewExtension.dfm
 msgid "&Folder"
 msgstr "&Ordner"
 
@@ -427,7 +434,7 @@ msgstr "&Format"
 msgid "&Help"
 msgstr "&Hilfe"
 
-#: framework/msPluginList.dfm
+#: framework/msExtensionList.dfm
 msgid "&Homepage"
 msgstr "&Homepage"
 
@@ -444,8 +451,8 @@ msgstr "&Eingaben"
 msgid "&Insert input or result..."
 msgstr "Eingabe oder Ergebnis ein&fügen..."
 
-#: framework/msPluginList.dfm
-#: framework/msPluginList.pas
+#: framework/msExtensionList.dfm
+#: framework/msExtensionList.pas
 msgid "&Install"
 msgstr "&Installieren"
 
@@ -453,7 +460,7 @@ msgstr "&Installieren"
 msgid "&Key"
 msgstr "&Schlüssel"
 
-#: framework/msEditNewPlugin.dfm
+#: framework/msEditNewExtension.dfm
 msgid "&Language"
 msgstr "S&prache"
 
@@ -470,7 +477,7 @@ msgid "&Model (empty: of the service)"
 msgstr "&Modell (leer: das des Dienstes)"
 
 #: framework/msEditAiService.dfm
-#: framework/msEditNewPlugin.dfm
+#: framework/msEditNewExtension.dfm
 #: framework/msStoreSecret.dfm
 msgid "&Name"
 msgstr "&Name"
@@ -494,7 +501,6 @@ msgid "&Offer the selected script as a tool of its own"
 msgstr "Das ausgewählte Skript als ei&genes Werkzeug anbieten"
 
 #: framework/msFrmSelectCommandTypeByExt.dfm
-#: framework/mshelpmergerWorkshopError.dfm
 #: plugins/plugindelphi32/delphi32_DelphiPath.dfm
 #: plugins/plugindelphi32/delphi32_EditDelphi32Module.dfm
 #: plugins/plugindelphi32/delphi32_Properties.dfm
@@ -563,7 +569,7 @@ msgstr "&Python-Version, mindestens (leer: beliebig)"
 
 #: framework/msAiServiceList.dfm
 #: framework/msApprovalList.dfm
-#: framework/msPluginList.dfm
+#: framework/msExtensionList.dfm
 #: framework/msScheduleList.dfm
 #: plugins/pluginwise/wise_EditWiseModule.dfm
 msgid "&Remove"
@@ -612,7 +618,7 @@ msgstr "&Skripte, die KI-Werkzeuge ohne Rückfrage ausführen dürfen"
 msgid "&Scripts which the Windows Task Scheduler starts"
 msgstr "&Skripte, die die Windows-Aufgabenplanung startet"
 
-#: framework/msPluginList.dfm
+#: framework/msExtensionList.dfm
 msgid "&Search"
 msgstr "&Suchen"
 
@@ -644,7 +650,7 @@ msgstr "&Testen"
 msgid "&Type"
 msgstr "&Typ"
 
-#: framework/msPluginList.pas
+#: framework/msExtensionList.pas
 msgid "&Update"
 msgstr "Akt&ualisieren"
 
@@ -685,14 +691,18 @@ msgstr "(Ältere Dateien löschen)"
 msgid "(INTERNAL) Callback aborted!"
 msgstr "(INTERN) Rückruf abgebrochen!"
 
+#: framework/msExtensionInstall.pas
 #: framework/msForEach.pas
-#: framework/msPluginInstall.pas
 msgid "... and %d more"
 msgstr "... und %d weitere"
 
 #: framework/msSchedule.pas
 msgid "/only-approved is not possible, because some files are only known during the run: %s"
 msgstr "/only-approved ist nicht möglich, weil einige Dateien erst während des Laufs bekannt sind: %s"
+
+#: framework/msCommandHelp.pas
+msgid "5 = Windows PowerShell 5.1, 7 = PowerShell 7"
+msgstr "5 = Windows PowerShell 5.1, 7 = PowerShell 7"
 
 #: framework/msEditExternal.dfm
 msgid "5.1 (part of Windows)"
@@ -724,17 +734,17 @@ msgstr "Ein „Ergebnis“ ist das Gegenstück zur Eingabe: eine Variable, die d
 
 #: framework/msTour.pas
 msgid ""
-"A command from a DLL has names like \"dialogs.msgbox\" and \"ReturnValue\", which only its developer knows. The .commands file next to the DLL gives them short names, so that the text of a program is easy to read. It also contains the explanations which an AI tool reads.\n"
+"A command of a plugin has names like \"dialogs.msgbox\" and \"ReturnValue\", which only its developer knows. The .commands file next to the DLL gives them short names, so that the text of a program is easy to read. It also contains the explanations which an AI tool reads.\n"
 "\n"
 "It has nothing to do with the dialog. Without this file the command works too, but with the original names and without \"result:\".\n"
 "\n"
-"The developer of the DLL writes it. The code wizard in the menu Extra creates one for a new plugin, and \"ms /plugin commands\" writes a draft for an existing DLL. An external plugin does not need it, everything is in the script."
+"The developer of the plugin writes it. The code wizard in the menu Extra creates one for a new plugin, and \"ms /plugin commands\" writes a draft for an existing one. An extension does not need it, everything is in the script."
 msgstr ""
-"Ein Befehl aus einer DLL hat Namen wie „dialogs.msgbox“ und „ReturnValue“, die nur sein Entwickler kennt. Die .commands-Datei neben der DLL gibt ihnen kurze Namen, damit der Text eines Programms gut lesbar ist. Darin stehen auch die Erklärungen, die ein KI-Werkzeug liest.\n"
+"Ein Befehl eines Plugins hat Namen wie „dialogs.msgbox“ und „ReturnValue“, die nur sein Entwickler kennt. Die .commands-Datei neben der DLL gibt ihnen kurze Namen, damit der Text eines Programms gut lesbar ist. Darin stehen auch die Erklärungen, die ein KI-Werkzeug liest.\n"
 "\n"
 "Mit dem Dialog hat sie nichts zu tun. Ohne diese Datei funktioniert der Befehl auch, aber mit den ursprünglichen Namen und ohne „result:“.\n"
 "\n"
-"Der Entwickler der DLL schreibt sie. Der Code-Assistent im Menü Extras legt sie für ein neues Plugin an, und „ms /plugin commands“ schreibt einen Entwurf für eine vorhandene DLL. Ein externes Plugin braucht sie nicht, dort steht alles im Skript."
+"Der Entwickler des Plugins schreibt sie. Der Code-Assistent im Menü Extras legt sie für ein neues Plugin an, und „ms /plugin commands“ schreibt einen Entwurf für ein vorhandenes. Eine Erweiterung braucht sie nicht, dort steht alles im Skript."
 
 #: framework/msScriptFormat.pas
 msgid "A list in [ ] is expected"
@@ -757,14 +767,6 @@ msgstr ""
 "Ein Passwort gehört nicht in ein Programm. Im Programm steht nur ein Name, das Passwort selbst ist in Windows gespeichert, verschlüsselt für Sie.\n"
 "\n"
 "Der Befehl heißt „Passwort“. Fehlt das Passwort beim Start, fragt der Editor einmal danach und speichert es. In der Ausgabe ersetzt Make Studio es durch ***."
-
-#: framework/msPluginList.pas
-msgid "A plugin can do everything you can do. Only install plugins from sources you trust."
-msgstr "Ein Plugin kann alles, was auch der angemeldete Benutzer kann. Nur Plugins aus vertrauenswürdigen Quellen installieren."
-
-#: framework/msNewPlugin.pas
-msgid "A plugin with the name \"%s\" is already installed"
-msgstr "Ein Plugin mit dem Namen „%s“ ist schon installiert"
 
 #: framework/msTour.pas
 msgid ""
@@ -932,13 +934,49 @@ msgstr "Weitere Informationen"
 msgid "Additional options"
 msgstr "Weitere Optionen"
 
+#: plugins/pluginwise/wise_Plugin.commands
+msgid "Additional options of the command line, for example /d_VERSION_=1.0"
+msgstr "Zusätzliche Optionen der Befehlszeile, zum Beispiel /d_VERSION_=1.0"
+
+#: plugins/pluginhelpandmanual/helpandmanual_Plugin.commands
+msgid "Additional options of the command line, for example /I=RELEASE"
+msgstr "Zusätzliche Optionen der Befehlszeile, zum Beispiel /I=RELEASE"
+
+#: plugins/plugindelphi32/delphi32_Plugin.commands
+msgid "Additional options of the compiler"
+msgstr "Zusätzliche Optionen des Compilers"
+
+#: plugins/plugindelphi32/delphi32_Plugin.commands
+msgid "Additional options of the compiler, for example -B to build all units"
+msgstr "Zusätzliche Optionen des Compilers, zum Beispiel -B, um alle Units zu übersetzen"
+
+#: plugins/plugininnosetup/innosetup_Plugin.commands
+msgid "Additional options of the compiler, for example /DVERSION=1.0"
+msgstr "Zusätzliche Optionen des Compilers, zum Beispiel /DVERSION=1.0"
+
+#: plugins/plugindelphi32/delphi32_Plugin.commands
+msgid "Additional options of the resource compiler"
+msgstr "Zusätzliche Optionen des Ressourcen-Compilers"
+
 #: framework/msAiServiceList.dfm
 msgid "Address"
 msgstr "Adresse"
 
-#: framework/msPluginList.pas
+#: framework/msExtensionList.pas
 msgid "Address or folder of the catalog, empty for the public one:"
 msgstr "Adresse oder Ordner des Katalogs, leer für den öffentlichen:"
+
+#: plugins/pluginemail/email_plugin.commands
+msgid "Address, or several with commas"
+msgstr "Adresse, mehrere durch Kommas getrennt"
+
+#: plugins/plugindelphi32/delphi32_Plugin.commands
+msgid "Adds folders to the search path of Delphi. Delphi must be closed"
+msgstr "Fügt Ordner zum Suchpfad von Delphi hinzu. Delphi muss geschlossen sein"
+
+#: framework/msCommandHelp.pas
+msgid "Adds to a number"
+msgstr "Erhöht eine Zahl"
 
 #: framework/msScheduleList.dfm
 msgid "After an &error..."
@@ -1012,6 +1050,10 @@ msgstr "Programme (*.exe)|*.exe"
 msgid "Allowed on"
 msgstr "Erlaubt am"
 
+#: framework/msCommandHelp.pas
+msgid "Also writes the answer into this file"
+msgstr "Schreibt die Antwort zusätzlich in diese Datei"
+
 #: plugins/pluginzip/zip_CommandEdit.dfm
 msgid "Always create a new Zip file"
 msgstr "Immer eine neue Zip-Datei anlegen"
@@ -1044,6 +1086,22 @@ msgstr "Ein Fehler ist aufgetreten"
 #: plugins/pluginutils/utils_EditBatchModule.dfm
 msgid "An exit code other than 0 is an error"
 msgstr "Ein Exitcode ungleich 0 ist ein Fehler"
+
+#: framework/msExtensionList.pas
+msgid "An extension can do everything you can do. Only install extensions from sources you trust."
+msgstr "Eine Erweiterung kann alles, was auch der angemeldete Benutzer kann. Nur Erweiterungen aus vertrauenswürdigen Quellen installieren."
+
+#: framework/msNewExtension.pas
+msgid "An extension with the name \"%s\" is already installed"
+msgstr "Eine Erweiterung mit dem Namen „%s“ ist schon installiert"
+
+#: framework/msCommandHelp.pas
+msgid "Another model of the service"
+msgstr "Ein anderes Modell des Dienstes"
+
+#: framework/msScriptFormat.pas
+msgid "Answer of the AI"
+msgstr "Antwort der KI"
 
 #: framework/msAiCommands.pas
 msgid "Answer of the AI: %d characters. Tokens: %d input, %d output"
@@ -1090,11 +1148,11 @@ msgstr "KI fragen"
 msgid "Ask for a value"
 msgstr "Nach einem Wert fragen"
 
-#: framework/msPluginList.pas
+#: framework/msExtensionList.pas
 msgid "Author: %s"
 msgstr "Autor: %s"
 
-#: framework/msPluginList.dfm
+#: framework/msExtensionList.dfm
 msgid "Available"
 msgstr "Verfügbar"
 
@@ -1114,9 +1172,21 @@ msgstr "Sicherung gestartet"
 msgid "Bat started"
 msgstr "Batchdatei gestartet"
 
+#: plugins/pluginpassolo/passolo_Plugin.commands
+msgid "Batch commands of Passolo. Without them, everything is updated and created"
+msgstr "Batch-Befehle von Passolo. Ohne sie wird alles aktualisiert und erzeugt"
+
 #: plugins/pluginutils/utils_EditBatchModule.dfm
 msgid "Batch File"
 msgstr "Batchdatei"
+
+#: plugins/plugindelphi32/delphi32_Plugin.commands
+msgid "Batch file (*.bat)"
+msgstr "Batchdatei (*.bat)"
+
+#: plugins/pluginutils/utils_Plugin.commands
+msgid "Batch file (*.bat, *.cmd)"
+msgstr "Batchdatei (*.bat, *.cmd)"
 
 #: plugins/pluginutils/utils_EditBatchInternal.dfm
 msgid "Batch Files (*.bat)|*.bat"
@@ -1163,7 +1233,7 @@ msgstr ""
 
 #: framework/msTour.pas
 msgid ""
-"Before the start, Make Studio shows a dialog with all inputs. It is the same dialog as for a command of an external plugin, because such a command is also just a program with inputs.\n"
+"Before the start, Make Studio shows a dialog with all inputs. It is the same dialog as for a command of an extension, because such a command is also just a program with inputs.\n"
 "\n"
 "Next time the dialog suggests your last value."
 msgstr ""
@@ -1171,9 +1241,21 @@ msgstr ""
 "\n"
 "Beim nächsten Mal schlägt der Dialog Ihren letzten Wert vor."
 
+#: framework/msHelpPages.pas
+msgid "behind the command"
+msgstr "hinter dem Befehl"
+
 #: framework/msTour.pas
 msgid "Behind the list"
 msgstr "Was dahinter steckt"
+
+#: framework/msCommandHelp.pas
+msgid "Belongs to if"
+msgstr "Gehört zu if"
+
+#: framework/msCommandHelp.pas
+msgid "Belongs to try"
+msgstr "Gehört zu try"
 
 #: plugins/plugindelphi32/delphi32_brcc32CommandEdit.dfm
 msgid "Borland Resource Compiler 32 Bit"
@@ -1239,13 +1321,13 @@ msgstr "Build"
 msgid "Build config:"
 msgstr "Konfiguration:"
 
-#: framework/mshelpmergerRun.dfm
-msgid "Build Help System"
-msgstr "Hilfesystem erzeugen"
-
 #: plugins/plugindialogs/dialogs_EditMsgBoxModule.dfm
 msgid "Buttons (Maximum 3)"
 msgstr "Schaltflächen (höchstens 3)"
+
+#: plugins/plugindialogs/dialogs_Plugin.commands
+msgid "Buttons in square brackets, for example [mbYes,mbNo]"
+msgstr "Schaltflächen in eckigen Klammern, zum Beispiel [mbYes,mbNo]"
 
 #: plugins/plugindialogs/dialogs_Vars.pas
 msgid "Buttons:"
@@ -1276,7 +1358,7 @@ msgstr "Kann leer sein"
 #: framework/msEditInclude.dfm
 #: framework/msEditInput.dfm
 #: framework/msEditKeywordsForm.dfm
-#: framework/msEditNewPlugin.dfm
+#: framework/msEditNewExtension.dfm
 #: framework/msEditRaise.dfm
 #: framework/msEditRun.dfm
 #: framework/msEditSaveLog.dfm
@@ -1335,7 +1417,7 @@ msgstr "Titel"
 msgid "Caption:"
 msgstr "Titel:"
 
-#: framework/msPluginList.pas
+#: framework/msExtensionList.pas
 msgid "Catalog"
 msgstr "Katalog"
 
@@ -1366,10 +1448,6 @@ msgstr "Ändern Sie den Text der Meldung in „Hallo %NAME%“ und führen Sie d
 #: framework/msApprovalList.pas
 msgid "Changed, asks again"
 msgstr "Geändert, fragt erneut"
-
-#: framework/mshelpmerger.pas
-msgid "Chapter %s created"
-msgstr "Kapitel %s erzeugt"
 
 #: plugins/plugindelphi32/delphi32_CheckVersionEdit.dfm
 #: plugins/plugindelphi32/delphi32_Vars.pas
@@ -1414,17 +1492,20 @@ msgstr "Klicken Sie in Ihrem Programm auf die Eingabe. Fügen Sie „Variable se
 
 #: framework/msAiServiceList.dfm
 #: framework/msApprovalList.dfm
-#: framework/msPluginList.dfm
+#: framework/msExtensionList.dfm
 #: framework/msScheduleList.dfm
 #: framework/msSecretList.dfm
 #: framework/msTour.dfm
-#: framework/mshelpmergerRun.pas
 msgid "Close"
 msgstr "Schließen"
 
 #: plugins/pluginpassolo/passolo_EditPassoloModule.dfm
 msgid "Co&mmands"
 msgstr "&Befehle"
+
+#: framework/msCommandHelp.pas
+msgid "Code"
+msgstr "Code"
 
 #: framework/msMain.dfm
 msgid "Collapse all commands"
@@ -1467,14 +1548,23 @@ msgstr "Parameter des Befehls"
 msgid "Commands"
 msgstr "Befehle"
 
+#: framework/msHelpPages.pas
+msgid "Commands in scripts"
+msgstr "Befehle in Skripten"
+
+#: plugins/pluginutils/utils_Plugin.commands
+msgid "Commands, one per line"
+msgstr "Befehle, einer pro Zeile"
+
 #: plugins/pluginpassolo/passolo_Vars.pas
 msgid "Commands:"
 msgstr "Befehle:"
 
-#: framework/msPluginList.pas
+#: framework/msExtensionList.pas
 msgid "Commands: %s"
 msgstr "Befehle: %s"
 
+#: framework/msCommandHelp.pas
 #: framework/msEditComment.dfm
 #: framework/msFrmSelectCommandTypeByExt.dfm
 #: framework/msProgram.pas
@@ -1528,9 +1618,25 @@ msgstr "Compilerschalter: "
 msgid "Compiler\\Resources"
 msgstr "Compiler\\Ressourcen"
 
-#: framework/mshelpmerger.pas
-msgid "Compiling .chm file"
-msgstr ".chm-Datei wird übersetzt"
+#: plugins/plugindelphi32/delphi32_Plugin.commands
+msgid "Compiles a Delphi project or package with the selected version and platform"
+msgstr "Übersetzt ein Delphi-Projekt oder -Package mit der gewählten Version und Plattform"
+
+#: plugins/plugindelphi32/delphi32_Plugin.commands
+msgid "Compiles a DLL and installs it as an expert in the Delphi IDE. Delphi must be closed"
+msgstr "Übersetzt eine DLL und installiert sie als Experten in der Delphi-IDE. Delphi muss geschlossen sein"
+
+#: plugins/plugindelphi32/delphi32_Plugin.commands
+msgid "Compiles a package and installs it in the Delphi IDE. Delphi must be closed"
+msgstr "Übersetzt ein Package und installiert es in der Delphi-IDE. Delphi muss geschlossen sein"
+
+#: plugins/plugindelphi32/delphi32_Plugin.commands
+msgid "Compiles a resource script to a .res file"
+msgstr "Übersetzt ein Ressourcenskript in eine .res-Datei"
+
+#: plugins/pluginpscript/pscript_Plugin.commands
+msgid "Complete program"
+msgstr "Vollständiges Programm"
 
 #: plugins/plugindelphi32/delphi_AddComponentFolder.dfm
 msgid "Component Folder"
@@ -1556,6 +1662,10 @@ msgstr "enthält Text"
 msgid "Content"
 msgstr "Inhalt"
 
+#: framework/msHelpPages.pas
+msgid "Contents"
+msgstr "Inhalt"
+
 #: framework/msProgram.pas
 msgid "Continue with \"%s\" in line %d"
 msgstr "Weiter mit \"%s\" in Zeile %d"
@@ -1567,6 +1677,10 @@ msgstr "Nach einem Fehler mit dem nächsten Eintrag weitermachen, am Ende fehlsc
 #: framework/msForEach.pas
 msgid "Continue with the next entry of \"for each %s\""
 msgstr "Weiter mit dem nächsten Eintrag von \"for each %s\""
+
+#: plugins/pluginutils/utils_Plugin.commands
+msgid "Copies files, also with wildcards. Existing files are overwritten"
+msgstr "Kopiert Dateien, auch mit Platzhaltern. Vorhandene Dateien werden überschrieben"
 
 #: framework/msFrmRunListListbox.dfm
 #: framework/msMain.dfm
@@ -1629,7 +1743,7 @@ msgstr ""
 msgid "Copyright:"
 msgstr "Copyright:"
 
-#: framework/msEditNewPlugin.dfm
+#: framework/msEditNewExtension.dfm
 msgid "Create"
 msgstr "Anlegen"
 
@@ -1650,20 +1764,48 @@ msgid "Create new file"
 msgstr "Neue Datei anlegen"
 
 #: framework/msTour.pas
-msgid "Create the plugin"
-msgstr "Das Plugin anlegen"
+msgid "Create the extension"
+msgstr "Die Erweiterung anlegen"
 
 #: plugins/pluginversion/resources_Actions.dfm
 msgid "Create Version Resource (.rc)"
 msgstr "Versionsressource anlegen (.rc)"
 
 #: framework/msTour.pas
-msgid "Create your own plugin"
-msgstr "Ein eigenes Plugin anlegen"
+msgid "Create your own extension"
+msgstr "Eine eigene Erweiterung anlegen"
 
-#: framework/msEditNewPlugin.dfm
+#: framework/msEditNewExtension.dfm
 msgid "Creates a folder with a working example: a command which counts the lines of a text file. Afterwards you change it for your own purpose."
 msgstr "Legt einen Ordner mit einem fertigen Beispiel an: einem Befehl, der die Zeilen einer Textdatei zählt. Danach ändern Sie ihn für Ihren Zweck."
+
+#: plugins/plugininnosetup/innosetup_Plugin.commands
+msgid "Creates a setup from an Inno Setup script. Inno Setup 6 or 7 must be installed"
+msgstr "Erzeugt ein Setup aus einem Inno-Setup-Skript. Inno Setup 6 oder 7 muss installiert sein"
+
+#: plugins/pluginzip/zip_Plugin.commands
+msgid "Creates a ZIP file from a complete folder"
+msgstr "Erzeugt eine ZIP-Datei aus einem ganzen Ordner"
+
+#: plugins/pluginzip/zip_Plugin.commands
+msgid "Creates a ZIP file from files, including those in subfolders"
+msgstr "Erzeugt eine ZIP-Datei aus Dateien, auch denen in Unterordnern"
+
+#: plugins/pluginzip/zip_Plugin.commands
+msgid "Creates a ZIP file from files. Wildcards do not search in subfolders"
+msgstr "Erzeugt eine ZIP-Datei aus Dateien. Platzhalter suchen nicht in Unterordnern"
+
+#: plugins/pluginutils/utils_Plugin.commands
+msgid "Creates folders, including the ones above"
+msgstr "Legt Ordner an, auch die übergeordneten"
+
+#: plugins/pluginwise/wise_Plugin.commands
+msgid "Creates setups with the Wise Installation System (*.wse) or Wise for Windows Installer (*.wsi). Wise must be installed"
+msgstr "Erzeugt Setups mit dem Wise Installation System (*.wse) oder Wise for Windows Installer (*.wsi). Wise muss installiert sein"
+
+#: plugins/pluginhelpandmanual/helpandmanual_Plugin.commands
+msgid "Creates the help of a Help & Manual project. Help & Manual 5 or newer must be installed"
+msgstr "Erzeugt die Hilfe eines Help-&-Manual-Projekts. Help & Manual 5 oder neuer muss installiert sein"
 
 #: plugins/pluginutils/utils_Vars.pas
 msgid "Creating directories..."
@@ -1781,6 +1923,7 @@ msgstr "Verringern"
 msgid "Decrement variable <%s>"
 msgstr "Variable <%s> verringern"
 
+#: framework/msHelpPages.pas
 #: framework/msProgram.pas
 #: framework/msVarHandler.pas
 #: plugins/plugindialogs/dialogs_EditInputBoxModule.dfm
@@ -1802,7 +1945,6 @@ msgstr "Package deinstallieren"
 #: framework/msEditKeywordsForm.dfm
 #: framework/msFrmRunListListbox.dfm
 #: framework/msMain.dfm
-#: framework/mshelpmerger.pas
 #: plugins/plugineasybackup/EasyBackup_EditModule.dfm
 #: plugins/plugineasybackup/EasyBackup_Vars.pas
 msgid "Delete"
@@ -1839,6 +1981,10 @@ msgstr "Das Passwort „%s“ löschen? Programme, die es brauchen, laufen dann 
 #: framework/msMain.dfm
 msgid "Deletes all selected Items"
 msgstr "Löscht alle ausgewählten Einträge"
+
+#: plugins/plugindelphi32/delphi32_Plugin.commands
+msgid "Deletes the DCP file of a package"
+msgstr "Löscht die DCP-Datei eines Packages"
 
 #: plugins/plugindelphi32/delphi32_Properties.dfm
 msgid "Delphi 32 Settings"
@@ -1880,9 +2026,17 @@ msgstr "Eigenschaften des Delphi-Befehls"
 msgid "Delphi32 Version"
 msgstr "Delphi-Version"
 
+#: framework/msCommandHelp.pas
+msgid "Describes a value the script expects. Without a default value it is required. At the beginning of the script"
+msgstr "Beschreibt einen Wert, den das Skript erwartet. Ohne Vorgabewert muss er angegeben werden. Am Anfang des Skripts"
+
+#: framework/msCommandHelp.pas
+msgid "Describes a variable the script returns. The script must set it. At the beginning of the script"
+msgstr "Beschreibt eine Variable, die das Skript zurückgibt. Das Skript muss sie setzen. Am Anfang des Skripts"
+
 #: framework/msEditHead.dfm
+#: framework/msExtensionList.dfm
 #: framework/msInputs.pas
-#: framework/msPluginList.dfm
 msgid "Description"
 msgstr "Beschreibung"
 
@@ -2082,6 +2236,10 @@ msgstr "Leer: nur, wenn der Aufrufer eines nennt"
 msgid "Empty: the stored one is kept"
 msgstr "Leer: der gespeicherte bleibt erhalten"
 
+#: framework/msCommandHelp.pas
+msgid "End of if, for, for each, while and try"
+msgstr "Ende von if, for, for each, while und try"
+
 #: framework/msEditSchedule.dfm
 msgid "End the script a&fter"
 msgstr "Skript beenden na&ch"
@@ -2141,7 +2299,6 @@ msgstr "Bitte den Text eingeben oder „Nur die Aufgabe“ wählen."
 msgid "environment"
 msgstr "Umgebung"
 
-#: framework/mshelpmerger.pas
 #: library.txt
 #: plugins/plugindialogs/dialogs_EditMsgBoxModule.dfm
 #: plugins/plugindialogs/dialogs_Vars.pas
@@ -2238,9 +2395,9 @@ msgstr "Fehler:"
 msgid "Every command has a dialog with its settings. It opens when you insert the command."
 msgstr "Jeder Befehl hat einen Dialog mit seinen Einstellungen. Er öffnet sich, wenn Sie den Befehl einfügen."
 
-#: framework/msEditNewPlugin.pas
-msgid "Every program can use plugins in this folder."
-msgstr "Jedes Programm kann die Plugins in diesem Ordner benutzen."
+#: framework/msEditNewExtension.pas
+msgid "Every program can use extensions in this folder."
+msgstr "Jedes Programm kann die Erweiterungen in diesem Ordner benutzen."
 
 #: framework/msEditSetVariable.dfm
 msgid ""
@@ -2320,6 +2477,10 @@ msgstr ""
 msgid "Exit"
 msgstr "Beenden"
 
+#: framework/msCommandHelp.pas
+msgid "Exit code"
+msgstr "Exitcode"
+
 #: framework/msMain.dfm
 msgid "Exit the program"
 msgstr "Beendet das Programm"
@@ -2356,6 +2517,19 @@ msgstr "Experte %s abgemeldet"
 msgid "Expert entry for \"%s\" deleted"
 msgstr "Eintrag des Experten „%s“ gelöscht"
 
+#: framework/msCommandHelp.pas
+msgid "Explanation for users and AI tools"
+msgstr "Erklärung für Benutzer und KI-Werkzeuge"
+
+#: framework/msExtensionList.dfm
+#: framework/msHelpPages.pas
+msgid "Extensions"
+msgstr "Erweiterungen"
+
+#: framework/msMain.dfm
+msgid "Extensions..."
+msgstr "Erweiterungen..."
+
 #: plugins/pluginutils/utils_Vars.pas
 msgid "External Batch file"
 msgstr "Externe Batchdatei"
@@ -2371,6 +2545,26 @@ msgstr "Mit KI auslesen"
 #: plugins/pluginzip/zip_Command.pas
 msgid "Extracting to: "
 msgstr "Entpacken nach: "
+
+#: plugins/pluginzip/zip_Plugin.commands
+msgid "Extracts a ZIP file to a folder"
+msgstr "Entpackt eine ZIP-Datei in einen Ordner"
+
+#: framework/msCommandHelp.pas
+msgid "false: %NAME% in the value is not replaced"
+msgstr "false: %NAME% wird im Wert nicht ersetzt"
+
+#: plugins/pluginutils/utils_Plugin.commands
+msgid "false: %NAME% is not replaced by variables of the script"
+msgstr "false: %NAME% wird nicht durch Variablen des Skripts ersetzt"
+
+#: plugins/pluginutils/utils_Plugin.commands
+msgid "false: an exit code other than 0 is not an error"
+msgstr "false: Ein anderer Exitcode als 0 ist kein Fehler"
+
+#: plugins/pluginzip/zip_Plugin.commands
+msgid "false: fewer messages in the log"
+msgstr "false: weniger Meldungen im Protokoll"
 
 #: plugins/plugindelphi32/delphi_SelectDelphiPlatformCommand.pas
 msgid "FATAL: Cannot set the requested platform - wrong Delphi Version?"
@@ -2417,6 +2611,10 @@ msgstr "Dateidatum"
 msgid "File date:"
 msgstr "Dateidatum:"
 
+#: framework/msCommandHelp.pas
+msgid "File in which the processed entries are noted. In the next run only new and changed ones follow, entries with an error are repeated. Delete it to begin again"
+msgstr "Datei, in der die verarbeiteten Einträge vermerkt werden. Beim nächsten Lauf folgen nur neue und geänderte, Einträge mit einem Fehler werden wiederholt. Löschen Sie die Datei, um von vorn zu beginnen"
+
 #: framework/msApprovalList.pas
 msgid "File is missing"
 msgstr "Datei fehlt"
@@ -2442,6 +2640,10 @@ msgstr "Dateien"
 msgid "File operations"
 msgstr "Dateien"
 
+#: plugins/plugindelphi32/delphi32_Plugin.commands
+msgid "File or project of the server"
+msgstr "Datei oder Projekt des Servers"
+
 #: framework/msMain.dfm
 msgid "File Save"
 msgstr "Datei speichern"
@@ -2449,6 +2651,18 @@ msgstr "Datei speichern"
 #: framework/msMain.dfm
 msgid "File save"
 msgstr "Datei speichern"
+
+#: plugins/pluginhelpandmanual/helpandmanual_Plugin.commands
+msgid "File to create. Without it, the project decides"
+msgstr "Datei, die erzeugt wird. Ohne Angabe entscheidet das Projekt"
+
+#: framework/msCommandHelp.pas
+msgid "File to work with: text, PDF or picture (JPEG, PNG, GIF, WebP). Not Word or Excel"
+msgstr "Datei, mit der gearbeitet wird: Text, PDF oder Bild (JPEG, PNG, GIF, WebP). Nicht Word oder Excel"
+
+#: framework/msCommandHelp.pas
+msgid "File to write"
+msgstr "Datei, die geschrieben wird"
 
 #: framework/msEditSetVariable.dfm
 msgid "File Version"
@@ -2488,9 +2702,13 @@ msgstr "Dateien %s"
 msgid "Files are moved"
 msgstr "Dateien werden verschoben"
 
-#: framework/msPluginInstall.pas
-msgid "Files of the plugin \"%s\" were changed or added in %s:"
-msgstr "Dateien des Plugins „%s“ wurden geändert oder hinzugefügt in %s:"
+#: plugins/pluginzip/zip_Plugin.commands
+msgid "files of the archive with the path after extracting, one per line"
+msgstr "Dateien des Archivs mit dem Pfad nach dem Entpacken, eine pro Zeile"
+
+#: framework/msExtensionInstall.pas
+msgid "Files of the extension \"%s\" were changed or added in %s:"
+msgstr "Dateien der Erweiterung „%s“ wurden geändert oder hinzugefügt in %s:"
 
 #: plugins/plugineasybackup/EasyBackup_EditModule.dfm
 msgid "Files which  are only present in Backup"
@@ -2499,6 +2717,14 @@ msgstr "Dateien, die nur in der Sicherung vorhanden sind"
 #: framework/msApproveRun.pas
 msgid "Files which are only known during the run:"
 msgstr "Dateien, die erst während des Laufs bekannt sind:"
+
+#: plugins/pluginzip/zip_Plugin.commands
+msgid "Files with wildcards. The subfolders are kept in the ZIP file"
+msgstr "Dateien mit Platzhaltern. Die Unterordner bleiben in der ZIP-Datei erhalten"
+
+#: plugins/pluginzip/zip_Plugin.commands
+msgid "Files, also with wildcards, or a variable with a list"
+msgstr "Dateien, auch mit Platzhaltern, oder eine Variable mit einer Liste"
 
 #: framework/msRunListEdit.dfm
 msgid "Find"
@@ -2517,11 +2743,24 @@ msgstr "Gleitkommazahl"
 msgid "Folder"
 msgstr "Ordner"
 
-#: framework/msEditHead.pas
-msgid "Folder of the plugin"
-msgstr "Ordner des Plugins"
+#: plugins/plugindelphi32/delphi32_Plugin.commands
+msgid "Folder for the result"
+msgstr "Ordner für das Ergebnis"
 
-#: framework/msPluginList.pas
+#: plugins/pluginwise/wise_Plugin.commands
+msgid "Folder for the setups. Without it, they stay beside the projects"
+msgstr "Ordner für die Setups. Ohne Angabe bleiben sie neben den Projekten"
+
+#: framework/msCommandHelp.pas
+#: framework/msEditHead.pas
+msgid "Folder of the extension"
+msgstr "Ordner der Erweiterung"
+
+#: plugins/pluginzip/zip_Plugin.commands
+msgid "Folder, only the first entry is used"
+msgstr "Ordner, nur der erste Eintrag wird verwendet"
+
+#: framework/msExtensionList.pas
 msgid "Folder: %s"
 msgstr "Ordner: %s"
 
@@ -2533,6 +2772,10 @@ msgstr "Ordner"
 msgid "folders %s"
 msgstr "Ordner %s"
 
+#: plugins/plugindelphi32/delphi32_Plugin.commands
+msgid "Folders for the Delphi search path. Without it, the folder of a package (.dpk) is used. [ ] = none"
+msgstr "Ordner für den Suchpfad von Delphi. Ohne Angabe wird der Ordner eines Packages (.dpk) verwendet. [ ] = keine"
+
 #: framework/msEditFor.dfm
 msgid "For"
 msgstr "For"
@@ -2541,15 +2784,15 @@ msgstr "For"
 msgid ""
 "For a command of your own, change the lines \"input\" and \"result\" and the PowerShell or Python file. A second .ms file in the folder is a second command.\n"
 "\n"
-"To pass the plugin on, copy its folder. Others put it into their plugin folder, or next to their program and use it with the command \"use\". A plugin for everybody belongs into the catalog.\n"
+"To pass the extension on, copy its folder. Others put it into their folder for extensions, or next to their program and use it with the command \"use\". An extension for everybody belongs into the catalog.\n"
 "\n"
-"\"ms /plugin check\" finds mistakes in a plugin. The file \"plugins.md\" in the documentation describes everything, also translations."
+"\"ms /extension check\" finds mistakes in it. The file \"extensions.md\" in the documentation describes everything, also translations."
 msgstr ""
 "Für einen eigenen Befehl ändern Sie die Zeilen „input“ und „result“ und die PowerShell- oder Python-Datei. Eine zweite .ms-Datei im Ordner ist ein zweiter Befehl.\n"
 "\n"
-"Zum Weitergeben kopieren Sie den Ordner. Andere legen ihn in ihren Plugin-Ordner, oder neben ihr Programm und benutzen ihn dort mit dem Befehl „use“. Ein Plugin für alle gehört in den Katalog.\n"
+"Zum Weitergeben kopieren Sie den Ordner. Andere legen ihn in ihren Ordner für Erweiterungen, oder neben ihr Programm und benutzen ihn dort mit dem Befehl „use“. Eine Erweiterung für alle gehört in den Katalog.\n"
 "\n"
-"„ms /plugin check“ findet Fehler in einem Plugin. Die Datei „plugins.md“ in der Dokumentation beschreibt alles, auch Übersetzungen."
+"„ms /extension check“ findet Fehler darin. Die Datei „extensions.md“ in der Dokumentation beschreibt alles, auch Übersetzungen."
 
 #: plugins/plugindelphi32/delphi32_Compile.pas
 #: plugins/plugindelphi32/delphi32_EditDelphi32Module.dfm
@@ -2580,9 +2823,9 @@ msgstr "Zum Beispiel /update /generate lang:German. Ohne Befehle werden alle Lis
 msgid "For example /V=\"variables.txt\" or /I=RELEASE"
 msgstr "Zum Beispiel /V=\"variablen.txt\" oder /I=RELEASE"
 
-#: framework/msEditNewPlugin.pas
-msgid "For plugins of a project. A program which uses it needs the command \"use\" with this folder."
-msgstr "Für Plugins eines Projekts. Ein Programm, das es benutzt, braucht den Befehl „use“ mit diesem Ordner."
+#: framework/msEditNewExtension.pas
+msgid "For extensions of a project. A program which uses it needs the command \"use\" with this folder."
+msgstr "Für Erweiterungen eines Projekts. Ein Programm, das sie benutzt, braucht den Befehl „use“ mit diesem Ordner."
 
 #: framework/msEditSetVariable.dfm
 msgid "Format"
@@ -2627,6 +2870,10 @@ msgstr "Dateiversion lesen"
 #: framework/msVarHandler.pas
 msgid "GetVarOLEInfo - No interface supported"
 msgstr "GetVarOLEInfo - Keine Schnittstelle unterstützt"
+
+#: framework/msCommandHelp.pas
+msgid "Handles errors: after an error in try the commands of except run, those of finally always run. ErrorMessage contains the reason"
+msgstr "Behandelt Fehler: Nach einem Fehler in try laufen die Befehle von except, die von finally laufen immer. ErrorMessage enthält den Grund"
 
 #: framework/msMain.dfm
 msgid "Help"
@@ -2673,21 +2920,9 @@ msgstr "Help & Manual|helpman.exe"
 msgid "Help Content"
 msgstr "Hilfethemen"
 
-#: framework/mshelpmergerWorkshopError.dfm
-msgid "Help Error"
-msgstr "Fehler der Hilfe"
-
-#: framework/mshelpmerger.pas
-msgid "Help file %s merged"
-msgstr "Hilfedatei %s eingefügt"
-
-#: framework/mshelpmerger.pas
-msgid "Help file successfully created..."
-msgstr "Hilfedatei erfolgreich erzeugt..."
-
-#: framework/mshelpmerger.pas
-msgid "HHC.EXE"
-msgstr "HHC.EXE"
+#: framework/msFrmRunListListbox.dfm
+msgid "Help for this command"
+msgstr "Hilfe zu diesem Befehl"
 
 #: framework/msEditErrorScript.dfm
 #: framework/msEditSchedule.dfm
@@ -2697,18 +2932,6 @@ msgstr "Stunden"
 #: framework/msTour.pas
 msgid "How to go on"
 msgstr "Wie es weitergeht"
-
-#: framework/mshelpmerger.pas
-msgid "HTML File"
-msgstr "HTML-Datei"
-
-#: framework/mshelpmergerWorkshopError.dfm
-msgid "Html Help Workshop"
-msgstr "Html Help Workshop"
-
-#: framework/mshelpmergerWorkshopError.dfm
-msgid "HTML Help Workshop Download"
-msgstr "HTML Help Workshop herunterladen"
 
 #: framework/msEditAiService.dfm
 msgid "http://localhost:11434/v1"
@@ -2727,14 +2950,13 @@ msgid "IF"
 msgstr "IF"
 
 #: framework/msEditHead.pas
-msgid "If the program is a command of a plugin, the text is shown in its dialog."
-msgstr "Ist das Programm ein Befehl eines Plugins, erscheint der Text in dessen Dialog."
+msgid "If the program is a command of an extension, the text is shown in its dialog."
+msgstr "Ist das Programm ein Befehl einer Erweiterung, erscheint der Text in dessen Dialog."
 
 #: plugins/pluginzip/zip_CommandEdit.dfm
 msgid "If Zip file exists - just update new or modified files"
 msgstr "Wenn es die Zip-Datei gibt - nur neue und geänderte Dateien"
 
-#: framework/mshelpmerger.pas
 #: plugins/plugineasybackup/EasyBackup_EditModule.dfm
 #: plugins/plugineasybackup/EasyBackup_Vars.pas
 msgid "Ignore"
@@ -2743,6 +2965,16 @@ msgstr "Ignorieren"
 #: framework/msFrmRunListListbox.dfm
 msgid "Ignore errors"
 msgstr "Fehler ignorieren"
+
+#: framework/msTour.pas
+msgid ""
+"In a plugin, the developer draws the dialog. The settings are in the code of the DLL.\n"
+"\n"
+"In an extension nobody draws a dialog. Make Studio builds it from the lines \"input\", \"secret\" and \"result\" at the beginning of the script: one line, one field."
+msgstr ""
+"Bei einem Plugin zeichnet der Entwickler den Dialog. Die Einstellungen stehen im Code der DLL.\n"
+"\n"
+"Bei einer Erweiterung zeichnet niemand einen Dialog. Make Studio baut ihn aus den Zeilen „input“, „secret“ und „result“ am Anfang des Skripts: eine Zeile, ein Feld."
 
 #: plugins/plugindelphi32/delphi_AddComponentFolder.dfm
 msgid ""
@@ -2762,19 +2994,23 @@ msgstr ""
 msgid "in module: %s"
 msgstr "im Modul: %s"
 
+#: framework/msHelpPages.pas
+msgid "In scripts"
+msgstr "In Skripten"
+
 #: framework/msTour.pas
 msgid ""
-"In this chapter you create an external plugin of your own: the command \"textfile.count-lines\". It counts the lines of a text file.\n"
+"In this chapter you create an extension of your own: the command \"textfile.count-lines\". It counts the lines of a text file.\n"
 "\n"
 "The work is done by PowerShell or Python. You do not have to know these languages for this chapter, the example already works.\n"
 "\n"
-"The plugin consists of these files:"
+"The extension consists of these files:"
 msgstr ""
-"In diesem Kapitel legen Sie ein eigenes externes Plugin an: den Befehl „textfile.count-lines“. Er zählt die Zeilen einer Textdatei.\n"
+"In diesem Kapitel legen Sie eine eigene Erweiterung an: den Befehl „textfile.count-lines“. Er zählt die Zeilen einer Textdatei.\n"
 "\n"
 "Die Arbeit macht PowerShell oder Python. Für dieses Kapitel müssen Sie diese Sprachen nicht können, das Beispiel funktioniert schon.\n"
 "\n"
-"Das Plugin besteht aus diesen Dateien:"
+"Die Erweiterung besteht aus diesen Dateien:"
 
 #: framework/msProgram.pas
 #: framework/msResources.pas
@@ -2805,7 +3041,7 @@ msgstr "Datei einbinden..."
 msgid "Include sub-directories (else: all files in dir, if path is a dir)"
 msgstr "Mit Unterverzeichnissen (sonst: alle Dateien im Verzeichnis)"
 
-#: framework/msPluginList.pas
+#: framework/msExtensionList.pas
 msgid "included"
 msgstr "enthalten"
 
@@ -2817,6 +3053,10 @@ msgstr "Erhöhen"
 #: plugins/pluginversion/resources_Vars.pas
 msgid "Increase Version (%s)"
 msgstr "Version erhöhen (%s)"
+
+#: plugins/pluginversion/resources_Plugin.commands
+msgid "Increases the version number in a resource script"
+msgstr "Erhöht die Versionsnummer in einem Ressourcenskript"
 
 #: framework/msEditSetVariable.dfm
 msgid "Increment"
@@ -2857,6 +3097,10 @@ msgstr "Inno Setup Compiler..."
 #: plugins/plugininnosetup/innosetup_Plugin.dpr
 msgid "Inno Setup Project"
 msgstr "Inno-Setup-Projekt"
+
+#: plugins/plugininnosetup/innosetup_Plugin.commands
+msgid "Inno Setup script (*.iss)"
+msgstr "Inno-Setup-Skript (*.iss)"
 
 #: framework/msEditInput.dfm
 #: framework/msInputs.pas
@@ -2942,13 +3186,13 @@ msgstr "Package installieren"
 msgid "Installation"
 msgstr "Installation"
 
-#: framework/msPluginList.dfm
+#: framework/msExtensionList.dfm
 msgid "Installed"
 msgstr "Installiert"
 
 #: framework/msMain.dfm
-msgid "Installs, updates and removes plugins"
-msgstr "Installiert, aktualisiert und entfernt Plugins"
+msgid "Installs, updates and removes extensions"
+msgstr "Installiert, aktualisiert und entfernt Erweiterungen"
 
 #: framework/msProgram.pas
 msgid "Insufficient number of End-instructions in the sequence!"
@@ -2983,15 +3227,31 @@ msgstr "iOSDevice (veraltet, nur für Delphi-Versionen < 10.1 Berlin)"
 msgid "is running"
 msgstr "läuft gerade"
 
-#: framework/msPluginCatalog.pas
-msgid "It is not a catalog of plugins"
-msgstr "Es ist kein Katalog von Plugins"
+#: framework/msCommandHelp.pas
+msgid "Is written as set: date and time"
+msgstr "Wird als set geschrieben: Datum und Uhrzeit"
 
-#: framework/msPluginInstall.pas
+#: framework/msCommandHelp.pas
+msgid "Is written as set: sets a variable to a list with one entry per line, or adds to it with +=. count(NAME) returns the number of entries"
+msgstr "Wird als set geschrieben: setzt eine Variable auf eine Liste mit einem Eintrag pro Zeile oder ergänzt sie mit +=. count(NAME) liefert die Anzahl der Einträge"
+
+#: framework/msCommandHelp.pas
+msgid "Is written as set: version of a program file"
+msgstr "Wird als set geschrieben: Version einer Programmdatei"
+
+#: framework/msExtensionCatalog.pas
+msgid "It is not a catalog of extensions"
+msgstr "Es ist kein Katalog von Erweiterungen"
+
+#: framework/msTour.pas
+msgid "It is saved in the folder for your extensions. Every program can use it from there."
+msgstr "Sie wird im Ordner für Ihre Erweiterungen gespeichert. Von dort kann sie jedes Programm benutzen."
+
+#: framework/msExtensionInstall.pas
 msgid "It is too large"
 msgstr "Es ist zu groß"
 
-#: framework/msPluginCatalog.pas
+#: framework/msExtensionCatalog.pas
 msgid "It needs a newer version of Make Studio"
 msgstr "Es braucht eine neuere Version von Make Studio"
 
@@ -3006,6 +3266,10 @@ msgstr "Nach unten"
 #: framework/msMain.dfm
 msgid "Item up"
 msgstr "Nach oben"
+
+#: framework/msScriptFormat.pas
+msgid "JSON with the fields"
+msgstr "JSON mit den Feldern"
 
 #: framework/msEditForEach.dfm
 msgid "JSON: recognize an entry by this value"
@@ -3036,6 +3300,10 @@ msgstr "Schlüsselwort"
 msgid "Keywords"
 msgstr "Schlüsselwörter"
 
+#: plugins/pluginhelpandmanual/helpandmanual_Plugin.commands
+msgid "Kind of the help. hlp only works with the versions 3 and 4"
+msgstr "Art der Hilfe. hlp geht nur mit den Versionen 3 und 4"
+
 #: framework/msMain.dfm
 msgid "Language"
 msgstr "Sprache"
@@ -3048,7 +3316,7 @@ msgstr "Sprachneutral"
 msgid "Language: %s"
 msgstr "Sprache: %s"
 
-#: framework/msPluginList.pas
+#: framework/msExtensionList.pas
 msgid "Languages: en, %s"
 msgstr "Sprachen: en, %s"
 
@@ -3072,9 +3340,13 @@ msgstr "Letzter Start"
 msgid "last start %s: Windows could not start it (0x%x)"
 msgstr "letzter Start %s: Windows konnte es nicht starten (0x%x)"
 
-#: framework/msPluginList.pas
+#: framework/msExtensionList.pas
 msgid "License: %s"
 msgstr "Lizenz: %s"
+
+#: framework/msCommandHelp.pas
+msgid "Like ai.ask, but the AI returns certain values as JSON: sort messages, read values out of a text. Use them with %NAME.field% and if NAME.field = \"...\""
+msgstr "Wie ai.ask, aber die KI liefert bestimmte Werte als JSON: Nachrichten sortieren, Werte aus einem Text lesen. Verwenden Sie sie mit %NAME.field% und if NAME.field = \"...\""
 
 #: framework/msProgram.pas
 #: framework/msScriptFormat.pas
@@ -3084,6 +3356,63 @@ msgstr "Zeile %d: %s"
 #: framework/msEditForEach.dfm
 msgid "Lines of a variable"
 msgstr "Zeilen einer Variablen"
+
+#: framework/msHelpPages.pas
+msgid "list [\"...\" \"...\"]"
+msgstr "Liste [\"...\" \"...\"]"
+
+#: framework/msHelpPages.pas
+msgid "list [\"...\" -> \"...\"]"
+msgstr "Liste [\"...\" -> \"...\"]"
+
+#: framework/msCommandHelp.pas
+msgid "List of \"input of the script\" -> \"value\""
+msgstr "Liste mit \"Eingabe des Skripts\" -> \"Wert\""
+
+#: framework/msCommandHelp.pas
+msgid "List of \"name\" -> \"value\". The code reads it from the environment variable MS_name. Also for passwords"
+msgstr "Liste mit \"Name\" -> \"Wert\". Der Code liest ihn aus der Umgebungsvariablen MS_Name. Auch für Passwörter"
+
+#: framework/msCommandHelp.pas
+msgid "List of \"name\" -> \"value\". The program reads it from the environment variable MS_name. Also for passwords"
+msgstr "Liste mit \"Name\" -> \"Wert\". Das Programm liest ihn aus der Umgebungsvariablen MS_Name. Auch für Passwörter"
+
+#: framework/msCommandHelp.pas
+msgid "List of \"name\" -> \"variable\". The code writes a JSON object with these names to the file in the environment variable MS_RESULTS"
+msgstr "Liste mit \"Name\" -> \"Variable\". Der Code schreibt ein JSON-Objekt mit diesen Namen in die Datei, die in der Umgebungsvariablen MS_RESULTS steht"
+
+#: framework/msCommandHelp.pas
+msgid "List of \"name\" -> \"variable\". The program writes a JSON object with these names to the file in the environment variable MS_RESULTS"
+msgstr "Liste mit \"Name\" -> \"Variable\". Das Programm schreibt ein JSON-Objekt mit diesen Namen in die Datei, die in der Umgebungsvariablen MS_RESULTS steht"
+
+#: framework/msCommandHelp.pas
+msgid "List of \"result of the script\" -> \"variable\""
+msgstr "Liste mit \"Ergebnis des Skripts\" -> \"Variable\""
+
+#: plugins/pluginutils/utils_Plugin.commands
+msgid "List of \"source\" -> \"target\""
+msgstr "Liste mit \"Quelle\" -> \"Ziel\""
+
+#: framework/msCommandHelp.pas
+msgid "List of \"TOKENS\" -> \"variable\" and \"MODEL\" -> \"variable\""
+msgstr "Liste mit \"TOKENS\" -> \"Variable\" und \"MODEL\" -> \"Variable\""
+
+#: plugins/plugindelphi32/delphi32_Plugin.commands
+#: plugins/pluginutils/utils_Plugin.commands
+msgid "List of folders"
+msgstr "Liste von Ordnern"
+
+#: framework/msHelpPages.pas
+msgid "list of paths [\"...\" \"...\"]"
+msgstr "Liste von Pfaden [\"...\" \"...\"]"
+
+#: framework/msCommandHelp.pas
+msgid "List of the parameters. Not for passwords, other programs can see them"
+msgstr "Liste der Parameter. Nicht für Passwörter, andere Programme können sie sehen"
+
+#: framework/msCommandHelp.pas
+msgid "List of the possible values"
+msgstr "Liste der möglichen Werte"
 
 #: framework/msEditForEach.pas
 msgid "List, one entry per line"
@@ -3113,7 +3442,7 @@ msgstr ""
 "Geladene Plugins:\n"
 "-----------------"
 
-#: framework/msPluginList.pas
+#: framework/msExtensionList.pas
 msgid "Loading \"%s\"..."
 msgstr "Laden von „%s“..."
 
@@ -3121,7 +3450,7 @@ msgstr "Laden von „%s“..."
 msgid "Loading Plugin %s..."
 msgstr "Laden des Plugins %s..."
 
-#: framework/msPluginList.pas
+#: framework/msExtensionList.pas
 msgid "Loading the catalog..."
 msgstr "Laden des Katalogs..."
 
@@ -3134,6 +3463,14 @@ msgstr "Lokalisierung"
 #: plugins/plugineasybackup/EasyBackup_EditModule.dfm
 msgid "Logbook"
 msgstr "Protokoll"
+
+#: framework/msHelpPages.pas
+msgid "longer text between two lines with \"\"\""
+msgstr "längerer Text zwischen zwei Zeilen mit \"\"\""
+
+#: framework/msCommandHelp.pas
+msgid "Longer texts are an error, in characters. They are never cut off. Not for PDF and pictures"
+msgstr "Längere Texte sind ein Fehler, in Zeichen. Sie werden nie abgeschnitten. Nicht für PDF und Bilder"
 
 #: framework/msTour.pas
 msgid "Look behind it"
@@ -3178,12 +3515,20 @@ msgid "Make Studio Files (*.jmk;*.ms)|*.jmk;*.ms"
 msgstr "Make-Studio-Dateien (*.jmk;*.ms)|*.jmk;*.ms"
 
 #: framework/msTour.pas
-msgid "Make Studio has opened the test program of the plugin. It uses the new command like any other one. The command is also in the list on the left, in the category with the name of your plugin."
-msgstr "Make Studio hat das Testprogramm des Plugins geöffnet. Es benutzt den neuen Befehl wie jeden anderen. Der Befehl steht auch links in der Liste, in der Kategorie mit dem Namen Ihres Plugins."
+msgid "Make Studio has opened the test program of the extension. It uses the new command like any other one. The command is also in the list on the left, in the category with the name of your extension."
+msgstr "Make Studio hat das Testprogramm der Erweiterung geöffnet. Es benutzt den neuen Befehl wie jeden anderen. Der Befehl steht auch links in der Liste, in der Kategorie mit dem Namen Ihrer Erweiterung."
+
+#: framework/msHelpPages.pas
+msgid "Make Studio Help"
+msgstr "Hilfe zu Make Studio"
 
 #: framework/msEditAi.dfm
 msgid "Max. &characters"
 msgstr "Max. &Zeichen"
+
+#: framework/msHelpPages.pas
+msgid "Meaning"
+msgstr "Bedeutung"
 
 #: plugins/pluginzip/zip_CommandEdit.dfm
 msgid ""
@@ -3191,6 +3536,7 @@ msgid ""
 msgstr ""
 "Memo1\n"
 
+#: framework/msCommandHelp.pas
 #: framework/msEditRaise.dfm
 msgid "Message"
 msgstr "Meldung"
@@ -3292,11 +3638,27 @@ msgstr "N&ein, alle"
 #: framework/msAiServiceList.dfm
 #: framework/msEditErrorScript.dfm
 #: framework/msEditSchedule.dfm
-#: framework/msPluginList.dfm
+#: framework/msExtensionList.dfm
 #: framework/msSecretList.dfm
 #: framework/msVarListInspect.dfm
 msgid "Name"
 msgstr "Name"
+
+#: framework/msHelpPages.pas
+msgid "name of a stored password"
+msgstr "Name eines gespeicherten Passworts"
+
+#: framework/msHelpPages.pas
+msgid "name of a variable, without quotes"
+msgstr "Name einer Variablen, ohne Anführungszeichen"
+
+#: framework/msCommandHelp.pas
+msgid "Name of the AI service. Without it, the default of the computer is used. An error if it is not set up"
+msgstr "Name des KI-Dienstes. Ohne Angabe wird die Vorgabe des Rechners verwendet. Ist er nicht eingerichtet, ist das ein Fehler"
+
+#: plugins/pluginversion/resources_Plugin.commands
+msgid "Name of the entry with the version"
+msgstr "Name des Eintrags mit der Version"
 
 #: framework/msEditSecret.dfm
 msgid "Name of the stored &password"
@@ -3306,13 +3668,22 @@ msgstr "Name des gespeicherten &Passworts"
 msgid "Name of the stored password"
 msgstr "Name des gespeicherten Passworts"
 
+#: framework/msCommandHelp.pas
+#: plugins/plugindelphi32/delphi32_Plugin.commands
+msgid "Name of the variable"
+msgstr "Name der Variablen"
+
+#: plugins/plugindelphi32/delphi32_Plugin.commands
+msgid "Names, separated by semicolons"
+msgstr "Namen, durch Semikolons getrennt"
+
 #: plugins/plugindelphi32/delphi_EditEditNamespaces.dfm
 msgid "Namespaces"
 msgstr "Namensräume"
 
-#: framework/msPluginList.dfm
-msgid "Ne&w plugin..."
-msgstr "&Neues Plugin..."
+#: framework/msExtensionList.dfm
+msgid "Ne&w extension..."
+msgstr "&Neue Erweiterung..."
 
 #: framework/msResources.pas
 msgid "Necessary Plugin %s could not be loaded!"
@@ -3322,7 +3693,7 @@ msgstr "Das nötige Plugin %s konnte nicht geladen werden!"
 msgid "needs the password \"%s\", which is not stored yet. Windows stores it encrypted for your user, so you only enter it once."
 msgstr "braucht das Passwort „%s“, das noch nicht gespeichert ist. Windows speichert es verschlüsselt für den angemeldeten Benutzer, die Eingabe ist also nur einmal nötig."
 
-#: framework/msPluginList.pas
+#: framework/msExtensionList.pas
 msgid "Needs: %s"
 msgstr "Braucht: %s"
 
@@ -3344,9 +3715,9 @@ msgstr "Neu "
 msgid "New Directory"
 msgstr "Neues Verzeichnis"
 
-#: framework/msEditNewPlugin.dfm
-msgid "New Plugin"
-msgstr "Neues Plugin"
+#: framework/msEditNewExtension.dfm
+msgid "New Extension"
+msgstr "Neue Erweiterung"
 
 #: framework/msTour.pas
 msgid "New program"
@@ -3410,6 +3781,10 @@ msgstr "Kein Befehl %d"
 msgid "No directories available"
 msgstr "Keine Verzeichnisse vorhanden"
 
+#: framework/msExtensionList.pas
+msgid "No extension matches the search"
+msgstr "Keine Erweiterung passt zur Suche"
+
 #: plugins/pluginzip/zip_Command.pas
 msgid "No folder to extract..."
 msgstr "Kein Ordner zum Entpacken..."
@@ -3421,10 +3796,6 @@ msgstr "Keine freie Lizenz"
 #: framework/msScheduleText.pas
 msgid "no next start"
 msgstr "kein nächster Start"
-
-#: framework/msPluginList.pas
-msgid "No plugin matches the search"
-msgstr "Kein Plugin passt zur Suche"
 
 #: framework/msAiClient.pas
 msgid "no reason given"
@@ -3465,6 +3836,11 @@ msgstr "Normal"
 msgid "Not done yet"
 msgstr "Noch offen"
 
+#: plugins/plugindelphi32/delphi32_Plugin.commands
+#: plugins/pluginzip/zip_Plugin.commands
+msgid "Not needed"
+msgstr "Wird nicht benötigt"
+
 #: framework/msScheduleList.pas
 #: framework/msScheduleText.pas
 msgid "not started yet"
@@ -3479,9 +3855,13 @@ msgstr "Noch nicht gespeichert"
 msgid "Nothing is sent without a service. Programs which do not name a service use the default. The key is in the Windows Credential Manager. It is only sent to the address of its service."
 msgstr "Ohne Dienst wird nichts gesendet. Programme, die keinen Dienst nennen, verwenden den Standard. Der Schlüssel liegt in der Windows-Anmeldeinformationsverwaltung. Er wird nur an die Adresse seines Dienstes gesendet."
 
+#: framework/msHelpPages.pas
+msgid "Nothing was found"
+msgstr "Nichts gefunden"
+
 #: framework/msTour.pas
 msgid "Now make it your own. Every change to these lines changes the dialog."
-msgstr "Jetzt machen Sie es zu Ihrem Plugin. Jede Änderung an diesen Zeilen ändert den Dialog."
+msgstr "Jetzt machen Sie daraus Ihre eigene. Jede Änderung an diesen Zeilen ändert den Dialog."
 
 #: plugins/pluginnsis/nsis_Vars.pas
 msgid "NSIS (makensis.exe) Compiler not found!"
@@ -3496,6 +3876,10 @@ msgstr "NSIS Compiler..."
 msgid "NSIS Project"
 msgstr "NSIS-Projekt"
 
+#: framework/msHelpPages.pas
+msgid "number"
+msgstr "Zahl"
+
 #: plugins/plugineasybackup/EasyBackup_FormCopy.dfm
 msgid "Number copied:"
 msgstr "Kopiert:"
@@ -3507,6 +3891,10 @@ msgstr "Gefunden:"
 #: framework/msEditForEach.pas
 msgid "Number of entries of a variable"
 msgstr "Anzahl der Einträge einer Variablen"
+
+#: framework/msHelpPages.pas
+msgid "number, true or false"
+msgstr "Zahl, true oder false"
 
 #: framework/msInfo.dfm
 #: library.txt
@@ -3565,6 +3953,14 @@ msgstr "OK"
 msgid "Ok"
 msgstr "Ok"
 
+#: framework/msCommandHelp.pas
+msgid "Oldest possible version, for example \"3.10\""
+msgstr "Älteste mögliche Version, zum Beispiel \"3.10\""
+
+#: framework/msCommandHelp.pas
+msgid "One field per line: name, then text, number, yes/no or the allowed values, then an explanation after a comma. A text or number which is missing in the data is empty"
+msgstr "Ein Feld pro Zeile: Name, dann text, number, yes/no oder die erlaubten Werte, dann nach einem Komma eine Erklärung. Ein Text oder eine Zahl, die in den Daten fehlt, bleibt leer"
+
 #: framework/msAiCommands.pas
 msgid "Only \"text:\" or \"file:\" is possible, not both"
 msgstr "Nur \"text:\" oder \"file:\" ist möglich, nicht beides"
@@ -3585,6 +3981,10 @@ msgstr "Nur starten, solange das Skript nicht &geändert wurde"
 #: plugins/pluginemail/emailsettings.pas
 msgid "Only with a user name"
 msgstr "Nur mit einem Benutzernamen"
+
+#: framework/msCommandHelp.pas
+msgid "Only with only-new and JSON: value by which an entry is recognized, for example id"
+msgstr "Nur mit only-new und JSON: Wert, an dem ein Eintrag erkannt wird, zum Beispiel id"
 
 #: framework/msEditSecret.dfm
 msgid "Op&tional, the variable is empty if the password is missing"
@@ -3623,8 +4023,8 @@ msgid "Open the command and compare its text with the dialog you have just seen.
 msgstr "Öffnen Sie den Befehl und vergleichen Sie seinen Text mit dem Dialog, den Sie gerade gesehen haben."
 
 #: framework/msTour.pas
-msgid "Open the list of plugins"
-msgstr "Liste der Plugins öffnen"
+msgid "Open the list of extensions"
+msgstr "Liste der Erweiterungen öffnen"
 
 #: framework/msTour.pas
 msgid "Open the list with the menu Extra / AI access... and close it again."
@@ -3635,20 +4035,20 @@ msgid "Open the list with the menu Extra / AI services... and close it again."
 msgstr "Öffnen Sie die Liste mit dem Menü Extras / KI-Dienste... und schließen Sie sie wieder."
 
 #: framework/msTour.pas
-msgid "Open the list with the menu Extra / Passwords... and close it again. You do not have to enter anything."
-msgstr "Öffnen Sie die Liste mit dem Menü Extras / Passwörter... und schließen Sie sie wieder. Sie müssen nichts eintragen."
+msgid "Open the list with the menu Extra / Extensions..., look at one and close the list again."
+msgstr "Öffnen Sie die Liste mit dem Menü Extras / Erweiterungen..., sehen Sie sich eine an und schließen Sie die Liste wieder."
 
 #: framework/msTour.pas
-msgid "Open the list with the menu Extra / Plugins..., look at a plugin and close the list again."
-msgstr "Öffnen Sie die Liste mit dem Menü Extras / Plugins..., sehen Sie sich ein Plugin an und schließen Sie die Liste wieder."
+msgid "Open the list with the menu Extra / Passwords... and close it again. You do not have to enter anything."
+msgstr "Öffnen Sie die Liste mit dem Menü Extras / Passwörter... und schließen Sie sie wieder. Sie müssen nichts eintragen."
 
 #: framework/msTour.pas
 msgid "Open the list with the menu Extra / Schedule..., look at it and close it again."
 msgstr "Öffnen Sie die Liste mit dem Menü Extras / Zeitplan..., sehen Sie sie an und schließen Sie sie wieder."
 
 #: framework/msTour.pas
-msgid "Open the menu Extra / Plugins..., press \"New plugin...\", keep the name \"textfile\" and press \"Create\"."
-msgstr "Öffnen Sie das Menü Extras / Plugins..., drücken Sie „Neues Plugin...“, lassen Sie den Namen „textfile“ stehen und drücken Sie „Anlegen“."
+msgid "Open the menu Extra / Extensions..., press \"New extension...\", keep the name \"textfile\" and press \"Create\"."
+msgstr "Öffnen Sie das Menü Extras / Erweiterungen..., drücken Sie „Neue Erweiterung...“, lassen Sie den Namen „textfile“ stehen und drücken Sie „Anlegen“."
 
 #: framework/msTour.pas
 msgid "Open the passwords"
@@ -3738,6 +4138,14 @@ msgstr "Ausgabedateien|*%s"
 msgid "Output folder:"
 msgstr "Ausgabeordner:"
 
+#: plugins/pluginutils/utils_Plugin.commands
+msgid "output of the commands"
+msgstr "Ausgabe der Befehle"
+
+#: framework/msScriptFormat.pas
+msgid "Output of the program"
+msgstr "Ausgabe des Programms"
+
 #: plugins/pluginmsbuild/PluginMsBuildedit.dfm
 msgid "Output path:"
 msgstr "Ausgabepfad:"
@@ -3767,6 +4175,10 @@ msgstr "Package %s registriert"
 msgid "Package %s unregistered from Delphi"
 msgstr "Package %s in Delphi abgemeldet"
 
+#: plugins/plugindelphi32/delphi32_Plugin.commands
+msgid "Package (*.dpk)"
+msgstr "Package (*.dpk)"
+
 #: plugins/plugindelphi32/delphi32_Vars.pas
 msgid "Package BPL %s deleted"
 msgstr "Package-BPL %s gelöscht"
@@ -3786,6 +4198,10 @@ msgstr "Package-Datei „%s“ gelöscht"
 #: plugins/plugindelphi32/delphi32_EditDelphi32Module.dfm
 msgid "Package Requires..."
 msgstr "Benötigte Packages..."
+
+#: plugins/pluginversion/resources_Plugin.commands
+msgid "Part of the version number"
+msgstr "Teil der Versionsnummer"
 
 #: plugins/pluginpscript/pscript_PScriptEdit.dfm
 msgid "Pascal Script Editor"
@@ -3845,9 +4261,29 @@ msgstr "Aus der Zwischenablage einfügen"
 msgid "Path name cannot be empty!"
 msgstr "Der Pfad fehlt!"
 
+#: plugins/pluginhelpandmanual/helpandmanual_Plugin.commands
+msgid "path of the created file"
+msgstr "Pfad der erzeugten Datei"
+
 #: plugins/pluginmsbuild/PluginMsBuildactiontest.dfm
 msgid "Path of the MSBuild program:"
 msgstr "Pfad zum Programm MSBuild:"
+
+#: plugins/plugininnosetup/innosetup_Plugin.commands
+msgid "path of the setup"
+msgstr "Pfad des Setups"
+
+#: plugins/pluginwise/wise_Plugin.commands
+msgid "path of the setup, with several projects one path in each line"
+msgstr "Pfad des Setups, bei mehreren Projekten ein Pfad pro Zeile"
+
+#: plugins/pluginwise/wise_Plugin.commands
+msgid "Path of Wise32.exe. Without it, the installed version is used"
+msgstr "Pfad von Wise32.exe. Ohne Angabe wird die installierte Version verwendet"
+
+#: framework/msHelpPages.pas
+msgid "path, relative to the script"
+msgstr "Pfad, relativ zum Skript"
 
 #: framework/msAiFiles.pas
 msgid "PDF document, %d KB"
@@ -3873,6 +4309,10 @@ msgstr ""
 "%V3 = Release\n"
 "%V4 = Build"
 
+#: plugins/plugindelphi32/delphi32_Plugin.commands
+msgid "Platform"
+msgstr "Plattform"
+
 #: plugins/plugindelphi32/delphi_EditSelectDelphiPlatform.dfm
 msgid "Platform (starts with Delphi XE2)"
 msgstr "Plattform (ab Delphi XE2)"
@@ -3889,29 +4329,17 @@ msgstr "Bitte eine E-Mail-Adresse eingeben!"
 msgid "Please save the script first!"
 msgstr "Bitte zuerst das Skript speichern!"
 
-#: framework/mshelpmerger.pas
-msgid "Please wait..."
-msgstr "Bitte warten..."
-
-#: framework/msScriptFormat.pas
-msgid "Plugin \"%s\" is not installed (command \"%s\"). Available ones: Extra / Plugins or \"ms /plugin search\""
-msgstr "Das Plugin „%s“ ist nicht installiert (Befehl \"%s\"). Verfügbare zeigt Extras / Plugins oder \"ms /plugin search\""
-
 #: framework/msResources.pas
 msgid "Plugin %s could not be loaded"
 msgstr "Das Plugin %s konnte nicht geladen werden"
 
-#: framework/msPluginList.dfm
+#: framework/msHelpPages.pas
 msgid "Plugins"
 msgstr "Plugins"
 
 #: framework/msResources.pas
 msgid "Plugins already registered!"
 msgstr "Die Plugins sind schon registriert!"
-
-#: framework/msMain.dfm
-msgid "Plugins..."
-msgstr "Plugins..."
 
 #: framework/msExternal.pas
 msgid "PowerShell"
@@ -3924,6 +4352,10 @@ msgstr "PowerShell 7 nicht gefunden"
 #: framework/msExternal.pas
 msgid "PowerShell file"
 msgstr "PowerShell-Datei"
+
+#: framework/msCommandHelp.pas
+msgid "PowerShell file (*.ps1)"
+msgstr "PowerShell-Datei (*.ps1)"
 
 #: plugins/plugindelphi32/delphi_EditNamespaces.pas
 msgid "Preset Delphi Namespaces"
@@ -3978,6 +4410,10 @@ msgstr "Programm „%s“ gestartet..."
 msgid "Program control"
 msgstr "Programmsteuerung"
 
+#: framework/msCommandHelp.pas
+msgid "Program. Without a folder it is searched next to the script and in PATH"
+msgstr "Programm. Ohne Ordner wird es neben dem Skript und im PATH gesucht"
+
 #: framework/msTour.pas
 msgid ""
 "Programs are saved as readable text with the extension .ms. You can open such a file in any editor, compare versions and show it to a colleague.\n"
@@ -4004,6 +4440,10 @@ msgstr "So heißt er in Programmen"
 msgid "Programs with \"Ask AI\" and \"Extract with AI\" send their task and text to this address. How long they are kept there depends on the provider and your contract."
 msgstr "Programme mit „KI fragen“ und „Mit KI auslesen“ senden ihre Aufgabe und ihren Text an diese Adresse. Wie lange sie dort aufbewahrt werden, hängt vom Anbieter und vom Vertrag ab."
 
+#: plugins/plugindelphi32/delphi32_Plugin.commands
+msgid "Project (*.dpr) or package (*.dpk)"
+msgstr "Projekt (*.dpr) oder Package (*.dpk)"
+
 #: plugins/plugininnosetup/innosetup_Vars.pas
 #: plugins/pluginnsis/nsis_Vars.pas
 msgid "Project file"
@@ -4012,6 +4452,22 @@ msgstr "Projektdatei"
 #: framework/msMain.dfm
 msgid "Project Maker"
 msgstr "Project Maker"
+
+#: plugins/pluginhelpandmanual/helpandmanual_Plugin.commands
+msgid "Project of Help & Manual (*.hmxz, *.hmxp)"
+msgstr "Projekt von Help & Manual (*.hmxz, *.hmxp)"
+
+#: plugins/pluginpassolo/passolo_Plugin.commands
+msgid "Project of Passolo (*.lpu)"
+msgstr "Projekt von Passolo (*.lpu)"
+
+#: plugins/plugindelphi32/delphi32_Plugin.commands
+msgid "Project of the DLL (*.dpr)"
+msgstr "Projekt der DLL (*.dpr)"
+
+#: plugins/pluginwise/wise_Plugin.commands
+msgid "Project of Wise, several are possible"
+msgstr "Projekt von Wise, mehrere sind möglich"
 
 #: plugins/pluginhelpandmanual/helpandmanual_Vars.pas
 #: plugins/pluginpassolo/passolo_Vars.pas
@@ -4045,6 +4501,10 @@ msgstr "Python %s oder neuer ist nötig. Gefunden: %s"
 #: framework/msExternal.pas
 msgid "Python file"
 msgstr "Python-Datei"
+
+#: framework/msCommandHelp.pas
+msgid "Python file (*.py)"
+msgstr "Python-Datei (*.py)"
 
 #: framework/msExternal.pas
 msgid "Python not found. It can be installed from python.org"
@@ -4083,6 +4543,10 @@ msgstr "Versionsangaben in Variable <%s> lesen"
 msgid "Readable Script"
 msgstr "Lesbares Skript"
 
+#: framework/msCommandHelp.pas
+msgid "Reads a password from the Windows Credential Manager. The script only contains its name. At the beginning of the script"
+msgstr "Liest ein Passwort aus der Anmeldeinformationsverwaltung von Windows. Das Skript enthält nur seinen Namen. Am Anfang des Skripts"
+
 #: framework/msMcpRun.pas
 msgid "Reads these passwords: "
 msgstr "Liest diese Passwörter: "
@@ -4114,6 +4578,14 @@ msgstr "REGISTRIEREN von %s"
 #: plugins/plugindelphi32/delphi32_Compile.pas
 msgid "Registered Packages:"
 msgstr "Registrierte Packages:"
+
+#: plugins/plugindelphi32/delphi32_Plugin.commands
+msgid "Registers a COM server which is a DLL"
+msgstr "Registriert einen COM-Server in einer DLL"
+
+#: plugins/plugindelphi32/delphi32_Plugin.commands
+msgid "Registers a COM server which is a program"
+msgstr "Registriert einen COM-Server in einem Programm"
 
 #: plugins/plugindelphi32/delphi32_Vars.pas
 msgid "Registry Key %s does not exist"
@@ -4170,9 +4642,9 @@ msgstr "Mit Unterverzeichnissen aus dem Suchpfad entfernen"
 msgid "Remove the AI service \"%s\" and its key? Programs which need it can no longer run."
 msgstr "Den KI-Dienst „%s“ und seinen Schlüssel entfernen? Programme, die ihn brauchen, laufen dann nicht mehr."
 
-#: framework/msPluginList.pas
-msgid "Remove the plugin \"%s\"? Programs which use it can no longer run."
-msgstr "Das Plugin „%s“ entfernen? Programme, die es verwenden, laufen dann nicht mehr."
+#: framework/msExtensionList.pas
+msgid "Remove the extension \"%s\"? Programs which use it can no longer run."
+msgstr "Die Erweiterung „%s“ entfernen? Programme, die sie verwenden, laufen dann nicht mehr."
 
 #: framework/msScheduleList.pas
 msgid "Remove the schedule for \"%s\"? The script itself is not deleted."
@@ -4185,6 +4657,46 @@ msgstr "Backslash am Ende entfernen"
 #: framework/msInternalCommands.pas
 msgid "Remove trailing backslash from variable <%s>"
 msgstr "Backslash am Ende der Variablen <%s> entfernen"
+
+#: plugins/plugindelphi32/delphi32_Plugin.commands
+msgid "Removes a package from the Delphi IDE and deletes its BPL file. Delphi must be closed"
+msgstr "Entfernt ein Package aus der Delphi-IDE und löscht seine BPL-Datei. Delphi muss geschlossen sein"
+
+#: plugins/plugindelphi32/delphi32_Plugin.commands
+msgid "Removes a package from the Delphi IDE. Delphi must be closed"
+msgstr "Entfernt ein Package aus der Delphi-IDE. Delphi muss geschlossen sein"
+
+#: plugins/plugindelphi32/delphi32_Plugin.commands
+msgid "Removes all packages from the Delphi IDE which do not belong to Delphi itself. Delphi must be closed"
+msgstr "Entfernt alle Packages aus der Delphi-IDE, die nicht zu Delphi selbst gehören. Delphi muss geschlossen sein"
+
+#: plugins/plugindelphi32/delphi32_Plugin.commands
+msgid "Removes folders and all their subfolders from the search path of Delphi. Delphi must be closed"
+msgstr "Entfernt Ordner und alle ihre Unterordner aus dem Suchpfad von Delphi. Delphi muss geschlossen sein"
+
+#: plugins/plugindelphi32/delphi32_Plugin.commands
+msgid "Removes folders from the search path of Delphi. Delphi must be closed"
+msgstr "Entfernt Ordner aus dem Suchpfad von Delphi. Delphi muss geschlossen sein"
+
+#: plugins/plugindelphi32/delphi32_Plugin.commands
+msgid "Removes the registration of a COM server which is a DLL"
+msgstr "Entfernt die Registrierung eines COM-Servers in einer DLL"
+
+#: plugins/plugindelphi32/delphi32_Plugin.commands
+msgid "Removes the registration of a COM server which is a program"
+msgstr "Entfernt die Registrierung eines COM-Servers in einem Programm"
+
+#: framework/msCommandHelp.pas
+msgid "Repeats the commands up to end as long as the condition is true. The conditions are those of if"
+msgstr "Wiederholt die Befehle bis end, solange die Bedingung wahr ist. Es gelten die Bedingungen von if"
+
+#: framework/msCommandHelp.pas
+msgid "Repeats the commands up to end for every entry: lines of a variable, a list, files or folders"
+msgstr "Wiederholt die Befehle bis end für jeden Eintrag: Zeilen einer Variablen, eine Liste, Dateien oder Ordner"
+
+#: framework/msCommandHelp.pas
+msgid "Repeats the commands up to end, the variable counts"
+msgstr "Wiederholt die Befehle bis end, die Variable zählt mit"
 
 #: plugins/pluginutils/utils_EditBatchInternal.dfm
 msgid "Replace Jedi Make variables (%Varname%) in text"
@@ -4211,6 +4723,10 @@ msgstr "Ersetzen..."
 msgid "Report the same error a&gain after"
 msgstr "Selben &Fehler erneut melden nach"
 
+#: framework/msHelpPages.pas
+msgid "required"
+msgstr "erforderlich"
+
 #: plugins/pluginpscript/pscript_PScriptEdit.dfm
 msgid "Reset"
 msgstr "Zurücksetzen"
@@ -4235,6 +4751,11 @@ msgstr "Der Ressourcencompiler wurde nicht gefunden!"
 msgid "Resource files (*.rc)|*.rc"
 msgstr "Ressourcendateien (*.rc)|*.rc"
 
+#: plugins/plugindelphi32/delphi32_Plugin.commands
+#: plugins/pluginversion/resources_Plugin.commands
+msgid "Resource script (*.rc)"
+msgstr "Ressourcenskript (*.rc)"
+
 #: plugins/pluginversion/resourcesEditMultipleVersionResourceEdit.dfm
 msgid "Resources (*.res)|*.res"
 msgstr "Ressourcen (*.res)|*.res"
@@ -4243,7 +4764,12 @@ msgstr "Ressourcen (*.res)|*.res"
 msgid "Resources (*.res;*.dcr;*.rc)|*.res;*.dcr;*.rc|All files (*.*)|*.*"
 msgstr "Ressourcen (*.res;*.dcr;*.rc)|*.res;*.dcr;*.rc|Alle Dateien (*.*)|*.*"
 
+#: plugins/plugindelphi32/delphi32_Plugin.commands
+msgid "Restores the original search path of Delphi. All added folders are lost. Delphi must be closed"
+msgstr "Stellt den ursprünglichen Suchpfad von Delphi wieder her. Alle hinzugefügten Ordner gehen verloren. Delphi muss geschlossen sein"
+
 #: framework/msEditInput.pas
+#: framework/msHelpPages.pas
 #: framework/msInputs.pas
 #: framework/msScheduleList.dfm
 msgid "Result"
@@ -4254,7 +4780,7 @@ msgid "Result \"%s\" saved in variable \"%s\" = \"%s\""
 msgstr "Ergebnis „%s“ gespeichert in Variable „%s“ = \"%s\""
 
 #: framework/msEditRun.pas
-#: framework/msPluginFolders.pas
+#: framework/msExtensions.pas
 msgid "Result %s"
 msgstr "Ergebnis %s"
 
@@ -4350,6 +4876,50 @@ msgstr "Führen Sie das Testprogramm mit F9 aus. Es darf kein Fehler kommen."
 #: framework/msScheduleText.pas
 msgid "running since %s"
 msgstr "läuft seit %s"
+
+#: plugins/pluginutils/utils_Plugin.commands
+msgid "Runs a batch file"
+msgstr "Führt eine Batchdatei aus"
+
+#: plugins/plugindelphi32/delphi32_Plugin.commands
+msgid "Runs a batch file. Only for old scripts, use batch-file"
+msgstr "Führt eine Batchdatei aus. Nur für alte Skripte, verwenden Sie batch-file"
+
+#: framework/msCommandHelp.pas
+msgid "Runs a PowerShell file"
+msgstr "Führt eine PowerShell-Datei aus"
+
+#: framework/msCommandHelp.pas
+msgid "Runs a Python file"
+msgstr "Führt eine Python-Datei aus"
+
+#: plugins/pluginpscript/pscript_Plugin.commands
+msgid "Runs a script in Pascal. VarGet and VarSet read and write variables. For new code, python or powershell is usually the better choice"
+msgstr "Führt ein Skript in Pascal aus. VarGet und VarSet lesen und schreiben Variablen. Für neuen Code ist python oder powershell meist die bessere Wahl"
+
+#: framework/msCommandHelp.pas
+msgid "Runs another script with its own variables"
+msgstr "Führt ein anderes Skript mit eigenen Variablen aus"
+
+#: framework/msCommandHelp.pas
+msgid "Runs another script with the same variables"
+msgstr "Führt ein anderes Skript mit denselben Variablen aus"
+
+#: plugins/pluginutils/utils_Plugin.commands
+msgid "Runs commands of the Windows command prompt. The current folder is not the folder of the script, use %SCRIPTDIR%"
+msgstr "Führt Befehle der Windows-Eingabeaufforderung aus. Der aktuelle Ordner ist nicht der Ordner des Skripts, verwenden Sie %SCRIPTDIR%"
+
+#: framework/msCommandHelp.pas
+msgid "Runs PowerShell code. Values are passed with inputs and results, %NAME% in the code is not replaced"
+msgstr "Führt PowerShell-Code aus. Werte werden mit inputs und results übergeben, %NAME% wird im Code nicht ersetzt"
+
+#: framework/msCommandHelp.pas
+msgid "Runs Python code. Values are passed with inputs and results, %NAME% in the code is not replaced"
+msgstr "Führt Python-Code aus. Werte werden mit inputs und results übergeben, %NAME% wird im Code nicht ersetzt"
+
+#: framework/msCommandHelp.pas
+msgid "Runs the commands up to else or end if the condition is true. Conditions: = <> < > <= >= contains not-contains, or file-exists / path-exists with the name of a variable"
+msgstr "Führt die Befehle bis else oder end aus, wenn die Bedingung wahr ist. Bedingungen: = <> < > <= >= contains not-contains, oder file-exists / path-exists mit dem Namen einer Variablen"
 
 #: framework/msEditAi.dfm
 msgid "Sa&ve the answer as (optional)"
@@ -4450,6 +5020,10 @@ msgstr "Speichern..."
 msgid "Saved as \"%s\""
 msgstr "Gespeichert als „%s“"
 
+#: framework/msCommandHelp.pas
+msgid "Saves the log up to now in a file"
+msgstr "Speichert das bisherige Protokoll in einer Datei"
+
 #: framework/msFrmLogbook.dfm
 msgid "Saves the logbook"
 msgstr "Speichert das Protokoll"
@@ -4468,6 +5042,7 @@ msgid "Schedule..."
 msgstr "Zeitplan..."
 
 #: framework/msApprovalList.dfm
+#: framework/msCommandHelp.pas
 #: framework/msScheduleList.dfm
 msgid "Script"
 msgstr "Skript"
@@ -4488,6 +5063,7 @@ msgstr "Skript „%s“ gestartet..."
 msgid "Script Editor"
 msgstr "Skripteditor"
 
+#: framework/msHelpPages.pas
 #: plugins/plugindelphi32/delphi_AddComponentFolder.dfm
 msgid "Search"
 msgstr "Suchen"
@@ -4532,6 +5108,14 @@ msgstr "Suchpfad"
 #: plugins/plugindelphi32/delphi32_Vars.pas
 msgid "Searchpath%d: "
 msgstr "Suchpfad%d: "
+
+#: framework/msCommandHelp.pas
+msgid "Seconds until it is an error"
+msgstr "Sekunden, bis es ein Fehler ist"
+
+#: framework/msCommandHelp.pas
+msgid "Seconds, skips files which were changed more recently"
+msgstr "Sekunden, überspringt Dateien, die erst danach geändert wurden"
 
 #: framework/msEditSecret.dfm
 #: framework/msInputs.pas
@@ -4618,6 +5202,14 @@ msgstr "Auswahl der Dateien zum Kopieren oder Löschen"
 msgid "Selects all Items"
 msgstr "Wählt alle Einträge aus"
 
+#: plugins/plugindelphi32/delphi32_Plugin.commands
+msgid "Selects the Delphi version for the following Delphi commands"
+msgstr "Wählt die Delphi-Version für die folgenden Delphi-Befehle"
+
+#: plugins/plugindelphi32/delphi32_Plugin.commands
+msgid "Selects the target platform for the following Delphi commands"
+msgstr "Wählt die Zielplattform für die folgenden Delphi-Befehle"
+
 #: plugins/pluginemail/PlginEmailedit.dfm
 #: plugins/pluginemail/PlginEmailmodule.pas
 #: plugins/pluginemail/email_plugin.dpr
@@ -4639,6 +5231,14 @@ msgstr "&Adresse des Absenders"
 #: plugins/pluginemail/emailsettings.dfm
 msgid "Sender &name"
 msgstr "&Name des Absenders"
+
+#: framework/msCommandHelp.pas
+msgid "Sends a task and a text to the AI service of the user and returns its answer: summarize, draft, translate. The answer can be wrong and is different every time: check it, or save it as a draft. Never use it for calculations and never insert it into the code of batch or powershell"
+msgstr "Schickt eine Aufgabe und einen Text an den KI-Dienst des Benutzers und liefert seine Antwort: zusammenfassen, entwerfen, übersetzen. Die Antwort kann falsch sein und ist jedes Mal anders: Prüfen Sie sie oder speichern Sie sie als Entwurf. Verwenden Sie sie nie für Berechnungen und fügen Sie sie nie in den Code von batch oder powershell ein"
+
+#: plugins/pluginemail/email_plugin.commands
+msgid "Sends an e-mail. The mail server and its password are set in the editor with Extra / Network / Email"
+msgstr "Verschickt eine E-Mail. Der Mailserver und sein Passwort werden im Editor unter Extras / Netzwerk / E-Mail eingestellt"
 
 #: framework/msMcpRun.pas
 msgid "Sends texts to the AI service "
@@ -4731,9 +5331,25 @@ msgstr "Version setzen auf %d.%d.%d.%d"
 msgid "Set/Increase"
 msgstr "Setzen/Erhöhen"
 
+#: framework/msCommandHelp.pas
+msgid "Sets a variable. += adds to its value. %NAME% in the text is replaced by the variable NAME"
+msgstr "Setzt eine Variable. += ergänzt ihren Wert. %NAME% im Text wird durch die Variable NAME ersetzt"
+
+#: plugins/plugindelphi32/delphi32_Plugin.commands
+msgid "Sets the unit scope names for older source code, so that the compiler finds Forms as Vcl.Forms"
+msgstr "Setzt die Gültigkeitsbereiche der Units für älteren Quellcode, damit der Compiler Forms als Vcl.Forms findet"
+
 #: framework/msMain.dfm
 msgid "Sets up AI services for the commands of programs"
 msgstr "Richtet KI-Dienste für die Befehle der Programme ein"
+
+#: framework/msHelpPages.pas
+msgid "Setting"
+msgstr "Einstellung"
+
+#: plugins/plugininnosetup/innosetup_Plugin.commands
+msgid "Setup file to create. Without it, the script decides"
+msgstr "Setup-Datei, die erzeugt wird. Ohne Angabe entscheidet das Skript"
 
 #: framework/msScheduleList.dfm
 msgid "Show &log"
@@ -4770,6 +5386,10 @@ msgstr "Eingabefeld wird gezeigt"
 #: plugins/plugindialogs/dialogs_Vars.pas
 msgid "Showing Messagebox"
 msgstr "Meldung wird gezeigt"
+
+#: plugins/plugindialogs/dialogs_Plugin.commands
+msgid "Shows a message and waits for the user. Not for scripts which run unattended or are started by an AI tool"
+msgstr "Zeigt eine Meldung und wartet auf den Benutzer. Nicht für Skripte, die unbeaufsichtigt laufen oder von einem KI-Werkzeug gestartet werden"
 
 #: framework/msMain.dfm
 msgid "Shows all variables"
@@ -4892,10 +5512,6 @@ msgstr "Starte %s"
 msgid "Starting batch file"
 msgstr "Batchdatei wird gestartet"
 
-#: framework/mshelpmerger.pas
-msgid "Starting Compiler"
-msgstr "Compiler wird gestartet"
-
 #: plugins/pluginpscript/pscript_PScriptCommand.pas
 msgid "Starting Pascal Script...."
 msgstr "Pascal Script wird gestartet...."
@@ -4907,6 +5523,10 @@ msgstr "Passolo wird gestartet..."
 #: plugins/pluginwise/wise_Vars.pas
 msgid "Starting Wise..."
 msgstr "Wise wird gestartet..."
+
+#: framework/msCommandHelp.pas
+msgid "Starts a program and waits for its end. An exit code other than 0 is an error"
+msgstr "Startet ein Programm und wartet auf sein Ende. Ein anderer Exitcode als 0 ist ein Fehler"
 
 #: framework/msMain.dfm
 msgid "Starts programs at certain times"
@@ -4940,6 +5560,10 @@ msgstr "Anhalten"
 msgid "Stops a running sequence"
 msgstr "Hält einen laufenden Ablauf an"
 
+#: framework/msCommandHelp.pas
+msgid "Stops with an error. Without a text in except: passes on the error"
+msgstr "Bricht mit einem Fehler ab. Ohne Text in except: gibt den Fehler weiter"
+
 #: framework/msStoreSecret.dfm
 msgid "Store password"
 msgstr "Passwort speichern"
@@ -4956,6 +5580,10 @@ msgstr "Gespeicherte &Passwörter"
 msgid "Stored. Leave it empty to keep it"
 msgstr "Gespeichert. Leer lassen, um es zu behalten"
 
+#: plugins/pluginemail/email_plugin.commands
+msgid "Subject"
+msgstr "Betreff"
+
 #: plugins/pluginemail/PlginEmailedit.dfm
 msgid "Subject..."
 msgstr "Subject..."
@@ -4963,6 +5591,10 @@ msgstr "Subject..."
 #: plugins/pluginemail/PlginEmailedit.dfm
 msgid "Subject:"
 msgstr "Betreff:"
+
+#: framework/msCommandHelp.pas
+msgid "Subtracts from a number"
+msgstr "Verringert eine Zahl"
 
 #: framework/msScheduleList.pas
 msgid "successful"
@@ -4988,6 +5620,10 @@ msgstr "Aktiv/inaktiv umschalten"
 #: framework/msScheduleText.pas
 msgid "switched off"
 msgstr "ausgeschaltet"
+
+#: plugins/plugindialogs/dialogs_Plugin.commands
+msgid "Symbol next to the text"
+msgstr "Symbol neben dem Text"
 
 #: plugins/plugineasybackup/EasyBackup_Vars.pas
 msgid "Synchronization"
@@ -5035,6 +5671,10 @@ msgstr "Zielverzeichnis:"
 msgid "Target file"
 msgstr "Zieldatei"
 
+#: plugins/pluginzip/zip_Plugin.commands
+msgid "Target folder, only the first entry is used"
+msgstr "Zielordner, nur der erste Eintrag wird verwendet"
+
 #: plugins/plugineasybackup/EasyBackup_FormCopy.dfm
 msgid "Target:"
 msgstr "Ziel:"
@@ -5057,10 +5697,12 @@ msgstr "Testen"
 msgid "Testaction"
 msgstr "Testaktion"
 
+#: framework/msCommandHelp.pas
 #: framework/msEditInput.dfm
 #: framework/msEditSetVariable.dfm
 #: plugins/plugindialogs/dialogs_EditInputBoxModule.dfm
 #: plugins/plugindialogs/dialogs_EditMsgBoxModule.dfm
+#: plugins/plugindialogs/dialogs_Plugin.commands
 msgid "Text"
 msgstr "Text"
 
@@ -5068,9 +5710,25 @@ msgstr "Text"
 msgid "Text files (*.txt)|*.txt"
 msgstr "Textdateien (*.txt)|*.txt"
 
+#: framework/msHelpPages.pas
+msgid "text in quotes"
+msgstr "Text in Anführungszeichen"
+
+#: framework/msHelpPages.pas
+msgid "text in quotes, or longer text between two lines with \"\"\""
+msgstr "Text in Anführungszeichen oder längerer Text zwischen zwei Zeilen mit \"\"\""
+
 #: framework/msScriptFormat.pas
 msgid "Text must be written in double quotes: %s"
 msgstr "Text muss in doppelten Anführungszeichen stehen: %s"
+
+#: plugins/pluginemail/email_plugin.commands
+msgid "Text of the e-mail"
+msgstr "Text der E-Mail"
+
+#: framework/msCommandHelp.pas
+msgid "Text to work with. Only text: or file:, without both the AI only gets the task"
+msgstr "Text, mit dem gearbeitet wird. Nur text: oder file:, ohne beide bekommt die KI nur die Aufgabe"
 
 #: framework/msEditInput.dfm
 msgid "Text with several lines"
@@ -5080,7 +5738,7 @@ msgstr "Text mit mehreren Zeilen"
 msgid "Text:"
 msgstr "Text:"
 
-#: framework/msEditNewPlugin.dfm
+#: framework/msEditNewExtension.dfm
 msgid "textfile"
 msgstr "textfile"
 
@@ -5089,7 +5747,7 @@ msgid ""
 "textfile\\\n"
 "  count-lines.ms    the command: its fields\n"
 "  count-lines.ps1   the work\n"
-"  README.md         explanation for others\n"
+"  help\\             explanation for others\n"
 "  test\\\n"
 "    test.ms         tries the command\n"
 "    lines.txt       data for the test"
@@ -5097,7 +5755,7 @@ msgstr ""
 "textfile\\\n"
 "  count-lines.ms    der Befehl: seine Felder\n"
 "  count-lines.ps1   die Arbeit\n"
-"  README.md         Erklärung für andere\n"
+"  help\\             Erklärung für andere\n"
 "  test\\\n"
 "    test.ms         probiert den Befehl aus\n"
 "    lines.txt       Daten für den Test"
@@ -5106,7 +5764,7 @@ msgstr ""
 msgid "Texts, PDF, pictures|*.txt;*.log;*.csv;*.md;*.json;*.xml;*.pdf;*.jpg;*.jpeg;*.png;*.gif;*.webp"
 msgstr "Texte, PDF, Bilder|*.txt;*.log;*.csv;*.md;*.json;*.xml;*.pdf;*.jpg;*.jpeg;*.png;*.gif;*.webp"
 
-#: framework/msPluginCatalog.pas
+#: framework/msExtensionCatalog.pas
 msgid "The address \"%s\" is not possible. It must begin with https:// or be a file or folder"
 msgstr "Die Adresse „%s“ ist nicht möglich. Sie muss mit https:// beginnen oder eine Datei oder ein Ordner sein"
 
@@ -5202,29 +5860,29 @@ msgstr "Die Antwort des KI-Dienstes „%s“ hat zu früh geendet"
 msgid "The catalog"
 msgstr "Der Katalog"
 
-#: framework/msPluginCatalog.pas
+#: framework/msExtensionCatalog.pas
 msgid "The catalog \"%s\" cannot be read: %s"
 msgstr "Der Katalog „%s“ kann nicht gelesen werden: %s"
 
-#: framework/msPluginList.pas
-msgid "The catalog does not contain a plugin"
-msgstr "Der Katalog enthält kein Plugin"
+#: framework/msExtensionList.pas
+msgid "The catalog does not contain an extension"
+msgstr "Der Katalog enthält keine Erweiterung"
 
 #: framework/msTour.pas
 msgid ""
-"The catalog is a list of external plugins on the internet, together with their files. Make Studio loads it when you open the dialog.\n"
+"The catalog is a list of extensions on the internet, together with their files. Make Studio loads it when you open the dialog.\n"
 "\n"
-"You select a plugin there and install it. Its folder is then copied to your computer, and its commands appear on the left. You can also use a catalog of your company, it is just a folder or a web address."
+"You select an extension there and install it. Its folder is then copied to your computer, and its commands appear on the left. You can also use a catalog of your company, it is just a folder or a web address."
 msgstr ""
-"Der Katalog ist eine Liste externer Plugins im Internet, zusammen mit ihren Dateien. Make Studio lädt ihn, wenn Sie den Dialog öffnen.\n"
+"Der Katalog ist eine Liste von Erweiterungen im Internet, zusammen mit ihren Dateien. Make Studio lädt ihn, wenn Sie den Dialog öffnen.\n"
 "\n"
-"Dort wählen Sie ein Plugin aus und installieren es. Sein Ordner wird dann auf Ihren Rechner kopiert, und seine Befehle erscheinen links. Sie können auch einen Katalog Ihrer Firma benutzen, das ist einfach ein Ordner oder eine Webadresse."
+"Dort wählen Sie eine Erweiterung aus und installieren sie. Ihr Ordner wird dann auf Ihren Rechner kopiert, und ihre Befehle erscheinen links. Sie können auch einen Katalog Ihrer Firma benutzen, das ist einfach ein Ordner oder eine Webadresse."
 
-#: framework/msPluginList.pas
+#: framework/msExtensionList.pas
 msgid "The catalog is set by the environment variable %s: %s"
 msgstr "Der Katalog ist durch die Umgebungsvariable %s festgelegt: %s"
 
-#: framework/msPluginCatalog.pas
+#: framework/msExtensionCatalog.pas
 msgid "The checksum is wrong. The file is damaged or was changed"
 msgstr "Die Prüfsumme ist falsch. Die Datei ist beschädigt oder wurde verändert"
 
@@ -5256,7 +5914,7 @@ msgstr "Der Befehl „%s“ hat keinen Hauptwert"
 msgid "The command \"%s\" has no result"
 msgstr "Der Befehl „%s“ hat kein Ergebnis"
 
-#: framework/msPluginCommand.pas
+#: framework/msExtensionCommand.pas
 msgid "The command does not use a password \"%s\""
 msgstr "Der Befehl verwendet kein Passwort „%s“"
 
@@ -5294,23 +5952,27 @@ msgstr ""
 msgid "The commands \"Ask AI\" and \"Extract with AI\" use this service. You need an account at the provider, or a program on this computer."
 msgstr "Die Befehle „KI fragen“ und „Mit KI auslesen“ verwenden diesen Dienst. Nötig ist ein Konto beim Anbieter oder ein Programm auf diesem Computer."
 
+#: framework/msHelpPages.pas
+msgid "The commands of Make Studio itself, as they are written in a readable script (*.ms)."
+msgstr "Die Befehle von Make Studio selbst, wie sie in einem lesbaren Skript (*.ms) geschrieben werden."
+
 #: framework/msTour.pas
 msgid ""
 "The commands on the left come from three places:\n"
 "\n"
 "1. Built in: variables, conditions, loops, errors, starting programs, AI. They are always there.\n"
 "\n"
-"2. Plugins with a DLL: messages, ZIP, e-mail, Delphi, Inno Setup and others. A developer programs them, for example in Delphi, C# or C++. The files are in the program folder (*.jpl).\n"
+"2. Plugins: messages, ZIP, e-mail, Delphi, Inno Setup and others. A plugin is a DLL. A developer programs it, for example in Delphi, C# or C++. They are in the folder \"plugins\" of the program.\n"
 "\n"
-"3. External plugins, also called extensions: a folder with scripts, no DLL. The folder is the category, every script in it is a command. \"http\" and \"github\" are such plugins."
+"3. Extensions: folders with scripts, no DLL. The folder is the category, every script in it is a command. \"http\" and \"github\" are extensions."
 msgstr ""
 "Die Befehle links kommen aus drei Quellen:\n"
 "\n"
 "1. Eingebaut: Variablen, Bedingungen, Schleifen, Fehler, Programme starten, KI. Sie sind immer da.\n"
 "\n"
-"2. Plugins mit DLL: Meldungen, ZIP, E-Mail, Delphi, Inno Setup und andere. Ein Entwickler programmiert sie, zum Beispiel in Delphi, C# oder C++. Die Dateien liegen im Programmordner (*.jpl).\n"
+"2. Plugins: Meldungen, ZIP, E-Mail, Delphi, Inno Setup und andere. Ein Plugin ist eine DLL. Ein Entwickler programmiert es, zum Beispiel in Delphi, C# oder C++. Sie liegen im Ordner „plugins“ des Programms.\n"
 "\n"
-"3. Externe Plugins, auch Erweiterungen genannt: ein Ordner mit Skripten, ohne DLL. Der Ordner ist die Kategorie, jedes Skript darin ein Befehl. „http“ und „github“ sind solche Plugins."
+"3. Erweiterungen: Ordner mit Skripten, ohne DLL. Der Ordner ist die Kategorie, jedes Skript darin ein Befehl. „http“ und „github“ sind Erweiterungen."
 
 #: framework/msTour.pas
 msgid "The dialog is always available. Watch the text of the program while you do it: it changes together with the list."
@@ -5320,7 +5982,7 @@ msgstr "Den Dialog können Sie jederzeit wieder öffnen. Achten Sie dabei auf de
 msgid "The document \"%s\" is too large. Possible are %d MB"
 msgstr "Das Dokument „%s“ ist zu groß. Möglich sind %d MB"
 
-#: framework/msPluginCatalog.pas
+#: framework/msExtensionCatalog.pas
 msgid "The entry \"%s\" is incorrect (%s)"
 msgstr "Der Eintrag „%s“ ist nicht richtig (%s)"
 
@@ -5331,6 +5993,34 @@ msgstr "Der Eintrag hat keinen Wert „%s“: %s"
 #: framework/msProgram.pas
 msgid "The error is ignored"
 msgstr "Der Fehler wird ignoriert"
+
+#: framework/msExtensionInstall.pas
+msgid "The extension \"%s\" does not work with this version of Make Studio: %s"
+msgstr "Die Erweiterung „%s“ funktioniert mit dieser Version von Make Studio nicht: %s"
+
+#: framework/msScriptFormat.pas
+msgid "The extension \"%s\" has no command \"%s\""
+msgstr "Die Erweiterung „%s“ hat keinen Befehl \"%s\""
+
+#: framework/msScriptFormat.pas
+msgid "The extension \"%s\" is already used"
+msgstr "Die Erweiterung „%s“ wird schon verwendet"
+
+#: framework/msExtensionCatalog.pas
+msgid "The extension \"%s\" is in it twice"
+msgstr "Die Erweiterung „%s“ ist doppelt enthalten"
+
+#: framework/msExtensions.pas
+msgid "The extension \"%s\" is installed twice, \"%s\" is not used"
+msgstr "Die Erweiterung „%s“ ist doppelt installiert, „%s“ wird nicht verwendet"
+
+#: framework/msExtensionInstall.pas
+msgid "The extension \"%s\" is not installed"
+msgstr "Die Erweiterung „%s“ ist nicht installiert"
+
+#: framework/msExtensionInstall.pas
+msgid "The extension \"%s\" is part of Make Studio"
+msgstr "Die Erweiterung „%s“ gehört zu Make Studio"
 
 #: framework/msAiFields.pas
 msgid "The field \"%s\" is given twice"
@@ -5392,11 +6082,11 @@ msgstr "die Datei gibt es nicht mehr"
 msgid "The file does not exist. Select an MSBuild.exe."
 msgstr "Die Datei gibt es nicht. Bitte eine MSBuild.exe auswählen."
 
-#: framework/msPluginCatalog.pas
+#: framework/msExtensionCatalog.pas
 msgid "The file is larger than %d MB"
 msgstr "Die Datei ist größer als %d MB"
 
-#: framework/msPluginInstall.pas
+#: framework/msExtensionInstall.pas
 msgid "The file name \"%s\" is not possible"
 msgstr "Der Dateiname „%s“ ist nicht möglich"
 
@@ -5404,25 +6094,25 @@ msgstr "Der Dateiname „%s“ ist nicht möglich"
 msgid "The first line must be \"makestudio %d\""
 msgstr "Die erste Zeile muss \"makestudio %d\" sein"
 
-#: framework/msNewPlugin.pas
+#: framework/msNewExtension.pas
 msgid "The folder \"%s\" already exists"
 msgstr "Der Ordner „%s“ ist schon vorhanden"
 
-#: framework/msPluginFolders.pas
+#: framework/msExtensions.pas
 msgid "The folder \"%s\" does not contain a script (*.ms)"
 msgstr "Der Ordner „%s“ enthält kein Skript (*.ms)"
 
 #: framework/msAiCommands.pas
+#: framework/msExtensions.pas
 #: framework/msForEach.pas
-#: framework/msPluginFolders.pas
 msgid "The folder \"%s\" does not exist"
 msgstr "Der Ordner „%s“ ist nicht vorhanden"
 
-#: framework/msPluginInstall.pas
+#: framework/msExtensionInstall.pas
 msgid "The folder %s cannot be changed. Is a file in it still in use? (%s)"
 msgstr "Der Ordner %s kann nicht geändert werden. Ist eine Datei darin noch in Benutzung? (%s)"
 
-#: framework/msPluginInstall.pas
+#: framework/msExtensionInstall.pas
 msgid "The folder %s was not installed from a catalog. Delete it yourself if you do not need it any more"
 msgstr "Der Ordner %s wurde nicht aus einem Katalog installiert. Er lässt sich von Hand löschen, wenn er nicht mehr gebraucht wird"
 
@@ -5444,31 +6134,9 @@ msgstr ""
 msgid "The Help & Manual project does not exist: %s"
 msgstr "Das Help & Manual-Projekt ist nicht vorhanden: %s"
 
-#: framework/mshelpmerger.pas
-msgid "The help compiler HHC.EXE could not be found!"
-msgstr "Der Hilfe-Compiler HHC.EXE wurde nicht gefunden!"
-
-#: framework/mshelpmergerWorkshopError.dfm
-msgid ""
-"The help system cannot be compiled because the \n"
-"Microsoft HTML Help Workshop could not be found.\n"
-"\n"
-"You first have to install the HTML Help Workshop and\n"
-"then restart the program.\n"
-"\n"
-"To download the HTML Help Workshop follow the link below. If you get a message saying you already a more recent version on your computer, ignore it and continue."
-msgstr ""
-"Das Hilfesystem kann nicht übersetzt werden, weil der \n"
-"Microsoft HTML Help Workshop nicht gefunden wurde.\n"
-"\n"
-"Zuerst den HTML Help Workshop installieren und\n"
-"dann das Programm neu starten.\n"
-"\n"
-"Der folgende Link führt zum Download. Eine Meldung, dass auf dem Computer schon eine neuere Version vorhanden ist, kann ignoriert werden."
-
-#: framework/mshelpmergerRun.pas
-msgid "The help system has been modified and will be recompiled..."
-msgstr "Das Hilfesystem wurde geändert und wird neu übersetzt..."
+#: framework/msHelpPages.pas
+msgid "The help was not found: %s"
+msgstr "Die Hilfe wurde nicht gefunden: %s"
 
 #: framework/msRun.pas
 #: framework/msSchedule.pas
@@ -5516,7 +6184,7 @@ msgstr "Die Liste der erlaubten Skripte ist in Benutzung: %s"
 msgid "the message about it failed: %s"
 msgstr "die Meldung darüber ist fehlgeschlagen: %s"
 
-#: framework/msPluginFolders.pas
+#: framework/msExtensions.pas
 msgid "The name \"%s\" is already used by commands of Make Studio"
 msgstr "Der Name „%s“ wird schon von Befehlen von Make Studio verwendet"
 
@@ -5524,7 +6192,7 @@ msgstr "Der Name „%s“ wird schon von Befehlen von Make Studio verwendet"
 msgid "The name \"%s\" is not possible for an input"
 msgstr "Der Name „%s“ ist für eine Eingabe nicht möglich"
 
-#: framework/msPluginFolders.pas
+#: framework/msExtensions.pas
 msgid "The name \"%s\" is not possible for an input or a password, \"%s:\" is a setting of every command"
 msgstr "Der Name „%s“ ist für eine Eingabe oder ein Passwort nicht möglich, \"%s:\" ist eine Einstellung jedes Befehls"
 
@@ -5532,13 +6200,9 @@ msgstr "Der Name „%s“ ist für eine Eingabe oder ein Passwort nicht möglich
 msgid "The name of a variable is expected"
 msgstr "Der Name einer Variablen wird erwartet"
 
-#: framework/msPluginFolders.pas
+#: framework/msExtensions.pas
 msgid "The names \"%s\" and \"%s\" would become the same parameter"
 msgstr "Aus den Namen „%s“ und „%s“ würde derselbe Parameter"
-
-#: framework/msTour.pas
-msgid "The new plugin is saved in the folder for your plugins. Every program can use it from there."
-msgstr "Das neue Plugin wird im Ordner für Ihre Plugins gespeichert. Von dort kann es jedes Programm benutzen."
 
 #: plugins/pluginhelpandmanual/helpandmanual_EditHelpandmanualModule.dfm
 #: plugins/pluginpassolo/passolo_EditPassoloModule.dfm
@@ -5559,13 +6223,13 @@ msgstr ""
 "\n"
 "Die Liste enthält die Programme, die immer erlaubt sind."
 
-#: framework/msPluginCatalog.pas
-msgid "The package of the plugin \"%s\" cannot be loaded: %s"
-msgstr "Das Paket des Plugins „%s“ kann nicht geladen werden: %s"
+#: framework/msExtensionCatalog.pas
+msgid "The package of the extension \"%s\" cannot be loaded: %s"
+msgstr "Das Paket der Erweiterung „%s“ kann nicht geladen werden: %s"
 
-#: framework/msPluginInstall.pas
-msgid "The package of the plugin \"%s\" is incorrect: %s"
-msgstr "Das Paket des Plugins „%s“ ist nicht richtig: %s"
+#: framework/msExtensionInstall.pas
+msgid "The package of the extension \"%s\" is incorrect: %s"
+msgstr "Das Paket der Erweiterung „%s“ ist nicht richtig: %s"
 
 #: framework/msScriptFormat.pas
 msgid "The parameter \"%s\" is given twice"
@@ -5639,33 +6303,9 @@ msgstr "Der Pfad „%s“ kann hier wegen %% oder $( nicht verwendet werden"
 msgid "The picture \"%s\" is too large. Possible are %d MB"
 msgstr "Das Bild „%s“ ist zu groß. Möglich sind %d MB"
 
-#: framework/msPluginInstall.pas
-msgid "The plugin \"%s\" does not work with this version of Make Studio: %s"
-msgstr "Das Plugin „%s“ funktioniert mit dieser Version von Make Studio nicht: %s"
-
 #: framework/msScriptFormat.pas
-msgid "The plugin \"%s\" has no command \"%s\""
-msgstr "Das Plugin „%s“ hat keinen Befehl \"%s\""
-
-#: framework/msScriptFormat.pas
-msgid "The plugin \"%s\" is already used"
-msgstr "Das Plugin „%s“ wird schon verwendet"
-
-#: framework/msPluginCatalog.pas
-msgid "The plugin \"%s\" is in it twice"
-msgstr "Das Plugin „%s“ ist doppelt enthalten"
-
-#: framework/msPluginFolders.pas
-msgid "The plugin \"%s\" is installed twice, \"%s\" is not used"
-msgstr "Das Plugin „%s“ ist doppelt installiert, „%s“ wird nicht verwendet"
-
-#: framework/msPluginInstall.pas
-msgid "The plugin \"%s\" is not installed"
-msgstr "Das Plugin „%s“ ist nicht installiert"
-
-#: framework/msPluginInstall.pas
-msgid "The plugin \"%s\" is part of Make Studio"
-msgstr "Das Plugin „%s“ gehört zu Make Studio"
+msgid "The plugin or extension \"%s\" is not installed (command \"%s\"). Extensions: Extra / Extensions or \"ms /extension search\""
+msgstr "Das Plugin oder die Erweiterung „%s“ ist nicht installiert (Befehl \"%s\"). Erweiterungen: Extras / Erweiterungen oder \"ms /extension search\""
 
 #: plugins/pluginemail/emailsettings.pas
 msgid "The port must be a number from 1 to 65535."
@@ -5776,11 +6416,11 @@ msgstr "Das Skript wurde angehalten"
 msgid "The scripts in this folder can be used as commands. Relative paths start at the folder of the program. Variables are not possible."
 msgstr "Die Skripte in diesem Ordner lassen sich als Befehle verwenden. Relative Pfade beginnen beim Ordner des Programms. Variablen sind nicht möglich."
 
-#: framework/msPluginCatalog.pas
+#: framework/msExtensionCatalog.pas
 msgid "The server answers %d %s"
 msgstr "Der Server antwortet mit %d %s"
 
-#: framework/msPluginCatalog.pas
+#: framework/msExtensionCatalog.pas
 msgid "The server forwards too often"
 msgstr "Der Server leitet zu oft weiter"
 
@@ -5836,7 +6476,7 @@ msgstr "Das Zeitlimit kann 1 Minute bis 30 Tage betragen"
 msgid "The time until the same error is reported again can be 1 minute to 30 days"
 msgstr "Die Zeit, bis derselbe Fehler erneut gemeldet wird, kann 1 Minute bis 30 Tage betragen"
 
-#: framework/msPluginLanguage.pas
+#: framework/msExtensionLanguage.pas
 msgid "The translation was made for a newer version of Make Studio"
 msgstr "Die Übersetzung ist für eine neuere Version von Make Studio"
 
@@ -5856,6 +6496,10 @@ msgstr "Der Wert von „%s“ enthält ein Nullzeichen"
 msgid "The variable \"%s\" does not exist"
 msgstr "Die Variable „%s“ ist nicht vorhanden"
 
+#: plugins/pluginversion/resources_Vars.pas
+msgid "The version number \"%s\" is incorrect, it must be like 1.2.3.0"
+msgstr "Die Versionsnummer „%s“ ist nicht richtig, sie muss so aussehen: 1.2.3.0"
+
 #: plugins/pluginwise/wise_Vars.pas
 msgid "The Wise program was not found. Enter its path in the dialog of the command"
 msgstr "Das Programm Wise wurde nicht gefunden. Bitte den Pfad im Dialog des Befehls eintragen"
@@ -5864,6 +6508,10 @@ msgstr "Das Programm Wise wurde nicht gefunden. Bitte den Pfad im Dialog des Bef
 msgid "The Wise project does not exist: %s"
 msgstr "Das Wise-Projekt ist nicht vorhanden: %s"
 
+#: framework/msHelpPages.pas
+msgid "There are no extensions installed."
+msgstr "Es sind keine Erweiterungen installiert."
+
 #: framework/msEditForEach.pas
 msgid "There are no processed entries, the file \"%s\" does not exist."
 msgstr "Es gibt keine verarbeiteten Einträge, die Datei „%s“ ist nicht vorhanden."
@@ -5871,6 +6519,10 @@ msgstr "Es gibt keine verarbeiteten Einträge, die Datei „%s“ ist nicht vorh
 #: framework/msEditSchedule.pas
 msgid "There is already a schedule for this script. Replace it?"
 msgstr "Für dieses Skript gibt es schon einen Zeitplan. Ersetzen?"
+
+#: framework/msHelpPages.pas
+msgid "There is no page for this plugin."
+msgstr "Zu diesem Plugin gibt es keine Seite."
 
 #: framework/msSchedule.pas
 msgid "There is no schedule for \"%s\""
@@ -5884,17 +6536,25 @@ msgstr "Es gibt nichts zu senden, der Text ist leer"
 msgid "There were errors during the execution - do you want to open the logbook?"
 msgstr "Bei der Ausführung sind Fehler aufgetreten - Protokoll öffnen?"
 
-#: framework/msPluginList.pas
+#: framework/msExtensionList.pas
 msgid "They will be lost. Continue?"
 msgstr "Sie gehen verloren. Fortfahren?"
 
-#: framework/msPluginLanguage.pas
+#: framework/msHelpPages.pas
+msgid "This command cannot be used: %s"
+msgstr "Dieser Befehl kann nicht verwendet werden: %s"
+
+#: framework/msExtensionLanguage.pas
 msgid "This is not a JSON object (UTF-8) with \"format\": 1"
 msgstr "Das ist kein JSON-Objekt (UTF-8) mit \"format\": 1"
 
 #: framework/msResources.pas
 msgid "This item has no function"
 msgstr "Dieser Eintrag hat keine Funktion"
+
+#: framework/msHelpPages.pas
+msgid "This page is only available in English."
+msgstr "Diese Seite gibt es nur auf Englisch."
 
 #: framework/msStoreSecret.pas
 msgid "This program"
@@ -5950,8 +6610,41 @@ msgid "Trace ZIP Messages"
 msgstr "ZIP-Meldungen verfolgen"
 
 #: framework/msEditInput.dfm
+#: framework/msHelpPages.pas
 msgid "true or false"
 msgstr "true oder false"
+
+#: plugins/pluginzip/zip_Plugin.commands
+msgid "true: adds to an existing ZIP file, false: replaces it"
+msgstr "true: ergänzt eine vorhandene ZIP-Datei, false: ersetzt sie"
+
+#: framework/msCommandHelp.pas
+msgid "true: after an error continue with the next entry. The loop fails at the end"
+msgstr "true: nach einem Fehler mit dem nächsten Eintrag weitermachen. Die Schleife schlägt am Ende fehl"
+
+#: framework/msCommandHelp.pas
+msgid "true: also files or folders in subfolders"
+msgstr "true: auch Dateien oder Ordner in Unterordnern"
+
+#: plugins/plugindelphi32/delphi32_Plugin.commands
+msgid "true: for all platforms, not only the selected one"
+msgstr "true: für alle Plattformen, nicht nur die gewählte"
+
+#: plugins/pluginzip/zip_Plugin.commands
+msgid "true: messages to find errors"
+msgstr "true: Meldungen für die Fehlersuche"
+
+#: framework/msCommandHelp.pas
+msgid "true: only with only-new, an entry which is missing once is new when it comes back"
+msgstr "true: nur mit only-new, ein Eintrag, der einmal fehlt, ist neu, wenn er wiederkommt"
+
+#: framework/msCommandHelp.pas
+msgid "true: the script also starts if it is not stored"
+msgstr "true: Das Skript startet auch, wenn es nicht gespeichert ist"
+
+#: framework/msCommandHelp.pas
+msgid "true: the text can contain several entries, the result is a list for for each"
+msgstr "true: Der Text kann mehrere Einträge enthalten, das Ergebnis ist eine Liste für for each"
 
 #: framework/msProgram.pas
 msgid "TRY-instruction without \"except\" or \"finally\"!"
@@ -5969,6 +6662,10 @@ msgstr "Art"
 #: plugins/pluginpscript/pscript_PScriptEdit.dfm
 msgid "Type Information"
 msgstr "Typinformation"
+
+#: framework/msCommandHelp.pas
+msgid "Type. Without it, the default value decides"
+msgstr "Typ. Ohne Angabe entscheidet der Vorgabewert"
 
 #: plugins/plugindialogs/dialogs_Vars.pas
 msgid "Type:"
@@ -6031,27 +6728,31 @@ msgstr "ABMELDEN von %s"
 msgid "Unzip to folder"
 msgstr "In einen Ordner entpacken"
 
-#: framework/msPluginList.dfm
+#: framework/msExtensionList.dfm
 msgid "Update &all"
 msgstr "&Alle erneuern"
 
-#: framework/msPluginList.pas
+#: framework/msExtensionList.pas
 msgid "Updates available: %d"
 msgstr "Verfügbare Updates: %d"
+
+#: plugins/pluginpassolo/passolo_Plugin.commands
+msgid "Updates the string lists of a Passolo project and creates the translated files. Passolo must be installed"
+msgstr "Aktualisiert die Textlisten eines Passolo-Projekts und erzeugt die übersetzten Dateien. Passolo muss installiert sein"
 
 #: framework/msAiServiceList.dfm
 msgid "Use as &default"
 msgstr "Als &Standard"
+
+#: framework/msInputs.pas
+msgid "Use extension"
+msgstr "Erweiterung verwenden"
 
 #: framework/msEditForEach.dfm
 #: framework/msEditInput.dfm
 #: framework/msEditSecret.dfm
 msgid "Use it in the commands as %NAME%"
 msgstr "In den Befehlen als %NAME% verwenden"
-
-#: framework/msInputs.pas
-msgid "Use plugin"
-msgstr "Plugin verwenden"
 
 #: framework/msTour.pas
 msgid "Use the new command"
@@ -6073,6 +6774,10 @@ msgstr "Benutzername"
 msgid "User Package found: %s"
 msgstr "Benutzer-Package gefunden: %s"
 
+#: framework/msCommandHelp.pas
+msgid "Uses the scripts of a folder as commands. At the beginning of the script"
+msgstr "Verwendet die Skripte eines Ordners als Befehle. Am Anfang des Skripts"
+
 #: framework/msApprovalList.pas
 msgid "Valid"
 msgstr "Gültig"
@@ -6082,6 +6787,7 @@ msgstr "Gültig"
 #: framework/msEditIf.dfm
 #: framework/msEditSchedule.dfm
 #: framework/msEditWhile.dfm
+#: framework/msHelpPages.pas
 #: framework/msVarListInspect.dfm
 msgid "Value"
 msgstr "Wert"
@@ -6127,6 +6833,14 @@ msgstr "Variable für die Liste"
 msgid "Variable for the result (%s). Empty: do not save it"
 msgstr "Variable für das Ergebnis (%s). Leer: nicht speichern"
 
+#: plugins/plugindialogs/dialogs_Plugin.commands
+msgid "Variable for the selected button"
+msgstr "Variable für die gewählte Schaltfläche"
+
+#: framework/msCommandHelp.pas
+msgid "Variable for the user name"
+msgstr "Variable für den Benutzernamen"
+
 #: framework/msVarHandler.pas
 msgid "Variable manager"
 msgstr "Variablenverwaltung"
@@ -6149,6 +6863,7 @@ msgid "Verbose Zip Messages"
 msgstr "Ausführliche Zip-Meldungen"
 
 #: framework/msInfo.dfm
+#: plugins/plugindelphi32/delphi32_Plugin.commands
 #: plugins/pluginversion/resources_Edit.dfm
 #: plugins/pluginversion/resources_Vars.pas
 msgid "Version"
@@ -6171,6 +6886,14 @@ msgstr "Versionsdateien"
 #: plugins/pluginversion/resources_Edit.dfm
 msgid "Version Key Name"
 msgstr "Name des Versionsschlüssels"
+
+#: plugins/pluginversion/resources_Plugin.commands
+msgid "Version with four numbers"
+msgstr "Version mit vier Zahlen"
+
+#: plugins/plugindelphi32/delphi32_Plugin.commands
+msgid "Version, for example 12 or 13"
+msgstr "Version, zum Beispiel 12 oder 13"
 
 #: framework/msAiServiceList.pas
 msgid "Waiting for the answer of \"%s\"..."
@@ -6202,10 +6925,6 @@ msgstr "Mi"
 msgid "Welcome to Make Studio"
 msgstr "Willkommen bei Make Studio"
 
-#: framework/msResources.pas
-msgid "Welcome to optiMEAS Make Studio Help"
-msgstr "Willkommen bei der Hilfe von optiMEAS Make Studio"
-
 #: framework/msEditHead.pas
 msgid "What does this program do?"
 msgstr "Was macht dieses Programm?"
@@ -6213,6 +6932,18 @@ msgstr "Was macht dieses Programm?"
 #: framework/msTour.pas
 msgid "What is a .commands file?"
 msgstr "Was ist eine .commands-Datei?"
+
+#: framework/msCommandHelp.pas
+msgid "What the password is for"
+msgstr "Wofür das Passwort ist"
+
+#: framework/msCommandHelp.pas
+msgid "What the script does, for users and AI tools. At the beginning of the script"
+msgstr "Was das Skript tut, für Benutzer und KI-Werkzeuge. Am Anfang des Skripts"
+
+#: framework/msCommandHelp.pas
+msgid "What to do. The task and the text are sent to the service"
+msgstr "Was zu tun ist. Die Aufgabe und der Text werden an den Dienst geschickt"
 
 #: framework/msTour.pas
 msgid "What you will build"
@@ -6294,16 +7025,6 @@ msgid "Wise|wise32.exe"
 msgstr "Wise|wise32.exe"
 
 #: framework/msTour.pas
-msgid ""
-"With a DLL, the developer draws the dialog. The settings are in the code of the DLL.\n"
-"\n"
-"With an external plugin nobody draws a dialog. Make Studio builds it from the lines \"input\", \"secret\" and \"result\" at the beginning of the script: one line, one field."
-msgstr ""
-"Bei einer DLL zeichnet der Entwickler den Dialog. Die Einstellungen stehen im Code der DLL.\n"
-"\n"
-"Bei einem externen Plugin zeichnet niemand einen Dialog. Make Studio baut ihn aus den Zeilen „input“, „secret“ und „result“ am Anfang des Skripts: eine Zeile, ein Feld."
-
-#: framework/msTour.pas
 msgid "With an \"Input\" the program says what it needs to know. It is at the beginning, before all other commands."
 msgstr "Mit einer „Eingabe“ sagt das Programm, was es wissen muss. Sie steht am Anfang, vor allen anderen Befehlen."
 
@@ -6323,7 +7044,15 @@ msgstr "Ohne Angabe entscheidet das Projekt"
 msgid "Without it, the setups stay beside the projects"
 msgstr "Ohne Angabe bleiben die Setups neben den Projekten"
 
-#: framework/msPluginList.pas
+#: plugins/pluginversion/resources_Plugin.commands
+msgid "Writes a version number into a resource script"
+msgstr "Schreibt eine Versionsnummer in ein Ressourcenskript"
+
+#: plugins/plugindelphi32/delphi32_Plugin.commands
+msgid "Writes True or False to a variable: is this Delphi version installed?"
+msgstr "Schreibt True oder False in eine Variable: Ist diese Delphi-Version installiert?"
+
+#: framework/msExtensionList.pas
 msgid "yes"
 msgstr "ja"
 
@@ -6409,6 +7138,10 @@ msgstr "Ganzen Ordner mit Unterverzeichnissen packen"
 msgid "ZIP File"
 msgstr "ZIP-Datei"
 
+#: plugins/pluginzip/zip_Plugin.commands
+msgid "ZIP file"
+msgstr "ZIP-Datei"
+
 #: plugins/pluginzip/zip_Command.pas
 msgid "ZIP file deleted: "
 msgstr "ZIP-Datei gelöscht: "
@@ -6416,6 +7149,10 @@ msgstr "ZIP-Datei gelöscht: "
 #: plugins/pluginzip/zip_CommandEdit.dfm
 msgid "Zip file handling"
 msgstr "Umgang mit der Zip-Datei"
+
+#: plugins/pluginzip/zip_Plugin.commands
+msgid "ZIP file to write"
+msgstr "ZIP-Datei, die geschrieben wird"
 
 #: plugins/pluginzip/zip_CommandEdit.pas
 msgid "Zip File(s) of the following file mask"
@@ -6442,5 +7179,5 @@ msgid "ZIPDll Version = %s"
 msgstr "ZIPDll Version = %s"
 
 #: framework/msTour.pas
-msgid "|Plugin with a DLL|External plugin~Settings|in the code of the DLL|input, secret and result in the .ms file~Dialog|drawn by the developer|built by Make Studio~Translation|in the DLL|lang\\de.json~Name in a program|.commands file|folder and file name~Explanation for the AI|.commands file|description in the .ms file~Developer needs|Delphi, C# or C++|any language, or none"
-msgstr "|Plugin mit DLL|Externes Plugin~Einstellungen|im Code der DLL|input, secret und result in der .ms-Datei~Dialog|vom Entwickler gezeichnet|von Make Studio gebaut~Übersetzung|in der DLL|lang\\de.json~Name im Programm|.commands-Datei|Ordner und Dateiname~Erklärung für die KI|.commands-Datei|description in der .ms-Datei~Nötig zum Entwickeln|Delphi, C# oder C++|jede Sprache, oder keine"
+msgid "|Plugin|Extension~Settings|in the code of the DLL|input, secret and result in the .ms file~Dialog|drawn by the developer|built by Make Studio~Translation|in the DLL|lang\\de.json~Name in a program|.commands file|folder and file name~Explanation for the AI|.commands file|description in the .ms file~Developer needs|Delphi, C# or C++|any language, or none"
+msgstr "|Plugin|Erweiterung~Einstellungen|im Code der DLL|input, secret und result in der .ms-Datei~Dialog|vom Entwickler gezeichnet|von Make Studio gebaut~Übersetzung|in der DLL|lang\\de.json~Name im Programm|.commands-Datei|Ordner und Dateiname~Erklärung für die KI|.commands-Datei|description in der .ms-Datei~Nötig zum Entwickeln|Delphi, C# oder C++|jede Sprache, oder keine"

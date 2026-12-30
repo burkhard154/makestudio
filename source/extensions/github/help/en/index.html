@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>GitHub</title>
+</head>
+<body>
+<h1>GitHub</h1>
+<p>Creates releases on GitHub and uploads files.</p>
+<pre>github.release "v5.0"
+  repo: "owner/name"
+  notes: "See the change log"
+  files: "%SETUPFILE%"
+  draft: true
+  result: RELEASE
+message "%RELEASE.url%"
+
+github.upload "manual.pdf"
+  tag: "v5.0"
+  repo: "owner/name"</pre>
+<p>Needs the GitHub command line <a href="https://cli.github.com">gh</a>. Log in once with <code>gh auth login</code>, or store an access token with <code>ms /secret set github</code> and use it with <code>token: "github"</code>.</p>
+<ul>
+<li>The tag must exist. With <code>target: "main"</code> GitHub creates it, there or at the given commit.</li>
+<li><code>files:</code> is a list with complete paths, for example from <code>set FILES = files("output\*.exe")</code>. The characters <code>#</code>, <code>[</code> and <code>]</code> are not possible in them.</li>
+<li>With <code>draft: true</code> only you can see the release until you publish it on the website.</li>
+<li>The result of <code>github.release</code> is JSON: <code>url</code>, <code>tag</code>, <code>draft</code> and <code>files</code> with <code>name</code>, <code>url</code> and <code>size</code>.</li>
+<li><code>github.upload</code> fails if there is a file with the same name, except with <code>overwrite: true</code>.</li>
+</ul>
+</body>
+</html>

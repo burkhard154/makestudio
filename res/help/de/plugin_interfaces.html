@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="order" content="100">
+<title>Schnittstellen</title>
+</head>
+<body>
+<h1>Schnittstellen</h1>
+<p>Die Schnittstellen sind in <code>makestudio.ridl</code> definiert. Für Delphi gibt es die Unit <code>makestudio_TLB.pas</code>, beide liegen in <code>source/framework</code>.</p>
+<h2 id="ijapplication">IJApplication</h2>
+<p>Die Anwendung, sie wird an <code>RegisterPlugin</code> übergeben.</p>
+<table>
+<tr><th>Element</th><th>Zweck</th></tr>
+<tr><td><code>AddCommandType</code></td><td>Fügt einen Befehl in den Baum ein</td></tr>
+<tr><td><code>AddMenuAction</code></td><td>Fügt einen Menüpunkt ein, bei der Auswahl wird <code>IActionCallback.Execute</code> aufgerufen</td></tr>
+<tr><td><code>AddCommandCategory</code></td><td>Fügt eine Kategorie mit einem Bild hinzu</td></tr>
+<tr><td><code>LogMessage</code></td><td>Schreibt eine Zeile ins Protokoll</td></tr>
+<tr><td><code>SetStatus</code></td><td>Setzt den Text der Statuszeile</td></tr>
+<tr><td><code>Variables</code></td><td>Die Variablen, siehe <code>IVars</code></td></tr>
+<tr><td><code>ExecCmdLine</code></td><td>Startet ein Programm und gibt seine Ausgabe an <code>IExecCallback.CaptureOutput</code>. Ohne Callback (<code>nil</code>) geht sie ins Protokoll. Versionen vor 4.2 brauchen den Callback. Gibt den Exitcode zurück, einen negativen Wert, wenn das Programm nicht gestartet werden konnte.</td></tr>
+<tr><td><code>LoadFromFile</code>, <code>Run</code></td><td>Lädt ein Programm und führt es aus</td></tr>
+<tr><td><code>AddCommand</code>, <code>AddCommandByFile</code></td><td>Fügt einen Befehl in das geöffnete Programm ein</td></tr>
+<tr><td><code>ShowHelp</code></td><td>Öffnet eine Seite dieser Hilfe, zum Beispiel <code>plugins/myplugin</code></td></tr>
+<tr><td><code>AddCreditInfo</code>, <code>AddAdditionalInfo</code></td><td>Texte für den Info-Dialog</td></tr>
+<tr><td><code>ApplicationRegKey</code>, <code>ApplicationDataFolder</code></td><td>Registry-Schlüssel und Ordner für Einstellungen</td></tr>
+</table>
+<h2 id="ijapplication2">IJApplication2, IJApplication3, IJApplication4, IJApplication5</h2>
+<table>
+<tr><th>Element</th><th>Zweck</th></tr>
+<tr><td><code>IJApplication2.MakeKind</code></td><td>Hauptfenster (<code>mkGUI</code>) oder Befehlszeile (<code>mkCommandLine</code>)</td></tr>
+<tr><td><code>IJApplication2.ApplicationHandle</code></td><td>Fensterhandle für Dialoge</td></tr>
+<tr><td><code>IJApplication2.ApplicationLanguage</code></td><td>Sprache von Make Studio, zum Beispiel <code>de</code>. In <code>ms.exe</code> immer <code>en</code></td></tr>
+<tr><td><code>IJApplication3.SetErrorInfo</code></td><td>Code und Meldung eines Fehlers, seit Version 4.2</td></tr>
+<tr><td><code>IJApplication4.SetResult</code></td><td>Ergebnis des Befehls, seit Version 5</td></tr>
+<tr><td><code>IJApplication4.ResultWanted</code></td><td><code>True</code>, wenn das Ergebnis des laufenden Befehls in einer Variablen gespeichert wird</td></tr>
+<tr><td><code>IJApplication5.ReplaceVarsExceptSecrets</code></td><td>Ersetzt Variablen in einem Text, der in eine Datei geschrieben wird, seit Version 5</td></tr>
+</table>
+<p>Rufen Sie <code>SetErrorInfo( Code, Text)</code> auf, bevor <code>ExecuteItem</code> <code>False</code> zurückgibt. Die Werte stehen in <code>%ErrorCode%</code> und <code>%ErrorMessage%</code>. Ohne diesen Aufruf nimmt Make Studio eine allgemeine Meldung. Ältere Versionen haben die Schnittstelle nicht, prüfen Sie es also mit <code>Supports</code>.</p>
+<p>Für Delphi enthält die Unit <code>msPluginErrors.pas</code> die Prozedur <code>SetPluginError</code>, die das prüft, und <code>PluginSafeCallException</code>. Rufen Sie diese in einer überschriebenen Methode <code>SafeCallException</code> Ihrer Befehlsklasse auf, sonst geht die Meldung einer Exception verloren.</p>
+<p>Rufen Sie <code>SetResult( Value)</code> auf, bevor <code>ExecuteItem</code> <code>True</code> zurückgibt. Der Wert ist ein Text, eine Zahl oder ein Wahrheitswert, eine Liste ist ein Text mit einem Eintrag pro Zeile. Beschreiben Sie das Ergebnis mit einer Zeile <code>result=...</code> in der Datei <code>*.commands</code> des Plugins. Für Delphi enthält die Unit <code>msPluginResults.pas</code> die Funktionen <code>SetPluginResult</code> und <code>PluginResultWanted</code>, die in älteren Versionen nichts tun.</p>
+<p><code>ReplaceVarsExceptSecrets( Text)</code> ersetzt keine Variablen mit einem Passwort. Der nächste Aufruf von <code>ExecCmdLine</code> übergibt sie dem Programm als Umgebungsvariablen mit demselben Namen. Verwenden Sie es für Batchdateien und Ähnliches. Für Delphi enthält die Unit <code>msPluginSecrets.pas</code> die Funktion <code>PluginReplaceVars</code>, die auch mit älteren Versionen läuft.</p>
+<h2 id="icommand">ICommand, ICommand2</h2>
+<table>
+<tr><th>Element</th><th>Zweck</th></tr>
+<tr><td><code>EditItem</code></td><td>Zeigt den Dialog mit den Einstellungen, <code>False</code> bei Abbruch</td></tr>
+<tr><td><code>ExecuteItem</code></td><td>Führt den Befehl aus, <code>False</code>, wenn er fehlgeschlagen ist</td></tr>
+<tr><td><code>Caption</code></td><td>Text im Programm</td></tr>
+<tr><td><code>ParamCount</code>, <code>ParamNames</code>, <code>ParamValues</code></td><td>Einstellungen, die mit dem Programm gespeichert werden</td></tr>
+<tr><td><code>SetFilename</code></td><td>Wird aufgerufen, wenn eine Datei hineingezogen wird</td></tr>
+<tr><td><code>ICommand2.OwnerDraw</code></td><td><code>False</code>: Make Studio zeichnet <code>Caption</code> und <code>PreviewText</code>. <code>True</code>: Der Befehl zeichnet selbst, mit <code>MeasureItem</code> und <code>DrawItem</code>.</td></tr>
+<tr><td><code>ICommand2.PreviewText</code></td><td>Weitere Zeilen unter dem Text</td></tr>
+<tr><td><code>ICommand2.Notify</code>, <code>ICommand2.Properties</code></td><td>Reserviert, leere Werte sind erlaubt</td></tr>
+</table>
+<h2 id="icommandcallback">ICommandCallback</h2>
+<table>
+<tr><th>Element</th><th>Zweck</th></tr>
+<tr><td><code>CreateCommand</code></td><td>Erzeugt einen Befehl</td></tr>
+<tr><td><code>GetIdentifier</code></td><td>Eindeutiger Name des Befehls, er steht in der <code>.jmk</code>-Datei. Ändern Sie ihn später nie.</td></tr>
+<tr><td><code>SetCanceled</code></td><td>Wird aufgerufen, wenn der Benutzer das Programm anhält. Lange laufende Befehle sollten das prüfen.</td></tr>
+</table>
+<h2 id="ivars">IVars</h2>
+<table>
+<tr><th>Element</th><th>Zweck</th></tr>
+<tr><td><code>Values</code>, <code>ValuesByIdx</code></td><td>Liest oder schreibt einen Wert</td></tr>
+<tr><td><code>Count</code>, <code>Names</code>, <code>IdxOfVar</code></td><td>Zählt die Variablen auf</td></tr>
+<tr><td><code>AddVar</code>, <code>DeleteVar</code>, <code>VarExists</code></td><td>Legt eine Variable an, löscht sie oder prüft, ob es sie gibt</td></tr>
+<tr><td><code>BaseDataType</code></td><td>Datentyp: 0 = Text, 1 = ja/nein, 2 = ganze Zahl, 3 = Kommazahl, 4 = Objekt</td></tr>
+<tr><td><code>ReplaceVarsInString</code></td><td>Ersetzt <code>%NAME%</code> durch die Werte</td></tr>
+</table>
+</body>
+</html>

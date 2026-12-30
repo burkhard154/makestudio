@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="order" content="10">
+<title>Hauptfenster</title>
+</head>
+<body>
+<h1>Hauptfenster</h1>
+<h2>Bereiche</h2>
+<table>
+<tr><th>Bereich</th><th>Inhalt</th></tr>
+<tr><td>Befehle</td><td>Alle verfügbaren Befehle, nach Kategorien geordnet</td></tr>
+<tr><td>Variablen</td><td>Die Variablen und ihre aktuellen Werte</td></tr>
+<tr><td>Programm</td><td>Die Befehle des Programms. Blöcke wie <code>if</code> oder <code>try</code> sind eingerückt.</td></tr>
+<tr><td>Lesbares Skript</td><td>Das Programm als Text, nur zum Lesen. Die Zeilen der ausgewählten Befehle sind hervorgehoben, ein Klick in den Text wählt den Befehl aus. <b>Ansicht / Lesbares Skript</b> blendet den Bereich ein oder aus.</td></tr>
+<tr><td>Ausgabe</td><td>Das Protokoll. Zeilen mit Schlüsselwörtern wie „error“ sind links aufgelistet. Die Schlüsselwörter lassen sich im Kontextmenü bearbeiten.</td></tr>
+</table>
+<h2>Ein Programm bearbeiten</h2>
+<table>
+<tr><th>Aktion</th><th>Menü</th><th>Taste</th></tr>
+<tr><td>Befehl hinzufügen</td><td>Befehle / Hinzufügen</td><td>Einfg</td></tr>
+<tr><td>Befehl löschen</td><td>Befehle / Löschen</td><td>Entf</td></tr>
+<tr><td>Einstellungen eines Befehls ändern</td><td>Bearbeiten / Eintrag bearbeiten</td><td>F3</td></tr>
+<tr><td>Befehl verschieben</td><td>Befehle / Nach oben, Nach unten</td><td>Strg+Auf, Strg+Ab</td></tr>
+<tr><td>Befehl aus- oder einschalten</td><td>Bearbeiten / Aktiv/inaktiv umschalten</td><td></td></tr>
+<tr><td>Suchen und ersetzen</td><td>Bearbeiten / Ersetzen...</td><td>Strg+H</td></tr>
+<tr><td>Ordner des Programms durch eine Variable ersetzen</td><td>Bearbeiten / Durch ActiveScriptDir ersetzen</td><td>Strg+Y</td></tr>
+<tr><td>Lesbaren Text neben dem Programm zeigen</td><td>Ansicht / Lesbares Skript</td><td>F11</td></tr>
+<tr><td>Programm als Text im alten Format bearbeiten</td><td>Ansicht / Texteditor für den Ablauf</td><td>F12</td></tr>
+<tr><td>Einzelheiten der Befehle ein- oder ausblenden</td><td>Ansicht / Vorschau anzeigen</td><td></td></tr>
+</table>
+<p><b>F1</b> öffnet die Hilfe des ausgewählten Befehls.</p>
+<p>Inaktive Befehle bleiben im Programm, werden aber nicht ausgeführt.</p>
+<h2>Weitere Funktionen</h2>
+<ul>
+<li id="schedule"><b>Extras / Zeitplan...</b> startet Programme zu bestimmten Zeiten, mit der Aufgabenplanung von Windows. Die Liste zeigt den nächsten Start und das Ergebnis des letzten, <b>Protokoll</b> öffnet dessen Protokoll. <b>Zeitplan ist aktiv</b> im Dialog eines Zeitplans schaltet ihn ab, ohne ihn zu entfernen. <b>Bei Fehler...</b> legt fest, was geschieht, wenn ein Programm fehlschlägt: eine Benachrichtigung von Windows oder ein Programm, das zum Beispiel eine Mail verschickt. Dasselbe geht in der <a href="command_line.html#schedule">Befehlszeile</a>.</li>
+<li><b>Extras / Protokollordner öffnen</b> öffnet den Ordner mit den gespeicherten Protokollen.</li>
+<li><b>Extras / Passwörter...</b> zeigt die Namen der gespeicherten Passwörter. Sie können sie hinzufügen, ändern und löschen. Ein gespeichertes Passwort wird nie angezeigt. Siehe <a href="commands.html#secret">Passwort</a>.</li>
+<li><b>Extras / Erweiterungen...</b> installiert, aktualisiert und entfernt <a href="extensions.html#catalog">Erweiterungen aus dem Katalog</a>.</li>
+<li id="aiservices"><b>Extras / KI-Dienste...</b> richtet die KI-Dienste für die Befehle <a href="commands.html#ai">KI fragen und Mit KI auslesen</a> ein. Ohne Dienst wird nichts gesendet. <b>Testen</b> schickt eine kurze Anfrage. Der mit <b>(Vorgabe)</b> markierte Dienst gilt für Programme, die keinen nennen. Der Schlüssel wird nie angezeigt und muss neu eingegeben werden, wenn sich die Adresse ändert. Dasselbe geht in der <a href="command_line.html#ai">Befehlszeile</a>.</li>
+<li id="aiaccess"><b>Extras / KI-Zugriff...</b> zeigt die Skripte, die <a href="command_line.html">KI-Werkzeuge</a> ohne Rückfrage starten dürfen. Wenn Sie eines entfernen, fragt Make Studio wieder. Mit <b>Das ausgewählte Skript als eigenes Werkzeug anbieten</b> finden KI-Werkzeuge das Skript unter seinem eigenen Namen, mit Beschreibung und Eingaben.</li>
+<li id="language"><b>Extras / Sprache</b> wählt die Sprache von Make Studio. <b>Wie in Windows</b> nimmt die Sprache von Windows, wenn es sie gibt, sonst Englisch. Die Änderung gilt nach dem nächsten Start. Programme hängen nicht davon ab: Die Namen der Befehle, Variablen und Eingaben im lesbaren Skript sind immer englisch. <code>ms.exe</code> und Programme, die der <b>Zeitplan</b> startet, schreiben immer englische Meldungen.</li>
+<li>Die Plugins ergänzen das Menü <b>Extras</b> um eigene Einstellungen, zum Beispiel die Vorgabe für die Delphi-Version.</li>
+</ul>
+</body>
+</html>

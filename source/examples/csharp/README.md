@@ -6,7 +6,7 @@ A command with a dialog, a result and an error message.
 dotnet build -c Release
 ```
 
-Copy `bin\Release\jpl.example.csharp.dll` into the program folder of Make Studio and start it again. In a script:
+Copy `bin\Release\jpl.example.csharp.dll` into a folder of its own in `plugins`, below the program folder of Make Studio, and start it again. In a script:
 
 ```
 csharp.count

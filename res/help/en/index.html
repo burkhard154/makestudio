@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="order" content="0">
+<title>Introduction</title>
+</head>
+<body>
+<h1>Introduction</h1>
+<p>Make Studio automates builds, installations and other recurring tasks. A program is a list of commands, for example compile a Delphi package, copy files or run a setup compiler. The commands are executed from top to bottom.</p>
+<p><img src="mainform.png" alt="Main window of Make Studio" width="860"></p>
+<ul>
+<li>The original purpose is the setup of a complete Delphi environment: compile and register packages and set the search paths. The commands are described in the help of the <a href="help:plugins/delphi32">Delphi plugin</a>.</li>
+<li>With <a href="program_control.html">conditions, loops</a> and <a href="error_handling.html">error handling</a> a program can react to different situations.</li>
+<li>The same programs run in the main window and on the <a href="command_line.html">command line</a>.</li>
+<li>All commands apart from the program control come from <a href="help:plugins">plugins</a> and <a href="help:extensions">extensions</a>. You can write your own.</li>
+</ul>
+<h2>Three parts</h2>
+<table>
+<tr><th>Part</th><th>What it is</th></tr>
+<tr><td>Make Studio</td><td>The editor, the command line, and the commands for variables, conditions, loops, errors and other programs</td></tr>
+<tr><td><a href="help:plugins">Plugins</a></td><td>Libraries (DLL) with commands of their own and dialogs, for example for Delphi, ZIP files or Inno Setup. They are in the folder <code>plugins</code> of the program.</td></tr>
+<tr><td><a href="help:extensions">Extensions</a></td><td>Folders with scripts. Every script is a command. You can install them from a catalog or write them yourself, in PowerShell, Python or any other language, see <a href="extensions.html">Extensions</a>.</td></tr>
+</table>
+<p>This help shows the pages of all plugins and extensions which are installed.</p>
+<h2>First steps</h2>
+<p><b>Help / Introduction</b> shows a guide next to the program: your first program, inputs and results, where the commands come from, your own extension, and passwords, schedule and AI. You do the steps yourself, and Make Studio recognizes when one is done. It opens by itself at the first start.</p>
+<ol>
+<li>Create a new program with <b>File / New</b>.</li>
+<li>Double-click a command in the tree on the left or drag it into the program. A dialog with its settings opens. The command is inserted below the selected one, inputs, results and passwords at the beginning. You can also drop files from the Windows Explorer, Make Studio then selects the suitable command.</li>
+<li>Save the program. A <code>.ms</code> file is a readable script, <code>.jmk</code> is the format of earlier versions.</li>
+<li>Start it with <b>Run / Run</b> (F9). The output is shown in the logbook at the bottom.</li>
+</ol>
+<p>Make Studio is open source and released under the MIT License: <a href="https://github.com/burkhard154/makestudio" target="_blank">github.com/burkhard154/makestudio</a>. The changes in each version are listed in <code>history.md</code> there.</p>
+</body>
+</html>

@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Trubus</title>
+</head>
+<body>
+<h1>Trubus</h1>
+<p>Übersetzt ein Programm mit <a href="https://github.com/burkhard154/trubus">Trubus</a> und erzeugt seine Sprachdateien, zum Beispiel bevor das Setup gebaut wird.</p>
+<pre>trubus.build "myprogram.trgroup"
+  strict: true
+  result: LANGUAGES
+message "Open texts: %LANGUAGES.open%"</pre>
+<p>Braucht Trubus mit seinem Befehlszeilenprogramm <code>trubusc.exe</code>. Es wird in den Programmordnern und im <code>PATH</code> gesucht. Für die portable Version geben Sie <code>program: "D:\Trubus\trubusc.exe"</code> an.</p>
+<ul>
+<li>Welche Sprachen und Dienste verwendet werden, steht im Projekt in Trubus. <b>Ein Bau kann Texte an eine KI oder einen Übersetzungsdienst senden, und das kann Geld kosten.</b> Mit <code>readonly: true</code> geschieht das nie.</li>
+<li>Mit <code>strict: true</code> sind offene Texte ein Fehler, sonst werden sie nur gezählt.</li>
+<li>Das Ergebnis ist JSON: <code>open</code>, <code>languages</code> mit <code>project</code>, <code>language</code>, <code>total</code>, <code>new</code>, <code>removed</code>, <code>open</code>, <code>machineTranslated</code> und <code>review</code>, und <code>warnings</code>.</li>
+<li><code>report: "report.json"</code> behält den vollständigen Bericht mit allen offenen Texten.</li>
+<li>Die Schlüssel der Dienste kommen aus den Einstellungen von Trubus. Auf einem Build-Rechner speichern Sie sie mit <code>ms /secret set deepl</code> und verwenden sie mit <code>deeplkey: "deepl"</code>, genauso <code>aikey</code> und <code>azurekey</code>.</li>
+</ul>
+</body>
+</html>

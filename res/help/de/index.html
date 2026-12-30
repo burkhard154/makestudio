@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="order" content="0">
+<title>Einführung</title>
+</head>
+<body>
+<h1>Einführung</h1>
+<p>Make Studio automatisiert Builds, Installationen und andere wiederkehrende Aufgaben. Ein Programm ist eine Liste von Befehlen, zum Beispiel ein Delphi-Package übersetzen, Dateien kopieren oder ein Setup erzeugen. Die Befehle werden von oben nach unten ausgeführt.</p>
+<p><img src="../en/mainform.png" alt="Hauptfenster von Make Studio" width="860"></p>
+<ul>
+<li>Ursprünglich richtet Make Studio eine komplette Delphi-Umgebung ein: Packages übersetzen und registrieren und die Suchpfade setzen. Diese Befehle beschreibt die Hilfe des <a href="help:plugins/delphi32">Delphi-Plugins</a>.</li>
+<li>Mit <a href="program_control.html">Bedingungen, Schleifen</a> und <a href="error_handling.html">Fehlerbehandlung</a> reagiert ein Programm auf verschiedene Situationen.</li>
+<li>Dieselben Programme laufen im Hauptfenster und in der <a href="command_line.html">Befehlszeile</a>.</li>
+<li>Alle Befehle außer der Programmsteuerung kommen aus <a href="help:plugins">Plugins</a> und <a href="help:extensions">Erweiterungen</a>. Sie können eigene schreiben.</li>
+</ul>
+<h2>Drei Teile</h2>
+<table>
+<tr><th>Teil</th><th>Was es ist</th></tr>
+<tr><td>Make Studio</td><td>Der Editor, die Befehlszeile und die Befehle für Variablen, Bedingungen, Schleifen, Fehler und andere Programme</td></tr>
+<tr><td><a href="help:plugins">Plugins</a></td><td>Bibliotheken (DLL) mit eigenen Befehlen und Dialogen, zum Beispiel für Delphi, ZIP-Dateien oder Inno Setup. Sie liegen im Ordner <code>plugins</code> des Programms.</td></tr>
+<tr><td><a href="help:extensions">Erweiterungen</a></td><td>Ordner mit Skripten. Jedes Skript ist ein Befehl. Sie können sie aus einem Katalog installieren oder selbst schreiben, in PowerShell, Python oder jeder anderen Sprache, siehe <a href="extensions.html">Erweiterungen</a>.</td></tr>
+</table>
+<p>Diese Hilfe zeigt die Seiten aller installierten Plugins und Erweiterungen.</p>
+<h2>Erste Schritte</h2>
+<p><b>Hilfe / Einführung</b> zeigt eine Anleitung neben dem Programm: das erste Programm, Eingaben und Ergebnisse, woher die Befehle kommen, eine eigene Erweiterung, dazu Passwörter, Zeitplan und KI. Sie führen die Schritte selbst aus, und Make Studio erkennt, wann einer erledigt ist. Beim ersten Start öffnet sie sich von selbst.</p>
+<ol>
+<li>Legen Sie mit <b>Datei / Neu</b> ein neues Programm an.</li>
+<li>Doppelklicken Sie links im Baum auf einen Befehl oder ziehen Sie ihn ins Programm. Ein Dialog mit seinen Einstellungen öffnet sich. Der Befehl wird unter dem ausgewählten eingefügt, Eingaben, Ergebnisse und Passwörter am Anfang. Sie können auch Dateien aus dem Windows-Explorer hineinziehen, Make Studio wählt dann den passenden Befehl.</li>
+<li>Speichern Sie das Programm. Eine <code>.ms</code>-Datei ist ein lesbares Skript, <code>.jmk</code> ist das Format früherer Versionen.</li>
+<li>Starten Sie es mit <b>Ausführen / Ausführen</b> (F9). Die Ausgabe steht unten im Protokoll.</li>
+</ol>
+<p>Make Studio ist Open Source und steht unter der MIT-Lizenz: <a href="https://github.com/burkhard154/makestudio">github.com/burkhard154/makestudio</a>. Die Änderungen jeder Version stehen dort in <code>history.md</code>.</p>
+</body>
+</html>

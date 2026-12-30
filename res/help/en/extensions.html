@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="order" content="80">
+<title>Extensions</title>
+</head>
+<body>
+<h1>Extensions</h1>
+<p>A folder with programs in the readable format (<code>*.ms</code>) is an extension. Every program is a command: <code>sign.ms</code> in the folder <code>signing</code> is the command <code>signing.sign</code>. The dialog is created from its inputs, passwords and results.</p>
+<h2>Write your own one</h2>
+<p><b>Extra / Extensions... / New extension...</b> creates a folder with a working example and opens its test program. <b>Help / Introduction</b> leads through the steps to your own command. On the command line:</p>
+<pre>ms.exe /extension new signing
+ms.exe signing\test\test.ms
+ms.exe /extension check signing</pre>
+<p>The complete guide is <code>doc/extensions.md</code> in the repository of Make Studio.</p>
+<table>
+<tr><th>In the program of the extension</th><th>Meaning</th></tr>
+<tr><td><a href="commands.html#description">Description</a></td><td>Text in the dialog of the command</td></tr>
+<tr><td><a href="commands.html#input">Input</a></td><td>A setting of the command. The first one is the main value.</td></tr>
+<tr><td><a href="commands.html#secret">Secret</a></td><td>A password. Another stored password can be selected in the dialog.</td></tr>
+<tr><td><a href="commands.html#result">Result</a></td><td>A result. The first one is used by <a href="commands.html#saveresult">Save result</a>.</td></tr>
+</table>
+<p>The program has its own variables, like with <a href="program_control.html#run">Run script</a>. A program whose name begins with <code>_</code> is not a command.</p>
+<p>An extension can have translations, one file per language in its folder <code>lang</code>. Without one, its descriptions are English. It can also bring its own <a href="help_pages.html">help pages</a>.</p>
+<h2>Use one</h2>
+<table>
+<tr><th>Folder of the extension</th><th>What to do</th></tr>
+<tr><td><code>%APPDATA%\MakeStudio\extensions</code></td><td>Copy the folder into it and start Make Studio again. The commands are available in all programs.</td></tr>
+<tr><td>Any other folder</td><td>Add the command <a href="commands.html#use">Use extension</a> at the beginning of the program.</td></tr>
+</table>
+<h2 id="catalog">Install from the catalog</h2>
+<p><b>Extra / Extensions...</b> shows the installed extensions and the ones you can install. Select one and click <b>Install</b>. Its commands are available at once. The same is possible on the <a href="command_line.html#extension">command line</a>, for example <code>ms.exe /extension install csv</code>.</p>
+<ul>
+<li>If you open a program and one of its extensions is missing, Make Studio offers to search for it.</li>
+<li><b>Update</b> replaces an extension by the version of the catalog. If you have changed its files, Make Studio asks first. On the command line you need <code>/force</code>.</li>
+<li>Included extensions and folders you have copied yourself are never changed.</li>
+<li><b>Catalog...</b> selects another catalog, for example the one of your company. This can be an <code>https</code> address or a folder.</li>
+<li>Every package is compared with its checksum in the catalog before it is installed.</li>
+</ul>
+<p>If an extension is missing or incorrect, the program is not started. Incorrect installed extensions are reported in the logbook at the start of Make Studio.</p>
+<p>Some extensions are part of Make Studio, for example for signing, HTTP and GitHub. All installed ones are listed in the part <a href="help:extensions">Extensions</a> of this help.</p>
+<p>An extension can do everything you can do. Only use extensions from sources you trust.</p>
+</body>
+</html>

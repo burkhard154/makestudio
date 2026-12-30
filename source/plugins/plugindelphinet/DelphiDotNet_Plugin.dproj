@@ -55,7 +55,7 @@
         <DCC_DcuOutput>..\..\..\lib</DCC_DcuOutput>
         <DCC_K>false</DCC_K>
         <VerInfo_Locale>1031</VerInfo_Locale>
-        <DCC_ExeOutput>..\..\..\bin</DCC_ExeOutput>
+        <DCC_ExeOutput>..\..\..\bin\plugins\delphidotnet</DCC_ExeOutput>
         <GenDll>true</GenDll>
         <DCC_E>false</DCC_E>
         <VerInfo_Keys>FileVersion=1.0.0.0;ProductVersion=1.0.0.0</VerInfo_Keys>

@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="order" content="80">
+<title>Erweiterungen</title>
+</head>
+<body>
+<h1>Erweiterungen</h1>
+<p>Ein Ordner mit Programmen im lesbaren Format (<code>*.ms</code>) ist eine Erweiterung. Jedes Programm ist ein Befehl: <code>sign.ms</code> im Ordner <code>signing</code> ist der Befehl <code>signing.sign</code>. Der Dialog entsteht aus seinen Eingaben, Passwörtern und Ergebnissen.</p>
+<h2>Eine eigene schreiben</h2>
+<p><b>Extras / Erweiterungen... / Neue Erweiterung...</b> legt einen Ordner mit einem lauffähigen Beispiel an und öffnet dessen Testprogramm. <b>Hilfe / Einführung</b> führt Schritt für Schritt zum eigenen Befehl. In der Befehlszeile geht es so:</p>
+<pre>ms.exe /extension new signing
+ms.exe signing\test\test.ms
+ms.exe /extension check signing</pre>
+<p>Die vollständige Anleitung ist <code>doc/extensions.md</code> im Repository von Make Studio.</p>
+<table>
+<tr><th>Im Programm der Erweiterung</th><th>Bedeutung</th></tr>
+<tr><td><a href="commands.html#description">Beschreibung</a></td><td>Text im Dialog des Befehls</td></tr>
+<tr><td><a href="commands.html#input">Eingabe</a></td><td>Eine Einstellung des Befehls. Die erste ist der Hauptwert.</td></tr>
+<tr><td><a href="commands.html#secret">Passwort</a></td><td>Ein Passwort. Im Dialog kann ein anderes gespeichertes gewählt werden.</td></tr>
+<tr><td><a href="commands.html#result">Ergebnis</a></td><td>Ein Ergebnis. Das erste verwendet <a href="commands.html#saveresult">Ergebnis speichern</a>.</td></tr>
+</table>
+<p>Das Programm hat eigene Variablen, wie bei <a href="program_control.html#run">Skript ausführen</a>. Ein Programm, dessen Name mit <code>_</code> beginnt, ist kein Befehl.</p>
+<p>Eine Erweiterung kann Übersetzungen haben, eine Datei je Sprache in ihrem Ordner <code>lang</code>. Ohne sie sind ihre Beschreibungen englisch. Sie kann auch eigene <a href="help_pages.html">Hilfeseiten</a> mitbringen.</p>
+<h2>Eine verwenden</h2>
+<table>
+<tr><th>Ordner der Erweiterung</th><th>Was zu tun ist</th></tr>
+<tr><td><code>%APPDATA%\MakeStudio\extensions</code></td><td>Kopieren Sie den Ordner hinein und starten Sie Make Studio neu. Die Befehle gibt es in allen Programmen.</td></tr>
+<tr><td>Jeder andere Ordner</td><td>Fügen Sie am Anfang des Programms den Befehl <a href="commands.html#use">Erweiterung verwenden</a> ein.</td></tr>
+</table>
+<h2 id="catalog">Aus dem Katalog installieren</h2>
+<p><b>Extras / Erweiterungen...</b> zeigt die installierten Erweiterungen und die, die Sie installieren können. Wählen Sie eine und klicken Sie auf <b>Installieren</b>. Ihre Befehle sind sofort da. Dasselbe geht in der <a href="command_line.html#extension">Befehlszeile</a>, zum Beispiel mit <code>ms.exe /extension install csv</code>.</p>
+<ul>
+<li>Fehlt beim Öffnen eines Programms eine seiner Erweiterungen, bietet Make Studio an, sie zu suchen.</li>
+<li><b>Aktualisieren</b> ersetzt eine Erweiterung durch die Version aus dem Katalog. Haben Sie ihre Dateien geändert, fragt Make Studio vorher. In der Befehlszeile ist dafür <code>/force</code> nötig.</li>
+<li>Mitgelieferte Erweiterungen und Ordner, die Sie selbst kopiert haben, werden nie geändert.</li>
+<li><b>Katalog...</b> wählt einen anderen Katalog, zum Beispiel den Ihrer Firma. Das kann eine <code>https</code>-Adresse oder ein Ordner sein.</li>
+<li>Jedes Paket wird vor der Installation mit seiner Prüfsumme im Katalog verglichen.</li>
+</ul>
+<p>Fehlt eine Erweiterung oder ist sie fehlerhaft, wird das Programm nicht gestartet. Fehlerhafte installierte Erweiterungen stehen beim Start von Make Studio im Protokoll.</p>
+<p>Einige Erweiterungen gehören zu Make Studio, zum Beispiel für Signieren, HTTP und GitHub. Alle installierten stehen im Teil <a href="help:extensions">Erweiterungen</a> dieser Hilfe.</p>
+<p>Eine Erweiterung kann alles, was Sie können. Verwenden Sie nur Erweiterungen aus Quellen, denen Sie vertrauen.</p>
+</body>
+</html>

@@ -68,7 +68,7 @@ uses
   JvExControls, JvWaitingGradient, JvStatusBar, JvListView, JclFileUtils,
   JvEmbeddedForms, JvDockSupportProc, JvMRUManager, JvAppStorage,
   JvAppRegistryStorage, JvFormPlacement, JvXPCore, JvExExtCtrls, JvControlBar,
-  JvDockTree, mshelp, mshelpmerger, JvToolBar, JvComponentBase,
+  JvDockTree, msHelpPages, JvToolBar, JvComponentBase,
   JclStrings, System.Actions, System.ImageList, msScriptView, msLanguage, msTour;
 
 type
@@ -131,8 +131,8 @@ type
     StatusBar: TJvStatusBar;
     acPasswords: TAction;
     Passwords1: TMenuItem;
-    acPlugins: TAction;
-    Plugins1: TMenuItem;
+    acExtensions: TAction;
+    Extensions1: TMenuItem;
     acAIAccess: TAction;
     AIAccess1: TMenuItem;
     mnLanguage: TMenuItem;
@@ -269,7 +269,7 @@ type
     procedure acSyntaxCheckExecute(Sender: TObject);
     procedure acToggleBreakpointExecute(Sender: TObject);
     procedure acPasswordsExecute(Sender: TObject);
-    procedure acPluginsExecute(Sender: TObject);
+    procedure acExtensionsExecute(Sender: TObject);
     procedure acAIAccessExecute(Sender: TObject);
     procedure acAIServicesExecute(Sender: TObject);
     procedure acCommentExecute(Sender: TObject);
@@ -294,7 +294,6 @@ type
     function LoadProgram(const AFilename: string): Boolean;
     function ExecuteSaveDialog: Boolean;
     procedure StartProgram(AStartIndex: Integer; AHalt: Boolean);
-    procedure CheckHelpSystem;
   protected
 
     // Docking
@@ -302,7 +301,7 @@ type
     procedure ReleaseMainformPanel;
 
     procedure FillMenus;
-    procedure UpdatePlugins;
+    procedure UpdateExtensions;
 
     procedure OnBeforeStartProgram; stdcall;
     procedure OnAfterStopProgram; stdcall;
@@ -346,8 +345,8 @@ uses
   msUtils, msVarListInspect,
   msfrmLogbook, msfrmCommands, msfrmRunListListbox, Contnrs,
   msFrmSelectCommandTypeByExt, msScriptFormat, msAskInputs, msStoreSecret,
-  msSecretList, msPluginList, msApprovalList, msScheduleList, msAiServiceList,
-  msLanguageSettings, msNewPlugin,
+  msSecretList, msExtensionList, msApprovalList, msScheduleList, msAiServiceList,
+  msLanguageSettings, msNewExtension,
   System.Math;
 
 resourcestring
@@ -413,27 +412,6 @@ begin
   FillMenus;
 
   UpdateActionList;
-
-  CheckHelpSystem;
-end;
-
-procedure TFormMain.CheckHelpSystem;
-var
-  path: string;
-  Merger: THelpMerger;
-begin
-  path := Varhandler.GetVar(tvar_HelpPath);
-  Merger := THelpMerger.Create(nil);
-  try
-    Merger.HHPFilename := PathAddSeparator(path) + sHHPFilename;
-    Merger.OutputFile := PathAddSeparator(path) + sCHMFilename;
-    Merger.MainTopicCaption := strhHelpWelcomePage;
-    Merger.DlgExecute;
-  finally
-    Merger.Free;
-  end;
-
-  Helpfile := PathAddSeparator(path) + sCHMFilename;
 end;
 
 procedure TFormMain.CreateScriptView;
@@ -525,14 +503,14 @@ var
 begin
   Result := Programhandler.LoadFromFile(AFilename);
   // a script can need several plugins
-  while not Result and (Programhandler.MissingPlugin <> '') do
+  while not Result and (Programhandler.MissingExtension <> '') do
   begin
     if (MessageDlg(AFilename + sLineBreak + sLineBreak +
-      Programhandler.LoadError + sLineBreak + sLineBreak + stdSearchPlugin,
+      Programhandler.LoadError + sLineBreak + sLineBreak + stdSearchExtension,
       mtError, [mbYes, mbNo], 0) <> mrYes) or
-      not DlgPluginList(Programhandler.MissingPlugin, Created) then
+      not DlgExtensionList(Programhandler.MissingExtension, Created) then
       Exit;
-    UpdatePlugins;
+    UpdateExtensions;
     Result := Programhandler.LoadFromFile(AFilename);
   end;
   if not Result then
@@ -765,7 +743,7 @@ begin
   Caption := stCaption + ' [' + Programhandler.Filename + ']';
   if Programhandler.Modified then
     Caption := Caption + '*';
-  UpdatePlugins;
+  UpdateExtensions;
   UpdateActionList;
 end;
 
@@ -922,13 +900,13 @@ begin
   MessageDlg(stdMainLanguageRestart, mtInformation, [mbOK], 0);
 end;
 
-procedure TFormMain.acPluginsExecute(Sender: TObject);
+procedure TFormMain.acExtensionsExecute(Sender: TObject);
 var
   Created: string;
 begin
-  if DlgPluginList('', Created) then
+  if DlgExtensionList('', Created) then
   begin
-    UpdatePlugins;
+    UpdateExtensions;
     Programhandler.CreateUnknownCommands;
     // the description of a command can have changed
     Programhandler.Refresh;
@@ -937,10 +915,10 @@ begin
   if Created <> '' then
   begin
     if FTour <> nil then
-      FTour.PluginCreated(Created);
+      FTour.ExtensionCreated(Created);
     // the test shows how the new command is used
-    if CheckOpenModified and LoadProgram(PluginTestFile(Created)) then
-      JvMRUManager.Add(PluginTestFile(Created), 0);
+    if CheckOpenModified and LoadProgram(ExtensionTestFile(Created)) then
+      JvMRUManager.Add(ExtensionTestFile(Created), 0);
   end;
 end;
 
@@ -1101,10 +1079,10 @@ begin
 end;
 
 // Shows the commands of the plugins which are used by the program
-procedure TFormMain.UpdatePlugins;
+procedure TFormMain.UpdateExtensions;
 begin
   if Programhandler.ActiveProgram.IsRun or
-    not CommandTypes.ShowPlugins(Programhandler.GetUsedPlugins) then
+    not CommandTypes.ShowExtensions(Programhandler.GetUsedExtensions) then
     Exit;
   FillMenus;
   if FormCommands <> nil then
@@ -1235,7 +1213,7 @@ end;
 procedure TFormMain.UpdateActionList;
 begin
   acStop.Enabled := Programhandler.ActiveProgram.IsRun;
-  acPlugins.Enabled := not Programhandler.IsRun;
+  acExtensions.Enabled := not Programhandler.IsRun;
   acRun.Enabled := Programhandler.ActiveProgram.ActiveProgram.IsPaused or not Programhandler.ActiveProgram.IsRun;
   acDebugNext.Enabled := Programhandler.ActiveProgram.IsPaused or not Programhandler.ActiveProgram.IsRun;
   acDebugCurrent.Enabled := not Programhandler.ActiveProgram.IsRun;
@@ -1375,8 +1353,8 @@ begin
       acRun.Execute;
     taSave:
       acSave.Execute;
-    taPlugins:
-      acPlugins.Execute;
+    taExtensions:
+      acExtensions.Execute;
     taPasswords:
       acPasswords.Execute;
     taSchedule:
@@ -1393,10 +1371,7 @@ end;
 
 procedure TFormMain.acHelpExecute(Sender: TObject);
 begin
-  Application.Helpfile := GetHelpFile;
-  ShellExecute(0, 'open', PChar(Application.Helpfile), nil, nil, SW_NORMAL);
-  // Application.HelpSystem.ShowTableOfContents;
-  // HelpContent(GetHelpFile);
+  OpenHelp('');
 end;
 
 procedure TFormMain.acReplaceExecute(Sender: TObject);

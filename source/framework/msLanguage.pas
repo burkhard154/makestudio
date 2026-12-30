@@ -76,13 +76,28 @@ var
 
 function GetLocaleFolder: string;
 begin
-  Result := ExtractFilePath(ExecutableFilename) + 'locale\';
+  Result := ExtractFilePath(ParamStr(0)) + 'locale\';
+end;
+
+// A plugin can have files of its own next to the DLL. The included ones use the
+// file of Make Studio
+function FindLocaleFolder(const ADomain, ALanguage: string): string;
+var
+  Filename: string;
+begin
+  for Filename in TArray<string>.Create(ExecutableFilename, ParamStr(0)) do
+  begin
+    Result := ExtractFilePath(Filename) + 'locale';
+    if FileExists(Result + '\' + ALanguage + '\LC_MESSAGES\' + ADomain + '.mo')
+    then
+      Exit;
+  end;
+  Result := '';
 end;
 
 function HasLanguage(const ADomain, ALanguage: string): Boolean;
 begin
-  Result := (ALanguage <> '') and FileExists(GetLocaleFolder + ALanguage +
-    '\LC_MESSAGES\' + ADomain + '.mo');
+  Result := (ALanguage <> '') and (FindLocaleFolder(ADomain, ALanguage) <> '');
 end;
 
 // "de-CH" uses the file for "de" if there is none of its own
@@ -118,6 +133,7 @@ begin
     Exit;
 
   UsedDomain := ADomain;
+  bindtextdomain(ADomain, FindLocaleFolder(ADomain, Language));
   textdomain(ADomain);
   UseLanguage(Language);
   AddDomainForResourceString(ADomain);

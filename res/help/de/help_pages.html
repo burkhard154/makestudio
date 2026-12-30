@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="order" content="110">
+<title>Hilfeseiten</title>
+</head>
+<body>
+<h1>Hilfeseiten</h1>
+<p>Jedes Plugin und jede Erweiterung kann eigene Seiten für diese Hilfe mitbringen. Es sind HTML-Dateien in ihrem Ordner:</p>
+<pre>myplugin\help\en\index.html
+myplugin\help\de\index.html</pre>
+<p>Für jede Sprache gibt es einen Ordner mit ihrem Kürzel. Fehlt eine Seite in der Sprache von Make Studio, wird die englische gezeigt. Nichts muss angemeldet oder übersetzt werden: Make Studio sammelt die Seiten bei jedem Öffnen der Hilfe ein.</p>
+<pre>&lt;!DOCTYPE html&gt;
+&lt;html lang="de"&gt;
+&lt;head&gt;
+&lt;meta charset="utf-8"&gt;
+&lt;title&gt;Mein Plugin&lt;/title&gt;
+&lt;/head&gt;
+&lt;body&gt;
+&lt;h1&gt;Mein Plugin&lt;/h1&gt;
+&lt;p&gt;Was es tut und was es braucht.&lt;/p&gt;
+&lt;/body&gt;
+&lt;/html&gt;</pre>
+<ul>
+<li><code>index.html</code> ist die erste Seite, ihr Titel steht im Inhaltsverzeichnis. Weitere Dateien im Ordner stehen darunter, geordnet nach <code>&lt;meta name="order" content="10"&gt;</code> und nach Titel.</li>
+<li>Die Beschreibung der Befehle kommt von selbst auf die erste Seite: bei einem Plugin aus seiner Datei <code>*.commands</code>, bei einer Erweiterung aus den Beschreibungen in ihren Skripten. Sie müssen sie nicht noch einmal schreiben.</li>
+<li>Die Seite bekommt das Aussehen dieser Hilfe. Verwenden Sie Überschriften, Absätze, Listen, Tabellen, <code>&lt;code&gt;</code> und <code>&lt;pre&gt;</code>. Skripte und Formulare werden entfernt.</li>
+<li>Bilder liegen im selben Ordner: <code>&lt;img src="dialog.png" alt="Dialog"&gt;</code>.</li>
+</ul>
+<table>
+<tr><th>Link</th><th>Ziel</th></tr>
+<tr><td><code>details.html#options</code></td><td>Eine andere Seite im selben Ordner und eine Stelle darin, <code>&lt;h2 id="options"&gt;</code></td></tr>
+<tr><td><code>help:makestudio/variables</code></td><td>Eine Seite von Make Studio</td></tr>
+<tr><td><code>help:plugins/zip</code></td><td>Ein anderes Plugin</td></tr>
+<tr><td><code>help:extensions/signing</code></td><td>Eine andere Erweiterung</td></tr>
+<tr><td><code>https://...</code></td><td>Öffnet eine neue Seite im Browser</td></tr>
+</table>
+<p>Ein Plugin öffnet seine Seite mit <code>IJApplication.ShowHelp("plugins/myplugin")</code>.</p>
+</body>
+</html>

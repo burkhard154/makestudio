@@ -4083,11 +4083,11 @@ object FormMain: TFormMain
       Hint = 'Shows the stored passwords'
       OnExecute = acPasswordsExecute
     end
-    object acPlugins: TAction
+    object acExtensions: TAction
       Category = 'Extra'
-      Caption = 'Plugins...'
-      Hint = 'Installs, updates and removes plugins'
-      OnExecute = acPluginsExecute
+      Caption = 'Extensions...'
+      Hint = 'Installs, updates and removes extensions'
+      OnExecute = acExtensionsExecute
     end
     object acAIAccess: TAction
       Category = 'Extra'
@@ -4354,8 +4354,8 @@ object FormMain: TFormMain
       object Passwords1: TMenuItem
         Action = acPasswords
       end
-      object Plugins1: TMenuItem
-        Action = acPlugins
+      object Extensions1: TMenuItem
+        Action = acExtensions
       end
       object AIServices1: TMenuItem
         Action = acAIServices

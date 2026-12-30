@@ -14,7 +14,7 @@ interface
 uses
   System.SysUtils, msProgram, msInputs;
 
-// Checked inputs, results and secrets of a file, without plugins
+// Checked inputs, results and secrets of a file, without extensions
 function ReadInputs(const AFilename: string): TArray<TInputDescription>;
 // The same as JSON
 function DescribeScript(const AFilename: string): string;
@@ -307,8 +307,8 @@ begin
       if Command <> '' then
         Item.AddPair('command', Command);
       Item.AddPair('message', AProgram.LastError.Message);
-      if AProgram.MissingPlugin <> '' then
-        Item.AddPair('missing_plugin', AProgram.MissingPlugin);
+      if AProgram.MissingExtension <> '' then
+        Item.AddPair('missing_extension', AProgram.MissingExtension);
     end;
     Result := JsonText(Root);
   finally

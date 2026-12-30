@@ -109,7 +109,7 @@ implementation
 
 uses
   Classes, ComServ, Forms, msGlobals, msMain, msProgram,
-  msUtils, msResources, msVarHandler, mshelp, msCommandResult, msErrorHandling, msSecrets,
+  msUtils, msResources, msVarHandler, msHelpPages, msCommandResult, msErrorHandling, msSecrets,
   msFrmSelectCommandTypeByExt, msLanguage;
 
 resourcestring
@@ -340,10 +340,7 @@ end;
 
 procedure TJApplication.ShowHelp(const Topic: WideString);
 begin
-  if Topic = '' then
-    HelpContent(GetHelpFile)
-  else
-    HelpKeyword(GetHelpFile, Topic);
+  OpenHelp(Topic);
 end;
 
 procedure TJApplication.SetStatus(const Text: WideString);

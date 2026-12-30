@@ -1,11 +1,11 @@
 # Tests of the e-mail plugin with a mail server on this computer
-#   .\run.ps1 [-Ms <path of ms.exe>]   (email_plugin.jpl must be in the same folder)
+#   .\run.ps1 [-Ms <path of ms.exe>]   (with the folder "plugins")
 # The plugin has one setting per user, so the tests do not run if it is in use.
 param([string]$Ms = "$PSScriptRoot\..\..\..\bin\ms.exe")
 
 $Ms = (Resolve-Path $Ms).Path
 $key = 'HKCU:\Software\optimeas\makestudio\plugins\email'
-if (-not (Test-Path (Join-Path (Split-Path $Ms) 'email_plugin.jpl'))) { throw 'email_plugin.jpl is missing' }
+if (-not (Test-Path (Join-Path (Split-Path $Ms) 'plugins\email\email_plugin.jpl'))) { throw 'email_plugin.jpl is missing' }
 if ((Test-Path $key) -or ((& $Ms /secret list) -contains 'email-plugin')) { throw 'The e-mail plugin is in use on this computer' }
 
 $listener = [Net.Sockets.TcpListener]::new([Net.IPAddress]::Loopback, 0)

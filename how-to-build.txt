@@ -1,27 +1,32 @@
-Building is should run from Delphi XE5...Tokyo 10.3
-Lower Delphi Versions are not tested.
+How to build Make Studio
+========================
 
-First synchronize this repo.
+You need Delphi 12 or 13 with the platform Windows 64-bit, the JEDI Code Library
+and the JEDI Visual Component Library (JCL, JVCL), and SynEdit from TurboPack.
+The other third-party sources are submodules:
 
-Take care, that all third party components and toos are installed for your favorite development environment!
-See https://github.com/burkhard154/makestudio/tree/master/thirdparty 
+  git submodule update --init
 
-Settings for Namespaces (Tools-Options)
-System;Xml;Data;Datasnap;Web;Soap;Winapi;Vcl;System.Win;Vcl.Imaging
+The folder "bin" is only created by the build and is not part of the repository.
+It is a complete image of the program: start it there, copy it to a stick, or
+pack it. The setup contains exactly these files.
 
-A. Build from Source
+A. In Delphi
 
-  1. Open MakeStudioGroup.groupproj from ..\makestudio\trunk\source\framework
-  2. Compile All
-  3. Generate makestudio.dll assembly: 
-      "<DOTNETBINPATH>\tlbimp" <makestuditrunk>\source\framework\makestudio.tlb /transform:dispret /verbose /namespace:makestudio
-  4. Copy makestudio.dll to <makestuditrunk>\bin
-  5. Run <makestuditrunk>\setup\makestudio.iss with Inno Setup to create the setup
+  1. Open source\framework\MakeStudioGroup.groupproj
+  2. Build all projects. After makestudio.dproj, setup\assemble.cmd copies
+     everything into "bin" that is not compiled.
 
+B. With Make Studio
 
-B. Build with MakeStudio
+  setup\build.cmd                    program, setup and ZIP file in setup\output
+  setup\build.cmd VERSION=5.0.1.0    the same with a new version number
+  setup\build.cmd DELPHI=13          with another version of Delphi
 
-  1. Install the latest MakeStudio version from https://github.com/burkhard154/makestudio
-  2. Open <makestudio>\setup\build.jmk and select your Delphi Version
-  2. Run <makestudio>\setup\build.jmk
-  4. You will find your setup in <makestuditrunk>\setup\output 
+  This runs setup\build.ms with the ms.exe in "bin". If there is none yet, build
+  the projects in Delphi first, or set MAKESTUDIO to the folder of an installed
+  version 5. The setup needs Inno Setup 6 or 7. makestudio.dll, the interfaces
+  for plugins in .NET, needs tlbimp.exe from the Windows SDK.
+
+Tests are in source\test, each folder describes how it is started. The texts in
+other languages are described in localize\README.md.

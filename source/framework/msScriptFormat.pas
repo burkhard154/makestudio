@@ -36,10 +36,10 @@ type
     property Line: Integer read FLine; // starting with 1
   end;
 
-  // A command needs a plugin which is not installed
-  EMissingPlugin = class(EScriptError)
+  // A command needs an extension which is not installed
+  EMissingExtension = class(EScriptError)
   public
-    PluginName: string;
+    ExtensionName: string;
   end;
 
   TScriptParam = record
@@ -68,20 +68,20 @@ type
     property Params: TList<TScriptParam> read FParams;
   end;
 
-  TPluginFolder = class;
+  TExtensionFolder = class;
 
   TScriptProgram = class(TObjectList<TScriptCommand>)
   private
-    FUsed: TArray<TPluginFolder>;
-    procedure ReadText(const AUsed: TArray<TPluginFolder>; AHeadOnly: Boolean;
+    FUsed: TArray<TExtensionFolder>;
+    procedure ReadText(const AUsed: TArray<TExtensionFolder>; AHeadOnly: Boolean;
       const AText, ABaseDir: string);
   public
-    // Adds the plugin of the command "use". Raises an exception if there is none
-    procedure UsePlugin(const AFolder: string);
+    // Adds the extension of the command "use". Raises an exception if there is none
+    procedure UseExtension(const AFolder: string);
     // Only the commands which describe the script, up to the first other one
     procedure ReadHead(const AText, ABaseDir: string);
-    // Plugins which are named in the script
-    property Used: TArray<TPluginFolder> read FUsed;
+    // Extensions which are named in the script
+    property Used: TArray<TExtensionFolder> read FUsed;
     procedure ReadOld(ALines: TStrings);
     procedure WriteOld(ALines: TStrings);
     // ABaseDir: folder of the script, start of relative paths
@@ -139,12 +139,12 @@ type
     // AOnlyHelp: explanations of commands which exist already
     procedure LoadFromStrings(ALines: TStrings; const ASource: string;
       AOnlyHelp: Boolean = False);
-    procedure LoadFromFolder(const AFolder: string);
+    procedure LoadFromPlugins;
     function Find(const AName: string): TCommandDescription;
   end;
 
-  // A folder with scripts, each one is a command. See msPluginFolders
-  TPluginFolder = class
+  // A folder with scripts, each one is a command. See msExtensions
+  TExtensionFolder = class
   private
     FCommands: TCommandDescriptions;
     FErrors: TStringList;
@@ -162,28 +162,30 @@ const
   IdUse = 'command.use';
   IdDescription = 'command.description';
   // is followed by the names of the folder and of the script
-  PluginPrefix = 'plugin.';
+  ExtensionPrefix = 'extension.';
   // default value of parameters which are left out if they are not given
   NotGiven = #0;
 
 var
-  // Are set by msPluginFolders, this unit does not know the inputs of a script
-  OnLoadPluginFolder: function(const AFolder: string): TPluginFolder = nil;
-  OnGetInstalledPlugins: function: TArray<TPluginFolder> = nil;
+  // Are set by msExtensions, this unit does not know the inputs of a script
+  OnLoadExtensionFolder: function(const AFolder: string): TExtensionFolder = nil;
+  OnGetInstalledExtensions: function: TArray<TExtensionFolder> = nil;
 
-function IsPluginCommand(const AIdentifier: string): Boolean;
-// The plugins of the script (AUsed) have priority over the installed ones.
+function IsExtensionCommand(const AIdentifier: string): Boolean;
+// The extensions of the script (AUsed) have priority over the installed ones.
 // AName: with or without the prefix. nil = not found
-function FindPluginFolder(const AUsed: TArray<TPluginFolder>;
-  const AName: string): TPluginFolder;
-function FindPluginCommand(const AUsed: TArray<TPluginFolder>;
+function FindExtensionFolder(const AUsed: TArray<TExtensionFolder>;
+  const AName: string): TExtensionFolder;
+function FindExtensionCommand(const AUsed: TArray<TExtensionFolder>;
   const AName: string): TCommandDescription;
-// Why the command was not found, empty if it does not look like a plugin
-function MissingPluginText(const AUsed: TArray<TPluginFolder>;
+// Why the command was not found, empty if it does not look like an extension
+function MissingExtensionText(const AUsed: TArray<TExtensionFolder>;
   const AName: string): string;
 
-// Built-in descriptions and all *.commands files next to the program
+// Built-in descriptions and the *.commands files of the plugins
 function ScriptDescriptions: TCommandDescriptions;
+// Only the commands of Make Studio itself
+procedure LoadBuiltInDescriptions(AList: TCommandDescriptions);
 
 function IsScriptFilename(const AFilename: string): Boolean;
 function IsScriptText(ALines: TStrings): Boolean;
@@ -201,7 +203,7 @@ function CommandResultText(AProgram: TScriptProgram; ACommand: TScriptCommand;
 // Loads both formats
 // AUsed: only for the new format, as if the script would use them
 procedure LoadScriptFile(AProgram: TScriptProgram; const AFilename: string;
-  const AUsed: TArray<TPluginFolder> = nil);
+  const AUsed: TArray<TExtensionFolder> = nil);
 // Only the new format, see TScriptProgram.ReadHead
 procedure LoadScriptHead(AProgram: TScriptProgram; const AFilename: string);
 procedure SaveScriptText(const AText, AFilename: string);
@@ -232,7 +234,7 @@ resourcestring
   stdScriptErrNoCommand = '"%s:" does not belong to a command';
   stdScriptErrParam = 'Unknown parameter "%s" of the command "%s"';
   stdScriptErrTwice = 'The parameter "%s" is given twice';
-  stdScriptErrUsedTwice = 'The plugin "%s" is already used';
+  stdScriptErrUsedTwice = 'The extension "%s" is already used';
   stdScriptErrNoMain = 'The command "%s" has no main value';
   stdScriptErrNumber = 'A whole number is expected instead of "%s"';
   stdScriptErrBool = '"true" or "false" is expected instead of "%s"';
@@ -257,15 +259,15 @@ resourcestring
     'The command "%s" contains line breaks, the old format does not support them';
   stdScriptErrDescription = '%s, line %d: %s';
   stdScriptErrExists = 'The file "%s" already exists';
-  stdScriptErrNoPlugin = 'Plugin "%s" is not installed (command "%s"). ' +
-    'Available ones: Extra / Plugins or "ms /plugin search"';
-  stdScriptErrNoPluginCommand = 'The plugin "%s" has no command "%s"';
+  stdScriptErrNoExtension = 'The plugin or extension "%s" is not installed ' +
+    '(command "%s"). Extensions: Extra / Extensions or "ms /extension search"';
+  stdScriptErrNoExtensionCommand = 'The extension "%s" has no command "%s"';
   stdScriptErrUseVariable = 'Variables are not possible here: %s';
 
 implementation
 
 uses
-  System.StrUtils, System.Math, msCommandHelp;
+  System.StrUtils, System.Math, msCommandHelp, msProgramFolders;
 
 const
   OldVersionLine = '{796D9287-1850-46A8-9C28-24E627FBC446} Version=3';
@@ -459,7 +461,7 @@ type
     FHeadOnly: Boolean;
     FIsFinished: Boolean; // the head is complete
     procedure Error(const AMessage: string);
-    procedure MissingPlugin(const AName: string);
+    procedure MissingExtension(const AName: string);
     function Rest: string;
     procedure SkipSpaces;
     function AtEnd: Boolean;
@@ -949,23 +951,19 @@ begin
   end;
 end;
 
-procedure TCommandDescriptions.LoadFromFolder(const AFolder: string);
+procedure TCommandDescriptions.LoadFromPlugins;
 var
-  SR: TSearchRec;
   Lines: TStringList;
-  Path: string;
+  Filename: string;
 begin
-  Path := IncludeTrailingPathDelimiter(AFolder);
-  if FindFirst(Path + '*.commands', faAnyFile, SR) <> 0 then
-    Exit;
   Lines := TStringList.Create;
   try
-    repeat
-      Lines.LoadFromFile(Path + SR.Name, TEncoding.UTF8);
-      LoadFromStrings(Lines, SR.Name);
-    until FindNext(SR) <> 0;
+    for Filename in FindPluginFiles('*.commands') do
+    begin
+      Lines.LoadFromFile(Filename, TEncoding.UTF8);
+      LoadFromStrings(Lines, ExtractFileName(Filename));
+    end;
   finally
-    FindClose(SR);
     Lines.Free;
   end;
 end;
@@ -980,117 +978,123 @@ begin
   Result := nil;
 end;
 
-function ScriptDescriptions: TCommandDescriptions;
+procedure LoadBuiltInDescriptions(AList: TCommandDescriptions);
 var
   Lines: TStringList;
+begin
+  Lines := TStringList.Create;
+  try
+    Lines.Text := BuiltInDescriptions;
+    AList.LoadFromStrings(Lines, 'internal');
+    Lines.Text := BuiltInHelp;
+    AList.LoadFromStrings(Lines, 'internal help', True);
+  finally
+    Lines.Free;
+  end;
+end;
+
+function ScriptDescriptions: TCommandDescriptions;
+var
   New: TCommandDescriptions;
 begin
   if FDescriptions = nil then
   begin
     New := TCommandDescriptions.Create;
-    Lines := TStringList.Create;
     try
-      try
-        Lines.Text := BuiltInDescriptions;
-        New.LoadFromStrings(Lines, 'internal');
-        Lines.Text := BuiltInHelp;
-        New.LoadFromStrings(Lines, 'internal help', True);
-        New.LoadFromFolder(ExtractFilePath(ParamStr(0)));
-      except
-        New.Free;
-        raise;
-      end;
-    finally
-      Lines.Free;
+      LoadBuiltInDescriptions(New);
+      New.LoadFromPlugins;
+    except
+      New.Free;
+      raise;
     end;
     FDescriptions := New;
   end;
   Result := FDescriptions;
 end;
 
-{ TPluginFolder }
+{ TExtensionFolder }
 
-constructor TPluginFolder.Create;
+constructor TExtensionFolder.Create;
 begin
   inherited Create;
   FCommands := TCommandDescriptions.Create;
   FErrors := TStringList.Create;
 end;
 
-destructor TPluginFolder.Destroy;
+destructor TExtensionFolder.Destroy;
 begin
   FErrors.Free;
   FCommands.Free;
   inherited Destroy;
 end;
 
-function IsPluginCommand(const AIdentifier: string): Boolean;
+function IsExtensionCommand(const AIdentifier: string): Boolean;
 begin
-  // a folder can be called "plugin" too, then its commands have one dot
-  Result := StartsText(PluginPrefix, AIdentifier) and
-    (Pos('.', AIdentifier, Length(PluginPrefix) + 1) > 0);
+  // a folder can be called "extension" too, then its commands have one dot
+  Result := StartsText(ExtensionPrefix, AIdentifier) and
+    (Pos('.', AIdentifier, Length(ExtensionPrefix) + 1) > 0);
 end;
 
 // Names of the folder and of the script, False if there is no dot
-function SplitPluginName(const AName: string; out AFolder, ACommand: string)
+function SplitExtensionName(const AName: string; out AFolder, ACommand: string)
   : Boolean;
 var
   S: string;
   P: Integer;
 begin
   S := AName;
-  if IsPluginCommand(S) then
-    Delete(S, 1, Length(PluginPrefix));
+  if IsExtensionCommand(S) then
+    Delete(S, 1, Length(ExtensionPrefix));
   P := Pos('.', S);
   Result := P > 1;
   AFolder := Copy(S, 1, P - 1);
   ACommand := Copy(S, P + 1);
 end;
 
-function FindPluginFolder(const AUsed: TArray<TPluginFolder>;
-  const AName: string): TPluginFolder;
+function FindExtensionFolder(const AUsed: TArray<TExtensionFolder>;
+  const AName: string): TExtensionFolder;
 var
   Folder, Command: string;
 begin
-  if not SplitPluginName(AName, Folder, Command) then
+  if not SplitExtensionName(AName, Folder, Command) then
     Exit(nil);
   for Result in AUsed do
     if SameText(Result.Name, Folder) then
       Exit;
-  if Assigned(OnGetInstalledPlugins) then
-    for Result in OnGetInstalledPlugins do
+  if Assigned(OnGetInstalledExtensions) then
+    for Result in OnGetInstalledExtensions do
       if SameText(Result.Name, Folder) then
         Exit;
   Result := nil;
 end;
 
-function FindPluginCommand(const AUsed: TArray<TPluginFolder>;
+function FindExtensionCommand(const AUsed: TArray<TExtensionFolder>;
   const AName: string): TCommandDescription;
 var
-  Plugin: TPluginFolder;
+  Extension: TExtensionFolder;
   Folder, Command: string;
 begin
   Result := nil;
-  Plugin := FindPluginFolder(AUsed, AName);
-  if (Plugin <> nil) and SplitPluginName(AName, Folder, Command) then
-    Result := Plugin.Commands.Find(Folder + '.' + Command);
+  Extension := FindExtensionFolder(AUsed, AName);
+  if (Extension <> nil) and SplitExtensionName(AName, Folder, Command) then
+    Result := Extension.Commands.Find(Folder + '.' + Command);
 end;
 
-function MissingPluginText(const AUsed: TArray<TPluginFolder>;
+function MissingExtensionText(const AUsed: TArray<TExtensionFolder>;
   const AName: string): string;
 var
-  Plugin: TPluginFolder;
+  Extension: TExtensionFolder;
   Folder, Command: string;
 begin
-  if not SplitPluginName(AName, Folder, Command) then
+  if not SplitExtensionName(AName, Folder, Command) then
     Exit('');
-  Plugin := FindPluginFolder(AUsed, AName);
-  if Plugin = nil then
-    Result := Format(stdScriptErrNoPlugin, [Folder, Folder + '.' + Command])
-  else if Plugin.Errors.IndexOfName(Command) >= 0 then
-    Result := Plugin.Errors.Values[Command]
+  Extension := FindExtensionFolder(AUsed, AName);
+  if Extension = nil then
+    Result := Format(stdScriptErrNoExtension, [Folder, Folder + '.' + Command])
+  else if Extension.Errors.IndexOfName(Command) >= 0 then
+    Result := Extension.Errors.Values[Command]
   else
-    Result := Format(stdScriptErrNoPluginCommand, [Folder, Command]);
+    Result := Format(stdScriptErrNoExtensionCommand, [Folder, Command]);
 end;
 
 { Values of a described command }
@@ -1324,35 +1328,35 @@ begin
   end;
 end;
 
-{ TScriptProgram: plugins }
+{ TScriptProgram: extensions }
 
-procedure TScriptProgram.UsePlugin(const AFolder: string);
+procedure TScriptProgram.UseExtension(const AFolder: string);
 var
-  Plugin, Other: TPluginFolder;
+  Extension, Other: TExtensionFolder;
 begin
-  if not Assigned(OnLoadPluginFolder) then
+  if not Assigned(OnLoadExtensionFolder) then
     Exit;
   if AFolder.Contains('%') then
     raise EScriptError.CreateFmt(stdScriptErrUseVariable, [AFolder]);
-  Plugin := OnLoadPluginFolder(AFolder);
+  Extension := OnLoadExtensionFolder(AFolder);
   for Other in FUsed do
-    if SameText(Other.Name, Plugin.Name) then
-      raise EScriptError.CreateFmt(stdScriptErrUsedTwice, [Plugin.Name]);
-  FUsed := FUsed + [Plugin];
+    if SameText(Other.Name, Extension.Name) then
+      raise EScriptError.CreateFmt(stdScriptErrUsedTwice, [Extension.Name]);
+  FUsed := FUsed + [Extension];
 end;
 
 // Descriptions which can fit to the command
 function PossibleDescriptions(AProgram: TScriptProgram;
   ACommand: TScriptCommand): TArray<TCommandDescription>;
 var
-  Plugin: TCommandDescription;
+  Extension: TCommandDescription;
 begin
-  if not IsPluginCommand(ACommand.Identifier) then
+  if not IsExtensionCommand(ACommand.Identifier) then
     Exit(ScriptDescriptions.ToArray);
   Result := nil;
-  Plugin := FindPluginCommand(AProgram.Used, ACommand.Identifier);
-  if Plugin <> nil then
-    Result := [Plugin];
+  Extension := FindExtensionCommand(AProgram.Used, ACommand.Identifier);
+  if Extension <> nil then
+    Result := [Extension];
 end;
 
 { TScriptProgram: old format }
@@ -1425,12 +1429,12 @@ begin
     Names.Free;
   end;
 
-  // without the plugin its commands keep their original names
+  // without the extension its commands keep their original names
   for Command in Self do
     if SameText(Command.Identifier, IdUse) and not Command.Disabled and
       Command.FindParam('Filename', Folder) then
       try
-        UsePlugin(Folder);
+        UseExtension(Folder);
       except
         on Exception do
           ;
@@ -1462,7 +1466,7 @@ end;
 
 { TScriptProgram: new format }
 
-procedure TScriptProgram.ReadText(const AUsed: TArray<TPluginFolder>;
+procedure TScriptProgram.ReadText(const AUsed: TArray<TExtensionFolder>;
   AHeadOnly: Boolean; const AText, ABaseDir: string);
 var
   Reader: TScriptReader;
@@ -1824,9 +1828,9 @@ begin
   Result := True;
 end;
 
-// APlugin: only if the parameters have the names of a script
+// AExtension: only if the parameters have the names of a script
 function WriteOriginal(ACommand: TScriptCommand;
-  APlugin: TCommandDescription = nil): string;
+  AExtension: TCommandDescription = nil): string;
 const
   Settings: array [0 .. 2] of string = ('caption', 'on-error', 'result');
 
@@ -1846,10 +1850,10 @@ begin
   for P in ACommand.Params do
   begin
     Result := Result + #10'  ' + NameText(P.Name) + ': ';
-    // without the plugin nobody knew that these were no texts
-    if (APlugin <> nil) and (APlugin.IndexOf(P.Name) >= 0) and
+    // without the extension nobody knew that these were no texts
+    if (AExtension <> nil) and (AExtension.IndexOf(P.Name) >= 0) and
       (IsName(P.Value) or IsInteger(P.Value)) and
-      (APlugin.Params[APlugin.IndexOf(P.Name)].Kind in [pkBool, pkInt, pkName,
+      (AExtension.Params[AExtension.IndexOf(P.Name)].Kind in [pkBool, pkInt, pkName,
       pkSimple]) then
       Result := Result + P.Value
     else
@@ -1891,24 +1895,24 @@ var
     end;
   end;
 
-  // The script was read before the plugin was installed, so the parameters
+  // The script was read before the extension was installed, so the parameters
   // still have the names of the script
   function ReadLater(out AText: string): Boolean;
   var
-    Plugin: TCommandDescription;
+    Extension: TCommandDescription;
     P: TScriptParam;
   begin
     // it does not have the prefix either
-    Plugin := FindPluginCommand(AProgram.Used, ACommand.Identifier);
-    Result := Plugin <> nil;
+    Extension := FindExtensionCommand(AProgram.Used, ACommand.Identifier);
+    Result := Extension <> nil;
     if Result then
       for P in ACommand.Params do
-        Result := Result and (Plugin.IndexOfOriginal(P.Name) < 0);
+        Result := Result and (Extension.IndexOfOriginal(P.Name) < 0);
     if Result then
     begin
-      AText := Prefix + WriteOriginal(ACommand, Plugin);
+      AText := Prefix + WriteOriginal(ACommand, Extension);
       Result := Check(nil, AText, True);
-      // not correct for the plugin, for example a result it does not have
+      // not correct for the extension, for example a result it does not have
       if not Result then
         raise EScriptError.CreateLine(ACommand.Line, Reason);
     end;
@@ -1931,11 +1935,11 @@ begin
   Result := Prefix + WriteOriginal(ACommand);
   if not Check(nil, Result) and not ReadLater(Result) then
   begin
-    // the plugin is not installed or has changed
-    if IsPluginCommand(ACommand.Identifier) and
-      (FindPluginCommand(AProgram.Used, ACommand.Identifier) = nil) then
+    // the extension is not installed or has changed
+    if IsExtensionCommand(ACommand.Identifier) and
+      (FindExtensionCommand(AProgram.Used, ACommand.Identifier) = nil) then
       raise EScriptError.CreateLine(ACommand.Line,
-        MissingPluginText(AProgram.Used, ACommand.Identifier));
+        MissingExtensionText(AProgram.Used, ACommand.Identifier));
     raise EScriptError.CreateLine(ACommand.Line, Format(stdScriptErrWrite,
       [ACommand.Identifier]));
   end;
@@ -2013,15 +2017,15 @@ begin
     FBaseDir := ExpandFileName(ABaseDir);
 end;
 
-procedure TScriptReader.MissingPlugin(const AName: string);
+procedure TScriptReader.MissingExtension(const AName: string);
 var
-  E: EMissingPlugin;
+  E: EMissingExtension;
 begin
-  if FindPluginFolder(FProgram.Used, AName) <> nil then
-    Error(MissingPluginText(FProgram.Used, AName));
-  E := EMissingPlugin.CreateLine(FLine + 1, MissingPluginText(FProgram.Used,
+  if FindExtensionFolder(FProgram.Used, AName) <> nil then
+    Error(MissingExtensionText(FProgram.Used, AName));
+  E := EMissingExtension.CreateLine(FLine + 1, MissingExtensionText(FProgram.Used,
     AName));
-  E.PluginName := AName.Split(['.'])[0];
+  E.ExtensionName := AName.Split(['.'])[0];
   raise E;
 end;
 
@@ -2382,11 +2386,11 @@ begin
       if not FIsSet[I] then
         FValues[I] := DefaultValue(FDescription, FValues, I, False);
     BuildParams(FDescription, FValues, FCurrent);
-    // the following commands can be part of this plugin
+    // the following commands can be part of this extension
     if SameText(FDescription.Identifier, IdUse) and not FHeadOnly and
       not FCurrent.Disabled and FCurrent.FindParam('Filename', Folder) then
       try
-        FProgram.UsePlugin(Folder);
+        FProgram.UseExtension(Folder);
       except
         on E: Exception do
           raise EScriptError.CreateLine(FCurrent.Line, E.Message);
@@ -2781,7 +2785,7 @@ begin
       Exit;
     end;
     if not IsQuoted and (Description = nil) then
-      Description := FindPluginCommand(FProgram.Used, Name);
+      Description := FindExtensionCommand(FProgram.Used, Name);
     // these are only values of "set"
     if (Description <> nil) and MatchStr(Description.Name,
       [CmdNow, CmdFileVersion]) then
@@ -2794,7 +2798,7 @@ begin
       FCurrent.Identifier := Name;
       // only commands with a description have a main value
       if not IsQuoted and Name.Contains('.') and HasMainValue then
-        MissingPlugin(Name);
+        MissingExtension(Name);
     end
     else if MatchText(Description.Identifier, [IdIf, IdWhile]) then
       ReadCondition
@@ -2934,7 +2938,7 @@ begin
 end;
 
 procedure LoadScriptFile(AProgram: TScriptProgram; const AFilename: string;
-  const AUsed: TArray<TPluginFolder>);
+  const AUsed: TArray<TExtensionFolder>);
 var
   Lines: TStringList;
 begin

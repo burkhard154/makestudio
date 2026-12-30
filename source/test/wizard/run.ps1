@@ -3,6 +3,7 @@
 # Needs Delphi and the .NET SDK. wizardtest.dpr must be built for 64 bit before.
 param([Parameter(Mandatory)][string]$Test, [Parameter(Mandatory)][string]$Ms, [string]$Bds = '23.0')
 
+foreach ($file in $Test, $Ms) { if (-not (Test-Path $file)) { throw "There is no $file" } }
 $env:DOTNET_NOLOGO = '1'; $env:DOTNET_GENERATE_ASPNET_CERTIFICATE = 'false'
 $delphi = "${env:ProgramFiles(x86)}\Embarcadero\Studio\$Bds"
 $temp = Join-Path ([IO.Path]::GetTempPath()) "MakeStudioWizard$PID"
@@ -12,7 +13,8 @@ function Check($name, $ok) {
 }
 
 try {
-  $null = mkdir "$temp\bin"
+  $target = "$temp\bin\plugins\test"
+  $null = mkdir $target
   Copy-Item $Ms "$temp\bin\ms.exe"
   $out = (& $Test $temp 2>&1) -join "`n"
   Check 'create' ($LASTEXITCODE -eq 0)
@@ -25,7 +27,7 @@ try {
   $builds = foreach ($name in 'dfull', 'dsmall', 'cfull', 'csmall') {
     $program, $arguments = if ($name[0] -eq 'd') {
       "$delphi\bin\dcc64.exe"
-      "--no-config -B -Q -NSSystem;Winapi;System.Win;Vcl -N0. -E..\bin `"-U$delphi\lib\win64\release`" ${name}plugin.dpr"
+      "--no-config -B -Q -NSSystem;Winapi;System.Win;Vcl -N0. -E..\bin\plugins\test `"-U$delphi\lib\win64\release`" ${name}plugin.dpr"
     } else { 'dotnet'; 'build -c Release -v q -o out' }
     $p = Start-Process $program $arguments -WorkingDirectory "$temp\$name" -NoNewWindow -PassThru -RedirectStandardOutput "$temp\$name.txt" -RedirectStandardError "$temp\$name.err"
     $null = $p.Handle # otherwise the exit code is not available
@@ -35,7 +37,7 @@ try {
     $b.Process.WaitForExit()
     $out = Get-Content "$temp\$($b.Name).txt" -Raw
     Check "$($b.Name) build" ($b.Process.ExitCode -eq 0)
-    if ($b.Name[0] -eq 'c') { Copy-Item "$temp\$($b.Name)\out\jpl.plugin.*.dll" "$temp\bin" -ErrorAction Ignore }
+    if ($b.Name[0] -eq 'c') { Copy-Item "$temp\$($b.Name)\out\jpl.plugin.*.dll" $target -ErrorAction Ignore }
   }
 
   $out = (& "$temp\bin\ms.exe" "$PSScriptRoot\wizard.ms" /result "$temp\result.json" 2>&1) -join "`n"
@@ -70,13 +72,13 @@ try {
   $out = (& "$temp\bin\ms.exe" /plugin commands missing 2>&1) -join "`n"
   Check 'draft of a missing plugin' ($LASTEXITCODE -eq 1 -and $out -match 'dfullplugin.jpl')
   foreach ($draft in $drafts) {
-    (Get-Content $draft) -replace '^;(help|result=|example=)', '$1' | Set-Content "$temp\bin\$(Split-Path $draft -Leaf)" -Encoding utf8
+    (Get-Content $draft) -replace '^;(help|result=|example=)', '$1' | Set-Content "$target\$(Split-Path $draft -Leaf)" -Encoding utf8
   }
   Short 'draft'
   $out = (& "$temp\bin\ms.exe" /plugin commands dfullplugin "$temp\x.commands" 2>&1) -join "`n"
   Check 'nothing to describe' ($LASTEXITCODE -eq 1 -and $out -match 'already have a description')
-  Remove-Item "$temp\bin\*.commands"
-  Copy-Item "$temp\*\*plugin.commands" "$temp\bin"
+  Remove-Item "$target\*.commands"
+  Copy-Item "$temp\*\*plugin.commands" $target
   Short 'wizard file'
 } finally { Remove-Item $temp -Recurse -Force -ErrorAction Ignore }
 "$script:failed failed"

@@ -159,7 +159,7 @@ type
     function GetParamName: string; override;
   end;
 
-  // Folder of a plugin
+  // Folder of an extension
   TUseCommand = class(THeadCommand)
   protected
     procedure SetFilename(const Filename: WideString); override; safecall;
@@ -180,7 +180,7 @@ resourcestring
   stdRESULTCaption = 'Result';
   stdSECRETCaption = 'Secret';
   stdDESCRIPTIONCaption = 'Description';
-  stdUSECaption = 'Use plugin';
+  stdUSECaption = 'Use extension';
   stdErrInputName = '"%s" is not a possible name of a variable';
   stdErrInputTwice = 'The input, result or secret "%s" is described twice';
   stdErrInputPosition =

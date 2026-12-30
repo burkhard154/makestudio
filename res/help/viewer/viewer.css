@@ -1,0 +1,35 @@
+:root { color-scheme: light dark; --text: #222; --back: #fff; --side: #f4f6fa; --line: #d8dfea; --head: #00308c; --link: #0060c0; --mark: #ffe58a; }
+@media (prefers-color-scheme: dark) {
+  :root { --text: #ddd; --back: #1e1f22; --side: #26282c; --line: #3d4148; --head: #9cbcff; --link: #7db4ff; --mark: #6b5a10; }
+}
+* { box-sizing: border-box; }
+body { margin: 0; display: flex; height: 100vh; font: 15px/1.5 "Segoe UI", Tahoma, sans-serif; color: var(--text); background: var(--back); }
+nav { width: 300px; flex: none; overflow-y: auto; padding: 16px; background: var(--side); border-right: 1px solid var(--line); }
+nav input { width: 100%; padding: 6px 8px; font: inherit; color: inherit; background: var(--back); border: 1px solid var(--line); border-radius: 4px; }
+nav ul { list-style: none; margin: 0; padding: 0; }
+nav > ul { margin-top: 12px; }
+nav ul ul { padding-left: 14px; }
+nav a { display: block; padding: 3px 8px; border-radius: 4px; color: inherit; text-decoration: none; overflow-wrap: anywhere; }
+nav a:hover { background: var(--line); }
+nav a.active { background: var(--line); font-weight: 600; }
+nav .group { margin-top: 10px; font-weight: 600; color: var(--head); }
+nav small { display: block; opacity: .8; overflow-wrap: anywhere; }
+main { flex: 1; overflow-y: auto; padding: 20px 32px 60px; }
+main > * { max-width: 900px; }
+h1 { font-size: 25px; font-weight: normal; color: var(--head); border-bottom: 1px solid var(--line); padding-bottom: 6px; margin: 0 0 16px; }
+h2 { font-size: 18px; color: var(--head); margin: 28px 0 8px; }
+h3 { font-size: 15px; margin: 24px 0 6px; }
+h3 .name { font-weight: normal; margin-left: 8px; opacity: .8; }
+a { color: var(--link); }
+code, pre { font-family: Consolas, "Courier New", monospace; font-size: 14px; }
+pre { background: var(--side); border: 1px solid var(--line); border-radius: 4px; padding: 8px 12px; overflow-x: auto; }
+table { border-collapse: collapse; margin: 8px 0; }
+th, td { border: 1px solid var(--line); padding: 4px 8px; text-align: left; vertical-align: top; }
+th { background: var(--side); }
+li { margin-bottom: 4px; }
+nav li { margin: 0; }
+img { max-width: 100%; height: auto; }
+mark { background: var(--mark); color: inherit; }
+.note { border-left: 4px solid var(--link); background: var(--side); padding: 8px 12px; }
+@media (max-width: 700px) { body { display: block; height: auto; } nav { width: auto; max-height: 45vh; } }
+@media print { nav { display: none; } body { display: block; height: auto; } main { overflow: visible; } }

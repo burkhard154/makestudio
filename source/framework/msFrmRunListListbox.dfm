@@ -180,6 +180,11 @@ object FormRunlistLisbox: TFormRunlistLisbox
       Caption = 'Save result...'
       OnClick = mnSaveResultClick
     end
+    object mnHelp: TMenuItem
+      Caption = 'Help for this command'
+      ShortCut = 112
+      OnClick = mnHelpClick
+    end
     object mnEdit: TMenuItem
       Caption = 'Properties'
       ImageIndex = 7

@@ -1,5 +1,5 @@
 # Builds the C# example and loads it with a copy of Make Studio
-#   .\run.ps1 [-Ms <path of ms.exe>]   (utils_Plugin.jpl must be in the same folder)
+#   .\run.ps1 [-Ms <path of ms.exe>]   (with the folder "plugins")
 # Needs the .NET SDK. If the compiler of the .NET Framework 3.5 is installed, the
 # example is also built with it, because such plugins must still work.
 param([string]$Ms = "$PSScriptRoot\..\..\..\bin\ms.exe")
@@ -14,9 +14,9 @@ function Check($name, $ok) {
 }
 
 try {
-  mkdir "$temp\src", "$temp\bin" | Out-Null
+  mkdir "$temp\src", "$temp\bin\plugins\csharp" | Out-Null
   Copy-Item "$source\*.cs", "$source\*.csproj" "$temp\src"
-  Copy-Item $Ms, "$folder\utils_Plugin.jpl", "$PSScriptRoot\..\..\..\bin\utils_Plugin.commands" "$temp\bin"
+  Copy-Item $Ms "$temp\bin"; Copy-Item "$folder\plugins\utils" "$temp\bin\plugins" -Recurse
 
   $builds = [ordered]@{
     'net48' = { dotnet build "$temp\src" -c Release -v q -o "$temp\out" }
@@ -30,19 +30,19 @@ try {
     Remove-Item "$temp\out" -Recurse -ErrorAction Ignore; mkdir "$temp\out" | Out-Null
     $out = (& $builds[$name] 2>&1) -join "`n"
     Check "$name build" ($LASTEXITCODE -eq 0)
-    Copy-Item "$temp\out\jpl.example.csharp.dll" "$temp\bin" -ErrorAction Ignore
+    Copy-Item "$temp\out\jpl.example.csharp.dll" "$temp\bin\plugins\csharp" -ErrorAction Ignore
     $out = (& "$temp\bin\ms.exe" "$PSScriptRoot\csharp.ms" /result "$temp\result.json" 2>&1) -join "`n"
     Check "$name exit code" ($LASTEXITCODE -eq 0)
     $r = Get-Content "$temp\result.json" -Raw -ErrorAction Ignore | ConvertFrom-Json
     Check "$name variable and result" ($r.results.LENGTH -eq 11)
     Check "$name result in the next command" ($r.results.OUTPUT -match 'length 11')
     Check "$name reason of an error" ($r.results.REASON -match 'The text is empty')
-    Remove-Item "$temp\bin\jpl.example.csharp.dll", "$temp\result.json" -ErrorAction Ignore
+    Remove-Item "$temp\bin\plugins\csharp\jpl.example.csharp.dll", "$temp\result.json" -ErrorAction Ignore
   }
 
   # a plugin for 32 bit is not loaded, the reason must be in the output
   $null = dotnet build "$temp\src" -c Release -v q --no-incremental -o "$temp\out86" -p:PlatformTarget=x86
-  Copy-Item "$temp\out86\jpl.example.csharp.dll" "$temp\bin"
+  Copy-Item "$temp\out86\jpl.example.csharp.dll" "$temp\bin\plugins\csharp"
   $out = (& "$temp\bin\ms.exe" "$PSScriptRoot\csharp.ms" 2>&1) -join "`n"
   Check 'x86 reason' ($LASTEXITCODE -ne 0 -and $out -match 'It was built for 32 bit')
 } finally { Remove-Item $temp -Recurse -Force -ErrorAction Ignore }

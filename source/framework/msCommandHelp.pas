@@ -90,7 +90,7 @@ const
     'example=description "Creates the setup"'#10 +
     '[use]'#10 +
     'help=Uses the scripts of a folder as commands. At the beginning of the script'#10 +
-    'help.main=Folder of the plugin'#10 +
+    'help.main=Folder of the extension'#10 +
     'example=use "tools\signing"'#10 +
     '[include]'#10 +
     'help=Runs another script with the same variables'#10 +

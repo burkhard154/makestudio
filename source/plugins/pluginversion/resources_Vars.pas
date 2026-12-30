@@ -70,6 +70,7 @@ resourcestring
 
   stIncreaseVersion = 'Increase Version (%s)';
   stSetVersion = 'Set Version to %d.%d.%d.%d';
+  stVersionIncorrect = 'The version number "%s" is incorrect, it must be like 1.2.3.0';
   stModuleName = 'in module: %s';
   stMenuPath = 'Extra\Version\';
 

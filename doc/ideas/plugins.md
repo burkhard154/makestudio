@@ -1,5 +1,7 @@
 # Plugins
 
+> Since December 30, 2026 the plugins without a DLL are called **extensions**: folder `extensions`, `ms /extension`, *Extra / Extensions*, see [extensions.md](../extensions.md). Every plugin (DLL) has a folder of its own in `plugins`. This draft still uses the former names.
+
 Status: December 2026. Step 3 of the [direction for version 5](ideas.md). The concept is decided, see the [decisions](#decisions) at the end.
 
 ## Two kinds of plugins
@@ -224,9 +226,9 @@ Existing plugins with a DLL stay as they are.
 1. Done: load C# plugins for the .NET Framework 4, example and test
 2. Done: `program`, `python` and `powershell` with inputs, results and dialogs. How they work is described in [script-format.md](../script-format.md#other-programs)
 3. Done: JSON in variables, see [script-format.md](../script-format.md#json)
-4. Done: plugin folders, `description`, `use`, commands in the editor, `ms /plugin new`, `check` and `list`, see [plugins.md](../plugins.md). New templates for DLLs in Delphi and C#, example in C++
-5. Done: the plugins `signing`, `http` and `github`, included in the setup, see [plugins.md](../plugins.md#included-plugins)
-6. Done: catalog, `ms /plugin install` and *Extra / Plugins* in the editor, see [plugins.md](../plugins.md#the-catalog)
+4. Done: plugin folders, `description`, `use`, commands in the editor, `ms /plugin new`, `check` and `list`, see [extensions.md](../extensions.md). New templates for DLLs in Delphi and C#, example in C++
+5. Done: the plugins `signing`, `http` and `github`, included in the setup, see [plugins.md](../extensions.md#included-plugins)
+6. Done: catalog, `ms /plugin install` and *Extra / Plugins* in the editor, see [plugins.md](../extensions.md#the-catalog)
 
 Every step has its own tests and documentation.
 

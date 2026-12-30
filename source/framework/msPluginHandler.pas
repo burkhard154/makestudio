@@ -188,7 +188,7 @@ type
 implementation
 
 uses
-  msApplication_impl, msProgram, msResources, msUtils, System.Types, System.UITypes;
+  msApplication_impl, msProgram, msResources, msUtils, msProgramFolders, System.Types, System.UITypes;
 
 type
   Exception = SysUtils.Exception;
@@ -561,11 +561,16 @@ end;
 procedure TMakeStudioPlugin.RequiredPluginsFilenameList(AList: TStrings);
 var
   I: Integer;
+  S: string;
 begin
   RequiredPluginsList(AList);
   for I := 0 to AList.Count - 1 do
-    AList[I] := PathAddSeparator(ExtractFilePath(Forms.Application.ExeName)) +
-      ChangeFileExt(AList[I], '.' + stcPluginExt);
+  begin
+    AList[I] := ChangeFileExt(AList[I], '.' + stcPluginExt);
+    for S in FindPluginFiles('*.' + stcPluginExt) do
+      if SameText(ExtractFileName(S), AList[I]) then
+        AList[I] := S;
+  end;
 end;
 
 {------------------------------------------------------------------------------}
@@ -922,9 +927,7 @@ end;
 
 procedure TMakeStudioPluginHandler.LoadNETLibs;
 var
-  SR: TSearchRec;
-  Path: string;
-  Err: Integer;
+  Filename: string;
 begin
   if FAppInterface = nil then
   begin
@@ -940,16 +943,9 @@ begin
 
   Screen.Cursor := crHourGlass;
   try
-    Path := PathAddSeparator(ExtractFilePath(Forms.Application.ExeName));
-    Err := FindFirst(Path + stNetPluginPrefix + '.*.' + stNetPluginExtension, faAnyFile, SR);
-
-    while Err = 0 do
-    begin
-      if IsNetPlugin(SR.Name) then
-        LoadAssembly(Path + SR.Name);
-      Err := FindNext(SR);
-    end;
-
+    for Filename in FindPluginFiles(stNetPluginPrefix + '.*.' + stNetPluginExtension) do
+      if IsNetPlugin(Filename) then
+        LoadAssembly(Filename);
   finally
     Screen.Cursor := crDefault;
   end;
@@ -957,9 +953,7 @@ end;
 
 procedure TMakeStudioPluginHandler.LoadDLLLibs;
 var
-  SR: TSearchRec;
-  Path: string;
-  Err: Integer;
+  Filename: string;
 begin
   if FAppInterface = nil then
   begin
@@ -975,15 +969,8 @@ begin
 
   Screen.Cursor := crHourGlass;
   try
-    Path := PathAddSeparator(ExtractFilePath(Forms.Application.ExeName));
-    Err := FindFirst(Path + '*.' + stcPluginExt, faAnyFile, SR);
-
-    while Err = 0 do
-    begin
-      LoadPlugin(Path + SR.Name);
-      Err := FindNext(SR);
-    end;
-
+    for Filename in FindPluginFiles('*.' + stcPluginExt) do
+      LoadPlugin(Filename);
   finally
     Screen.Cursor := crDefault;
   end;

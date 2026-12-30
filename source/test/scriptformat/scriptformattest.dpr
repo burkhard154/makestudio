@@ -22,7 +22,7 @@ program scriptformattest;
 
 uses
   Winapi.Windows, System.SysUtils, System.Classes, System.StrUtils, System.IOUtils,
-  makestudio_TLB, msPluginFolders, msProgram, msGlobals, msUtils, msScriptFormat, msForEach;
+  makestudio_TLB, msExtensions, msProgram, msGlobals, msUtils, msScriptFormat, msForEach;
 
 const
   Head = 'makestudio 5'#10;
@@ -761,26 +761,26 @@ begin
   TestNew(AFolder, Head2, 0, 'command.comment', 1);
 end;
 
-// The plugin is installed while a script which uses it is open
+// The extension is installed while a script which uses it is open
 procedure TestInstallLater(const AFolder, AText, AExpected: string);
 var
-  Data, Plugin, Filename, Text: string;
+  Data, Extension, Filename, Text: string;
 begin
   Data := GetEnvironmentVariable('APPDATA');
-  Plugin := TPath.Combine(AFolder, 'scriptformat-appdata');
+  Extension := TPath.Combine(AFolder, 'scriptformat-appdata');
   Filename := TPath.Combine(AFolder, 'scriptformat-later.ms');
-  SetEnvironmentVariable('APPDATA', PChar(Plugin));
+  SetEnvironmentVariable('APPDATA', PChar(Extension));
   try
-    ReloadInstalledPlugins;
+    ReloadInstalledExtensions;
     TFile.WriteAllText(Filename, AText);
     if not Programhandler.LoadFromFile(Filename) then
-      Fail(AText, 'cannot be loaded without the plugin');
-    ForceDirectories(Plugin + '\MakeStudio\plugins\later');
-    TFile.WriteAllText(Plugin + '\MakeStudio\plugins\later\run.ms',
+      Fail(AText, 'cannot be loaded without the extension');
+    ForceDirectories(Extension + '\MakeStudio\extensions\later');
+    TFile.WriteAllText(Extension + '\MakeStudio\extensions\later\run.ms',
       Head + 'input MY_FILE'#10'  type: file'#10'input COUNT = 1'#10 +
       'input ON = false'#10'input TEXT = ""'#10'result DONE');
-    ReloadInstalledPlugins;
-    CommandTypes.ShowPlugins(Programhandler.GetUsedPlugins);
+    ReloadInstalledExtensions;
+    CommandTypes.ShowExtensions(Programhandler.GetUsedExtensions);
     Programhandler.CreateUnknownCommands;
     if Programhandler.Modified then
       Fail(AText, 'is modified');
@@ -793,12 +793,12 @@ begin
       Fail(AText, sLineBreak + Text);
   finally
     Programhandler.Clear;
-    if DirectoryExists(Plugin) then
-      TDirectory.Delete(Plugin, True);
+    if DirectoryExists(Extension) then
+      TDirectory.Delete(Extension, True);
     DeleteFile(Filename);
     SetEnvironmentVariable('APPDATA', PChar(Data));
-    ReloadInstalledPlugins;
-    CommandTypes.ShowPlugins(nil);
+    ReloadInstalledExtensions;
+    CommandTypes.ShowExtensions(nil);
   end;
 end;
 

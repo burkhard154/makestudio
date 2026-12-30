@@ -81,7 +81,6 @@ resourcestring
     'Released under the MIT License, some files under the MPL 1.1'#13#10 +
     'https://github.com/burkhard154/makestudio';
 
-  strhHelpWelcomePage = 'Welcome to optiMEAS Make Studio Help';
 
 const
   stcMakeStudio = 'MakeStudio';
@@ -91,8 +90,6 @@ const
   stcDebugDesktopFile = 'ddebug.ini';
   tvar_HelpPath = 'HelpPath';
   stHelpPath = 'Help';
-  sHHPFilename = 'makestudio.hhp';
-  sCHMFilename = 'makestudio.chm';
 
 implementation
 

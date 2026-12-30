@@ -16,16 +16,16 @@ uses
   Vcl.StdCtrls, Vcl.ExtCtrls, Vcl.Graphics, msLanguage;
 
 type
-  TTourAction = (taNone, taNew, taRun, taSave, taPlugins, taOpenTest,
+  TTourAction = (taNone, taNew, taRun, taSave, taExtensions, taOpenTest,
     taOpenCommand, taPasswords, taSchedule, taAiServices, taAiAccess);
   TTourActionEvent = procedure(AAction: TTourAction; const AFilename: string)
     of object;
   TTourCheck = (tcNone, tcEmpty, tcMessage, tcRun, tcChanged, tcVariable,
-    tcRunVariable, tcSaved, tcPluginDialog, tcPluginList, tcPluginCreated,
+    tcRunVariable, tcSaved, tcExtensionDialog, tcExtensionList, tcExtensionCreated,
     tcOwnDialog, tcCommandOpen, tcTextChanged, tcTestRun,
     tcInput, tcInputRun, tcResultRun, tcPasswords, tcSchedule, tcAiServices,
     tcAiAccess);
-  TTourChapter = (tcFirst, tcBehind, tcSources, tcPlugin, tcHelpers);
+  TTourChapter = (tcFirst, tcBehind, tcSources, tcExtension, tcHelpers);
 
   TTourStep = record
     Chapter: TTourChapter;
@@ -65,7 +65,7 @@ type
     FText: string; // program at the beginning of the step
     FRuns, FRunsBefore: Integer; // without an error
     FLastRun: string; // file
-    FPluginFolder: string;
+    FExtensionFolder: string;
     FChapters: array [TTourChapter] of TButton;
     FMarks: array [TTourChapter] of TLabel;
     FCells: TArray<TLabel>;
@@ -85,7 +85,7 @@ type
     procedure GoToChapter(AChapter: TTourChapter);
     // The main window reports what the panel cannot see
     procedure ProgramFinished(const AFilename: string; AHasError: Boolean);
-    procedure PluginCreated(const AFolder: string);
+    procedure ExtensionCreated(const AFolder: string);
     property Steps: TArray<TTourStep> read FSteps;
     property Index: Integer read FIndex write ShowStep;
     property IsDone: Boolean read FIsDone;
@@ -103,7 +103,7 @@ implementation
 
 uses
   Winapi.Windows, System.StrUtils, System.Win.Registry, msGlobals, msProgram,
-  msUtils, msScriptFormat, msAskInputs, msPluginList, msNewPlugin,
+  msUtils, msScriptFormat, msAskInputs, msExtensionList, msNewExtension,
   msResources, msInputs, msSecretList, msScheduleList, msAiServiceList,
   msApprovalList;
 
@@ -119,7 +119,7 @@ resourcestring
   stdTourChapterFirst = 'Your first program';
   stdTourChapterBehind = 'Behind the list';
   stdTourChapterSources = 'Where the commands come from';
-  stdTourChapterPlugin = 'Create your own plugin';
+  stdTourChapterExtension = 'Create your own extension';
   stdTourChapterHelpers = 'Passwords, schedule and AI';
   stdTourStep = 'Step %d of %d';
   stdTourDone = 'Done';
@@ -129,7 +129,7 @@ resourcestring
   stdTourActionNew = 'New program';
   stdTourActionRun = 'Run';
   stdTourActionSave = 'Save...';
-  stdTourActionPlugins = 'Open the list of plugins';
+  stdTourActionExtensions = 'Open the list of extensions';
   stdTourActionTest = 'Open the test program';
   stdTourActionCommand = 'Open the command';
   stdTourActionPasswords = 'Open the passwords';
@@ -137,7 +137,7 @@ resourcestring
   stdTourActionAiServices = 'Open the AI services';
   stdTourActionAiAccess = 'Open the AI access';
   stdTourTable =
-    '|Plugin with a DLL|External plugin' + '~' +
+    '|Plugin|Extension' + '~' +
     'Settings|in the code of the DLL|input, secret and result in the .ms file' + '~' +
     'Dialog|drawn by the developer|built by Make Studio' + '~' +
     'Translation|in the DLL|lang\de.json' + '~' +
@@ -212,18 +212,19 @@ resourcestring
     'The commands on the left come from three places:'#13#10#13#10 +
     '1. Built in: variables, conditions, loops, errors, starting ' +
     'programs, AI. They are always there.'#13#10#13#10 +
-    '2. Plugins with a DLL: messages, ZIP, e-mail, Delphi, Inno Setup ' +
-    'and others. A developer programs them, for example in Delphi, C# ' +
-    'or C++. The files are in the program folder (*.jpl).'#13#10#13#10 +
-    '3. External plugins, also called extensions: a folder with ' +
-    'scripts, no DLL. The folder is the category, every script in it ' +
-    'is a command. "http" and "github" are such plugins.';
+    '2. Plugins: messages, ZIP, e-mail, Delphi, Inno Setup and ' +
+    'others. A plugin is a DLL. A developer programs it, for example ' +
+    'in Delphi, C# or C++. They are in the folder "plugins" of the ' +
+    'program.'#13#10#13#10 +
+    '3. Extensions: folders with scripts, no DLL. The folder is the ' +
+    'category, every script in it is a command. "http" and "github" ' +
+    'are extensions.';
   stdTourDialogsTitle =
     'Where the dialogs come from';
   stdTourDialogsText =
-    'With a DLL, the developer draws the dialog. The settings are in ' +
+    'In a plugin, the developer draws the dialog. The settings are in ' +
     'the code of the DLL.'#13#10#13#10 +
-    'With an external plugin nobody draws a dialog. Make Studio ' +
+    'In an extension nobody draws a dialog. Make Studio ' +
     'builds it from the lines "input", "secret" and "result" at the ' +
     'beginning of the script: one line, one field.';
   stdTourDialogsTask =
@@ -237,7 +238,7 @@ resourcestring
   stdTourCommandsTitle =
     'What is a .commands file?';
   stdTourCommandsText =
-    'A command from a DLL has names like "dialogs.msgbox" and ' +
+    'A command of a plugin has names like "dialogs.msgbox" and ' +
     '"ReturnValue", which only its developer knows. The .commands ' +
     'file next to the DLL gives them short names, so that the text of ' +
     'a program is easy to read. It also contains the explanations ' +
@@ -245,55 +246,55 @@ resourcestring
     'It has nothing to do with the dialog. Without this file the ' +
     'command works too, but with the original names and without ' +
     '"result:".'#13#10#13#10 +
-    'The developer of the DLL writes it. The code wizard in the menu ' +
+    'The developer of the plugin writes it. The code wizard in the menu ' +
     'Extra creates one for a new plugin, and "ms /plugin commands" ' +
-    'writes a draft for an existing DLL. An external plugin does not ' +
+    'writes a draft for an existing one. An extension does not ' +
     'need it, everything is in the script.';
   stdTourCatalogTitle =
     'The catalog';
   stdTourCatalogText =
-    'The catalog is a list of external plugins on the internet, ' +
+    'The catalog is a list of extensions on the internet, ' +
     'together with their files. Make Studio loads it when you open ' +
     'the dialog.'#13#10#13#10 +
-    'You select a plugin there and install it. Its folder is then ' +
+    'You select an extension there and install it. Its folder is then ' +
     'copied to your computer, and its commands appear on the left. ' +
     'You can also use a catalog of your company, it is just a folder ' +
     'or a web address.';
   stdTourCatalogTask =
-    'Open the list with the menu Extra / Plugins..., look at a plugin ' +
+    'Open the list with the menu Extra / Extensions..., look at one ' +
     'and close the list again.';
   stdTourWhatTitle =
     'What you will build';
   stdTourWhatText =
-    'In this chapter you create an external plugin of your own: the ' +
+    'In this chapter you create an extension of your own: the ' +
     'command "textfile.count-lines". It counts the lines of a text ' +
     'file.'#13#10#13#10 +
     'The work is done by PowerShell or Python. You do not have to ' +
     'know these languages for this chapter, the example already ' +
     'works.'#13#10#13#10 +
-    'The plugin consists of these files:';
+    'The extension consists of these files:';
   stdTourWhatCode =
     'textfile\'#13#10 +
     '  count-lines.ms    the command: its fields'#13#10 +
     '  count-lines.ps1   the work'#13#10 +
-    '  README.md         explanation for others'#13#10 +
+    '  help\             explanation for others'#13#10 +
     '  test\'#13#10 +
     '    test.ms         tries the command'#13#10 +
     '    lines.txt       data for the test';
   stdTourCreateTitle =
-    'Create the plugin';
+    'Create the extension';
   stdTourCreateText =
-    'The new plugin is saved in the folder for your plugins. Every ' +
+    'It is saved in the folder for your extensions. Every ' +
     'program can use it from there.';
   stdTourCreateTask =
-    'Open the menu Extra / Plugins..., press "New plugin...", keep ' +
+    'Open the menu Extra / Extensions..., press "New extension...", keep ' +
     'the name "textfile" and press "Create".';
   stdTourUseTitle =
     'Use the new command';
   stdTourUseText =
-    'Make Studio has opened the test program of the plugin. It uses ' +
+    'Make Studio has opened the test program of the extension. It uses ' +
     'the new command like any other one. The command is also in the ' +
-    'list on the left, in the category with the name of your plugin.';
+    'list on the left, in the category with the name of your extension.';
   stdTourUseTask =
     'Double-click the command "textfile.count-lines" in the test ' +
     'program. Look at the dialog, nobody has drawn it. Then close it.';
@@ -336,11 +337,11 @@ resourcestring
     'For a command of your own, change the lines "input" and "result" ' +
     'and the PowerShell or Python file. A second .ms file in the ' +
     'folder is a second command.'#13#10#13#10 +
-    'To pass the plugin on, copy its folder. Others put it into their ' +
-    'plugin folder, or next to their program and use it with the ' +
-    'command "use". A plugin for everybody belongs into the catalog.'#13#10#13#10 +
-    '"ms /plugin check" finds mistakes in a plugin. The file ' +
-    '"plugins.md" in the documentation describes everything, also ' +
+    'To pass the extension on, copy its folder. Others put it into their ' +
+    'folder for extensions, or next to their program and use it with the ' +
+    'command "use". An extension for everybody belongs into the catalog.'#13#10#13#10 +
+    '"ms /extension check" finds mistakes in it. The file ' +
+    '"extensions.md" in the documentation describes everything, also ' +
     'translations.';
   stdTourViewTitle =
     'The program as text';
@@ -368,8 +369,8 @@ resourcestring
     'Make Studio asks';
   stdTourAskRunText =
     'Before the start, Make Studio shows a dialog with all ' +
-    'inputs. It is the same dialog as for a command of an ' +
-    'external plugin, because such a command is also just a ' +
+    'inputs. It is the same dialog as for a ' +
+    'command of an extension, because such a command is also just a ' +
     'program with inputs.'#13#10#13#10 +
     'Next time the dialog suggests your last value.';
   stdTourAskRunTask =
@@ -466,11 +467,11 @@ resourcestring
 const
   ShownValue = 'TourShown';
   DoneValue = 'TourDone';
-  PluginValue = 'TourPlugin';
+  ExtensionValue = 'TourExtension';
   IdMessage = 'dialogs.msgbox';
   IdSetVariable = 'jvcsmak.setvariable';
   ChapterIds: array [TTourChapter] of string = ('first', 'behind',
-    'sources', 'plugin', 'helpers');
+    'sources', 'extension', 'helpers');
   ColumnCount = 3;
 
 { Settings }
@@ -576,7 +577,7 @@ end;
 
 procedure TFormTour.FormCreate(Sender: TObject);
 begin
-  FPluginFolder := ReadSetting(PluginValue);
+  FExtensionFolder := ReadSetting(ExtensionValue);
   AddSteps;
   CreateOverview;
   ShowStep(-1);
@@ -660,7 +661,7 @@ begin
     '  description: "Seconds without an answer"'#13#10 +
     'result SIZE'#13#10 +
     '  description: "Bytes"',
-    taNone, tcPluginDialog);
+    taNone, tcExtensionDialog);
   Add(tcSources, stdTourCompareTitle, stdTourCompareText, '',
     '',
     taNone, tcNone, True);
@@ -673,17 +674,17 @@ begin
     taNone, tcNone);
   Add(tcSources, stdTourCatalogTitle, stdTourCatalogText, stdTourCatalogTask,
     '',
-    taPlugins, tcPluginList);
-  Add(tcPlugin, stdTourWhatTitle, stdTourWhatText, '',
+    taExtensions, tcExtensionList);
+  Add(tcExtension, stdTourWhatTitle, stdTourWhatText, '',
     stdTourWhatCode,
     taNone, tcNone);
-  Add(tcPlugin, stdTourCreateTitle, stdTourCreateText, stdTourCreateTask,
+  Add(tcExtension, stdTourCreateTitle, stdTourCreateText, stdTourCreateTask,
     '',
-    taPlugins, tcPluginCreated);
-  Add(tcPlugin, stdTourUseTitle, stdTourUseText, stdTourUseTask,
+    taExtensions, tcExtensionCreated);
+  Add(tcExtension, stdTourUseTitle, stdTourUseText, stdTourUseTask,
     '',
     taOpenTest, tcOwnDialog);
-  Add(tcPlugin, stdTourLookTitle, stdTourLookText, stdTourLookTask,
+  Add(tcExtension, stdTourLookTitle, stdTourLookText, stdTourLookTask,
     'description "Counts the lines of a text file"'#13#10 +
     ''#13#10 +
     'input FILE type: file'#13#10 +
@@ -691,17 +692,17 @@ begin
     'result LINES'#13#10 +
     '  description: "Number of lines"',
     taOpenCommand, tcCommandOpen);
-  Add(tcPlugin, stdTourEditTitle, stdTourEditText, stdTourEditTask,
+  Add(tcExtension, stdTourEditTitle, stdTourEditText, stdTourEditTask,
     '',
     taOpenCommand, tcTextChanged);
-  Add(tcPlugin, stdTourSeeTitle, stdTourSeeText, stdTourSeeTask,
+  Add(tcExtension, stdTourSeeTitle, stdTourSeeText, stdTourSeeTask,
     '',
     taOpenTest, tcOwnDialog);
-  Add(tcPlugin, stdTourTestTitle, stdTourTestText, stdTourTestTask,
+  Add(tcExtension, stdTourTestTitle, stdTourTestText, stdTourTestTask,
     '',
     taRun, tcTestRun);
-  Add(tcPlugin, stdTourNextTitle, stdTourNextText, '',
-    'ms /plugin check textfile',
+  Add(tcExtension, stdTourNextTitle, stdTourNextText, '',
+    'ms /extension check textfile',
     taNone, tcNone);
   Add(tcHelpers, stdTourPasswordsTitle, stdTourPasswordsText, stdTourPasswordsTask,
     'secret MAIL_PASSWORD from "mail"',
@@ -725,7 +726,7 @@ end;
 procedure TFormTour.CreateOverview;
 const
   Captions: array [TTourChapter] of PResStringRec = (@stdTourChapterFirst,
-    @stdTourChapterBehind, @stdTourChapterSources, @stdTourChapterPlugin,
+    @stdTourChapterBehind, @stdTourChapterSources, @stdTourChapterExtension,
     @stdTourChapterHelpers);
 var
   C: TTourChapter;
@@ -770,7 +771,7 @@ end;
 procedure TFormTour.ShowStep(AIndex: Integer);
 const
   Actions: array [TTourAction] of PResStringRec = (nil, @stdTourActionNew,
-    @stdTourActionRun, @stdTourActionSave, @stdTourActionPlugins,
+    @stdTourActionRun, @stdTourActionSave, @stdTourActionExtensions,
     @stdTourActionTest, @stdTourActionCommand, @stdTourActionPasswords,
     @stdTourActionSchedule, @stdTourActionAiServices, @stdTourActionAiAccess);
 var
@@ -968,23 +969,23 @@ begin
     tcSaved:
       Result := IsScriptFilename(Programhandler.Filename) and
         not Programhandler.Modified and FileExists(Programhandler.Filename);
-    tcPluginDialog:
+    tcExtensionDialog:
       Result := Screen.ActiveForm is TFormAskInputs;
-    tcPluginList:
-      Result := Screen.ActiveForm is TFormPluginList;
-    tcPluginCreated:
-      Result := DirectoryExists(FPluginFolder);
+    tcExtensionList:
+      Result := Screen.ActiveForm is TFormExtensionList;
+    tcExtensionCreated:
+      Result := DirectoryExists(FExtensionFolder);
     tcOwnDialog:
       Result := (Screen.ActiveForm is TFormAskInputs) and
-        SameText(Programhandler.Filename, PluginTestFile(FPluginFolder));
+        SameText(Programhandler.Filename, ExtensionTestFile(FExtensionFolder));
     tcCommandOpen:
       Result := SameText(Programhandler.Filename,
-        PluginCommandFile(FPluginFolder));
+        ExtensionCommandFile(FExtensionFolder));
     tcTextChanged:
-      Result := (FPluginFolder <> '') and not HasExampleText(FPluginFolder);
+      Result := (FExtensionFolder <> '') and not HasExampleText(FExtensionFolder);
     tcTestRun:
       Result := IsRunFinished and SameText(FLastRun,
-        PluginTestFile(FPluginFolder));
+        ExtensionTestFile(FExtensionFolder));
     tcInput:
       Result := Trim(ReadParam(FindCommand(IDINPUT), 'Varname')) <> '';
     tcInputRun:
@@ -1032,13 +1033,13 @@ end;
 function TFormTour.ActionFile: string;
 begin
   Result := '';
-  if (FIndex < 0) or (FPluginFolder = '') then
+  if (FIndex < 0) or (FExtensionFolder = '') then
     Exit;
   case FSteps[FIndex].Action of
     taOpenTest:
-      Result := PluginTestFile(FPluginFolder);
+      Result := ExtensionTestFile(FExtensionFolder);
     taOpenCommand:
-      Result := PluginCommandFile(FPluginFolder);
+      Result := ExtensionCommandFile(FExtensionFolder);
   end;
 end;
 
@@ -1090,10 +1091,10 @@ begin
   UpdateState;
 end;
 
-procedure TFormTour.PluginCreated(const AFolder: string);
+procedure TFormTour.ExtensionCreated(const AFolder: string);
 begin
-  FPluginFolder := AFolder;
-  WriteSetting(PluginValue, AFolder);
+  FExtensionFolder := AFolder;
+  WriteSetting(ExtensionValue, AFolder);
   UpdateState;
 end;
 

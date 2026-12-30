@@ -28,30 +28,30 @@ uses
   Vcl.StdCtrls, Vcl.ComCtrls, Vcl.ExtCtrls, Vcl.Forms, Vcl.Menus,
   Vcl.Imaging.pngimage, JvMenus, makestudio_TLB, msGlobals, msUtils,
   msProgram, msLanguage, msLanguageSettings, msAtoms,
-  msScriptFormat, msPluginFolders, msPluginCatalog,
+  msScriptFormat, msExtensions, msExtensionCatalog,
   msAiServiceList, msApprovalList, msApproveRun, msAskInputs, msEditAi,
   msEditAiService, msEditComment, msEditDirectories, msEditErrorScript,
   msEditExternal, msEditFor, msEditForEach, msEditHead, msEditIf,
-  msEditInclude, msEditInput, msEditKeywordsForm, msEditNewPlugin, msEditRaise, msEditRun,
+  msEditInclude, msEditInput, msEditKeywordsForm, msEditNewExtension, msEditRaise, msEditRun,
   msEditSaveLog, msEditSchedule, msEditSecret, msEditSetVariable, msEditWhile,
   msFrmCommands, msFrmLogbook, msFrmSelectCommandTypeByExt, msInfo, msMain,
-  msPluginList, msRunListEdit, msScheduleList, msTour, msSecretList, msStoreSecret,
-  msVarListInspect, mshelpmergerRun, mshelpmergerWorkshopError;
+  msExtensionList, msRunListEdit, msScheduleList, msTour, msSecretList, msStoreSecret,
+  msVarListInspect, msHelpPages;
 
 type
   THackControl = class(TControl);
 
 const
-  Forms: array [0 .. 34] of TFormClass = (TFormAiServiceList,
+  Forms: array [0 .. 32] of TFormClass = (TFormAiServiceList,
     TFormApprovalList, TFormApproveRun, TFormAskInputs, TFormEditAi,
     TFormEditAiService, TFormEditComment, TFormEditDirectories,
     TFormEditErrorScript, TFormEditExternal, TFormEditFor, TFormEditForEach,
     TFormEditHead, TFormEditIf, TFormEditInclude, TFormEditInput, TFormKeywords,
     TFormEditRaise, TFormEditRun, TFormEditSaveLog, TFormEditSchedule,
     TFormEditSecret, TFormEditSetVariable, TFormEditWhile,
-    TFormSelectCommandtypeByExt, TAboutBox, TFormPluginList, TFormMemo,
+    TFormSelectCommandtypeByExt, TAboutBox, TFormExtensionList, TFormMemo,
     TFormScheduleList, TFormSecretList, TFormStoreSecret,
-    TFormHelpmergerRun, TFormHelpWorkshopError, TFormNewPlugin, TFormTour);
+    TFormNewExtension, TFormTour);
   TestKey = 'Software\makestudio-languagetest';
 
 procedure AddLogLine(S: string);
@@ -338,18 +338,18 @@ begin
 end;
 
 // Descriptions as the dialogs show them. "=" separates the English text
-procedure PrintPlugin(const AFolder: string);
+procedure PrintExtension(const AFolder: string);
 var
-  Plugin: TPluginFolder;
+  Extension: TExtensionFolder;
   Command: TCommandDescription;
-  D: TPluginDescription;
+  D: TExtensionDescription;
   I: Integer;
 begin
-  Plugin := LoadPluginFolder(AFolder);
-  Writeln('plugin'#9, GetPluginText(Plugin));
-  for Command in Plugin.Commands do
+  Extension := LoadExtensionFolder(AFolder);
+  Writeln('extension'#9, GetExtensionText(Extension));
+  for Command in Extension.Commands do
   begin
-    D := TPluginDescription(Command);
+    D := TExtensionDescription(Command);
     Writeln(D.Name, #9, D.LocalText, '=', D.Text);
     Writeln(D.Name, ' result'#9, D.LocalResultText, '=', D.ResultText);
     for I := 0 to High(D.Items) do
@@ -365,7 +365,7 @@ var
   Main: TEmptyForm;
   I: Integer;
 begin
-  // the dialogs of plugins without a DLL are centered on it, it stays hidden
+  // the dialogs of extensions are centered on it, it stays hidden
   Application.ShowMainForm := False;
   Application.CreateForm(TEmptyForm, Main);
   Camera := TCameraThread.Create(True);
@@ -430,9 +430,15 @@ begin
           string.Join(',', Entry.Languages), #9, Entry.Matches('kopiert'));
       Quit;
     end
-    else if ParamStr(1) = 'plugin' then
+    else if ParamStr(1) = 'help' then
     begin
-      PrintPlugin(ParamStr(2));
+      InitGlobals;
+      Writeln(CreateHelp(ParamStr(2)));
+      Quit;
+    end
+    else if ParamStr(1) = 'extension' then
+    begin
+      PrintExtension(ParamStr(2));
       Quit;
     end
     else if ParamStr(1) <> 'scripts' then

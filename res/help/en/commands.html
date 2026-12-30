@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="order" content="40">
+<title>Commands</title>
+</head>
+<body>
+<h1>Commands</h1>
+<p>Make Studio itself contains the commands <a href="program_control.html">if, for, while, include, run</a> and <a href="error_handling.html">try</a> and the commands below. All others come from <a href="help:plugins">plugins</a> and <a href="help:extensions">extensions</a>. How the commands are written in a readable script is shown in <a href="help:makestudio/scripts">Commands in scripts</a>.</p>
+<h2 id="setvariable">Set variable</h2>
+<p>Creates a variable or changes its value.</p>
+<table>
+<tr><th>Operation</th><th>Result</th></tr>
+<tr><td>None</td><td>Sets the new value. With <b>Append on current value</b> the text is added to the current value.</td></tr>
+<tr><td>Increment, Decrement</td><td>Adds or subtracts 1</td></tr>
+<tr><td>Add / remove trailing backslash</td><td>Changes the end of a path</td></tr>
+<tr><td>Date, Time</td><td>Current date and time in the selected format, for example <code>YYYY-MM-DD</code></td></tr>
+<tr><td>Get file version</td><td>Version number of a file. <code>%V1</code> to <code>%V4</code> stand for main version, minor version, release and build.</td></tr>
+</table>
+<p>Select <b>Replace variables</b> to use other variables in the value.</p>
+<h2 id="setlist">Set list</h2>
+<p>Saves a list in a variable, one entry per line. Use it with <a href="program_control.html#foreach">for each</a>.</p>
+<table>
+<tr><th>Source</th><th>Result</th></tr>
+<tr><td>List</td><td>The entries, one per line. Variables are replaced. If a variable contains a list, all its entries are added.</td></tr>
+<tr><td>Files, Folders</td><td>Everything that matches the path, for example <code>C:\Projects\*.dpr</code>, with the full path and sorted by name. If the folder does not exist, the command fails.</td></tr>
+<tr><td>Number of entries of a variable</td><td>The number of entries of another list. If the variable does not exist, the command fails.</td></tr>
+</table>
+<p>With <b>Add to the current entries</b> the list is extended. Empty entries are left out, spaces at the beginning and end of an entry are removed.</p>
+<h2 id="input">Input</h2>
+<p>Describes a variable that is given at the start, for example on the <a href="command_line.html">command line</a>. Inputs must be at the beginning of the program, only comments, <b>Description</b> and <b>Use extension</b> may be in front of them.</p>
+<table>
+<tr><th>Setting</th><th>Meaning</th></tr>
+<tr><td>Type</td><td>Text, whole number, true or false, file, folder, or text with several lines. Relative paths start at the folder of the program, on the command line at the current folder.</td></tr>
+<tr><td>Default value</td><td>Is used if no value is given. Without it, the program cannot be started without the value.</td></tr>
+<tr><td>Possible values</td><td>One per line. Other values are an error.</td></tr>
+</table>
+<p>The main window asks for the values before the start and shows the values of the last run. <b>Default values</b> restores the values of the program. Variables such as <code>%SCRIPTDIR%</code> can be used in the values. If the main window is started with the parameter <code>/r</code>, it does not ask and uses the default values.</p>
+<p>Do not use inputs for passwords, the values are stored and written to the logbook. Use <a href="#secret">Secret</a>.</p>
+<h2 id="result">Result</h2>
+<p>Describes a variable that contains a result at the end. If the program does not set it, this is an error. Results must be at the beginning of the program, like inputs.</p>
+<h2 id="secret">Secret</h2>
+<p>Reads a password from the Windows Credential Manager into a variable. The program only contains the name of the password. Secrets must be at the beginning of the program, like inputs.</p>
+<table>
+<tr><th>Setting</th><th>Meaning</th></tr>
+<tr><td>Name of the variable</td><td>Use it like every other variable, for example <code>%SIGN_PASSWORD%</code></td></tr>
+<tr><td>Name of the stored password</td><td>Empty: the same as the variable</td></tr>
+<tr><td>Variable for the user name</td><td>Contains the user name if one is stored. Can be empty.</td></tr>
+<tr><td>Optional</td><td>The program also starts without the password, the variable is empty then. If the name of the stored password is empty too, a password is only used if the caller names one, see <a href="extensions.html">Extensions</a>.</td></tr>
+</table>
+<p>Store the password once for every user: with <b>Store...</b> in this dialog, in the menu <b>Extra / Passwords...</b> or on the <a href="command_line.html#secret">command line</a>. If a password is missing when you start the program in the editor, Make Studio asks for it and stores it. <code>ms.exe</code> does not ask, the program is then not started.</p>
+<p>Passwords are replaced by <code>***</code> in the logbook, in error messages and in the list of variables. They are also not written to the temporary file of <b>Internal Batch command list</b>.</p>
+<p>This does not protect against a malicious program: everything that runs as the user can read the entries of the user.</p>
+<h2 id="description">Description</h2>
+<p>Says what the program does. If the program is a command of an extension, the text is shown in its dialog.</p>
+<h2 id="use">Use extension</h2>
+<p>Makes the commands of a <a href="extensions.html">extension</a> available. Select its folder. The commands are then in the list of commands, with the name of the folder as category. The command must be at the beginning of the program.</p>
+<p>The dialog of such a command shows its inputs. For a password, enter the name of the stored password. For a result, enter the name of the variable in which it is saved.</p>
+<h2 id="external">Program, Python, PowerShell</h2>
+<p>Run another program or a few lines of Python or PowerShell. <b>Python</b> and <b>PowerShell</b> contain the code, <b>Python file</b> and <b>PowerShell file</b> the name of a file. The current folder is the folder of the program.</p>
+<table>
+<tr><th>Setting</th><th>Meaning</th></tr>
+<tr><td>File</td><td>A program without a folder is searched next to the script and in the <code>PATH</code>. Batch files need <b>External Batch file</b>.</td></tr>
+<tr><td>Arguments</td><td>One per line, quotes are not necessary. Variables are replaced.</td></tr>
+<tr><td>Inputs</td><td>One per line: <code>NAME=value</code>. The program reads them from environment variables, for example <code>MS_NAME</code>. Variables are only replaced in these values, not in the code. This is also the way to pass a password.</td></tr>
+<tr><td>Results</td><td>One per line: <code>NAME=variable</code>. The program writes them as a JSON object to the file in the environment variable <code>MS_RESULTS</code>. If one is missing, the command fails.</td></tr>
+<tr><td>Version</td><td>Python: the oldest possible version. PowerShell: 5.1 is part of Windows, 7 has to be installed.</td></tr>
+</table>
+<p>Python:</p>
+<pre>import json, os
+name = os.environ["MS_NAME"]
+with open(os.environ["MS_RESULTS"], "w") as f:
+    json.dump({"LENGTH": len(name)}, f)</pre>
+<p>PowerShell:</p>
+<pre>@{ LENGTH = $env:MS_NAME.Length } | ConvertTo-Json | Set-Content $env:MS_RESULTS</pre>
+<p>Every exit code except 0 is an error, the message is the last line of the error output. In PowerShell a failed command ends the code. <a href="#saveresult">Save result</a> saves the output.</p>
+<p>If the folder of the script contains a virtual environment <code>.venv</code>, Python uses it. Make Studio does not install Python or packages.</p>
+<h2 id="ai">Ask AI, Extract with AI</h2>
+<p>An AI service does a single step of the program, for example summarize a log or sort messages. The task and the text are sent to the service which was set up on this computer with <a href="main_window.html#aiservices">Extra / AI services</a>. Without a service nothing is sent and the program does not start.</p>
+<table>
+<tr><th>Setting</th><th>Meaning</th></tr>
+<tr><td>Task</td><td>What to do. It can be used with a text, with a file or alone</td></tr>
+<tr><td>File</td><td>A text, a PDF document (up to 45 MB) or a picture (JPEG, PNG, GIF, WebP, up to 7 MB). PDF and pictures are sent completely and cost more than a text. They cannot be checked for passwords. Word and Excel files are not possible, save them as PDF first</td></tr>
+<tr><td>Fields</td><td>Only <b>Extract with AI</b>: one field per line, for example <code>kind: error | question</code>, <code>urgent: yes/no</code> or <code>summary: text, one sentence</code>. If the text contains several entries, the result is a list for <b>for each</b></td></tr>
+<tr><td>Save the answer as</td><td>Only <b>Ask AI</b>: also writes the answer to a file</td></tr>
+<tr><td>Service, Model</td><td>Without a service the default is used, without a model the one of the service</td></tr>
+<tr><td>Max. characters</td><td>A longer text is an error, it is not cut off. Not for PDF and pictures</td></tr>
+<tr><td>Results</td><td><code>TOKENS=variable</code> and <code>MODEL=variable</code></td></tr>
+</table>
+<p><a href="#saveresult">Save result</a> saves the answer in a variable. The fields are used with <code>%NAME.field%</code>. The answer can be wrong, so check it or save it as a draft. Never insert it into the text of a batch command.</p>
+
+<h2 id="saveresult">Save the result of a command</h2>
+<p><b>Save result...</b> in the context menu of the program saves the result of a single command in a variable, for example the output of a batch command, the path of a setup or the files of an extracted archive. The line is marked with the name of the variable. The menu item is grey if the command has no result.</p>
+<p>The variable is only set if the command was successful.</p>
+<h2 id="savelog">Save logbook</h2>
+<p>Saves the logbook to a file.</p>
+<h2 id="comment">Comment</h2>
+<p>A text without function.</p>
+</body>
+</html>

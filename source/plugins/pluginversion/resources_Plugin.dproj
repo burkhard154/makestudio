@@ -48,7 +48,7 @@
         <DCC_ImageBase>00400000</DCC_ImageBase>
         <DCC_UsePackage>rtl;vcl;dbrtl;vcldb;vclx;adortl;dbxcds;dbexpress;vclib;ibxpress;IntrawebDB_72_90;Intraweb_72_90;xmlrtl;vclie;inet;inetdbbde;inetdbxpress;IndySystem;IndyCore;dclOfficeXP;VclSmp;dsnap;soaprtl;IndyProtocols;inetdb;bdertl;vcldbx;webdsnap;websnap;vclactnband;vclshlctrls;dsnapcon;teeui;teedb;tee;JVCSd9;PatchPackd9;AbkStdD9;IcsDel90;AbkDBStdD9;AdditiveD9rtl;DJcl;$(DCC_UsePackage)</DCC_UsePackage>
         <DCC_SymbolReferenceInfo>1</DCC_SymbolReferenceInfo>
-        <DCC_ExeOutput>..\..\..\bin</DCC_ExeOutput>
+        <DCC_ExeOutput>..\..\..\bin\plugins\resources</DCC_ExeOutput>
         <DCC_UnitSearchPath>..\..\;$(DCC_UnitSearchPath)</DCC_UnitSearchPath>
         <DCC_DcuOutput>..\..\..\lib</DCC_DcuOutput>
         <DCC_N>true</DCC_N>
@@ -91,6 +91,7 @@
         </DelphiCompile>
         <DCCReference Include="..\..\framework\gnugettext.pas"/>
         <DCCReference Include="..\..\framework\msLanguage.pas"/>
+        <DCCReference Include="..\..\framework\msPluginErrors.pas"/>
         <DCCReference Include="..\..\framework\makestudio_TLB.pas"/>
         <DCCReference Include="resources_Actions.pas">
             <Form>FormActions</Form>

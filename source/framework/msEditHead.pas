@@ -35,13 +35,13 @@ implementation
 {$R *.dfm}
 
 uses
-  msGlobals, msPluginFolders, msScriptFormat;
+  msGlobals, msExtensions, msScriptFormat;
 
 resourcestring
   stdEditHeadText = 'What does this program do?';
-  stdEditHeadTextHint = 'If the program is a command of a plugin, the text is ' +
+  stdEditHeadTextHint = 'If the program is a command of an extension, the text is ' +
     'shown in its dialog.';
-  stdEditHeadFolder = 'Folder of the plugin';
+  stdEditHeadFolder = 'Folder of the extension';
   stdEditHeadFolderHint = 'The scripts in this folder can be used as ' +
     'commands. Relative paths start at the folder of the program. Variables ' +
     'are not possible.';
@@ -107,8 +107,8 @@ begin
       edValue.Text := ResolvePath(edValue.Text,
         ExtractFileDir(Programhandler.Filename));
     if IsRelativePath(edValue.Text) then
-      raise Exception.CreateFmt(stdErrPluginFolder, [edValue.Text]);
-    LoadPluginFolder(edValue.Text);
+      raise Exception.CreateFmt(stdErrExtensionFolder, [edValue.Text]);
+    LoadExtensionFolder(edValue.Text);
   except
     on E: Exception do
     begin

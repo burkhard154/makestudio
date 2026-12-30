@@ -1,6 +1,6 @@
 # Several languages
 
-Status: December 2026. German is implemented, for Make Studio, the plugins of the setup and plugins without a DLL. How it is used is described in [plugins.md](../plugins.md#several-languages) and [localize/README.md](../../localize/README.md). This is the plan behind it.
+Status: December 2026. German is implemented, for Make Studio, the plugins of the setup and extensions. How it is used is described in [plugins.md](../extensions.md#several-languages) and [localize/README.md](../../localize/README.md). This is the plan behind it.
 
 ## What is translated
 
@@ -53,7 +53,7 @@ ms-plugins\shop\
 ```json
 {
   "format": 1,
-  "plugin": "Dateien in den Shop laden",
+  "extension": "Dateien in den Shop laden",
   "commands": {
     "upload": {
       "description": "Lädt eine Datei hoch",
@@ -66,7 +66,7 @@ ms-plugins\shop\
 ```
 
 - The file is UTF-8
-- Names which do not exist in the plugin are reported by `ms /plugin check`, and also missing translations
+- Names which do not exist in the plugin are reported by `ms /extension check`, and also missing translations
 - **Messages of the program:** Make Studio passes the language in the environment variable `MS_LANGUAGE`. The author decides whether the plugin uses it
 - The approval window for AI tools always shows the English text of the script and never a translation. Otherwise a file which is not part of the approval could change what the user reads
 - The catalog shows the languages of a plugin

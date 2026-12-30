@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="{{LANGUAGE}}">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src file:; style-src file: 'unsafe-inline'; img-src file: data:">
+<meta name="viewport" content="width=device-width">
+<title>Make Studio</title>
+<link rel="stylesheet" href="{{VIEWER}}viewer.css">
+</head>
+<body>
+<nav>
+<input id="search" type="search" autocomplete="off">
+<ul id="results" hidden></ul>
+<ul id="contents"></ul>
+</nav>
+<main id="page"></main>
+<script src="data.js"></script>
+<script src="{{VIEWER}}viewer.js"></script>
+</body>
+</html>

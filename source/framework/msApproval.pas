@@ -86,7 +86,7 @@ implementation
 
 uses
   System.StrUtils, System.Hash, System.IOUtils, System.JSON, System.DateUtils,
-  msScriptFormat, msPluginFolders, msDescribe, msInputs, msProcess, msUtils, msAiCommands;
+  msScriptFormat, msExtensions, msDescribe, msInputs, msProcess, msUtils, msAiCommands;
 
 var
   Approved: TScriptFiles;
@@ -225,15 +225,15 @@ begin
         else
           AddProgram(Path, Dir);
       end
-      else if IsPluginCommand(Id) then
+      else if IsExtensionCommand(Id) then
       begin
         for Param in Command.Params do
           if StartsText(PasswordPrefix, Param.Name) then
             AddSecret(Param.Value);
-        Description := FindPluginCommand(Script.Used, Id);
-        if Description is TPluginDescription then
+        Description := FindExtensionCommand(Script.Used, Id);
+        if Description is TExtensionDescription then
         begin
-          Path := TPluginDescription(Description).Filename;
+          Path := TExtensionDescription(Description).Filename;
           AddFile(True);
         end
         else

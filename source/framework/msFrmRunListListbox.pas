@@ -64,6 +64,7 @@ type
     mnEdit: TMenuItem;
     mnIgnoreErrors: TMenuItem;
     mnSaveResult: TMenuItem;
+    mnHelp: TMenuItem;
     ActionList1: TActionList;
     PanelInclude: TPanel;
     Label1: TLabel;
@@ -77,6 +78,7 @@ type
     procedure mnEditClick(Sender: TObject);
     procedure mnIgnoreErrorsClick(Sender: TObject);
     procedure mnSaveResultClick(Sender: TObject);
+    procedure mnHelpClick(Sender: TObject);
     procedure ModuleListBoxClick(Sender: TObject);
     procedure ModuleListBoxDragDrop(Sender, Source: TObject; X, Y: Integer);
     procedure ModuleListBoxDragOver(Sender, Source: TObject; X, Y: Integer;
@@ -127,7 +129,7 @@ implementation
 {$R *.dfm}
 
 uses
-  msmain, msErrorHandling, msScriptFormat;
+  msmain, msErrorHandling, msScriptFormat, msHelpPages;
 
 resourcestring
   stdSaveResult = 'Save result';
@@ -447,6 +449,14 @@ var
 begin
   Result := CanIgnoreErrors(M) and ((M.ResultVariable <> '') or
     (Programhandler.GetResultText(M, IsKnown) <> '') or not IsKnown);
+end;
+
+procedure TFormRunlistLisbox.mnHelpClick(Sender: TObject);
+begin
+  if Programhandler.Selected = nil then
+    OpenHelp('')
+  else
+    OpenHelp('command:' + Programhandler.Selected.Identifier);
 end;
 
 procedure TFormRunlistLisbox.mnSaveResultClick(Sender: TObject);

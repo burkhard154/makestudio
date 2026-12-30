@@ -27,8 +27,8 @@ uses
   msPluginHandler, msScriptFormat;
 
 resourcestring
-  stdDraftNoPlugin = 'The plugin "%s" is not loaded. It must be in the ' +
-    'folder of Make Studio. Loaded plugins: %s';
+  stdDraftNoPlugin = 'The plugin "%s" is not loaded. It must be in a ' +
+    'subfolder of "plugins". Loaded plugins: %s';
   stdDraftExists = 'The file "%s" already exists';
   stdDraftNothing = 'All commands of the plugin "%s" already have a ' +
     'description';

@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Signing</title>
+</head>
+<body>
+<h1>Signing</h1>
+<p>Signs files and checks signatures.</p>
+<pre>signing.sign "%SETUPFILE%"
+  certificate: "My Company"
+  description: "My Program"
+  result: THUMBPRINT
+
+signing.verify "%SETUPFILE%"
+  signer: "My Company GmbH"</pre>
+<h2 id="sign">Sign</h2>
+<p>Needs <code>signtool.exe</code> from the Windows SDK (component "Windows SDK Signing Tools") and the internet for the timestamp.</p>
+<table>
+<tr><th>Certificate</th><th>How</th></tr>
+<tr><td>In Windows, on a token or in a cloud with a Windows driver</td><td><code>certificate:</code> with a part of the name or the thumbprint. Without it, the only certificate for code signing is used</td></tr>
+<tr><td>In a file</td><td><code>pfx: "company.pfx"</code>. Store the password once with <code>ms /secret set signing</code>, or name another one with <code>password: "name"</code></td></tr>
+</table>
+<ul>
+<li>If there are several versions of the same certificate, the one which is valid the longest is used.</li>
+<li>A certificate file is added to the certificates of the user while the file is signed, and removed again. <code>signtool</code> would need the password in its command line, where other programs can see it.</li>
+<li>An existing signature is replaced.</li>
+<li>If the timestamp server does not answer, it is tried three times. After that the command fails and the file has a signature without a timestamp. <code>timestamp-url: ""</code> signs without one.</li>
+<li>A token can ask for its PIN in a window. The command waits for it.</li>
+</ul>
+<h2 id="verify">Verify</h2>
+<p>Fails if the file is not signed, was changed, or if Windows does not trust the certificate. <code>signer:</code> is the complete name or the thumbprint of the expected certificate.</p>
+</body>
+</html>

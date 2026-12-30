@@ -5,7 +5,7 @@ Released under the MIT License, see LICENSE.
 
 Dialog which asks for the inputs of a program before the start. It is created
 from their descriptions and shows the values of the last run. Passwords which are
-not stored are asked for too. The dialog of plugin commands is created the
+not stored are asked for too. The dialog of extension commands is created the
 same way.
 -----------------------------------------------------------------------------*)
 
@@ -15,14 +15,14 @@ interface
 
 uses
   System.SysUtils, System.Classes, System.Types, System.UITypes,
-  Vcl.Controls, Vcl.Forms, Vcl.StdCtrls, Vcl.ExtCtrls, Vcl.Dialogs, msInputs, msProgram, msPluginCommand,
-  msPluginFolders, msLanguage;
+  Vcl.Controls, Vcl.Forms, Vcl.StdCtrls, Vcl.ExtCtrls, Vcl.Dialogs, msInputs, msProgram, msExtensionCommand,
+  msExtensions, msLanguage;
 
 type
   TInputField = record
     Input: TInputDescription;
     Control: TWinControl; // edit, combo box or check box
-    Original: string; // plugin command: parameter, empty = result
+    Original: string; // extension command: parameter, empty = result
   end;
 
   TFormAskInputs = class(TLocalizedForm)
@@ -46,9 +46,9 @@ type
 
 // Sets InputValues of the program. False: the program must not be started
 function AskInputs(AProgram: TProgram): Boolean;
-// Dialog of a plugin command. ADir: start of relative paths
-function EditPluginCommand(ACommand: TPluginCommand;
-  APlugin: TPluginDescription; const ADir: string): Boolean;
+// Dialog of an extension command. ADir: start of relative paths
+function EditExtensionCommand(ACommand: TExtensionCommand;
+  AExtension: TExtensionDescription; const ADir: string): Boolean;
 // Values for a later start. AValues: NAME=value, only those which differ from the
 // default. ADir: start of relative paths
 function EditInputs(const AInputs: TArray<TInputDescription>;
@@ -69,9 +69,9 @@ uses
 resourcestring
   stdSelectFolder = 'Select folder';
   stdSelectFile = 'Select file';
-  stdPluginOk = 'Ok';
-  stdPluginPassword = 'Name of the stored password';
-  stdPluginResults = 'Results: enter the names of the variables in which ' +
+  stdExtensionOk = 'Ok';
+  stdExtensionPassword = 'Name of the stored password';
+  stdExtensionResults = 'Results: enter the names of the variables in which ' +
     'they are saved.';
 
 const
@@ -263,8 +263,8 @@ begin
   end;
 end;
 
-function EditPluginCommand(ACommand: TPluginCommand;
-  APlugin: TPluginDescription; const ADir: string): Boolean;
+function EditExtensionCommand(ACommand: TExtensionCommand;
+  AExtension: TExtensionDescription; const ADir: string): Boolean;
 var
   Form: TFormAskInputs;
   D, Field: TInputDescription;
@@ -276,7 +276,7 @@ var
 begin
   // passwords and results are texts too, in the order: inputs, passwords, results
   Fields := nil;
-  for D in APlugin.LocalItems do
+  for D in AExtension.LocalItems do
     if D.IsInput then
     begin
       Field := D;
@@ -286,7 +286,7 @@ begin
           ShowAllLines(Field, P.Value);
       Fields := Fields + [Field];
     end;
-  for D in APlugin.LocalItems do
+  for D in AExtension.LocalItems do
     if D.IsSecret then
     begin
       Field := D;
@@ -294,12 +294,12 @@ begin
       Field.HasDefault := True;
       Field.Default := D.StoredName;
       if Field.Description = '' then
-        Field.Description := stdPluginPassword
+        Field.Description := stdExtensionPassword
       else
-        Field.Description := stdPluginPassword + ': ' + D.Description;
+        Field.Description := stdExtensionPassword + ': ' + D.Description;
       Fields := Fields + [Field];
     end;
-  for D in APlugin.LocalItems do
+  for D in AExtension.LocalItems do
     if D.IsResult then
     begin
       Field := D;
@@ -310,10 +310,10 @@ begin
 
   Form := TFormAskInputs.Create(nil);
   try
-    Form.Caption := APlugin.Name;
-    Form.btStart.Caption := stdPluginOk;
+    Form.Caption := AExtension.Name;
+    Form.btStart.Caption := stdExtensionOk;
     Form.FDir := ADir;
-    Form.CreateFields(Fields, APlugin.LocalText);
+    Form.CreateFields(Fields, AExtension.LocalText);
     for I := 0 to High(Form.FFields) do
     begin
       D := Form.FFields[I].Input;
@@ -333,7 +333,7 @@ begin
     Result := Form.ShowModal = mrOk;
     if not Result then
       Exit;
-    // only different values, so a new default value of the plugin is used
+    // only different values, so a new default value of the extension is used
     Values := nil;
     Results := nil;
     for I := 0 to High(Form.FFields) do
@@ -378,7 +378,7 @@ begin
       ShowAllLines(Inputs[I], Inputs[I].Default);
       ShowAllLines(Inputs[I], Values.Values[Inputs[I].Name]);
     end;
-    Form.btStart.Caption := stdPluginOk;
+    Form.btStart.Caption := stdExtensionOk;
     Form.FDir := ADir;
     Form.CreateFields(Inputs);
     for Field in Form.FFields do
@@ -566,7 +566,7 @@ begin
     if D.IsResult and not HasResults then
     begin
       HasResults := True;
-      AddText(stdPluginResults, Y);
+      AddText(stdExtensionResults, Y);
     end;
     HasDefaults := HasDefaults or D.HasDefault and not D.IsResult;
     Field.Input := D;

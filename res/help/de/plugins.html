@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="order" content="90">
+<title>Plugins schreiben</title>
+</head>
+<body>
+<h1>Plugins schreiben</h1>
+<p>Für die meisten Befehle reicht eine <a href="extensions.html">Erweiterung</a>. Ein Plugin lohnt sich für einen Befehl mit eigenem Dialog oder wenn er Funktionen einer Bibliothek braucht.</p>
+<p>Ein Plugin ist eine 64-Bit-DLL mit der Dateiendung <code>.jpl</code>. Plugins von Version 4 haben 32 Bit und müssen neu gebaut werden. Jedes Plugin hat einen eigenen Ordner im Ordner <code>plugins</code> des Programms, Make Studio lädt sie beim Start. Plugins können Befehle und Menüpunkte hinzufügen.</p>
+<p>Am einfachsten geht es mit einem Assistenten im Menü <b>Extras</b> (Plugin <a href="help:plugins/codewizard">Code-Assistent</a>). Er legt ein vollständiges Projekt in Delphi oder C# an oder einen neuen Befehl in einem vorhandenen. Bauen Sie es und kopieren Sie die DLL in ihren Ordner, zum Beispiel <code>plugins\myplugin</code>.</p>
+<ul>
+<li><b>Delphi</b>: Das Projekt ist für Windows 64 Bit. Das Ergebnis ist <code>&lt;ID&gt;plugin.jpl</code>.</li>
+<li><b>C#</b>: Bauen Sie es mit <code>dotnet build -c Release</code> oder Visual Studio. Das Ergebnis ist <code>jpl.plugin.&lt;ID&gt;.dll</code>. Make Studio lädt das .NET Framework 4, nicht .NET 5 oder neuer.</li>
+<li><b>C++</b>: Es gibt keinen Assistenten, aber ein Beispiel im Ordner <code>examples\cpp</code> des Programms.</li>
+</ul>
+<p>In einem Skript heißt der neue Befehl <code>&lt;ID&gt;.&lt;Befehl&gt;</code>. Auf Wunsch zeigt das Beispiel auch, wie es Variablen verwendet, ein Ergebnis liefert und einen Fehler meldet.</p>
+<h2 id="commands">Namen in Skripten</h2>
+<p>Die Textdatei <code>&lt;Plugin&gt;.commands</code> neben der DLL gibt den Befehlen und ihren Parametern kurze Namen, zum Beispiel <code>message</code> statt <code>dialogs.msgbox</code>, und erklärt sie. Der Assistent legt sie an. Für ein vorhandenes Plugin schreibt <code>ms.exe /plugin commands &lt;Plugin&gt;</code> einen Entwurf, den Sie prüfen und ergänzen. Ohne die Datei funktionieren die Befehle auch, mit ihren ursprünglichen Namen. Den Dialog eines Befehls betrifft sie nicht, er ist Teil der DLL. Das Format beschreibt <code>doc/plugins.md</code> im Repository.</p>
+<h2>Exportierte Funktionen</h2>
+<table>
+<tr><th>Funktion</th><th>Zweck</th></tr>
+<tr><td><code>MakeStudioPlugin</code></td><td>Kennzeichnet die DLL als Plugin</td></tr>
+<tr><td><code>GetName</code>, <code>GetAuthor</code>, <code>GetDescription</code></td><td>Texte für den Info-Dialog</td></tr>
+<tr><td><code>GetMajorVersion</code>, <code>GetMinorVersion</code></td><td>Version des Plugins</td></tr>
+<tr><td><code>GetRequiredPlugins</code></td><td>Namen der Plugins, die vorher geladen sein müssen, durch Semikolons getrennt</td></tr>
+<tr><td><code>GetOptionsPageGUID</code></td><td>Reserviert</td></tr>
+<tr><td><code>RegisterPlugin</code></td><td>Bekommt <code>IJApplication</code> und meldet die Befehle und Menüpunkte an</td></tr>
+<tr><td><code>AfterAllPluginsLoaded</code></td><td>Wird aufgerufen, wenn alle Plugins geladen sind</td></tr>
+<tr><td><code>UnregisterPlugin</code></td><td>Wird aufgerufen, bevor die DLL entladen wird</td></tr>
+</table>
+<h2>So arbeitet ein Befehl</h2>
+<ol>
+<li><code>RegisterPlugin</code> ruft <code>IJApplication.AddCommandType</code> auf, mit dem Namen, der Kategorie, einem Bild und einem <code>ICommandCallback</code>.</li>
+<li>Für jeden Befehl in einem Programm ruft Make Studio <code>ICommandCallback.CreateCommand</code> auf, das ein <code>ICommand2</code> zurückgibt.</li>
+<li>Die Einstellungen werden mit <code>ParamCount</code>, <code>ParamNames</code> und <code>ParamValues</code> geladen und gespeichert.</li>
+<li><code>EditItem</code> zeigt den Dialog, <code>ExecuteItem</code> führt den Befehl aus. Gibt es <code>False</code> zurück, ist der Befehl fehlgeschlagen.</li>
+</ol>
+<p>Die Schnittstellen stehen unter <a href="plugin_interfaces.html">Schnittstellen</a>, die Hilfe für Ihr Plugin unter <a href="help_pages.html">Hilfeseiten</a>.</p>
+</body>
+</html>

@@ -51,7 +51,7 @@
         <DCC_UsePackage>vcl;rtl;dbrtl;vcldb;vclx;inet;xmlrtl;vclie;inetdbbde;inetdbxpress;websnap;webdsnap;adortl;ibxpress;bdertl;teeui;teedb;tee;vcldbx;dss;visualclx;visualdbclx;vclactnband;vclshlctrls;Rave50CLX;Rave50VCL;dclOffice2k;PatchPackd7;AbkStdD7;AdditiveD7rtl;addex1d7rtl;elpackD7;addex2d7rtl;BasicV1D7;ClassV1D7;SpecV1D7;kprocs7;sq7;aqDockingManagerD7;adddlg;psvdr7;addmm;dsnap;dsnapcon;Cansasv1;kbmMemD7Run;uMusycs;ibxp_sq7;ado_sq7;indy;qrpt;soaprtl;teeqr;IcsDel70;MwDel70;JVCS;DJcl;JVCL200_R70;IntrawebDB_50_70;Intraweb_50_70;$(DCC_UsePackage)</DCC_UsePackage>
         <DCC_SymbolReferenceInfo>1</DCC_SymbolReferenceInfo>
         <DCC_ImageBase>00400000</DCC_ImageBase>
-        <DCC_ExeOutput>..\..\..\bin</DCC_ExeOutput>
+        <DCC_ExeOutput>..\..\..\bin\plugins\nsis</DCC_ExeOutput>
         <DCC_UnitSearchPath>..\..\.;$(DCC_UnitSearchPath)</DCC_UnitSearchPath>
         <DCC_N>true</DCC_N>
         <DCC_S>false</DCC_S>

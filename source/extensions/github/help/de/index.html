@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>GitHub</title>
+</head>
+<body>
+<h1>GitHub</h1>
+<p>Legt Releases auf GitHub an und lädt Dateien hoch.</p>
+<pre>github.release "v5.0"
+  repo: "owner/name"
+  notes: "See the change log"
+  files: "%SETUPFILE%"
+  draft: true
+  result: RELEASE
+message "%RELEASE.url%"
+
+github.upload "manual.pdf"
+  tag: "v5.0"
+  repo: "owner/name"</pre>
+<p>Braucht die Befehlszeile von GitHub, <a href="https://cli.github.com">gh</a>. Melden Sie sich einmal mit <code>gh auth login</code> an, oder speichern Sie ein Zugriffstoken mit <code>ms /secret set github</code> und verwenden Sie es mit <code>token: "github"</code>.</p>
+<ul>
+<li>Das Tag muss vorhanden sein. Mit <code>target: "main"</code> legt GitHub es an, dort oder beim angegebenen Commit.</li>
+<li><code>files:</code> ist eine Liste mit vollständigen Pfaden, zum Beispiel aus <code>set FILES = files("output\*.exe")</code>. Die Zeichen <code>#</code>, <code>[</code> und <code>]</code> sind darin nicht möglich.</li>
+<li>Mit <code>draft: true</code> sehen nur Sie das Release, bis Sie es auf der Website veröffentlichen.</li>
+<li>Das Ergebnis von <code>github.release</code> ist JSON: <code>url</code>, <code>tag</code>, <code>draft</code> und <code>files</code> mit <code>name</code>, <code>url</code> und <code>size</code>.</li>
+<li><code>github.upload</code> schlägt fehl, wenn es schon eine Datei mit diesem Namen gibt, außer mit <code>overwrite: true</code>.</li>
+</ul>
+</body>
+</html>

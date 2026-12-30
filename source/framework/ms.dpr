@@ -52,7 +52,7 @@ program jmak;
 {$IFDEF VCL}
 fdsa
 {$ENDIF}
-  uses SysUtils, Classes, IOUtils, JSON, msProgram, msGlobals, msUtils, msResources, msScriptFormat, msDescribe, msSecrets, msSecretConsole, msAiConsole, msPluginConsole, msMcpTools, msMcpServer, msMcpRun, msUnattended, msScheduledRun, msScheduleConsole, msApproval, DateUtils, JclAnsiStrings, makestudio_TLB;
+  uses SysUtils, Classes, IOUtils, JSON, msProgram, msGlobals, msUtils, msResources, msScriptFormat, msDescribe, msSecrets, msSecretConsole, msAiConsole, msExtensionConsole, msPluginConsole, msMcpTools, msMcpServer, msMcpRun, msUnattended, msScheduledRun, msScheduleConsole, msApproval, DateUtils, JclAnsiStrings, makestudio_TLB;
 
 var
   stGlobalLog: TStringList;
@@ -121,17 +121,6 @@ begin
     On E: Exception do
       Writeln(StrAnsiToOem(MaskSecrets(E.Message)));
   end
-end;
-
-procedure ListPlugins;
-var
-  i: Integer;
-begin
-  for i := 0 to PluginHandler.Plugins.Count - 1 do
-  begin
-    ConsoleAddLog(PluginHandler.Plugins[i].GetName + ' (' + PluginHandler.Plugins[i].Filename + ')');
-  end;
-  AddLog('');
 end;
 
 procedure NoLog(S: string);
@@ -288,7 +277,6 @@ begin
   InitGlobals(mkCommandLine);
   try
     InitializeApplication;
-    // ListPlugins;
     Programhandler.InputValues.Assign(InputValues);
     Programhandler.InputDir := AInputDir;
     Result := Programhandler.LoadFromFile(AFilename) and Programhandler.Execute;
@@ -385,12 +373,16 @@ begin
       Exit;
     end;
 
-    if SameText(ParamStr(1), '/plugin') then
+    if SameText(ParamStr(1), '/extension') or SameText(ParamStr(1), '/plugin')
+    then
     begin
       _AddLog := NoLog;
       _AddLogStrings := NoLogStrings;
       ProgramAddLog := NoLog;
-      ExitCode := RunPluginCommand;
+      if SameText(ParamStr(1), '/plugin') then
+        ExitCode := RunPluginCommand
+      else
+        ExitCode := RunExtensionCommand;
       Exit;
     end;
 
@@ -459,15 +451,16 @@ begin
       Writeln('ms /secret delete <name>');
       Writeln('ms /secret list');
       Writeln('ms /ai    AI services for ai.ask and ai.extract');
-      Writeln('ms /plugin new <folder> [/python]    create a plugin');
-      Writeln('ms /plugin check <folder | name>');
-      Writeln('ms /plugin commands <DLL plugin> [<file>]    draft of the names for scripts');
-      Writeln('ms /plugin list');
-      Writeln('ms /plugin search [<text>]    plugins of the catalog');
-      Writeln('ms /plugin install <name>');
-      Writeln('ms /plugin update [<name>]');
-      Writeln('ms /plugin remove <name>');
-      Writeln('ms /plugin catalog [<address> | <folder> | default]');
+      Writeln('ms /extension new <folder> [/python]    create an extension');
+      Writeln('ms /extension check <folder | name>');
+      Writeln('ms /extension list');
+      Writeln('ms /extension search [<text>]    extensions of the catalog');
+      Writeln('ms /extension install <name>');
+      Writeln('ms /extension update [<name>]');
+      Writeln('ms /extension remove <name>');
+      Writeln('ms /extension catalog [<address> | <folder> | default]');
+      Writeln('ms /plugin list    plugins (DLLs)');
+      Writeln('ms /plugin commands <plugin> [<file>]    draft of the names for scripts');
       Writeln('ms /schedule    start scripts at certain times');
       Writeln('ms /mcp [<folder> ...]    server for AI tools');
       Writeln('Exit code: 0 = successful, 1 = error');

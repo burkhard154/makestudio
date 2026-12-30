@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="order" content="110">
+<title>Help pages</title>
+</head>
+<body>
+<h1>Help pages</h1>
+<p>Every plugin and every extension can bring its own pages for this help. They are HTML files in its folder:</p>
+<pre>myplugin\help\en\index.html
+myplugin\help\de\index.html</pre>
+<p>There is one folder per language, with the short name of the language. If a page is missing in the language of Make Studio, the English one is shown. Nothing has to be registered or compiled: Make Studio collects the pages every time the help is opened.</p>
+<pre>&lt;!DOCTYPE html&gt;
+&lt;html lang="en"&gt;
+&lt;head&gt;
+&lt;meta charset="utf-8"&gt;
+&lt;title&gt;My plugin&lt;/title&gt;
+&lt;/head&gt;
+&lt;body&gt;
+&lt;h1&gt;My plugin&lt;/h1&gt;
+&lt;p&gt;What it does and what it needs.&lt;/p&gt;
+&lt;/body&gt;
+&lt;/html&gt;</pre>
+<ul>
+<li><code>index.html</code> is the first page, the title is shown in the contents. Other files in the folder are listed below it, sorted by <code>&lt;meta name="order" content="10"&gt;</code> and by title.</li>
+<li>The description of the commands is added to the first page: for a plugin from its file <code>*.commands</code>, for an extension from the descriptions in its scripts. You do not have to write it again.</li>
+<li>The page gets the design of this help. Use headings, paragraphs, lists, tables, <code>&lt;code&gt;</code> and <code>&lt;pre&gt;</code>. Scripts and forms are removed.</li>
+<li>Pictures are in the same folder: <code>&lt;img src="dialog.png" alt="Dialog"&gt;</code>.</li>
+</ul>
+<table>
+<tr><th>Link</th><th>Target</th></tr>
+<tr><td><code>details.html#options</code></td><td>Another page in the same folder and a place in it, <code>&lt;h2 id="options"&gt;</code></td></tr>
+<tr><td><code>help:makestudio/variables</code></td><td>A page of Make Studio</td></tr>
+<tr><td><code>help:plugins/zip</code></td><td>Another plugin</td></tr>
+<tr><td><code>help:extensions/signing</code></td><td>Another extension</td></tr>
+<tr><td><code>https://...</code></td><td>Opens a new page in the browser</td></tr>
+</table>
+<p>A plugin can open its page with <code>IJApplication.ShowHelp("plugins/myplugin")</code>.</p>
+</body>
+</html>

@@ -41,6 +41,9 @@ try {
   function Has($file, $version) { [Text.Encoding]::Unicode.GetString([IO.File]::ReadAllBytes("$work\version\$file")).Contains("$version`0") }
   Check 'version res' (Has 'test.res' $new)
   Check 'version set' (Has 'other.res' '7.8.9.10')
+  Set-Content "$work\wrong.ms" "makestudio 5`nversion.set `"x.rc`" version: `"abc`""
+  $out = (& $Ms /check "$work\wrong.ms" 2>&1) -join "`n"
+  Check 'version wrong' ($LASTEXITCODE -eq 1 -and $out -match 'version number "abc"')
 } finally { Remove-Item $work -Recurse -Force -ErrorAction Ignore }
 "$script:failed failed"
 exit [int]($script:failed -gt 0)

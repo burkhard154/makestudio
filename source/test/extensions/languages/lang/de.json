@@ -1,0 +1,19 @@
+{
+  "format": 1,
+  "extension": "Kopiert Texte",
+  "commands": {
+    "Copy": {
+      "description": "Kopiert einen Text\nzweite Zeile",
+      "inputs": {
+        "text": "Text für die Kopie"
+      },
+      "secrets": {
+        "KEY": "Passwort"
+      },
+      "results": {
+        "COPY": "Die Kopie",
+        "COPIES": "Anzahl der Kopien"
+      }
+    }
+  }
+}

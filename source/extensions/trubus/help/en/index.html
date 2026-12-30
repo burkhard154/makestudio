@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Trubus</title>
+</head>
+<body>
+<h1>Trubus</h1>
+<p>Translates a program with <a href="https://github.com/burkhard154/trubus">Trubus</a> and creates its language files, for example before the setup is built.</p>
+<pre>trubus.build "myprogram.trgroup"
+  strict: true
+  result: LANGUAGES
+message "Open texts: %LANGUAGES.open%"</pre>
+<p>Needs Trubus with its command line program <code>trubusc.exe</code>. It is searched in the folders for programs and in the <code>PATH</code>. For the portable version use <code>program: "D:\Trubus\trubusc.exe"</code>.</p>
+<ul>
+<li>Which languages and which services are used is part of the project in Trubus. <b>A build can send texts to an AI or a translation service, and that can cost money.</b> With <code>readonly: true</code> this never happens.</li>
+<li>With <code>strict: true</code> open texts are an error, otherwise they are only counted.</li>
+<li>The result is JSON: <code>open</code>, <code>languages</code> with <code>project</code>, <code>language</code>, <code>total</code>, <code>new</code>, <code>removed</code>, <code>open</code>, <code>machineTranslated</code> and <code>review</code>, and <code>warnings</code>.</li>
+<li><code>report: "report.json"</code> keeps the complete report with all open texts.</li>
+<li>The keys of the services come from the settings of Trubus. On a build computer store them with <code>ms /secret set deepl</code> and use them with <code>deeplkey: "deepl"</code>, in the same way <code>aikey</code> and <code>azurekey</code>.</li>
+</ul>
+</body>
+</html>

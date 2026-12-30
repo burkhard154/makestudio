@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="order" content="50">
+<title>Programmsteuerung</title>
+</head>
+<body>
+<h1>Programmsteuerung</h1>
+<p>Jeder Block beginnt mit <code>if</code>, <code>for</code>, <code>for each</code>, <code>while</code> oder <code>try</code> und endet mit <code>end</code>. Blöcke lassen sich verschachteln.</p>
+<h2 id="if">if, else, end</h2>
+<p>Führt die Befehle aus, wenn die Bedingung wahr ist, sonst die nach <code>else</code>. <code>else</code> kann entfallen.</p>
+<pre>if D13INSTALLED = True
+  Befehle
+else
+  andere Befehle
+end</pre>
+<h2 id="conditions">Bedingungen</h2>
+<table>
+<tr><th>Bedingung</th><th>Bedeutung</th></tr>
+<tr><td>=, &lt;&gt;, &gt;, &lt;, &gt;=, &lt;=</td><td>Vergleicht die Variable mit dem Wert</td></tr>
+<tr><td>enthält Text, enthält Text nicht</td><td>Sucht den Wert in der Variablen, Groß- und Kleinschreibung zählt</td></tr>
+<tr><td>ist eine vorhandene Datei</td><td>Die Variable enthält den Namen einer vorhandenen Datei</td></tr>
+<tr><td>ist ein vorhandenes Verzeichnis</td><td>Die Variable enthält den Namen eines vorhandenen Ordners</td></tr>
+</table>
+<p>Gibt es die Variable nicht, wird sie mit einem leeren Wert angelegt.</p>
+<h2 id="while">while</h2>
+<p>Wiederholt die Befehle, solange die Bedingung wahr ist. Es gelten dieselben Bedingungen wie bei <code>if</code>.</p>
+<h2 id="for">for</h2>
+<p>Wiederholt die Befehle und zählt die Variable vom Startwert bis zum Endwert in Einerschritten hoch.</p>
+<h2 id="foreach">for each</h2>
+<p>Wiederholt die Befehle für jeden Eintrag. Die Variable enthält den aktuellen Eintrag, verwenden Sie sie als <code>%NAME%</code>. Die Einträge sind:</p>
+<table>
+<tr><th>Quelle</th><th>Einträge</th></tr>
+<tr><td>Zeilen einer Variablen</td><td>Ein Eintrag pro Zeile, leere Zeilen werden übersprungen. Gibt es die Variable nicht, schlägt der Befehl fehl.</td></tr>
+<tr><td>Liste</td><td>Feste Einträge, einer pro Zeile, Variablen werden ersetzt. Schreiben Sie einen Eintrag in Anführungszeichen, damit Leerzeichen am Anfang oder Ende erhalten bleiben, zum Beispiel <code>" a "</code>. Ein leerer Eintrag ist <code>""</code>.</td></tr>
+<tr><td>Dateien, Ordner</td><td>Alles, was zum Pfad passt, zum Beispiel <code>C:\Projects\*.dpr</code>, mit vollständigem Pfad und nach Namen sortiert. Gibt es den Ordner nicht, schlägt der Befehl fehl.</td></tr>
+</table>
+<p>Die Einträge werden einmal am Anfang bestimmt. Änderungen in der Schleife wirken sich nicht darauf aus.</p>
+<table>
+<tr><th>Option</th><th>Bedeutung</th></tr>
+<tr><td>Nur neue Einträge</td><td>Einträge, die ohne Fehler verarbeitet wurden, werden in einer Datei vermerkt, zum Beispiel <code>in.done</code>. Der nächste Lauf überspringt sie. Eine Datei gilt wieder als neu, wenn sich ihre Größe oder die Zeit der letzten Änderung unterscheidet. Nach einem Fehler bleibt der Eintrag neu. Jede Schleife braucht ihre eigene Datei. <b>Vergessen...</b> löscht sie.</td></tr>
+<tr><td>Eintrag an einem Wert erkennen</td><td>Nur für JSON: Name eines Werts, zum Beispiel <code>id</code>. Sonst wird der ganze Eintrag verglichen.</td></tr>
+<tr><td>Fehlende vergessen</td><td>Ein Eintrag, den es nicht mehr gibt, wird aus der Datei entfernt. Kommt er wieder, ist er neu.</td></tr>
+<tr><td>Dateien erst ab diesem Alter in Sekunden</td><td>Für Dateien, die noch geschrieben werden. Mit <b>Nur neue Einträge</b> werden Dateien, die ein anderes Programm zum Schreiben geöffnet hat, immer übersprungen.</td></tr>
+<tr><td>Nach einem Fehler weitermachen</td><td>Der nächste Eintrag folgt. Am Ende schlägt die Schleife fehl und nennt die Einträge mit einem Fehler.</td></tr>
+</table>
+<h2 id="include">Einbinden</h2>
+<p>Führt an dieser Stelle ein anderes Programm aus. Beide verwenden dieselben Variablen. Gibt es die Datei nicht, schlägt der Befehl fehl.</p>
+<h2 id="run">Skript ausführen</h2>
+<p>Führt ein anderes Programm mit eigenen Variablen aus. Es bekommt nur die hier genannten <a href="commands.html#input">Eingaben</a> und die Variablen des Systems und kann die Variablen dieses Programms nicht ändern.</p>
+<table>
+<tr><th>Einstellung</th><th>Bedeutung</th></tr>
+<tr><td>Skript</td><td>Dateiname. <b>Bearbeiten</b> öffnet es in einem neuen Fenster.</td></tr>
+<tr><td>Eingaben</td><td>Eine pro Zeile: <code>NAME=Wert</code>. Variablen werden ersetzt. Schreiben Sie einen Wert in Anführungszeichen, damit Leerzeichen am Anfang oder Ende erhalten bleiben.</td></tr>
+<tr><td>Ergebnisse</td><td>Eines pro Zeile: <code>NAME=Variable</code>. Das <a href="commands.html#result">Ergebnis</a> des Skripts wird in dieser Variablen gespeichert.</td></tr>
+</table>
+<p><b>Eingabe oder Ergebnis einfügen...</b> zeigt, was das Skript beschreibt. Fehlt eine Eingabe, ist sie unbekannt oder hat sie einen falschen Wert, schlägt der Befehl fehl, und das Skript wird nicht gestartet.</p>
+<h2 id="try">try, except, finally, Fehler auslösen</h2>
+<p>Siehe <a href="error_handling.html">Fehlerbehandlung</a>.</p>
+</body>
+</html>

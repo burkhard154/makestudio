@@ -50,7 +50,7 @@
         <DCC_UNSAFE_CAST>true</DCC_UNSAFE_CAST>
         <DCC_SymbolReferenceInfo>1</DCC_SymbolReferenceInfo>
         <DCC_UNSAFE_TYPE>true</DCC_UNSAFE_TYPE>
-        <DCC_ExeOutput>..\..\..\bin</DCC_ExeOutput>
+        <DCC_ExeOutput>..\..\..\bin\plugins\passolo</DCC_ExeOutput>
         <DCC_ImageBase>00400000</DCC_ImageBase>
         <DCC_N>true</DCC_N>
         <DCC_S>false</DCC_S>
