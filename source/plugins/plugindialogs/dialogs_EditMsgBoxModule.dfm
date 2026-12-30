@@ -38,7 +38,7 @@ object FormMsgBoxModuleEdit: TFormMsgBoxModuleEdit
     Caption = 'Type'
   end
   object Label5: TLabel
-    Left = 82
+    Left = 90
     Top = 272
     Width = 74
     Height = 13
@@ -203,6 +203,7 @@ object FormMsgBoxModuleEdit: TFormMsgBoxModuleEdit
     Font.Height = -11
     Font.Name = 'Tahoma'
     Font.Style = []
+    ParentBackground = False
     ParentFont = False
     TabOrder = 8
   end
@@ -228,6 +229,7 @@ object FormMsgBoxModuleEdit: TFormMsgBoxModuleEdit
     Font.Height = -11
     Font.Name = 'Tahoma'
     Font.Style = []
+    ParentBackground = False
     ParentFont = False
     TabOrder = 9
   end

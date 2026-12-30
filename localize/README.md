@@ -34,4 +34,4 @@ python localize/texts.py --new fr   starts a language
 
 `python source/test/language/run.py <folder> --dialogs <pictures>` saves a picture of every dialog in every language.
 
-`MAKESTUDIO_LANGUAGE=de` selects the language for one start, without changing the settings.
+`MAKESTUDIO_LANGUAGE=de` selects the language for one start, without changing the settings. `MAKESTUDIO_TEXTSIZE=150` does the same for the text size in percent.

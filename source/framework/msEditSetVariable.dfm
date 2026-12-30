@@ -170,7 +170,7 @@ object FormEditSetVariable: TFormEditSetVariable
         Left = 8
         Top = 56
         Width = 265
-        Height = 65
+        Height = 78
         AutoSize = False
         Caption = 
           'Examples'#13#10#13#10'YY = 05...; YYYY = 2005...'#13#10'MM = 01; MMMM = January'#13 +

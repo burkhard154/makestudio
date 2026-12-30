@@ -3,7 +3,8 @@ Make Studio - https://github.com/burkhard154/makestudio
 Copyright (c) 2026 Burkhard Schranz
 Released under the MIT License, see LICENSE.
 
-Which language Make Studio uses: the one of Windows, or the setting of the user
+Which language Make Studio uses: the one of Windows, or the setting of the user.
+The size of the texts
 -----------------------------------------------------------------------------*)
 
 unit msLanguageSettings;
@@ -22,6 +23,13 @@ function GetLanguageName(const ALanguage: string): string;
 function GetSelectedLanguage: string;
 procedure SetSelectedLanguage(const ALanguage: string);
 
+const
+  TextSizes: array [0 .. 4] of Integer = (100, 115, 125, 150, 175);
+
+// In percent
+function GetSelectedTextSize: Integer;
+procedure SetSelectedTextSize(ASize: Integer);
+
 implementation
 
 uses
@@ -30,6 +38,7 @@ uses
 
 const
   LanguageValue = 'Language';
+  TextSizeValue = 'TextSize';
   // for tests and shortcuts, is used instead of the setting
   LanguageVariable = 'MAKESTUDIO_LANGUAGE';
 
@@ -90,6 +99,23 @@ begin
   if Language = '' then
     Language := GetWindowsLanguage;
   StartTranslation(LanguageDomain, Language);
+
+  // the variable is used instead of the setting, for tests and shortcuts
+  if System.SysUtils.GetEnvironmentVariable(TextSizeVariable) = '' then
+    SetEnvironmentVariable(PChar(TextSizeVariable),
+      PChar(IntToStr(GetSelectedTextSize)));
+end;
+
+function GetSelectedTextSize: Integer;
+begin
+  Result := StrToIntDef(ReadSettingText('', TextSizeValue), DefaultTextSize);
+  if (Result < 100) or (Result > 200) then
+    Result := DefaultTextSize;
+end;
+
+procedure SetSelectedTextSize(ASize: Integer);
+begin
+  WriteSetting('', TextSizeValue, ASize);
 end;
 
 end.

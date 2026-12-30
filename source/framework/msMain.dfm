@@ -4366,6 +4366,9 @@ object FormMain: TFormMain
       object mnLanguage: TMenuItem
         Caption = 'Language'
       end
+      object mnTextSize: TMenuItem
+        Caption = 'Text size'
+      end
       object N8: TMenuItem
         Caption = '-'
       end

@@ -95,6 +95,10 @@ type
     FFilledCommands: Integer; // number of commands in the menu
     fExecBitmap: TBitmap;
     fExecPosition: Integer;
+    // Commands, also of plugins, draw with the size 100 %. Windows enlarges it
+    procedure BeginZoom(ACanvas: TCanvas; ATop: Integer);
+    procedure EndZoom(ACanvas: TCanvas);
+    procedure UseDesignFont(ACanvas: TCanvas);
   protected
     //Start/Stop/Debug
     procedure OnBeforeStartProgram; stdcall;
@@ -131,7 +135,7 @@ implementation
 {$R *.dfm}
 
 uses
-  msmain, msErrorHandling, msScriptFormat, msHelpPages;
+  System.Types, System.Math, msmain, msErrorHandling, msScriptFormat, msHelpPages;
 
 resourcestring
   stdSaveResult = 'Save result';
@@ -148,7 +152,42 @@ end;
 procedure TFormRunlistLisbox.ModuleListBoxMeasureItem(Control: TWinControl;
   Index: Integer; var Height: Integer);
 begin
+  UseDesignFont(TListBox(Control).Canvas);
   Height := TCommand(Programhandler.ActiveProgram[Index]).GetDrawHeight(TListBox(Control).Canvas);
+  // Windows does not allow more than 255
+  Height := Min(255, MulDiv(Height, GetTextSize, 100));
+end;
+
+procedure TFormRunlistLisbox.UseDesignFont(ACanvas: TCanvas);
+begin
+  if GetTextSize <> 100 then
+    ACanvas.Font.Height := MulDiv(ModuleListBox.Font.Height, 100, GetTextSize);
+end;
+
+procedure TFormRunlistLisbox.BeginZoom(ACanvas: TCanvas; ATop: Integer);
+var
+  Form: TXForm;
+begin
+  if GetTextSize = 100 then
+    Exit;
+  UseDesignFont(ACanvas);
+  FillChar(Form, SizeOf(Form), 0);
+  Form.eM11 := GetTextSize / 100;
+  Form.eM22 := Form.eM11;
+  Form.eDy := ATop - ATop * Form.eM22;
+  SetGraphicsMode(ACanvas.Handle, GM_ADVANCED);
+  SetWorldTransform(ACanvas.Handle, Form);
+end;
+
+procedure TFormRunlistLisbox.EndZoom(ACanvas: TCanvas);
+var
+  Form: TXForm;
+begin
+  if GetTextSize = 100 then
+    Exit;
+  FillChar(Form, SizeOf(Form), 0);
+  ModifyWorldTransform(ACanvas.Handle, Form, MWT_IDENTITY);
+  SetGraphicsMode(ACanvas.Handle, GM_COMPATIBLE);
 end;
 
 procedure TFormRunlistLisbox.ModuleListBoxDrawItem(Control: TWinControl;
@@ -159,25 +198,33 @@ var
 begin
   TListBox(Control).Canvas.Brush.Color := clWindow;
   TListBox(Control).Canvas.FillRect(Rect);
-  aRect := Rect;
+  // rounded up: the background is drawn up to the border
+  aRect := System.Types.Rect(MulDiv(Rect.Left, 100, GetTextSize), Rect.Top,
+    Ceil(Rect.Right * 100 / GetTextSize),
+    Rect.Top + Ceil(Rect.Height * 100 / GetTextSize));
+  BeginZoom(TListBox(Control).Canvas, Rect.Top);
+  try
 
-  //Execution Point
-  if Programhandler.IsRun then
-  begin
-    aRect.Left := aRect.Left + ScalePixel(20);
-    if Index = fExecPosition then
-      DrawGlyph(TListBox(Control).Canvas, Rect.Left + 2, Rect.Top + 2, fExecBitmap)
+    //Execution Point
+    if Programhandler.IsRun then
+    begin
+      aRect.Left := aRect.Left + ScalePixel(20);
+      if Index = fExecPosition then
+        DrawGlyph(TListBox(Control).Canvas, Rect.Left + 2, Rect.Top + 2, fExecBitmap)
+    end;
+
+    if Programhandler.IsRun and TCommand(Programhandler.ActiveProgram[Index]).Breakpoint then
+      I := 2
+    else
+    if not(Programhandler.IsRun) and TCommand(Programhandler.ActiveProgram[Index]).Breakpoint then
+      I := 1
+    else
+      I := 0;
+
+    TCommand(Programhandler.ActiveProgram[Index]).Draw(TListBox(Control).Canvas, aRect, State, I);
+  finally
+    EndZoom(TListBox(Control).Canvas);
   end;
-
-  if Programhandler.IsRun and TCommand(Programhandler.ActiveProgram[Index]).Breakpoint then
-    I := 2
-  else
-  if not(Programhandler.IsRun) and TCommand(Programhandler.ActiveProgram[Index]).Breakpoint then
-    I := 1
-  else
-    I := 0;
-
-  TCommand(Programhandler.ActiveProgram[Index]).Draw(TListBox(Control).Canvas, aRect, State, I);
 
   PanelInclude.Visible := Programhandler.ActiveProgram.IsInclude;
   ImageInclude.Hint := Programhandler.ActiveProgram.Filename;

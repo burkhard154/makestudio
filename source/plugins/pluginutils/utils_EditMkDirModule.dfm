@@ -203,6 +203,7 @@ object FormMkdirModuleEdit: TFormMkdirModuleEdit
     Font.Height = -17
     Font.Name = 'Tahoma'
     Font.Style = []
+    ParentBackground = False
     ParentFont = False
     TabOrder = 4
   end

@@ -151,6 +151,7 @@ object FormInputBoxModuleEdit: TFormInputBoxModuleEdit
     Font.Height = -13
     Font.Name = 'Tahoma'
     Font.Style = []
+    ParentBackground = False
     ParentFont = False
     TabOrder = 8
   end
@@ -196,6 +197,7 @@ object FormInputBoxModuleEdit: TFormInputBoxModuleEdit
     Font.Height = -13
     Font.Name = 'Tahoma'
     Font.Style = []
+    ParentBackground = False
     ParentFont = False
     TabOrder = 9
   end

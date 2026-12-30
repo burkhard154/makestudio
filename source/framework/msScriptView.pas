@@ -101,7 +101,8 @@ type
 implementation
 
 uses
-  Winapi.Windows, System.Math, Vcl.Forms, Vcl.Menus, msGlobals, msScriptFormat;
+  Winapi.Windows, System.Math, Vcl.Forms, Vcl.Menus, msGlobals, msScriptFormat,
+  msLanguage;
 
 resourcestring
   stdScriptCopy = 'Copy';
@@ -335,6 +336,9 @@ begin
   FEditor.Highlighter := TSynScriptSyn.Create(Self);
   FEditor.Gutter.ShowLineNumbers := True;
   FEditor.RightEdge := 0;
+  FEditor.Font.Height := MulDiv(FEditor.Font.Height, GetTextSize, 100);
+  FEditor.Gutter.Font.Height := MulDiv(FEditor.Gutter.Font.Height, GetTextSize,
+    100);
   FEditor.PopupMenu := TPopupMenu.Create(Self);
   AddItem(stdScriptCopy, CopyClick);
   AddItem(stdScriptSelectAll, SelectAllClick);

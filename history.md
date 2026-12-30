@@ -36,6 +36,7 @@ Make Studio is now a tool for all kinds of automation, Delphi is one area of man
 
 - Only available with 64 bit. Plugins of version 4 must be built again
 - German user interface and help, prepared for more languages
+- Larger texts in all windows, *Extra / Text size*
 - Introduction in the editor, *Help / Introduction*
 - Text view of the program next to the list, *View / Readable Script*
 - The help opens in the browser and contains the pages of all installed plugins and extensions

@@ -255,7 +255,7 @@ object FormEditAi: TFormEditAi
       Left = 16
       Top = 122
       Width = 568
-      Height = 39
+      Height = 52
       AutoSize = False
       Caption = 
         'The task and the data are sent to the AI service. Save the answer' +

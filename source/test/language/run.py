@@ -49,8 +49,9 @@ def check(ok, text):
         print('FAILED ', text)
 
 
-def run(program, language, data, *args):
-    env = dict(os.environ, MAKESTUDIO_LANGUAGE=language, APPDATA=data, LOCALAPPDATA=data)
+def run(program, language, data, *args, size=100):
+    env = dict(os.environ, MAKESTUDIO_LANGUAGE=language, APPDATA=data, LOCALAPPDATA=data,
+               MAKESTUDIO_TEXTSIZE=str(size))
     r = subprocess.run([program, *args], env=env, stdin=subprocess.DEVNULL, capture_output=True, timeout=100)
     text = r.stdout.decode('utf-8', 'replace').splitlines()
     check(r.returncode == 0, f'{language}: {args[0]}: exit code {r.returncode} {text[-1:]}')
@@ -111,15 +112,25 @@ def main():
             data = os.path.join(temp, 'data-' + kind + '-' + language)
             os.makedirs(target)
             os.makedirs(data)
-            if kind == 'forms':
-                return run(os.path.join(alone, 'languagetest.exe'), language, data, kind, target)
+            if kind.startswith('forms'):
+                return run(os.path.join(alone, 'languagetest.exe'), language, data, 'forms', target,
+                           size=int(kind[5:] or 100))
             return run(os.path.join(folder, 'languagetest.exe'), language, data, kind, names, target)
 
         jobs = [(language, kind) for language in ['en'] + languages for kind in ('forms', 'scripts')]
+        # the texts must also fit if they are larger
+        sizes = [(language, 'forms' + size) for language in ['en'] + languages for size in ('125', '175')]
+        jobs += sizes
         with ThreadPoolExecutor(4) as pool:
             results = dict(zip(jobs, pool.map(work, jobs)))
         # the forms of two languages use it at the same time
         delete_key(TEST_KEY)
+
+        for language, kind in sizes:
+            for line in results[language, kind]:
+                if not line.startswith(('menu\t', 'form\t')):
+                    check(line in results[language, 'forms'] + results['en', 'forms'],
+                          f'{language}: size {kind[5:]} %: {line}')
 
         for language in languages:
             known = results['en', 'forms']

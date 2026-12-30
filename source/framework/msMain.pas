@@ -136,6 +136,7 @@ type
     acAIAccess: TAction;
     AIAccess1: TMenuItem;
     mnLanguage: TMenuItem;
+    mnTextSize: TMenuItem;
     acAIServices: TAction;
     AIServices1: TMenuItem;
     Schedule1: TMenuItem;
@@ -291,6 +292,8 @@ type
     procedure ScriptSplitterMoved(Sender: TObject);
     procedure Panel2Resize(Sender: TObject);
     procedure LanguageClick(Sender: TObject);
+    procedure FillTextSizes;
+    procedure TextSizeClick(Sender: TObject);
     procedure CreateScriptView;
     procedure ShowScriptView(AVisible: Boolean);
     procedure ScriptViewSelectCommand(Sender: TObject; AIndex: Integer);
@@ -358,6 +361,10 @@ resourcestring
     '%%%s%%?';
   stdMainSaveFirst = 'Please save the script first!';
   stdMainWindowsLanguage = 'As in Windows';
+  stdMainTextSize = '%d %%';
+  stdMainTextSizeDefault = '%d %% (default)';
+  stdMainTextSizeRestart = 'The text size is used after the next start of ' +
+    'Make Studio.';
   stdMainLanguageRestart = 'The language is used after the next start of ' +
     'Make Studio.';
 
@@ -409,6 +416,10 @@ begin
   Actionhandler.PluginMenu := Extra1;
   Caption := stCaption;
   FillLanguages;
+  FillTextSizes;
+  // the pictures keep their size, in larger buttons they are at the top
+  JvToolBar1.ButtonWidth := MulDiv(JvToolBar1.ButtonWidth, 100, GetTextSize);
+  JvToolBar1.ButtonHeight := MulDiv(JvToolBar1.ButtonHeight, 100, GetTextSize);
 
   OpenDialog.Filter := rsOpenFileFilter;
   OpenDialog.DefaultExt := Copy(ProgramDefaultExt, 2);
@@ -938,6 +949,35 @@ begin
   SetSelectedLanguage(TMenuItem(Sender).Hint);
   TMenuItem(Sender).Checked := True;
   MessageDlg(stdMainLanguageRestart, mtInformation, [mbOK], 0);
+end;
+
+procedure TFormMain.FillTextSizes;
+var
+  Item: TMenuItem;
+  Size: Integer;
+begin
+  for Size in TextSizes do
+  begin
+    Item := TMenuItem.Create(Self);
+    if Size = DefaultTextSize then
+      Item.Caption := Format(stdMainTextSizeDefault, [Size])
+    else
+      Item.Caption := Format(stdMainTextSize, [Size]);
+    Item.Tag := Size;
+    Item.RadioItem := True;
+    Item.Checked := Size = GetSelectedTextSize;
+    Item.OnClick := TextSizeClick;
+    mnTextSize.Add(Item);
+  end;
+end;
+
+procedure TFormMain.TextSizeClick(Sender: TObject);
+begin
+  if TMenuItem(Sender).Checked then
+    Exit;
+  SetSelectedTextSize(TMenuItem(Sender).Tag);
+  TMenuItem(Sender).Checked := True;
+  MessageDlg(stdMainTextSizeRestart, mtInformation, [mbOK], 0);
 end;
 
 procedure TFormMain.acExtensionsExecute(Sender: TObject);

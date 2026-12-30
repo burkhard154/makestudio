@@ -27,11 +27,25 @@ const
 
 type
   // Base class of the forms, translates the texts of the .dfm. It is done
-  // before OnCreate, so nothing which the code fills in is translated
+  // before OnCreate, so nothing which the code fills in is translated.
+  // It also gets the size which the user selected for the texts
   TLocalizedForm = class(TForm)
   protected
     procedure DoCreate; override;
+  public
+    // for sizes in the code: scaling of the monitor and size of the texts
+    function ScaleValue(const AValue: Integer): Integer;
   end;
+
+const
+  // in percent. The forms are designed for 100 (Tahoma 8), which is small
+  DefaultTextSize = 125;
+  // Make Studio sets it at the start, so that the plugins know it too
+  TextSizeVariable = 'MAKESTUDIO_TEXTSIZE';
+
+// Size of the texts in percent. 100 if Make Studio did not set it, for example
+// in ms.exe
+function GetTextSize: Integer;
 
 // Uses the file locale\<language>\LC_MESSAGES\<domain>.mo next to the program
 // or the DLL from now on. English if there is none. A plugin calls it in
@@ -67,7 +81,7 @@ function EnglishText(AText: PResStringRec): string;
 implementation
 
 uses
-  Vcl.Graphics, gnugettext;
+  Winapi.Windows, System.Math, Vcl.Graphics, gnugettext;
 
 var
   UsedDomain: string = '';
@@ -208,11 +222,26 @@ end;
 
 { TLocalizedForm }
 
+function GetTextSize: Integer;
+begin
+  Result := StrToIntDef(System.SysUtils.GetEnvironmentVariable
+    (TextSizeVariable), 100);
+  if not InRange(Result, 100, 200) then
+    Result := 100;
+end;
+
 procedure TLocalizedForm.DoCreate;
 begin
   if IsTranslating then
     TranslateComponent(Self, UsedDomain);
+  if GetTextSize <> 100 then
+    ScaleBy(GetTextSize, 100);
   inherited;
+end;
+
+function TLocalizedForm.ScaleValue(const AValue: Integer): Integer;
+begin
+  Result := MulDiv(inherited ScaleValue(AValue), GetTextSize, 100);
 end;
 
 initialization

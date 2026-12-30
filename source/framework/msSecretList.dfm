@@ -27,7 +27,7 @@ object FormSecretList: TFormSecretList
     Left = 16
     Top = 246
     Width = 433
-    Height = 34
+    Height = 42
     AutoSize = False
     Caption = 
       'Programs read a password with the command "Secret". The passwords ar' +

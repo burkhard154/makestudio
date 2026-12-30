@@ -197,6 +197,10 @@ msgstr "Erwartet wird \"true\" oder \"false\" statt \"%s\""
 msgid "\"warnings:\" can only be \"errors\""
 msgstr "„warnings:“ kann nur „errors“ sein"
 
+#: framework/msMain.pas
+msgid "%d %% (default)"
+msgstr "%d %% (Standard)"
+
 #: framework/msForEach.pas
 msgid "%d entries"
 msgstr "%d Einträge"
@@ -5748,6 +5752,10 @@ msgstr "Text muss in doppelten Anführungszeichen stehen: %s"
 msgid "Text of the e-mail"
 msgstr "Text der E-Mail"
 
+#: framework/msMain.dfm
+msgid "Text size"
+msgstr "Textgröße"
+
 #: framework/msCommandHelp.pas
 msgid "Text to work with. Only text: or file:, without both the AI only gets the task"
 msgstr "Text, mit dem gearbeitet wird. Nur text: oder file:, ohne beide bekommt die KI nur die Aufgabe"
@@ -6497,6 +6505,10 @@ msgstr "Der Text hat %d Zeichen, \"max-size:\" erlaubt %d"
 #: framework/msAiClient.pas
 msgid "The text is too long for the model"
 msgstr "Der Text ist zu lang für das Modell"
+
+#: framework/msMain.pas
+msgid "The text size is used after the next start of Make Studio."
+msgstr "Die Textgröße gilt nach dem nächsten Start von Make Studio."
 
 #: framework/msSchedule.pas
 msgid "The time between two starts can be 1 minute to 30 days"

@@ -164,6 +164,7 @@ object FormEditModule: TFormEditModule
       Font.Height = -17
       Font.Name = 'Tahoma'
       Font.Style = []
+      ParentBackground = False
       ParentFont = False
       TabOrder = 0
     end
@@ -238,6 +239,7 @@ object FormEditModule: TFormEditModule
       Font.Height = -17
       Font.Name = 'Tahoma'
       Font.Style = []
+      ParentBackground = False
       ParentFont = False
       TabOrder = 0
     end
@@ -337,6 +339,7 @@ object FormEditModule: TFormEditModule
       Font.Height = -17
       Font.Name = 'Tahoma'
       Font.Style = []
+      ParentBackground = False
       ParentFont = False
       TabOrder = 0
     end
