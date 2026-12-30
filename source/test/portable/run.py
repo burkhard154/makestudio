@@ -7,6 +7,7 @@ are only read, to check that nothing changes there.
 """
 import concurrent.futures
 import ctypes
+import hashlib
 import json
 import os
 import re
@@ -16,6 +17,7 @@ import subprocess
 import sys
 import tempfile
 import threading
+import time
 import winreg
 
 BIN = os.path.abspath(sys.argv[1])
@@ -149,7 +151,6 @@ def main():
             os.rename(s.folder, moved)
             break
         except PermissionError:
-            import time
             time.sleep(0.5)
     s.folder = moved
     check('moved: runs', s.script('h.ms', text), 0)
@@ -164,6 +165,24 @@ def main():
           s.settings()['general']['Platform'] == 2)
     check('parallel: nothing is left', [f for f in os.listdir(
         s.path('userdata')) if f.startswith('settings.json.')], [])
+
+    # another program changes the settings for a long time, a slow stick:
+    # nothing is written without the lock
+    s.ms('/extension', 'catalog', catalog)
+    k = ctypes.windll.kernel32
+    k.CreateMutexW.restype = ctypes.c_void_p
+    lock = ctypes.c_void_p(k.CreateMutexW(None, True, 'MakeStudio-' + hashlib.sha256(
+        s.path('userdata', 'settings.json').lower().encode()).hexdigest()[:32]))
+    p = subprocess.Popen([s.path('ms.exe'), '/extension', 'catalog', catalog + '7'],
+                         env=ENV, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL)
+    time.sleep(8)
+    check('lock: waits', p.poll(), None)
+    check('lock: nothing written', s.settings()['general']['ExtensionCatalog']
+          .endswith('7'), False)
+    k.ReleaseMutex(lock)
+    check('lock: then saved', p.wait(20), 0)
+    check('lock: written', s.settings()['general']['ExtensionCatalog'][-1], '7')
+    k.CloseHandle(lock)
 
     # a virus scanner reads the file for a moment: it must not count as damaged
     name = s.path('userdata', 'settings.json')

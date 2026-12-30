@@ -248,56 +248,73 @@ end;
 type
   TChange = reference to procedure(ASettings: TJSONObject);
 
-// Several programs can run at the same time
-procedure ChangeSettings(AChange: TChange);
+// Several programs can run at the same time. Without the lock the changes of
+// another one could get lost, so nothing is saved then
+function LockSettings: THandle;
 const
-  MaxWait = 5000;
+  MaxWait = 30000;
+var
+  Error: DWORD;
+begin
+  Result := CreateMutex(nil, False, PChar('MakeStudio-' + THashSHA2.GetHashString
+    (AnsiLowerCase(SettingsFile)).Substring(0, 32)));
+  Error := GetLastError;
+  if Result <> 0 then
+  begin
+    case WaitForSingleObject(Result, MaxWait) of
+      // abandoned: the other program was ended, the file is always complete
+      WAIT_OBJECT_0, WAIT_ABANDONED:
+        Exit;
+      WAIT_TIMEOUT:
+        Error := WAIT_TIMEOUT;
+    else
+      Error := GetLastError;
+    end;
+    CloseHandle(Result);
+  end;
+  raise EInOutError.CreateFmt(stdErrSettings, [SettingsFile,
+    SysErrorMessage(Error)]);
+end;
+
+procedure ChangeSettings(AChange: TChange);
 var
   Mutex: THandle;
   Settings: TJSONObject;
   Temp: string;
 begin
-  Mutex := CreateMutex(nil, False, PChar('MakeStudio-' + THashSHA2.GetHashString
-    (AnsiLowerCase(SettingsFile)).Substring(0, 32)));
+  Mutex := LockSettings;
   try
-    if Mutex <> 0 then
-      WaitForSingleObject(Mutex, MaxWait);
+    Settings := LoadSettings;
     try
-      Settings := LoadSettings;
       try
-        try
-          ForceDirectories(Base);
-          if Settings = nil then
-          begin
-            // nobody should lose a file which was edited by hand
-            if FileExists(SettingsFile) then
-              TFile.Copy(SettingsFile, SettingsFile + '.damaged', True);
-            Settings := TJSONObject.Create;
-          end;
-          AChange(Settings);
-          Temp := SettingsFile + '.' + IntToStr(GetCurrentProcessId);
-          TFile.WriteAllBytes(Temp, TEncoding.UTF8.GetBytes(Settings.Format(2)));
-          try
-            ReplaceSettingsFile(Temp);
-          except
-            System.SysUtils.DeleteFile(Temp);
-            raise;
-          end;
-        except
-          on E: Exception do
-            raise EInOutError.CreateFmt(stdErrSettings, [SettingsFile,
-              E.Message]);
+        ForceDirectories(Base);
+        if Settings = nil then
+        begin
+          // nobody should lose a file which was edited by hand
+          if FileExists(SettingsFile) then
+            TFile.Copy(SettingsFile, SettingsFile + '.damaged', True);
+          Settings := TJSONObject.Create;
         end;
-      finally
-        Settings.Free;
+        AChange(Settings);
+        Temp := SettingsFile + '.' + IntToStr(GetCurrentProcessId);
+        TFile.WriteAllBytes(Temp, TEncoding.UTF8.GetBytes(Settings.Format(2)));
+        try
+          ReplaceSettingsFile(Temp);
+        except
+          System.SysUtils.DeleteFile(Temp);
+          raise;
+        end;
+      except
+        on E: Exception do
+          raise EInOutError.CreateFmt(stdErrSettings, [SettingsFile,
+            E.Message]);
       end;
     finally
-      if Mutex <> 0 then
-        ReleaseMutex(Mutex);
+      Settings.Free;
     end;
   finally
-    if Mutex <> 0 then
-      CloseHandle(Mutex);
+    ReleaseMutex(Mutex);
+    CloseHandle(Mutex);
   end;
 end;
 
