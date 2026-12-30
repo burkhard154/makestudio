@@ -52,7 +52,7 @@ procedure DlgEditEmailSettings;
 begin
   with TFormEmailSettings.Create(nil) do
     try
-      LoadFromRegistry;
+      LoadSettings;
       edMailserver.Text := gMailServer;
       edMailuser.Text := gMailUserName;
       if gMailSSLPort > 0 then
@@ -69,7 +69,7 @@ begin
         gMailSender := edMailSenderName.Text;
         gMailSenderAddress := edMailsenderaddress.Text;
         gMailSSLType := cbMailSSL.ItemIndex;
-        SaveToRegistry;
+        SaveSettings;
       end;
     finally
       Free;

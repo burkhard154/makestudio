@@ -5878,6 +5878,10 @@ msgstr "Die Antwort des KI-Dienstes „%s“ ist nicht lesbar. Stimmt die Adress
 msgid "The answer of the AI service \"%s\" ended too early"
 msgstr "Die Antwort des KI-Dienstes „%s“ hat zu früh geendet"
 
+#: plugins/plugindelphi32/delphi32_Vars.pas
+msgid "The BPL directory \"%s\" of %s is not in the search path"
+msgstr "Das BPL-Verzeichnis \"%s\" von %s steht nicht im Suchpfad"
+
 #: framework/msTour.pas
 msgid "The catalog"
 msgstr "Der Katalog"
@@ -6457,6 +6461,10 @@ msgstr "Der Dienst „%s“ braucht den Namen eines Modells"
 #: framework/msAiServiceList.pas
 msgid "The service \"%s\" works. Model: %s"
 msgstr "Der Dienst „%s“ funktioniert. Modell: %s"
+
+#: framework/msStorage.pas
+msgid "The settings could not be saved in \"%s\": %s"
+msgstr "Die Einstellungen konnten nicht in \"%s\" gespeichert werden: %s"
 
 #: framework/msStoreSecret.pas
 msgid "The stored password is not shown. If you do not enter a new one, only the user name is changed."

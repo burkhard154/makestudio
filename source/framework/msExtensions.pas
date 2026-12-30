@@ -78,7 +78,7 @@ resourcestring
 implementation
 
 uses
-  System.StrUtils, System.Generics.Collections, msLanguage, msExtensionLanguage;
+  System.StrUtils, System.Generics.Collections, msLanguage, msExtensionLanguage, msStorage;
 
 resourcestring
   stdExtensionResult = 'Result %s';
@@ -525,7 +525,7 @@ end;
 
 function UserExtensionsFolder: string;
 begin
-  Result := GetEnvironmentVariable('APPDATA') + '\MakeStudio\extensions';
+  Result := UserFolder + 'extensions';
 end;
 
 procedure ReadInstalled(const AFolder: string);

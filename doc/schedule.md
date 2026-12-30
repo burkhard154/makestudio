@@ -102,7 +102,7 @@ ms build.ms /unattended /log build.txt /result build.json
 
 ## Runs
 
-Every run has a folder in `%LOCALAPPDATA%\MakeStudio\runs`:
+Every run has a folder in `%LOCALAPPDATA%\MakeStudio\runs` ([portable](portable.md): `userdata\local\runs`):
 
 | File | Content |
 |---|---|

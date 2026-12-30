@@ -25,8 +25,8 @@ procedure SetSelectedLanguage(const ALanguage: string);
 implementation
 
 uses
-  Winapi.Windows, System.SysUtils, System.Win.Registry, System.IOUtils,
-  msUtils, msLanguage;
+  Winapi.Windows, System.SysUtils, System.IOUtils,
+  msStorage, msLanguage;
 
 const
   LanguageValue = 'Language';
@@ -58,37 +58,16 @@ begin
 end;
 
 function GetSelectedLanguage: string;
-var
-  Reg: TRegistry;
 begin
-  Result := '';
-  Reg := TRegistry.Create(KEY_READ);
-  try
-    Reg.RootKey := HKEY_CURRENT_USER;
-    if Reg.OpenKeyReadOnly(GetMakeStudioBaseRegistryKey) and
-      (Reg.GetDataType(LanguageValue) = rdString) then
-      Result := Trim(Reg.ReadString(LanguageValue));
-  finally
-    Reg.Free;
-  end;
+  Result := Trim(ReadSettingText('', LanguageValue));
 end;
 
 procedure SetSelectedLanguage(const ALanguage: string);
-var
-  Reg: TRegistry;
 begin
-  Reg := TRegistry.Create;
-  try
-    Reg.RootKey := HKEY_CURRENT_USER;
-    if not Reg.OpenKey(GetMakeStudioBaseRegistryKey, True) then
-      RaiseLastOSError(Reg.LastError);
-    if ALanguage <> '' then
-      Reg.WriteString(LanguageValue, ALanguage)
-    else if Reg.ValueExists(LanguageValue) then
-      Reg.DeleteValue(LanguageValue);
-  finally
-    Reg.Free;
-  end;
+  if ALanguage <> '' then
+    WriteSetting('', LanguageValue, ALanguage)
+  else
+    DeleteSetting('', LanguageValue);
 end;
 
 // The language of the menus of Windows, not the one of the date formats

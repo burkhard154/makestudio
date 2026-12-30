@@ -23,9 +23,9 @@
 <tr><td><code>AddCommand</code>, <code>AddCommandByFile</code></td><td>Fügt einen Befehl in das geöffnete Programm ein</td></tr>
 <tr><td><code>ShowHelp</code></td><td>Öffnet eine Seite dieser Hilfe, zum Beispiel <code>plugins/myplugin</code></td></tr>
 <tr><td><code>AddCreditInfo</code>, <code>AddAdditionalInfo</code></td><td>Texte für den Info-Dialog</td></tr>
-<tr><td><code>ApplicationRegKey</code>, <code>ApplicationDataFolder</code></td><td>Registry-Schlüssel und Ordner für Einstellungen</td></tr>
+<tr><td><code>ApplicationRegKey</code>, <code>ApplicationDataFolder</code></td><td>Registry-Schlüssel und Ordner für Dateien. Für Einstellungen nehmen Sie <code>IJApplication7</code>, sonst sind sie bei einem portablen Make Studio nicht auf dem Stick</td></tr>
 </table>
-<h2 id="ijapplication2">IJApplication2, IJApplication3, IJApplication4, IJApplication5, IJApplication6</h2>
+<h2 id="ijapplication2">IJApplication2, IJApplication3, IJApplication4, IJApplication5, IJApplication6, IJApplication7</h2>
 <table>
 <tr><th>Element</th><th>Zweck</th></tr>
 <tr><td><code>IJApplication2.MakeKind</code></td><td>Hauptfenster (<code>mkGUI</code>) oder Befehlszeile (<code>mkCommandLine</code>)</td></tr>
@@ -36,7 +36,11 @@
 <tr><td><code>IJApplication4.ResultWanted</code></td><td><code>True</code>, wenn das Ergebnis des laufenden Befehls in einer Variablen gespeichert wird</td></tr>
 <tr><td><code>IJApplication5.ReplaceVarsExceptSecrets</code></td><td>Ersetzt Variablen in einem Text, der in eine Datei geschrieben wird, seit Version 5</td></tr>
 <tr><td><code>IJApplication6.AddMessage</code></td><td>Fügt der Meldungsliste einen Fehler, eine Warnung oder einen Hinweis hinzu, seit Version 5</td></tr>
+<tr><td><code>IJApplication7.ReadSetting</code></td><td>Liest eine Einstellung des Plugins: einen Text oder eine ganze Zahl. Nehmen Sie einen eigenen Abschnitt, zum Beispiel <code>plugins\meinplugin</code>. Seit Version 5</td></tr>
+<tr><td><code>IJApplication7.WriteSetting</code></td><td>Speichert eine Einstellung in der Registry oder, wenn Make Studio portabel ist, neben dem Programm</td></tr>
+<tr><td><code>IJApplication7.IsPortable</code></td><td><code>True</code>, wenn Make Studio portabel ist. Dann soll nichts auf dem Rechner gespeichert werden</td></tr>
 </table>
+<p>Für Delphi enthält die Unit <code>msPluginSettings.pas</code> Funktionen für Einstellungen.</p>
 <p>Rufen Sie <code>SetErrorInfo( Code, Text)</code> auf, bevor <code>ExecuteItem</code> <code>False</code> zurückgibt. Die Werte stehen in <code>%ErrorCode%</code> und <code>%ErrorMessage%</code>. Ohne diesen Aufruf nimmt Make Studio eine allgemeine Meldung. Ältere Versionen haben die Schnittstelle nicht, prüfen Sie es also mit <code>Supports</code>.</p>
 <p>Für Delphi enthält die Unit <code>msPluginErrors.pas</code> die Prozedur <code>SetPluginError</code>, die das prüft, und <code>PluginSafeCallException</code>. Rufen Sie diese in einer überschriebenen Methode <code>SafeCallException</code> Ihrer Befehlsklasse auf, sonst geht die Meldung einer Exception verloren.</p>
 <p><code>AddMessage( Kind, Text, Code, Filename, Line)</code> meldet, was ein Werkzeug gefunden hat: <code>msgError</code>, <code>msgWarning</code> oder <code>msgHint</code>, mit der Nummer der Meldung, der Datei und der Zeile, soweit bekannt. Rufen Sie es beliebig oft auf, während <code>ExecuteItem</code> läuft. Es beendet das Programm nicht, der Befehl schlägt weiterhin nur fehl, wenn <code>ExecuteItem</code> <code>False</code> zurückgibt. Hat ein fehlgeschlagener Befehl keinen Fehler gemeldet, ergänzt Make Studio den aus <code>SetErrorInfo</code>. Für Delphi enthält die Unit <code>msPluginMessages.pas</code> die Prozedur <code>AddPluginMessage</code>, die auch mit älteren Versionen läuft, und <code>AddToolMessage</code> für die Ausgabe von Compilern.</p>

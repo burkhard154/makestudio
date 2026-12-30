@@ -43,7 +43,7 @@ Other tools need the same two details: the program `ms.exe` and the parameter `/
 - Only one script runs at the same time. Runs end when the AI tool ends.
 - The current folder of the script and the start of relative paths in `inputs` is the folder of the script.
 - A stopped script is canceled like in the editor, `except` and `finally` are not executed. If it does not react within 8 seconds, it is ended together with the programs it has started.
-- The complete log is in `%LOCALAPPDATA%\MakeStudio\runs`. Runs are deleted after 14 days.
+- The complete log is in `%LOCALAPPDATA%\MakeStudio\runs` ([portable](portable.md): `userdata\local\runs`). Runs are deleted after 14 days.
 
 ## Approval
 

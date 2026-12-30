@@ -111,7 +111,7 @@ begin
   //FCleanUpBeforeBuild := true;
 
   // Load global settings from registry
-  LoadFromRegistry;
+  LoadSettings;
 end;
 
 function TPluginTestcommand.SafeCallException(ExceptObject: TObject; ExceptAddr: Pointer): HResult;

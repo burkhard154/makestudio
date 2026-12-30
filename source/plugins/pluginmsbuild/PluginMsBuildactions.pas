@@ -65,7 +65,7 @@ begin
     if ShowModal = mrOk then
     begin
       gMSBuildExe := Trim(tbMSBuildExe.Text);
-      SaveToRegistry;
+      SaveSettings;
     end;
   finally
     Free;

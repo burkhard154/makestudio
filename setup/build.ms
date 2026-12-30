@@ -28,10 +28,10 @@ if VERSION <> ""
 end
 delphi.resource "..\source\framework\msver.rc"
 
-# bin is completely created here
+# bin is completely created here. Only your own settings of a portable start stay
 powershell """
   $bin = Join-Path $env:MS_FOLDER '..\bin'
-  if (Test-Path $bin) { Remove-Item "$bin\*" -Recurse -Force -ErrorAction Stop }
+  if (Test-Path $bin) { Remove-Item "$bin\*" -Exclude portable.txt, userdata -Recurse -Force -ErrorAction Stop }
   """
   inputs: ["FOLDER" -> "%SCRIPTDIR%"]
 mkdir ["..\bin" "..\lib" "output"]
@@ -84,8 +84,19 @@ innosetup "makestudio.iss"
   result: SETUPFILE
 set ZIPFILE = "%SCRIPTDIR%\output\MakeStudio-%NUMBER%.zip"
 powershell """
+  # the ZIP file is portable, the setup is not
   Remove-Item $env:MS_ZIP -ErrorAction Ignore
-  Add-Type -AssemblyName System.IO.Compression.FileSystem
-  [IO.Compression.ZipFile]::CreateFromDirectory((Resolve-Path (Join-Path $env:MS_FOLDER '..\bin')), $env:MS_ZIP)
+  Add-Type -AssemblyName System.IO.Compression, System.IO.Compression.FileSystem
+  $bin = (Resolve-Path (Join-Path $env:MS_FOLDER '..\bin')).Path.TrimEnd('\') + '\'
+  $zip = [IO.Compression.ZipFile]::Open($env:MS_ZIP, 'Create')
+  try {
+    foreach ($file in Get-ChildItem $bin -Recurse -File) {
+      $name = $file.FullName.Substring($bin.Length).Replace('\', '/')
+      if ($name -eq 'portable.txt' -or $name -like 'userdata/*') { continue }
+      [void][IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zip, $file.FullName, $name)
+    }
+    [void][IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zip, (Join-Path $env:MS_FOLDER 'portable.txt'), 'portable.txt')
+  }
+  finally { $zip.Dispose() }
   """
   inputs: ["FOLDER" -> "%SCRIPTDIR%" "ZIP" -> "%ZIPFILE%"]

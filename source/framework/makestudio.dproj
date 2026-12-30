@@ -186,6 +186,7 @@ $(PostBuildEvent)]]></PostBuildEvent>
         <DCCReference Include="msCommandResult.pas"/>
         <DCCReference Include="msErrorHandling.pas"/>
         <DCCReference Include="msMessages.pas"/>
+        <DCCReference Include="msStorage.pas"/>
         <DCCReference Include="msMessageParser.pas"/>
         <DCCReference Include="msScriptFormat.pas"/>
         <DCCReference Include="msCommandHelp.pas"/>

@@ -280,12 +280,16 @@ type
     FFilledCommands: Integer; // number of commands in the menus
     FScriptView: TScriptView;
     FScriptSplitter: TSplitter;
+    FScriptViewPercent: Integer;
     FTour: TFormTour;
     FTourSplitter: TSplitter;
     procedure ShowTour;
     procedure TourAction(AAction: TTourAction; const AFilename: string);
     procedure TourHide(Sender: TObject);
     procedure FillLanguages;
+    procedure UseWindowFile;
+    procedure ScriptSplitterMoved(Sender: TObject);
+    procedure Panel2Resize(Sender: TObject);
     procedure LanguageClick(Sender: TObject);
     procedure CreateScriptView;
     procedure ShowScriptView(AVisible: Boolean);
@@ -346,7 +350,7 @@ uses
   msfrmLogbook, msfrmCommands, msfrmRunListListbox, Contnrs,
   msFrmSelectCommandTypeByExt, msScriptFormat, msAskInputs, msStoreSecret,
   msSecretList, msExtensionList, msApprovalList, msScheduleList, msAiServiceList,
-  msLanguageSettings, msNewExtension,
+  msLanguageSettings, msNewExtension, msStorage, JvAppIniStorage,
   System.Math;
 
 resourcestring
@@ -380,12 +384,27 @@ begin
   FormMain.ScriptViewSelectCommand(nil, AIndex);
 end;
 
+// From a stick: the position of the window and the last files are in a file too
+procedure TFormMain.UseWindowFile;
+var
+  Storage: TJvAppIniFileStorage;
+begin
+  Storage := TJvAppIniFileStorage.Create(Self);
+  Storage.Location := flCustom;
+  Storage.FileName := UserFolder + 'window.ini';
+  // a stick can be write-protected
+  Storage.FlushOnDestroy := CanWriteTo(UserFolder);
+  JvFormStorage.AppStorage := Storage;
+end;
+
 procedure TFormMain.FormCreate(Sender: TObject);
 begin
 {$IFDEF DELPHI10_UP}
   JvToolBar1.DrawingStyle := ComCtrls.dsGradient;
 {$ENDIF DELPHI10_UP}
   JvAppRegistryStorage.Root := GetMakeStudioBaseRegistryKey;
+  if IsPortable then
+    UseWindowFile;
   Actionhandler.ActionList := ActionList1;
   Actionhandler.PluginMenu := Extra1;
   Caption := stCaption;
@@ -436,6 +455,9 @@ begin
   FScriptSplitter.Width := Splitter1.Width;
   FScriptSplitter.MinSize := Splitter1.MinSize;
   FScriptSplitter.ResizeStyle := rsUpdate;
+  FScriptSplitter.OnMoved := ScriptSplitterMoved;
+  FScriptViewPercent := 50;
+  Panel2.OnResize := Panel2Resize;
 
   Programhandler.AddNotification(FScriptView);
 end;
@@ -470,10 +492,21 @@ end;
 
 procedure TFormMain.FormDestroy(Sender: TObject);
 begin
-  JvAppRegistryStorage.WriteBoolean(ScriptViewVisible, acScriptView.Checked);
+  JvFormStorage.AppStorage.WriteBoolean(ScriptViewVisible, acScriptView.Checked);
+  JvFormStorage.AppStorage.WriteInteger(ScriptViewWidth, FScriptViewPercent);
+end;
+
+procedure TFormMain.ScriptSplitterMoved(Sender: TObject);
+begin
   if Panel2.ClientWidth > 0 then
-    JvAppRegistryStorage.WriteInteger(ScriptViewWidth,
-      MulDiv(FScriptView.Width, 100, Panel2.ClientWidth));
+    FScriptViewPercent := EnsureRange(MulDiv(FScriptView.Width, 100,
+      Panel2.ClientWidth), 10, 90);
+end;
+
+// Otherwise the text covers the list if the window gets smaller
+procedure TFormMain.Panel2Resize(Sender: TObject);
+begin
+  FScriptView.Width := MulDiv(Panel2.ClientWidth, FScriptViewPercent, 100);
 end;
 
 procedure TFormMain.acDeleteModuleExecute(Sender: TObject);
@@ -570,10 +603,10 @@ begin
   SetMainformPanel;
 
   // the size of the window is known now
-  FScriptView.Width := MulDiv(Panel2.ClientWidth,
-    EnsureRange(JvAppRegistryStorage.ReadInteger(ScriptViewWidth, 50), 10, 90),
-    100);
-  ShowScriptView(JvAppRegistryStorage.ReadBoolean(ScriptViewVisible, True));
+  FScriptViewPercent := EnsureRange(JvFormStorage.AppStorage.ReadInteger
+    (ScriptViewWidth, 50), 10, 90);
+  Panel2Resize(nil);
+  ShowScriptView(JvFormStorage.AppStorage.ReadBoolean(ScriptViewVisible, True));
 
   // command line
   if ParamCount > 0 then

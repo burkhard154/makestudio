@@ -16,6 +16,18 @@ function Check($name, $ok) {
 try {
   mkdir "$temp\src", "$temp\bin\plugins\csharp" | Out-Null
   Copy-Item "$source\*.cs", "$source\*.csproj" "$temp\src"
+  # stores and reads settings, beside the program and not in the registry
+  $code = [IO.File]::ReadAllText("$temp\src\Plugin.cs").Replace('App = application;', @'
+App = application;
+            string section = @"plugins\csharp";
+            application.WriteSetting(section, "Number", 42);
+            application.WriteSetting(section, "Text", "a \"b\" \u00e4");
+            application.LogMessage("settings " + application.ReadSetting(section, "NUMBER", 0) + "|" +
+                application.ReadSetting(section, "Text", "") + "|" + application.ReadSetting(section, "None", "default") +
+                "|" + application.GetIsPortable());
+'@)
+  [IO.File]::WriteAllText("$temp\src\Plugin.cs", $code)
+  mkdir "$temp\bin\userdata" | Out-Null; '' | Set-Content "$temp\bin\portable.txt"
   Copy-Item $Ms "$temp\bin"; Copy-Item "$folder\plugins\utils" "$temp\bin\plugins" -Recurse
 
   $builds = [ordered]@{
@@ -37,6 +49,9 @@ try {
     Check "$name variable and result" ($r.results.LENGTH -eq 11)
     Check "$name result in the next command" ($r.results.OUTPUT -match 'length 11')
     Check "$name warning" ($r.warnings -eq 1 -and $r.messages[0].kind -eq 'warning' -and $r.messages[0].text -match 'Spaces')
+    $s = Get-Content "$temp\bin\userdata\settings.json" -Raw -Encoding UTF8 -ErrorAction Ignore | ConvertFrom-Json
+    Check "$name settings: file" ($s.'plugins\csharp'.Number -eq 42 -and $s.'plugins\csharp'.Text -eq "a ""b"" $([char]228)")
+    Check "$name settings: read" ($out -match 'settings 42\|a "b" .+\|default\|True')
     Check "$name reason of an error" ($r.results.REASON -match 'The text is empty')
     Remove-Item "$temp\bin\plugins\csharp\jpl.example.csharp.dll", "$temp\result.json" -ErrorAction Ignore
   }

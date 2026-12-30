@@ -1,0 +1,6 @@
+This file makes Make Studio portable: settings, extensions, logs and the last
+files are stored in the folder "userdata" beside the program and not in the
+registry or in your profile. Delete this file if you do not want this.
+
+Passwords stay in the Credential Manager of Windows on every computer. They are
+not on the stick.

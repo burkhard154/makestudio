@@ -19,9 +19,9 @@ namespace MakeStudio
 
     /// <summary>Make Studio 5. Older versions only know some of the methods,
     /// they are not supported by this declaration.</summary>
-    [ComImport, Guid("D95C1F38-7E42-4A6B-B0D3-2C8F64A1E957")]
+    [ComImport, Guid("B27E4A95-1C6D-4F83-8A0E-73D95C4F1B62")]
     [InterfaceType(ComInterfaceType.InterfaceIsDual)]
-    public interface IJApplication6
+    public interface IJApplication7
     {
         bool LoadFromFile(string filename);
         void Run();
@@ -65,6 +65,14 @@ namespace MakeStudio
         /// <summary>For the list of messages. An error does not stop the
         /// script, for this ExecuteItem returns false or throws.</summary>
         void AddMessage(MessageKind kind, string text, string code, string filename, int line);
+        // IJApplication7
+        /// <summary>Texts and whole numbers. Use an own section, for example
+        /// @"plugins\myplugin". They are in the registry or, if Make Studio
+        /// runs from a stick, in a file beside it.</summary>
+        object ReadSetting(string section, string name, object defaultValue);
+        void WriteSetting(string section, string name, object value);
+        /// <summary>True: nothing should be stored on the computer.</summary>
+        bool GetIsPortable();
     }
 
     [ComImport, Guid("08E22200-8DFB-4F72-A339-DB2DDB258FE8")]

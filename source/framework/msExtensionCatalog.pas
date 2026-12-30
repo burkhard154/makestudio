@@ -45,7 +45,7 @@ type
 
 const
   DefaultCatalogAddress = 'https://raw.githubusercontent.com/burkhard154/' +
-    'makestudio-plugins/main/catalog.json';
+    'makestudio-extensions/main/catalog.json';
   // has priority over the setting of the user
   CatalogVariable = 'MAKESTUDIO_CATALOG';
 
@@ -67,8 +67,8 @@ implementation
 
 uses
   System.Classes, System.StrUtils, System.Math, System.JSON, System.Hash,
-  System.IOUtils, System.Net.HttpClient, System.Net.URLClient, Registry,
-  Windows, msUtils, msLanguage, msExtensions, msExtensionLanguage;
+  System.IOUtils, System.Net.HttpClient, System.Net.URLClient,
+  Windows, msStorage, msLanguage, msExtensions, msExtensionLanguage;
 
 resourcestring
   stdCatalogRead = 'The catalog "%s" cannot be read: %s';
@@ -184,27 +184,17 @@ begin
 end;
 
 function GetCatalogAddress: string;
-var
-  Reg: TRegistry;
 begin
   Result := Trim(GetEnvironmentVariable(CatalogVariable));
   if Result <> '' then
     Exit;
-  Reg := TRegistry.Create(KEY_READ);
-  try
-    if Reg.OpenKeyReadOnly(GetMakeStudioBaseRegistryKey) and
-      Reg.ValueExists(CatalogValue) then
-      Result := Trim(Reg.ReadString(CatalogValue));
-  finally
-    Reg.Free;
-  end;
+  Result := Trim(ReadSettingText('', CatalogValue));
   if Result = '' then
     Result := DefaultCatalogAddress;
 end;
 
 procedure SetCatalogAddress(const AAddress: string);
 var
-  Reg: TRegistry;
   Address: string;
 begin
   Address := Trim(AAddress);
@@ -214,17 +204,10 @@ begin
     if not IsWebAddress(Address) then
       Address := ExpandFileName(Address);
   end;
-  Reg := TRegistry.Create;
-  try
-    if not Reg.OpenKey(GetMakeStudioBaseRegistryKey, True) then
-      RaiseLastOSError;
-    if (Address = '') or SameText(Address, DefaultCatalogAddress) then
-      Reg.DeleteValue(CatalogValue)
-    else
-      Reg.WriteString(CatalogValue, Address);
-  finally
-    Reg.Free;
-  end;
+  if (Address = '') or SameText(Address, DefaultCatalogAddress) then
+    DeleteSetting('', CatalogValue)
+  else
+    WriteSetting('', CatalogValue, Address);
 end;
 
 { Download }

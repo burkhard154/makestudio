@@ -76,7 +76,7 @@ uses
   System.StrUtils, System.IOUtils, System.JSON, System.NetEncoding,
   System.RegularExpressions, System.Generics.Collections,
   System.Generics.Defaults, msLanguage, msProgramFolders, msProgram,
-  msScriptFormat, msInputs, msExtensions;
+  msScriptFormat, msInputs, msExtensions, msStorage;
 
 const
   FirstPage = 'index';
@@ -563,7 +563,7 @@ var
   Data, Texts: TJSONObject;
   Folder, Viewer, Text: string;
 begin
-  Folder := GetEnvironmentVariable('LOCALAPPDATA') + '\MakeStudio\help\';
+  Folder := LocalFolder + 'help\';
   ForceDirectories(Folder);
   Viewer := HelpFolder + 'viewer\';
   Builder := THelpBuilder.Create;

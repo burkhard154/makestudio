@@ -55,7 +55,8 @@ implementation
 
 uses
   System.SysUtils, System.Classes, System.IOUtils, System.DateUtils,
-  System.Hash, System.Generics.Collections, Winapi.Windows, msProcess, msAtoms;
+  System.Hash, System.Generics.Collections, Winapi.Windows, msProcess, msAtoms,
+  msStorage;
 
 const
   KeepDays = 14;
@@ -71,8 +72,7 @@ resourcestring
 
 function RunsFolder: string;
 begin
-  Result := IncludeTrailingPathDelimiter(System.SysUtils.GetEnvironmentVariable
-    ('LOCALAPPDATA')) + 'MakeStudio\runs\';
+  Result := LocalFolder + 'runs\';
 end;
 
 function GetScheduleKey(const AScript: string): string;

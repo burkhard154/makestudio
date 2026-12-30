@@ -107,7 +107,7 @@ constructor TPluginSendemail.Create(AOwner: TComponent);
 begin
   inherited Create(AOwner);
   FCaption := 'Send email';
-  LoadFromRegistry;
+  LoadSettings;
 end;
 
 // otherwise the message of an error gets lost

@@ -101,7 +101,7 @@ implementation
 
 uses
   Winapi.Windows, System.StrUtils, System.IOUtils, System.JSON, System.Types,
-  System.Net.URLClient, msSecrets, msApproval;
+  System.Net.URLClient, msSecrets, msApproval, msStorage;
 
 { TAiSettings }
 
@@ -229,8 +229,7 @@ end;
 
 function SettingsFilename: string;
 begin
-  Result := IncludeTrailingPathDelimiter(System.SysUtils.
-    GetEnvironmentVariable('APPDATA')) + 'MakeStudio\ai-services.dat';
+  Result := ProtectedFolder + 'ai-services.dat';
 end;
 
 function LoadFile: TAiSettings;

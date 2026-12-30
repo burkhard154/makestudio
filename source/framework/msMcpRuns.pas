@@ -46,7 +46,7 @@ type
 implementation
 
 uses
-  System.Classes, System.IOUtils, System.DateUtils, System.StrUtils, msMcpRun, msAtoms, msProcess;
+  System.Classes, System.IOUtils, System.DateUtils, System.StrUtils, msMcpRun, msAtoms, msProcess, msStorage;
 
 const
   KeepDays = 14;
@@ -61,8 +61,7 @@ resourcestring
 
 function RunsFolder: string;
 begin
-  Result := IncludeTrailingPathDelimiter(System.SysUtils.GetEnvironmentVariable
-    ('LOCALAPPDATA')) + 'MakeStudio\runs\';
+  Result := LocalFolder + 'runs\';
 end;
 
 procedure DeleteOldRuns;

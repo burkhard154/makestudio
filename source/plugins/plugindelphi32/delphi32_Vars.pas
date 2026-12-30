@@ -104,6 +104,7 @@ resourcestring
   stderrNoDelphi = 'ERROR: Selected Delphi Version seems not to be installed?';
   stdBPLDirNotInPath = 'Selected BPL directory not in Search path.'#10#13 + 'Shall it be added?';
   stdBPLDirNotExist = 'BPL directory "%s" of %s does not exist.'#10#13 + 'Create it?';
+  stdBPLDirMissingInPath = 'The BPL directory "%s" of %s is not in the search path';
   stdverBPLDirNotInPath = 'BPL of %s directory is not in Search path.'#10#13 + 'Edit Environment Variables for %s?';
   stderrPathEmpty = 'Path name cannot be empty!';
   stderrCompile = 'Error compiling!';

@@ -117,7 +117,7 @@ procedure SetInnoSetupCompiler(Compiler: string);
 implementation
 
 uses
-  ComServ, msPluginMessages, StrUtils, msPluginErrors, msPluginResults, innosetup_Vars, innosetup_InnoSetupProjectEdit, Forms;
+  ComServ, msPluginMessages, msPluginSettings, StrUtils, msPluginErrors, msPluginResults, innosetup_Vars, innosetup_InnoSetupProjectEdit, Forms;
 
 const
   stdcSetupFileLine = 'Resulting Setup program filename is:'; //output of iscc.exe
@@ -134,7 +134,7 @@ end;
 
 function GetInnoSetupCompiler: string;
 begin
-  Result := RegReadStringDef(HKCU, MakeStudio.ApplicationRegKey, stdcRegIsccExe, '');
+  Result := ReadPluginSetting(MakeStudio, '', stdcRegIsccExe, '');
   if Result = '' then  //not in Registry - use the newest installed version
     Result := FindInnoSetupCompiler(GetEnvironmentVariable('ProgramW6432'), stdcPathIscc7);
   if Result = '' then
@@ -146,7 +146,7 @@ end;
 
 procedure SetInnoSetupCompiler(Compiler: string);
 begin
-  RegWriteString(HKCU, MakeStudio.ApplicationRegKey, stdcRegIsccExe, Compiler);
+  WritePluginSetting(MakeStudio, '', stdcRegIsccExe, Compiler);
 end;
 
 

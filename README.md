@@ -21,7 +21,7 @@ Another outstanding feature are the **process control structures like if, while 
 
 ## Download
 
-Latest binary setup can be downloaded [here](https://github.com/burkhard154/makestudio/releases)
+Latest binary setup can be downloaded [here](https://github.com/burkhard154/makestudio/releases). From version 5 there is also a ZIP file, which runs without an installation, for example [from a stick](doc/portable.md).
 
 ## Screenshots
 

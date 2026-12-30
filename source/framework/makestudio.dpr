@@ -81,6 +81,7 @@ uses
   msCommandResult in 'msCommandResult.pas',
   msErrorHandling in 'msErrorHandling.pas',
   msMessages in 'msMessages.pas',
+  msStorage in 'msStorage.pas',
   msMessageParser in 'msMessageParser.pas',
   msScriptFormat in 'msScriptFormat.pas',
   msCommandHelp in 'msCommandHelp.pas',

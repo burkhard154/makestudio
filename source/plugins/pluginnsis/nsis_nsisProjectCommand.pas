@@ -114,11 +114,13 @@ procedure SetNSISCompiler(Compiler: string);
 implementation
 
 uses
-  ComServ, msPluginErrors, msPluginMessages, NSIS_Vars, NSIS_NSISProjectEdit, Forms;
+  ComServ, msPluginErrors, msPluginMessages, msPluginSettings, NSIS_Vars, NSIS_NSISProjectEdit, Forms;
 
 function GetNSISCompiler: string;
 begin
-  Result := RegReadStringDef(HKCU, stdcRegKey, stdcRegNSISExe, '');
+  Result := ReadPluginSetting(MakeStudio, 'plugins\nsis', stdcRegNSISExe, '');
+  if Result = '' then  //of version 4
+    Result := RegReadStringDef(HKCU, stdcRegKey, stdcRegNSISExe, '');
   if Result = '' then  //not in Registry - use default
     Result := PathAddSeparator(PathAddSeparator(GetEnvironmentVariable('ProgramFiles(x86)'))
               + stdcPathNSIS) + stdcRegNSISExe;
@@ -126,7 +128,7 @@ end;
 
 procedure SetNSISCompiler(Compiler: string);
 begin
-  RegWriteString( HKCU, stdcRegKey, stdcRegNSISExe, Compiler);
+  WritePluginSetting(MakeStudio, 'plugins\nsis', stdcRegNSISExe, Compiler);
 end;
 
 

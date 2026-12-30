@@ -198,7 +198,7 @@ uses
   StrUtils,
 {$ENDIF DELPHI7_UP}
   System.RegularExpressions,
-  delphi32_SelectDelphiVersion, delphi32_BDSEnvironment, msPluginErrors;
+  delphi32_SelectDelphiVersion, delphi32_BDSEnvironment, msPluginErrors, msPluginSettings;
 
 var
   // stores the selected Delphi Version
@@ -1537,6 +1537,14 @@ begin
         SetDelphiVersion(dver);
         FillPathList;
 
+        // on the command line nobody expects a question before the script runs
+        if (MakeStudio as IJApplication2).MakeKind = mkCommandLine then
+        begin
+          if not IsInPathList(ExcludeTrailingPathDelimiter(GetDelphiBPLPath)) then
+            MakeStudio.LogMessage(Format(stdBPLDirMissingInPath, [GetDelphiBPLPath, GetVersionText]));
+          Continue;
+        end;
+
         // find out if the BPL Path is in the Pathlist
         if not IsInPathList(ExcludeTrailingPathDelimiter(GetDelphiBPLPath)) then
         begin
@@ -1561,36 +1569,52 @@ begin
     end;
   finally
     PathList.Free;
-    SetDelphiVersion(lastdver);
+    if CheckDelphiVersion(lastdver) then
+      SetDelphiVersion(lastdver);
   end;
 end;
 
-procedure ReadDelphiVersionReg;
+function FindNewestDelphiVersion(out AVersion: TDelphiVersion): Boolean;
+var
+  V: TDelphiVersion;
 begin
-  with TRegistry.Create do
-    try
-      RootKey := HKEY_CURRENT_USER;
-      OpenKey(MakeStudio.ApplicationRegKey, True);
-      if ValueExists('DelphiVersion') then
-        SetDelphiVersion(TDelphiVersion(ReadInteger('DelphiVersion')));
-      if ValueExists('Platform') then
-        SetCompilerPlatform(TCompilerPlatform(ReadInteger('Platform')));
-    finally
-      Free;
+  for V := High(TDelphiVersion) downto Low(TDelphiVersion) do
+    if CheckDelphiVersion(V) then
+    begin
+      AVersion := V;
+      Exit(True);
     end;
+  Result := False;
+end;
+
+procedure ReadDelphiVersionReg;
+var
+  Value: Integer;
+  Version: TDelphiVersion;
+begin
+  // Many scripts do not need Delphi, so nobody is asked at the start: without
+  // Delphi nothing is selected, at the first start it is the newest version
+  if not FindNewestDelphiVersion(Version) then
+    Exit;
+  Value := ReadPluginNumber(MakeStudio, '', 'DelphiVersion', -1);
+  if (Value >= 0) and (Value <= Ord(High(TDelphiVersion))) then
+    Version := TDelphiVersion(Value);
+  SetDelphiVersion(Version);
+  Value := ReadPluginNumber(MakeStudio, '', 'Platform', -1);
+  if Value >= 0 then
+    SetCompilerPlatform(TCompilerPlatform(Value));
 end;
 
 procedure WriteDelphiVersionReg;
 begin
-  with TRegistry.Create do
-    try
-      RootKey := HKEY_CURRENT_USER;
-      OpenKey(MakeStudio.ApplicationRegKey, True);
-      WriteInteger('DelphiVersion', Ord(GetDelphiVersion));
-      WriteInteger('Platform', Ord(GetCompilerPlatform));
-    finally
-      Free;
-    end;
+  try
+    WritePluginSetting(MakeStudio, '', 'DelphiVersion', Ord(GetDelphiVersion));
+    WritePluginSetting(MakeStudio, '', 'Platform', Ord(GetCompilerPlatform));
+  except
+    // for example a write-protected stick: it is only the default
+    on E: Exception do
+      MakeStudio.LogMessage(E.Message);
+  end;
 end;
 
 {$IFNDEF D5TODO}

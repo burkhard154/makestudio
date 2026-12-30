@@ -54,7 +54,8 @@ uses
 
 type
   TJApplication = class(TAutoObject, IJApplication, IJApplication2,
-    IJApplication3, IJApplication4, IJApplication5, IJApplication6)
+    IJApplication3, IJApplication4, IJApplication5, IJApplication6,
+    IJApplication7)
   private
     FAbortExec: Boolean;
     FExecCallback: IExecCallback;
@@ -92,6 +93,11 @@ type
     function ReplaceVarsExceptSecrets(const Text: WideString): WideString; safecall;
     procedure AddMessage(Kind: EMessageKind; const Text: WideString;
       const Code: WideString; const Filename: WideString; Line: Integer); safecall;
+    function ReadSetting(const Section: WideString; const Name: WideString;
+      Default: OleVariant): OleVariant; safecall;
+    procedure WriteSetting(const Section: WideString; const Name: WideString;
+      Value: OleVariant); safecall;
+    function Get_IsPortable: WordBool; safecall;
 
     property ApplicationRegKey: WideString read Get_ApplicationRegKey;
     property ApplicationDataFolder: WideString read Get_ApplicationDataFolder;
@@ -112,7 +118,7 @@ implementation
 uses
   Classes, ComServ, Forms, msGlobals, msMain, msProgram,
   msUtils, msResources, msVarHandler, msHelpPages, msCommandResult, msErrorHandling, msMessages, msSecrets,
-  msFrmSelectCommandTypeByExt, msLanguage;
+  msFrmSelectCommandTypeByExt, msLanguage, msStorage;
 
 resourcestring
   StrExcutionCanceled = 'Execution canceled!';
@@ -416,6 +422,23 @@ begin
   else
     AddRunMessage(rmHint, Text, Code, Filename, Line);
   end;
+end;
+
+function TJApplication.ReadSetting(const Section, Name: WideString;
+  Default: OleVariant): OleVariant;
+begin
+  Result := msStorage.ReadSetting(Section, Name, Default);
+end;
+
+procedure TJApplication.WriteSetting(const Section, Name: WideString;
+  Value: OleVariant);
+begin
+  msStorage.WriteSetting(Section, Name, Value);
+end;
+
+function TJApplication.Get_IsPortable: WordBool;
+begin
+  Result := msStorage.IsPortable;
 end;
 
 procedure TJApplication.AddCommand(const CommandID: WideString);

@@ -86,7 +86,7 @@ implementation
 
 uses
   System.StrUtils, System.Hash, System.IOUtils, System.JSON, System.DateUtils,
-  msScriptFormat, msExtensions, msDescribe, msInputs, msProcess, msUtils, msAiCommands;
+  msScriptFormat, msExtensions, msDescribe, msInputs, msProcess, msUtils, msAiCommands, msStorage;
 
 var
   Approved: TScriptFiles;
@@ -304,9 +304,7 @@ const
 
 function ListFilename: string;
 begin
-  // the tests use another folder
-  Result := IncludeTrailingPathDelimiter(System.SysUtils.
-    GetEnvironmentVariable('APPDATA')) + 'MakeStudio\ai-access.dat';
+  Result := ProtectedFolder + 'ai-access.dat';
 end;
 
 function CryptForUser(const ABytes: TBytes; AProtect: Boolean): TBytes;

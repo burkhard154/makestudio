@@ -121,7 +121,7 @@ implementation
 
 uses
   System.Win.Registry, System.StrUtils, Vcl.Forms, Vcl.Dialogs,
-  msPluginErrors, msPluginMessages;
+  msPluginErrors, msPluginMessages, msPluginSettings;
 
 resourcestring
   stdToolStarting = 'Starting %s';
@@ -225,42 +225,16 @@ begin
     Result := '';
 end;
 
-function OpenPluginKey(const APlugin: string; ARegistry: TRegistry;
-  AWrite: Boolean): Boolean;
-begin
-  ARegistry.RootKey := HKEY_CURRENT_USER;
-  Result := ARegistry.OpenKey(ToolStudio.ApplicationRegKey + '\plugins\' +
-    APlugin, AWrite);
-end;
-
 function LoadProgramPath(const APlugin, AName: string): string;
-var
-  Registry: TRegistry;
 begin
-  Result := '';
-  Registry := TRegistry.Create(KEY_READ);
-  try
-    if OpenPluginKey(APlugin, Registry, False) and Registry.ValueExists(AName)
-    then
-      Result := Registry.ReadString(AName);
-  finally
-    Registry.Free;
-  end;
+  Result := ReadPluginSetting(ToolStudio, 'plugins\' + APlugin, AName, '');
   if not FileExists(Result) then
     Result := '';
 end;
 
 procedure SaveProgramPath(const APlugin, AName, AProgram: string);
-var
-  Registry: TRegistry;
 begin
-  Registry := TRegistry.Create;
-  try
-    if OpenPluginKey(APlugin, Registry, True) then
-      Registry.WriteString(AName, AProgram);
-  finally
-    Registry.Free;
-  end;
+  WritePluginSetting(ToolStudio, 'plugins\' + APlugin, AName, AProgram);
 end;
 
 procedure BrowseFile(AEdit: TCustomEdit; const AFilter: string;

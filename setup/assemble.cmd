@@ -40,6 +40,7 @@ rem for the authors of plugins and scripts
 call :file "%ROOT%\source\framework\makestudio_TLB.pas" "%BIN%\source\lib"
 call :file "%ROOT%\source\framework\msPluginErrors.pas" "%BIN%\source\lib"
 call :file "%ROOT%\source\framework\msPluginMessages.pas" "%BIN%\source\lib"
+call :file "%ROOT%\source\framework\msPluginSettings.pas" "%BIN%\source\lib"
 call :file "%ROOT%\source\framework\msMessageParser.pas" "%BIN%\source\lib"
 call :file "%ROOT%\source\framework\makestudio.tlb" "%BIN%\source\lib"
 for %%E in (ai schedule csharp cpp) do call :mirror "%ROOT%\source\examples\%%E" "%BIN%\examples\%%E"

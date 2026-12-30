@@ -120,7 +120,7 @@ Name: desktopicon; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm
 
 [Files]
 ; everything which is not in one of the folders below
-Source: "{#Bin}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs; Excludes: "{#Skip},\plugins,\extensions,\examples,\source"; Components: program
+Source: "{#Bin}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs; Excludes: "{#Skip},\plugins,\extensions,\examples,\source,\portable.txt,\userdata"; Components: program
 Source: "{#Bin}\plugins\delphi32\*"; DestDir: "{app}\plugins\delphi32"; Flags: ignoreversion recursesubdirs createallsubdirs; Excludes: "{#Skip}"; Components: plugins\delphi32
 Source: "{#Bin}\plugins\dialogs\*"; DestDir: "{app}\plugins\dialogs"; Flags: ignoreversion recursesubdirs createallsubdirs; Excludes: "{#Skip}"; Components: plugins\dialogs
 Source: "{#Bin}\plugins\easybackup\*"; DestDir: "{app}\plugins\easybackup"; Flags: ignoreversion recursesubdirs createallsubdirs; Excludes: "{#Skip}"; Components: plugins\easybackup

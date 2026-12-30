@@ -102,7 +102,7 @@ implementation
 {$R *.dfm}
 
 uses
-  Winapi.Windows, System.StrUtils, System.Win.Registry, msGlobals, msProgram,
+  Winapi.Windows, System.StrUtils, msStorage, msGlobals, msProgram,
   msUtils, msScriptFormat, msAskInputs, msExtensionList, msNewExtension,
   msResources, msInputs, msSecretList, msScheduleList, msAiServiceList,
   msApprovalList;
@@ -476,44 +476,19 @@ const
 
 { Settings }
 
-function ReadSetting(const AName: string): string;
-var
-  Reg: TRegistry;
-begin
-  Result := '';
-  Reg := TRegistry.Create(KEY_READ);
-  try
-    Reg.RootKey := HKEY_CURRENT_USER;
-    if Reg.OpenKeyReadOnly(GetMakeStudioBaseRegistryKey) and
-      (Reg.GetDataType(AName) = rdString) then
-      Result := Reg.ReadString(AName);
-  finally
-    Reg.Free;
-  end;
-end;
-
-procedure WriteSetting(const AName, AValue: string);
-var
-  Reg: TRegistry;
-begin
-  Reg := TRegistry.Create;
-  try
-    Reg.RootKey := HKEY_CURRENT_USER;
-    if Reg.OpenKey(GetMakeStudioBaseRegistryKey, True) then
-      Reg.WriteString(AName, AValue);
-  finally
-    Reg.Free;
-  end;
-end;
-
 function WasTourShown: Boolean;
 begin
-  Result := ReadSetting(ShownValue) <> '';
+  Result := ReadSettingText('', ShownValue) <> '';
 end;
 
 procedure SetTourShown;
 begin
-  WriteSetting(ShownValue, '1');
+  try
+    WriteSetting('', ShownValue, '1');
+  except
+    // for example a write-protected stick: it is shown again
+    on EInOutError do;
+  end;
 end;
 
 { Program }
@@ -577,7 +552,7 @@ end;
 
 procedure TFormTour.FormCreate(Sender: TObject);
 begin
-  FExtensionFolder := ReadSetting(ExtensionValue);
+  FExtensionFolder := ReadSettingText('', ExtensionValue);
   AddSteps;
   CreateOverview;
   ShowStep(-1);
@@ -765,7 +740,7 @@ end;
 
 function TFormTour.IsChapterDone(AChapter: TTourChapter): Boolean;
 begin
-  Result := MatchStr(ChapterIds[AChapter], ReadSetting(DoneValue).Split([',']));
+  Result := MatchStr(ChapterIds[AChapter], ReadSettingText('', DoneValue).Split([',']));
 end;
 
 procedure TFormTour.ShowStep(AIndex: Integer);
@@ -1064,7 +1039,7 @@ begin
   else
   begin
     if not IsChapterDone(C) then
-      WriteSetting(DoneValue, (ReadSetting(DoneValue) + ',' + ChapterIds[C])
+      WriteSetting('', DoneValue, (ReadSettingText('', DoneValue) + ',' + ChapterIds[C])
         .TrimLeft([',']));
     ShowStep(-1);
   end;
@@ -1094,7 +1069,7 @@ end;
 procedure TFormTour.ExtensionCreated(const AFolder: string);
 begin
   FExtensionFolder := AFolder;
-  WriteSetting(ExtensionValue, AFolder);
+  WriteSetting('', ExtensionValue, AFolder);
   UpdateState;
 end;
 

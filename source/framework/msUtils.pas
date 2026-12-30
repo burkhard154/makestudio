@@ -104,7 +104,7 @@ var
 
 implementation
 
-uses msglobals;
+uses msglobals, msStorage;
 
 
 function GetToken(Input: string; Token: Integer; Separator: string): string;
@@ -171,21 +171,14 @@ end;
 
 function GetJAppDataFolder: string;
 begin
-  Result := PathAddSeparator(GetSpecialFolderLocation(CSIDL_COMMON_DOCUMENTS)) + stcMakeStudio;
-
+  Result := DocumentsFolder;
   ForceDirectories(Result);
-  Result := PathAddSeparator(Result);
 end;
 
 function GetJPersonalAppDataFolder: string;
 begin
-  if GetAppdataFolder <> '' then
-    Result := PathAddSeparator(GetAppdataFolder) + stcMakeStudio
-  else
-    Result := PathAddSeparator(GetPersonalFolder) + stcMakeStudio;
-
+  Result := UserFolder;
   ForceDirectories(Result);
-  Result := PathAddSeparator(Result);
 end;
 
 procedure TrimStringListLeft(SL: TStrings);
@@ -288,11 +281,7 @@ end;
 
 function GetMakeStudioBaseRegistryKey: string;
 begin
-  {$IFNDEF ADDITIVE}
-  Result := 'Software\optimeas\makestudio';
-  {$ELSE}
-  Result := 'Software\Additive\Project Maker';
-  {$ENDIF ~ADDITIVE}
+  Result := SettingsKey;
 end;
 
 

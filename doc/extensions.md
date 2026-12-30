@@ -179,7 +179,7 @@ The help of Make Studio shows a page for every extension. `help\en\index.html` i
 | Folder | For |
 |---|---|
 | Any folder with `use "tools\signing"` | Extensions of a project, in Git together with the script |
-| `%APPDATA%\MakeStudio\extensions` | Extensions of the user, no `use` is needed |
+| `%APPDATA%\MakeStudio\extensions` | Extensions of the user, no `use` is needed. In a [portable](portable.md) Make Studio: `userdata\extensions` beside the program |
 | `extensions` in the program folder | Included with Make Studio |
 
 - `use` is at the beginning of the script. The path starts at the folder of the script, variables are not possible.
@@ -213,7 +213,7 @@ ms /extension remove csv
 - A package is only installed if its SHA-256 checksum is the one of the catalog and the extension has no errors. If something fails, the old version stays.
 - If a script is opened in the editor and an extension is missing, the editor offers to search for it.
 
-The public catalog is the repository [makestudio-plugins](https://github.com/burkhard154/makestudio-plugins). It is not public before the release of version 5. How to submit an extension is described there.
+The public catalog is the repository [makestudio-extensions](https://github.com/burkhard154/makestudio-extensions). It is not public before the release of version 5. How to submit an extension is described there.
 
 A company can have its own catalog. It needs a `catalog.json` and the packages, on an `https` address or in a folder; `build.py` of the repository creates both. The public catalog only accepts visible source, no programs and DLLs; for your own one there is `build.py --allow-binaries`. `ms /extension catalog <address or folder>` or *Catalog...* in the dialog selects it, `ms /extension catalog default` sets it back. The environment variable `MAKESTUDIO_CATALOG` has priority, for example on a build server.
 

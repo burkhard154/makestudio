@@ -94,7 +94,7 @@ begin
 
       //Additional Info
       MakeStudio.AddAdditionalInfo(struPluginHint);
-      LoadFromRegistry;
+      LoadSettings;
 
       // The names above stay English, Make Studio translates them.
       // Everything which is shown from now on is translated

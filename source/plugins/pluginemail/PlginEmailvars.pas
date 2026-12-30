@@ -3,7 +3,7 @@ unit PlginEmailvars;
 interface
 
 uses
-   system.classes, System.Win.Registry, system.SysUtils, makestudio_TLB, msSecrets,
+   system.classes, System.Win.Registry, system.SysUtils, makestudio_TLB, msSecrets, msPluginSettings,
             IdSMTPServer,  IdExplicitTLSClientServerBase,
    IdSMTPBase, IdSMTP, IdMessage, IdIOHandlerStack, IdSSL, IdSSLOpenSSL;
 
@@ -31,8 +31,8 @@ resourcestring
   StrPasswordMissing = 'The password of the mail server is not stored. Enter it in the menu "Extra / Network / Email".';
   StrPasswordNotMoved = 'The password of the mail server cannot be moved from the registry to Windows: ';
 
-procedure LoadFromRegistry;
-procedure SaveToRegistry;
+procedure LoadSettings;
+procedure SaveSettings;
 
 // Older versions stored the password unencrypted in the registry
 procedure MovePasswordFromRegistry;
@@ -50,9 +50,13 @@ const
 
 implementation
 
+const
+  Section = 'plugins\email';
+
+// Only version 4 and older ones wrote the password into the registry
 function GetRegistryKey:string;
 begin
-  Result := MakeStudio.ApplicationRegKey + '\plugins\email\';
+  Result := MakeStudio.ApplicationRegKey + '\' + Section;
 end;
 
 procedure MovePasswordFromRegistry;
@@ -62,6 +66,9 @@ var
   r : TRegistry;
   Password: string;
 begin
+  // from a stick, nothing is changed on the computer
+  if IsPortableApplication(MakeStudio) then
+    Exit;
   r := TRegistry.Create;
   try
     if not r.KeyExists(GetRegistryKey) or not r.OpenKey(GetRegistryKey, False) or
@@ -108,44 +115,24 @@ begin
     _IdSMTP1.UseTLS   := utNoTLSSupport;
 end;
 
-procedure LoadFromRegistry;
-var
-  r : TRegistry;
+procedure LoadSettings;
 begin
-  r := TRegistry.Create;
-  try
-    if r.OpenKeyReadOnly( GetRegistryKey) then
-    begin
-      gMailServer   := r.ReadString('mailserver');
-      gMailUserName := r.ReadString('username');
-      gMailSender   := r.ReadString('sender');
-      gMailSenderAddress   := r.ReadString('senderaddress');
-      if r.ValueExists('port') then
-        gMailSSLPort  := r.ReadInteger('port');
-      if r.ValueExists('ssltype') then
-        gMailSSLType  := r.ReadInteger('ssltype');
-    end;
-  finally
-    r.Free;
-  end;
+  gMailServer := ReadPluginSetting(MakeStudio, Section, 'mailserver', '');
+  gMailUserName := ReadPluginSetting(MakeStudio, Section, 'username', '');
+  gMailSender := ReadPluginSetting(MakeStudio, Section, 'sender', '');
+  gMailSenderAddress := ReadPluginSetting(MakeStudio, Section, 'senderaddress', '');
+  gMailSSLPort := ReadPluginNumber(MakeStudio, Section, 'port', gMailSSLPort);
+  gMailSSLType := ReadPluginNumber(MakeStudio, Section, 'ssltype', gMailSSLType);
 end;
 
-procedure SaveToRegistry;
-var
-  r : TRegistry;
+procedure SaveSettings;
 begin
-  r := TRegistry.Create;
-  try
-    r.OpenKey(GetRegistryKey, true);
-    r.WriteString( 'mailserver', gMailServer);
-    r.WriteString( 'username', gMailUserName);
-    r.WriteString( 'sender', gMailSender);
-    r.WriteString( 'senderaddress', gMailSenderAddress);
-    r.WriteInteger('port', gMailSSLPort);
-    r.WriteInteger('ssltype', gMailSSLType);
-  finally
-    r.Free;
-  end;
+  WritePluginSetting(MakeStudio, Section, 'mailserver', gMailServer);
+  WritePluginSetting(MakeStudio, Section, 'username', gMailUserName);
+  WritePluginSetting(MakeStudio, Section, 'sender', gMailSender);
+  WritePluginSetting(MakeStudio, Section, 'senderaddress', gMailSenderAddress);
+  WritePluginSetting(MakeStudio, Section, 'port', gMailSSLPort);
+  WritePluginSetting(MakeStudio, Section, 'ssltype', gMailSSLType);
 end;
 
 

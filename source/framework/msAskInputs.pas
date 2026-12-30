@@ -63,8 +63,8 @@ implementation
 {$R *.dfm}
 
 uses
-  System.StrUtils, System.Math, System.Win.Registry, Winapi.Windows, msUtils,
-  msVarHandler, msGlobals, msScriptFormat, msSecrets, msStoreSecret, msRun;
+  System.StrUtils, System.Math, System.Variants, Winapi.Windows, msUtils,
+  msVarHandler, msGlobals, msScriptFormat, msSecrets, msStoreSecret, msRun, msStorage;
 
 resourcestring
   stdSelectFolder = 'Select folder';
@@ -84,21 +84,28 @@ var
 
 { Values of the last run }
 
-function GetInputsKey(const AFilename: string): string;
+function GetInputsSection(const AFilename: string): string;
 const
+  Prefix = 'Inputs\';
   MaxLength = 255; // of a registry key
+var
+  Filename: string;
 begin
+  Filename := AFilename;
+  // the stick can have another drive letter tomorrow
+  if IsPortable then
+    Filename := ExtractRelativePath(ExtractFilePath(ParamStr(0)),
+      ExpandFileName(Filename));
   // a backslash would begin a new key
-  Result := AnsiLowerCase(AFilename).Replace('\', '/');
-  Result := GetMakeStudioBaseRegistryKey + '\Inputs\' +
-    Copy(Result, Max(1, Length(Result) - MaxLength + 1), MaxLength);
+  Result := AnsiLowerCase(Filename).Replace('\', '/');
+  Result := Prefix + Copy(Result, Max(1, Length(Result) - MaxLength + 1),
+    MaxLength);
 end;
 
 procedure LoadLastInputs(const AFilename: string; AValues: TStrings);
 var
-  Reg: TRegistry;
-  Names: TStringList;
-  S: string;
+  Section, S: string;
+  Value: OleVariant;
 begin
   AValues.Clear;
   if AFilename = '' then
@@ -106,24 +113,18 @@ begin
     AValues.Assign(UnsavedInputs);
     Exit;
   end;
-  Names := TStringList.Create;
-  Reg := TRegistry.Create(KEY_READ);
-  try
-    if not Reg.OpenKeyReadOnly(GetInputsKey(AFilename)) then
-      Exit;
-    Reg.GetValueNames(Names);
-    for S in Names do
-      if Reg.GetDataType(S) = rdString then
-        AValues.Add(S + '=' + Reg.ReadString(S));
-  finally
-    Reg.Free;
-    Names.Free;
+  Section := GetInputsSection(AFilename);
+  for S in SettingNames(Section) do
+  begin
+    Value := ReadSetting(Section, S, Null);
+    if VarIsStr(Value) then
+      AValues.Add(S + '=' + VarToStr(Value));
   end;
 end;
 
 procedure SaveLastInputs(const AFilename: string; AValues: TStrings);
 var
-  Reg: TRegistry;
+  Section: string;
   I: Integer;
 begin
   if AFilename = '' then
@@ -131,16 +132,14 @@ begin
     UnsavedInputs.Assign(AValues);
     Exit;
   end;
-  Reg := TRegistry.Create;
+  Section := GetInputsSection(AFilename);
   try
-    Reg.DeleteKey(GetInputsKey(AFilename));
-    if (AValues.Count = 0) or not Reg.OpenKey(GetInputsKey(AFilename), True)
-    then
-      Exit;
+    DeleteSettings(Section);
     for I := 0 to AValues.Count - 1 do
-      Reg.WriteString(AValues.Names[I], AValues.ValueFromIndex[I]);
-  finally
-    Reg.Free;
+      WriteSetting(Section, AValues.Names[I], AValues.ValueFromIndex[I]);
+  except
+    // for example a write-protected stick: the script should run nevertheless
+    on EInOutError do;
   end;
 end;
 

@@ -63,6 +63,10 @@ There are more types for special cases, see `TCommandDescriptions.LoadFromString
 
 A command fails if `ExecuteItem` returns `False` or raises an exception. `SetErrorInfo` sets the message, `AddMessage` of `IJApplication6` reports errors, warnings and hints with file and line. For Delphi, `msPluginErrors.pas` and `msPluginMessages.pas` contain functions for both, for C# see the example. More in [error-handling.md](error-handling.md#plugins).
 
+## Settings
+
+`IJApplication7.ReadSetting` and `WriteSetting` store texts and whole numbers in a section of your own, for example `plugins\myplugin`. They are in the registry or, if Make Studio is [portable](portable.md), beside the program. `IsPortable` tells a plugin that nothing should be stored on the computer. For Delphi, `msPluginSettings.pas` contains functions. Passwords do not belong there.
+
 ## Help
 
 A folder `help` next to the DLL contains the pages for the help of Make Studio, `help\en\index.html` and one folder for each further language. The commands of the `.commands` file are added to the first page. F1 on a command in the editor opens it, `ShowHelp("plugins/myplugin")` opens it from a dialog. See the page [Help pages](../res/help/en/help_pages.html) of the help.

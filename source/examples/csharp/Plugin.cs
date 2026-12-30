@@ -14,7 +14,7 @@ namespace jpl.example.csharp
     [ComVisible(true)]
     public class JMPlugin
     {
-        internal static IJApplication6 App;
+        internal static IJApplication7 App;
         internal static bool Canceled;
 
         public string Name { get { return "C# example"; } }
@@ -24,7 +24,7 @@ namespace jpl.example.csharp
         public int MajorVersion { get { return 1; } }
         public int MinorVersion { get { return 0; } }
 
-        public int RegisterPlugin(IJApplication6 application)
+        public int RegisterPlugin(IJApplication7 application)
         {
             App = application;
             App.AddCommandType("C# example", "Counts characters", "Examples",

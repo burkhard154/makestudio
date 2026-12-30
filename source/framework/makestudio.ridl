@@ -33,6 +33,7 @@ library makestudio
   interface IJApplication4;
   interface IJApplication5;
   interface IJApplication6;
+  interface IJApplication7;
 
 
   [
@@ -350,6 +351,23 @@ library makestudio
   {
     [id(0x000002BD), helpstring("Adds an error, warning or hint of the running command")]
     HRESULT _stdcall AddMessage([in] enum EMessageKind Kind, [in] BSTR Text, [in] BSTR Code, [in] BSTR Filename, [in] long Line);
+  };
+
+  [
+    uuid(B27E4A95-1C6D-4F83-8A0E-73D95C4F1B62),
+    version(1.0),
+    helpstring("Adds settings, since Make Studio 5"),
+    dual,
+    oleautomation
+  ]
+  interface IJApplication7: IJApplication6
+  {
+    [id(0x00000321), helpstring("Text or whole number, for example of the section plugins\\email")]
+    HRESULT _stdcall ReadSetting([in] BSTR Section, [in] BSTR Name, [in] VARIANT Default, [out, retval] VARIANT* Value);
+    [id(0x00000322), helpstring("Text or whole number. Is stored in the registry or, if IsPortable, beside the program")]
+    HRESULT _stdcall WriteSetting([in] BSTR Section, [in] BSTR Name, [in] VARIANT Value);
+    [propget, id(0x00000323), helpstring("Runs for example from a stick, nothing should be stored on the computer")]
+    HRESULT _stdcall IsPortable([out, retval] VARIANT_BOOL* Value);
   };
 
   [
