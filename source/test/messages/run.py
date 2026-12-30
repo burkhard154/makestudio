@@ -254,6 +254,22 @@ def test_handled_in_called_script():
           (2, True, [False]))
 
 
+def test_reported_but_successful():
+    # the command reports an error and succeeds, what fails later is another one
+    part = ('powershell """\n  Set-Content $env:MS_MESSAGES '
+            '\'{"kind": "error", "text": "reported"}\'\n  """\n')
+    d = run('missing', 'result R\n' + part)
+    check('reported, then a result is missing',
+          (d['success'], d['errors'], len(d['messages'])), (False, 2, 2))
+    folder = os.path.join(WORK, 'badchild')
+    os.makedirs(folder)
+    with open(os.path.join(folder, 'child.ms'), 'w') as f:
+        f.write('makestudio 5\n\ntry\n')
+    d = run('badchild', part + 'run "child.ms"\n')
+    check('reported, then a script with a wrong syntax',
+          (d['success'], d['errors'], len(d['messages'])), (False, 2, 2))
+
+
 def test_more_errors_than_stored():
     # every command reports one error and fails: it must be counted once
     fail = ('python """\n  import json, os, sys\n'

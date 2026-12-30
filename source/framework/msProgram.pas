@@ -3592,7 +3592,7 @@ begin
   begin
     SetCommandError(0, stdErrSyntax);
     if not IsInclude then
-      AddErrorMessage(FLastError, 0);
+      AddErrorMessage(FLastError, NextRunMessage);
     // the program which includes this one gets the original position
     if IsInclude then
       SetIncludeError(FLastError);
@@ -3629,7 +3629,7 @@ begin
         SetIncludeError(FLastError)
       else
       begin
-        AddErrorMessage(FLastError, 0);
+        AddErrorMessage(FLastError, NextRunMessage);
         DeleteSecretVariables;
       end;
       Exit;
@@ -3662,7 +3662,7 @@ begin
             DoLogbookMessage(S);
             ResultError := GetCommandError(Items[D.Index].Caption, Filename,
               D.Index + 1);
-            AddError(ResultError, RunMessageCount, D.Index);
+            AddError(ResultError, NextRunMessage, D.Index);
             HandleError(ResultError, D.Index);
             HadError := True;
             Break;
